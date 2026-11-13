@@ -36,9 +36,25 @@ func _initialize_compute() -> void:
 	if not rd:
 		return
 
-	# Compile our shader.
-	var shader_file := load("res://Shaders/PostProcessing/edge_detection_shader.glsl")
+	# Compile our shader with path resolution
+	var shader_file: RDShaderFile = null
+	const PATH_REF: String = "res://vegetation_reference/Shaders/PostProcessing/edge_detection_shader.glsl"
+	const PATH_ROOT: String = "res://Shaders/PostProcessing/edge_detection_shader.glsl"
+	if ResourceLoader.exists(PATH_REF):
+		shader_file = load(PATH_REF) as RDShaderFile
+	elif ResourceLoader.exists(PATH_ROOT):
+		shader_file = load(PATH_ROOT) as RDShaderFile
+	elif ResourceLoader.exists("uid://bf6t4khabmln0"):
+		shader_file = load("uid://bf6t4khabmln0") as RDShaderFile
+
+	if shader_file == null:
+		push_warning("EdgeDectionCompositor: no se pudo encontrar edge_detection_shader.glsl")
+		return
+
 	var shader_spirv: RDShaderSPIRV = shader_file.get_spirv()
+	if shader_spirv == null:
+		push_warning("EdgeDectionCompositor: get_spirv() devolvio null")
+		return
 
 	shader = rd.shader_create_from_spirv(shader_spirv)
 	if shader.is_valid():
