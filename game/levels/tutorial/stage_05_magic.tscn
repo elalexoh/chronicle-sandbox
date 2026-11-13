@@ -1,0 +1,142 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/adapters/stage_map/stage_map_root.gd" id="1_gryyh"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/floor_area_marker.gd" id="2_gxlj4"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/wall_marker.gd" id="3_p2ooo"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/gate_marker.gd" id="4_sm3bv"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/player_spawn_marker.gd" id="5_5fu2i"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/combat_target_marker.gd" id="6_ybm0q"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/magic_altar_marker.gd" id="7_1aqpy"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6jfuc"]
+albedo_color = Color(0.26, 0.28, 0.18, 1)
+texture_filter = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_ohkbr"]
+size = Vector3(13.2, 3.2, 11.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3871p"]
+albedo_color = Color(0.36, 0.42, 0.24, 1)
+texture_filter = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_bkllw"]
+size = Vector3(3.2, 1.4, 2.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xjbfh"]
+size = Vector3(0.5, 2.4, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ujrs6"]
+size = Vector3(3.8, 0.4, 0.5)
+
+[node name="Stage05Magic" type="Node3D" unique_id=356790963]
+script = ExtResource("1_gryyh")
+stage_title = "STAGE 5/5: ALTAR DE MAGIA Y SPELL STACKING [Y]"
+objective_text = "Reto: Mantén [Y] (Shift/U / Botón X en Xbox) para mover el Target Ring y lanza un hechizo sobre el Altar Central."
+floor_color = Color(0.34, 0.3, 0.42, 1)
+challenge_type = "CAST_ON_ALTAR"
+
+[node name="stage_floor_main" type="Node3D" parent="." unique_id=1867608764]
+script = ExtResource("2_gxlj4")
+size_xz = Vector2(13, 11)
+
+[node name="stage_west_wall" type="Node3D" parent="." unique_id=1185653263]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0, 0)
+script = ExtResource("3_p2ooo")
+size = Vector3(0.5, 2.4, 11)
+
+[node name="stage_east_wall" type="Node3D" parent="." unique_id=101712013]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0, 0)
+script = ExtResource("3_p2ooo")
+size = Vector3(0.5, 2.4, 11)
+
+[node name="stage_north_left_wall" type="Node3D" parent="." unique_id=1430490358]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 0, -5)
+script = ExtResource("3_p2ooo")
+size = Vector3(4.6, 2.4, 0.5)
+
+[node name="stage_north_right_wall" type="Node3D" parent="." unique_id=804470855]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0, -5)
+script = ExtResource("3_p2ooo")
+size = Vector3(4.6, 2.4, 0.5)
+
+[node name="stage_south_left_curb" type="Node3D" parent="." unique_id=1884054660]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 0, 5.2)
+script = ExtResource("3_p2ooo")
+size = Vector3(4.6, 0.7, 0.5)
+
+[node name="stage_south_right_curb" type="Node3D" parent="." unique_id=2135265610]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0, 5.2)
+script = ExtResource("3_p2ooo")
+size = Vector3(4.6, 0.7, 0.5)
+
+[node name="NorthGate" type="Node3D" parent="." unique_id=1945126019]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.8)
+script = ExtResource("4_sm3bv")
+
+[node name="SouthGate" type="Node3D" parent="." unique_id=2024160096]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.2)
+script = ExtResource("4_sm3bv")
+side = "SOUTH"
+trigger_margin = 0.55
+
+[node name="PlayerSpawn_Entry" type="Node3D" parent="." unique_id=426953094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.8)
+script = ExtResource("5_5fu2i")
+
+[node name="PlayerSpawn_Return" type="Node3D" parent="." unique_id=1513106075]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.2)
+script = ExtResource("5_5fu2i")
+spawn_kind = "RETURN"
+
+[node name="goblin_left" type="Node3D" parent="." unique_id=795366201]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0, -1.8)
+script = ExtResource("6_ybm0q")
+target_id = "goblin_left"
+display_name = "Crystal Guardian A"
+max_hp = 60
+defense = 2
+respawn_seconds = 6.0
+model_kind = "ORC"
+
+[node name="goblin_right" type="Node3D" parent="." unique_id=1373073636]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0, -1.8)
+script = ExtResource("6_ybm0q")
+target_id = "goblin_right"
+display_name = "Crystal Guardian B"
+max_hp = 60
+defense = 2
+respawn_seconds = 6.0
+model_kind = "ORC"
+
+[node name="magic_altar" type="Node3D" parent="." unique_id=1386444140]
+script = ExtResource("7_1aqpy")
+
+[node name="Decor" type="Node3D" parent="." unique_id=1762505653]
+
+[node name="CliffSkirt" type="Node3D" parent="Decor" unique_id=1871522190]
+
+[node name="CliffSkirtMesh" type="MeshInstance3D" parent="Decor/CliffSkirt" unique_id=532008315]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.62, 0)
+material_override = SubResource("StandardMaterial3D_6jfuc")
+mesh = SubResource("BoxMesh_ohkbr")
+
+[node name="SouthBridge" type="Node3D" parent="Decor" unique_id=161459169]
+
+[node name="SouthBridgeMesh" type="MeshInstance3D" parent="Decor/SouthBridge" unique_id=2021425657]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.68, 6.2)
+material_override = SubResource("StandardMaterial3D_3871p")
+mesh = SubResource("BoxMesh_bkllw")
+
+[node name="NorthDoorFrame" type="Node3D" parent="Decor" unique_id=1735755929]
+
+[node name="LeftPillar" type="MeshInstance3D" parent="Decor/NorthDoorFrame" unique_id=441832732]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 1.2, -4.8)
+mesh = SubResource("BoxMesh_xjbfh")
+
+[node name="RightPillar" type="MeshInstance3D" parent="Decor/NorthDoorFrame" unique_id=531277025]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 1.2, -4.8)
+mesh = SubResource("BoxMesh_xjbfh")
+
+[node name="TopBeam" type="MeshInstance3D" parent="Decor/NorthDoorFrame" unique_id=1006934973]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -4.8)
+mesh = SubResource("BoxMesh_ujrs6")

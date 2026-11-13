@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_46ltw"]
+size = Vector3(1.5, 0.18, 2.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xe77s"]
+albedo_color = Color(0.48, 0.6, 0.74, 1)
+texture_filter = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_reoto"]
+size = Vector3(1.5, 0.18, 2.1)
+
+[node name="StoneRamp" type="StaticBody3D" unique_id=275860819]
+transform = Transform3D(1, 0, 0, 0, 0.95105654, 0.309017, 0, -0.309017, 0.95105654, 2.4, 0.24, 0.55)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1071168809]
+shape = SubResource("BoxShape3D_46ltw")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1124574295]
+material_override = SubResource("StandardMaterial3D_xe77s")
+mesh = SubResource("BoxMesh_reoto")

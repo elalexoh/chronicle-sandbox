@@ -1,0 +1,147 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/adapters/stage_map/stage_map_root.gd" id="1_ha4tm"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/floor_area_marker.gd" id="2_hg1k3"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/wall_marker.gd" id="3_47yi7"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/gate_marker.gd" id="4_wdiqf"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/player_spawn_marker.gd" id="5_hgwp4"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/carryable_marker.gd" id="6_yjdc0"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/weight_switch_marker.gd" id="7_sc4d7"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/crystal_pedestal_marker.gd" id="8_kwbha"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6jfuc"]
+albedo_color = Color(0.26, 0.28, 0.18, 1)
+texture_filter = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_ohkbr"]
+size = Vector3(13.2, 3.2, 11.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3871p"]
+albedo_color = Color(0.36, 0.42, 0.24, 1)
+texture_filter = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_bkllw"]
+size = Vector3(3.2, 1.4, 2.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xjbfh"]
+size = Vector3(0.5, 2.4, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ujrs6"]
+size = Vector3(3.8, 0.4, 0.5)
+
+[node name="Stage04Puzzles" type="Node3D" unique_id=2012920016]
+script = ExtResource("1_ha4tm")
+stage_title = "STAGE 4/5: LEVANTAR, APILAR Y PUZZLES [X]"
+objective_text = "Reto: Usa [X] (I / Botón Y en Xbox) para poner un Barril en la Baldosa Derecha Y la Llave Azul en el Pedestal Izquierdo."
+floor_color = Color(0.28, 0.38, 0.3, 1)
+challenge_type = "SOLVE_PUZZLES"
+
+[node name="stage_floor_main" type="Node3D" parent="." unique_id=223336838]
+script = ExtResource("2_hg1k3")
+size_xz = Vector2(13, 11)
+
+[node name="stage_west_wall" type="Node3D" parent="." unique_id=1746158247]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0, 0)
+script = ExtResource("3_47yi7")
+size = Vector3(0.5, 2.4, 11)
+
+[node name="stage_east_wall" type="Node3D" parent="." unique_id=1168559113]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0, 0)
+script = ExtResource("3_47yi7")
+size = Vector3(0.5, 2.4, 11)
+
+[node name="stage_north_left_wall" type="Node3D" parent="." unique_id=1115120597]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 0, -5)
+script = ExtResource("3_47yi7")
+size = Vector3(4.6, 2.4, 0.5)
+
+[node name="stage_north_right_wall" type="Node3D" parent="." unique_id=1157401263]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0, -5)
+script = ExtResource("3_47yi7")
+size = Vector3(4.6, 2.4, 0.5)
+
+[node name="stage_south_left_curb" type="Node3D" parent="." unique_id=912937054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 0, 5.2)
+script = ExtResource("3_47yi7")
+size = Vector3(4.6, 0.7, 0.5)
+
+[node name="stage_south_right_curb" type="Node3D" parent="." unique_id=554854481]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0, 5.2)
+script = ExtResource("3_47yi7")
+size = Vector3(4.6, 0.7, 0.5)
+
+[node name="NorthGate" type="Node3D" parent="." unique_id=675814398]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.8)
+script = ExtResource("4_wdiqf")
+
+[node name="SouthGate" type="Node3D" parent="." unique_id=1522804995]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.2)
+script = ExtResource("4_wdiqf")
+side = "SOUTH"
+trigger_margin = 0.55
+
+[node name="PlayerSpawn_Entry" type="Node3D" parent="." unique_id=1475073854]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.8)
+script = ExtResource("5_hgwp4")
+
+[node name="PlayerSpawn_Return" type="Node3D" parent="." unique_id=654696517]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.2)
+script = ExtResource("5_hgwp4")
+spawn_kind = "RETURN"
+
+[node name="barrel_1" type="Node3D" parent="." unique_id=354295127]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 1.4)
+script = ExtResource("6_yjdc0")
+entity_id = "barrel_1"
+display_name = "Wooden Barrel A"
+
+[node name="barrel_2" type="Node3D" parent="." unique_id=1189878242]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 1.4)
+script = ExtResource("6_yjdc0")
+entity_id = "barrel_2"
+display_name = "Wooden Barrel B"
+
+[node name="crystal_key_orb" type="Node3D" parent="." unique_id=1274415]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, 1.4)
+script = ExtResource("6_yjdc0")
+entity_id = "crystal_key_orb"
+display_name = "Crystal Key"
+kind = "CRYSTAL_KEY"
+
+[node name="weight_switch" type="Node3D" parent="." unique_id=1682724136]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0, -1.5)
+script = ExtResource("7_sc4d7")
+
+[node name="crystal_pedestal" type="Node3D" parent="." unique_id=1160927317]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0, -1.5)
+script = ExtResource("8_kwbha")
+
+[node name="Decor" type="Node3D" parent="." unique_id=1799810332]
+
+[node name="CliffSkirt" type="Node3D" parent="Decor" unique_id=1871522190]
+
+[node name="CliffSkirtMesh" type="MeshInstance3D" parent="Decor/CliffSkirt" unique_id=532008315]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.62, 0)
+material_override = SubResource("StandardMaterial3D_6jfuc")
+mesh = SubResource("BoxMesh_ohkbr")
+
+[node name="SouthBridge" type="Node3D" parent="Decor" unique_id=161459169]
+
+[node name="SouthBridgeMesh" type="MeshInstance3D" parent="Decor/SouthBridge" unique_id=2021425657]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.68, 6.2)
+material_override = SubResource("StandardMaterial3D_3871p")
+mesh = SubResource("BoxMesh_bkllw")
+
+[node name="NorthDoorFrame" type="Node3D" parent="Decor" unique_id=1735755929]
+
+[node name="LeftPillar" type="MeshInstance3D" parent="Decor/NorthDoorFrame" unique_id=441832732]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 1.2, -4.8)
+mesh = SubResource("BoxMesh_xjbfh")
+
+[node name="RightPillar" type="MeshInstance3D" parent="Decor/NorthDoorFrame" unique_id=531277025]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 1.2, -4.8)
+mesh = SubResource("BoxMesh_xjbfh")
+
+[node name="TopBeam" type="MeshInstance3D" parent="Decor/NorthDoorFrame" unique_id=1006934973]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -4.8)
+mesh = SubResource("BoxMesh_ujrs6")

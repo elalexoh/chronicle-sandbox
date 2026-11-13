@@ -1,0 +1,26 @@
+# Godot 4+
+.godot/
+*.tmp
+export_presets.cfg
+
+# Configuración local de entorno CLI
+.godot_path
+
+# Python / Herramientas
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# ROMs y volcados binarios
+*.nds
+*.srl
+*.bin
+roms/
+extracted/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini

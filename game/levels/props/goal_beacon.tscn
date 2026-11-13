@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ovpfw"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.88, 0.28, 0.72)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_atxdr"]
+top_radius = 1.05
+bottom_radius = 1.15
+height = 0.06
+
+[node name="GoalBeacon" type="Node3D" unique_id=2031448190]
+
+[node name="BeaconMesh" type="MeshInstance3D" parent="." unique_id=480833925]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, -2)
+material_override = SubResource("StandardMaterial3D_ovpfw")
+mesh = SubResource("CylinderMesh_atxdr")

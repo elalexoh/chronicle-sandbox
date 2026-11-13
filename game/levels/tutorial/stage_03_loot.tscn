@@ -1,0 +1,130 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/adapters/stage_map/stage_map_root.gd" id="1_1kaia"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/floor_area_marker.gd" id="2_a2qud"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/wall_marker.gd" id="3_pjw4a"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/gate_marker.gd" id="4_myfkm"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/player_spawn_marker.gd" id="5_l6kfb"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/combat_target_marker.gd" id="6_ju7ms"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6jfuc"]
+albedo_color = Color(0.26, 0.28, 0.18, 1)
+texture_filter = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_ohkbr"]
+size = Vector3(13.2, 3.2, 11.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3871p"]
+albedo_color = Color(0.36, 0.42, 0.24, 1)
+texture_filter = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_bkllw"]
+size = Vector3(3.2, 1.4, 2.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xjbfh"]
+size = Vector3(0.5, 2.4, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ujrs6"]
+size = Vector3(3.8, 0.4, 0.5)
+
+[node name="Stage03Loot" type="Node3D" unique_id=569252501]
+script = ExtResource("1_1kaia")
+stage_title = "STAGE 3/5: COFRE DEL TESORO Y BOTÍN"
+objective_text = "Reto: Golpea el Cofre del Tesoro con [A] para abrirlo."
+objective_progress_text = "Reto: Acércate a los objetos que cayeron del cofre para recogerlos automáticamente."
+floor_color = Color(0.38, 0.4, 0.22, 1)
+challenge_type = "OPEN_CHEST_AND_LOOT"
+challenge_chest_id = "treasure_chest_center"
+
+[node name="stage_floor_main" type="Node3D" parent="." unique_id=301974236]
+script = ExtResource("2_a2qud")
+size_xz = Vector2(13, 11)
+
+[node name="stage_west_wall" type="Node3D" parent="." unique_id=634827570]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0, 0)
+script = ExtResource("3_pjw4a")
+size = Vector3(0.5, 2.4, 11)
+
+[node name="stage_east_wall" type="Node3D" parent="." unique_id=2135830054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0, 0)
+script = ExtResource("3_pjw4a")
+size = Vector3(0.5, 2.4, 11)
+
+[node name="stage_north_left_wall" type="Node3D" parent="." unique_id=1539179054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 0, -5)
+script = ExtResource("3_pjw4a")
+size = Vector3(4.6, 2.4, 0.5)
+
+[node name="stage_north_right_wall" type="Node3D" parent="." unique_id=473899218]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0, -5)
+script = ExtResource("3_pjw4a")
+size = Vector3(4.6, 2.4, 0.5)
+
+[node name="stage_south_left_curb" type="Node3D" parent="." unique_id=213932830]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 0, 5.2)
+script = ExtResource("3_pjw4a")
+size = Vector3(4.6, 0.7, 0.5)
+
+[node name="stage_south_right_curb" type="Node3D" parent="." unique_id=46715974]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0, 5.2)
+script = ExtResource("3_pjw4a")
+size = Vector3(4.6, 0.7, 0.5)
+
+[node name="NorthGate" type="Node3D" parent="." unique_id=1234811002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.8)
+script = ExtResource("4_myfkm")
+
+[node name="SouthGate" type="Node3D" parent="." unique_id=934767109]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.2)
+script = ExtResource("4_myfkm")
+side = "SOUTH"
+trigger_margin = 0.55
+
+[node name="PlayerSpawn_Entry" type="Node3D" parent="." unique_id=1694473413]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.8)
+script = ExtResource("5_l6kfb")
+
+[node name="PlayerSpawn_Return" type="Node3D" parent="." unique_id=432497167]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.2)
+script = ExtResource("5_l6kfb")
+spawn_kind = "RETURN"
+
+[node name="treasure_chest_center" type="Node3D" parent="." unique_id=893387878]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)
+script = ExtResource("6_ju7ms")
+target_id = "treasure_chest_center"
+display_name = "Treasure Chest"
+max_hp = 15
+is_stationary = true
+respawn_seconds = 4.0
+model_kind = "CHEST"
+
+[node name="Decor" type="Node3D" parent="." unique_id=1226086593]
+
+[node name="CliffSkirt" type="Node3D" parent="Decor" unique_id=1871522190]
+
+[node name="CliffSkirtMesh" type="MeshInstance3D" parent="Decor/CliffSkirt" unique_id=532008315]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.62, 0)
+material_override = SubResource("StandardMaterial3D_6jfuc")
+mesh = SubResource("BoxMesh_ohkbr")
+
+[node name="SouthBridge" type="Node3D" parent="Decor" unique_id=161459169]
+
+[node name="SouthBridgeMesh" type="MeshInstance3D" parent="Decor/SouthBridge" unique_id=2021425657]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.68, 6.2)
+material_override = SubResource("StandardMaterial3D_3871p")
+mesh = SubResource("BoxMesh_bkllw")
+
+[node name="NorthDoorFrame" type="Node3D" parent="Decor" unique_id=1735755929]
+
+[node name="LeftPillar" type="MeshInstance3D" parent="Decor/NorthDoorFrame" unique_id=441832732]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 1.2, -4.8)
+mesh = SubResource("BoxMesh_xjbfh")
+
+[node name="RightPillar" type="MeshInstance3D" parent="Decor/NorthDoorFrame" unique_id=531277025]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 1.2, -4.8)
+mesh = SubResource("BoxMesh_xjbfh")
+
+[node name="TopBeam" type="MeshInstance3D" parent="Decor/NorthDoorFrame" unique_id=1006934973]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -4.8)
+mesh = SubResource("BoxMesh_ujrs6")

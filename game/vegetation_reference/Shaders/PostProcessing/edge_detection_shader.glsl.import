@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://bf6t4khabmln0"
+path="res://.godot/imported/edge_detection_shader.glsl-e055a01c812190073ec8543e027bb62e.res"
+
+[deps]
+
+source_file="res://vegetation_reference/Shaders/PostProcessing/edge_detection_shader.glsl"
+dest_files=["res://.godot/imported/edge_detection_shader.glsl-e055a01c812190073ec8543e027bb62e.res"]
+
+[params]
+

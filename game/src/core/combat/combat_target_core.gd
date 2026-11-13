@@ -1,0 +1,201 @@
+class_name CombatTargetCore
+extends RefCounted
+## Entidad pura de dominio que modela un objetivo de combate en la arena:
+## Soporta Dummy de entrenamiento inmortal (`is_immortal = true`) y monstruos con HP finito,
+## defensa, knockback FX32 amortiguado a 60 Hz, hitstop, parpadeo de daño y respawn automático.
+
+var _target_id: String
+var _display_name: String
+var _max_hp: int
+var _current_hp: int
+var _defense: int
+var _is_immortal: bool
+var _is_stationary: bool = false
+var _spawn_position: Vector3
+var _current_position: Vector3
+var _respawn_seconds: float
+
+var _defeated: bool = false
+var _respawn_timer_sec: float = 0.0
+var _hitstop_frames_remaining: int = 0
+var _flash_frames_remaining: int = 0
+var _knockback_velocity: Vector3 = Vector3.ZERO
+var _total_damage_taken: int = 0
+var _last_hit_swing_id: int = -1
+
+
+func _init(
+	target_id: String,
+	display_name: String,
+	max_hp: int,
+	defense: int,
+	is_immortal: bool,
+	spawn_position: Vector3,
+	respawn_seconds: float = 3.0
+) -> void:
+	_target_id = target_id
+	_display_name = display_name
+	_max_hp = maxi(1, max_hp)
+	_current_hp = _max_hp
+	_defense = maxi(0, defense)
+	_is_immortal = is_immortal
+	_spawn_position = spawn_position
+	_current_position = spawn_position
+	_respawn_seconds = maxf(0.0, respawn_seconds)
+
+
+func get_target_id() -> String:
+	return _target_id
+
+
+func get_display_name() -> String:
+	return _display_name
+
+
+func get_max_hp() -> int:
+	return _max_hp
+
+
+func get_current_hp() -> int:
+	return _current_hp
+
+
+func get_defense() -> int:
+	return _defense
+
+
+func is_immortal() -> bool:
+	return _is_immortal
+
+
+func set_stationary(stationary: bool) -> void:
+	_is_stationary = stationary
+
+
+func is_stationary() -> bool:
+	return _is_stationary
+
+
+func is_defeated() -> bool:
+	return _defeated
+
+
+func get_spawn_position() -> Vector3:
+	return _spawn_position
+
+
+func get_current_position() -> Vector3:
+	return _current_position
+
+
+func set_current_position(pos: Vector3) -> void:
+	_current_position = pos
+
+
+func get_hitstop_frames_remaining() -> int:
+	return _hitstop_frames_remaining
+
+
+func is_flashing() -> bool:
+	return _flash_frames_remaining > 0
+
+
+func get_flash_frames_remaining() -> int:
+	return _flash_frames_remaining
+
+
+func get_knockback_velocity() -> Vector3:
+	return _knockback_velocity
+
+
+func get_total_damage_taken() -> int:
+	return _total_damage_taken
+
+
+func get_last_hit_swing_id() -> int:
+	return _last_hit_swing_id
+
+
+func get_respawn_timer_sec() -> float:
+	return _respawn_timer_sec
+
+
+func can_be_hit_by_swing(swing_id: int) -> bool:
+	return not _defeated and swing_id > 0 and _last_hit_swing_id != swing_id
+
+
+func apply_hit(
+	swing_id: int,
+	raw_damage: int,
+	knockback_dir: Vector3,
+	knockback_fx32: int,
+	hitstop_frames: int,
+	flash_frames: int
+) -> int:
+	_last_hit_swing_id = swing_id
+	var final_damage: int = maxi(1, raw_damage - _defense)
+	_total_damage_taken += final_damage
+
+	_hitstop_frames_remaining = maxi(_hitstop_frames_remaining, hitstop_frames)
+	_flash_frames_remaining = maxi(_flash_frames_remaining, flash_frames)
+
+	var kb_speed_mps: float = 0.0 if _is_stationary else MeleeCombatConfig.fx32_per_frame_to_mps(knockback_fx32)
+	var horiz_dir := Vector3(knockback_dir.x, 0.0, knockback_dir.z)
+	if horiz_dir.length_squared() > 0.0001:
+		horiz_dir = horiz_dir.normalized()
+	else:
+		horiz_dir = Vector3(0.0, 0.0, 1.0)
+	_knockback_velocity = horiz_dir * kb_speed_mps
+
+	if _is_immortal:
+		_current_hp = maxi(1, _current_hp - final_damage)
+	else:
+		_current_hp = maxi(0, _current_hp - final_damage)
+		if _current_hp == 0:
+			_defeated = true
+			_respawn_timer_sec = _respawn_seconds
+
+	return final_damage
+
+
+func step_target(
+	delta: float,
+	damping_per_frame: float = 0.80,
+	arena_config: ArenaLayoutConfig = null
+) -> bool:
+	if delta <= 0.0:
+		return false
+
+	if _defeated:
+		if _respawn_seconds > 0.0:
+			_respawn_timer_sec = maxf(0.0, _respawn_timer_sec - delta)
+			if _respawn_timer_sec <= 0.0:
+				_defeated = false
+				_current_hp = _max_hp
+				_current_position = _spawn_position
+				_knockback_velocity = Vector3.ZERO
+				_hitstop_frames_remaining = 0
+				_flash_frames_remaining = 0
+				return true
+		return false
+
+	var ticks: int = maxi(1, int(roundf(delta * MeleeCombatConfig.NDS_TICK_RATE)))
+	var frame_dt: float = 1.0 / MeleeCombatConfig.NDS_TICK_RATE
+
+	for _tick in range(ticks):
+		if _flash_frames_remaining > 0:
+			_flash_frames_remaining -= 1
+
+		if _hitstop_frames_remaining > 0:
+			_hitstop_frames_remaining -= 1
+			continue
+
+		if _knockback_velocity.length_squared() > 0.001:
+			_current_position += _knockback_velocity * frame_dt
+			_knockback_velocity *= damping_per_frame
+			if _knockback_velocity.length_squared() <= 0.005:
+				_knockback_velocity = Vector3.ZERO
+			if arena_config != null:
+				_current_position = arena_config.resolve_wall_collisions(_current_position, 0.45)
+
+	return false

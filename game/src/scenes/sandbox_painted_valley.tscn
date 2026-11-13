@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://pv_sandbox_001"]
+
+[ext_resource type="Script" path="res://src/scenes/sandbox_painted_valley.gd" id="1_sandbox"]
+[ext_resource type="Shader" path="res://assets/shaders/painted_valley/painted_sky.gdshader" id="2_sky_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("2_sky_shader")
+shader_parameter/u_zenith_color = Color(0.04, 0.26, 0.62, 1)
+shader_parameter/u_horizon_color = Color(0.92, 0.78, 0.58, 1)
+shader_parameter/u_ground_color = Color(0.24, 0.36, 0.2, 1)
+shader_parameter/u_sun_color = Color(1, 0.9, 0.72, 1)
+shader_parameter/u_cloud_lit = Color(1, 0.96, 0.9, 1)
+shader_parameter/u_cloud_shade = Color(0.48, 0.52, 0.65, 1)
+shader_parameter/u_sun_direction = Vector3(0.5, 0.65, 0.4)
+
+[sub_resource type="Sky" id="Sky_painted"]
+sky_material = SubResource("ShaderMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_painted"]
+background_mode = 2
+sky = SubResource("Sky_painted")
+ambient_light_source = 2
+ambient_light_color = Color(0.38, 0.45, 0.62, 1)
+ambient_light_energy = 0.95
+tonemap_mode = 0
+
+[node name="SandboxPaintedValley" type="Node3D"]
+script = ExtResource("1_sandbox")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_painted")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.383022, 0.321394, 0, 0.642788, 0.766044, -0.5, -0.663414, 0.55667, 0, 18, 0)
+light_color = Color(1, 0.88, 0.72, 1)
+light_energy = 1.4
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.939693, 0.34202, 0, -0.34202, 0.939693, 0, 2.5, 4.5)
+current = true
+fov = 65.0

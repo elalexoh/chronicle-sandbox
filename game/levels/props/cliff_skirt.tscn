@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6jfuc"]
+albedo_color = Color(0.26, 0.28, 0.18, 1)
+texture_filter = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_ohkbr"]
+size = Vector3(13.2, 3.2, 11.2)
+
+[node name="CliffSkirt" type="Node3D" unique_id=1871522190]
+
+[node name="CliffSkirtMesh" type="MeshInstance3D" parent="." unique_id=532008315]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.62, 0)
+material_override = SubResource("StandardMaterial3D_6jfuc")
+mesh = SubResource("BoxMesh_ohkbr")

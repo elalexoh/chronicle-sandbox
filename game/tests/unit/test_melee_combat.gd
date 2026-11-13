@@ -1,0 +1,229 @@
+extends GutTestLite
+## Suite de pruebas unitarias para MeleeCombatConfig, MeleeCombatCore, CombatTargetCore,
+## CombatResolverCore y GodotCombatArenaAdapter (RN-01 a RN-07 de 05-melee-combat-and-feedback).
+
+var _config: MeleeCombatConfig
+var _fake_input: FakePlayerInput
+var _combat_core: MeleeCombatCore
+var _fake_feedback: FakeCombatFeedback
+var _resolver: CombatResolverCore
+var _tick_60hz: float = 1.0 / 60.0
+
+
+func before_each() -> void:
+	_config = MeleeCombatConfig.new()
+	_fake_input = FakePlayerInput.new()
+	_combat_core = MeleeCombatCore.new(_config, _fake_input)
+	_fake_feedback = FakeCombatFeedback.new()
+	_resolver = CombatResolverCore.new(_config, _fake_feedback)
+
+
+func test_ground_three_hit_combo_chains_with_input_buffering_and_step_forward() -> void:
+	## RN-01: Combo de 3 golpes en suelo ([A] -> [A] -> [A]) con bloqueo de caminata y step-forward FX32
+	_fake_input.button_a_just_pressed = true
+	var facing: float = _combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz)
+	_fake_input.button_a_just_pressed = false
+
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_ATTACK_1, "Presionar [A] en suelo inicia ATTACK_1")
+	assert_eq(_combat_core.get_swing_id(), 1, "Primer ataque asigna swing_id = 1")
+	assert_true(_combat_core.is_in_attack_lock(), "Durante ATTACK_1 la caminata libre queda bloqueada")
+	assert_almost_eq(_combat_core.get_move_speed_multiplier(), 0.0, 0.0001, "Multiplicador de caminata libre = 0.0")
+	var step_vel_1: Vector3 = _combat_core.get_step_forward_velocity(facing)
+	assert_true(step_vel_1.z > 0.0, "El micro-impulso FX32 avanza hacia +Z cuando mira a 0 rad")
+
+	## Avanzar a mitad de ATTACK_1 y bufferear el segundo golpe con [A]
+	for _i in range(6):
+		_combat_core.step_combat(true, false, facing, 0.2, _tick_60hz)
+	assert_true(_combat_core.is_hitbox_active(), "La hitbox de ATTACK_1 debe estar activa en los frames centrales")
+
+	_fake_input.button_a_just_pressed = true
+	_combat_core.step_combat(true, false, facing, 0.2, _tick_60hz)
+	_fake_input.button_a_just_pressed = false
+
+	## Avanzar hasta completar ATTACK_1 -> debe encadenar automáticamente a ATTACK_2
+	while _combat_core.get_state() == MeleeCombatCore.STATE_ATTACK_1:
+		_combat_core.step_combat(true, false, facing, 0.2, _tick_60hz)
+
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_ATTACK_2, "El buffer de [A] encadena a ATTACK_2")
+	assert_eq(_combat_core.get_swing_id(), 2, "Segundo eslabón incrementa swing_id a 2")
+
+	## Bufferear el tercer golpe (Finisher) durante ATTACK_2
+	for _i in range(5):
+		_combat_core.step_combat(true, false, facing, 0.2, _tick_60hz)
+	_fake_input.button_a_just_pressed = true
+	_combat_core.step_combat(true, false, facing, 0.2, _tick_60hz)
+	_fake_input.button_a_just_pressed = false
+
+	while _combat_core.get_state() == MeleeCombatCore.STATE_ATTACK_2:
+		_combat_core.step_combat(true, false, facing, 0.2, _tick_60hz)
+
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_ATTACK_3, "El buffer de [A] en ATTACK_2 encadena a ATTACK_3 (Finisher)")
+	assert_eq(_combat_core.get_swing_id(), 3, "Tercer eslabón incrementa swing_id a 3")
+	assert_true(_combat_core.is_heavy_attack(), "ATTACK_3 se marca como golpe pesado (Finisher)")
+
+	## Completar ATTACK_3 -> vuelve a IDLE
+	for _i in range(_config.attack_3_total_frames + 2):
+		_combat_core.step_combat(true, false, facing, 0.2, _tick_60hz)
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_IDLE, "Al terminar ATTACK_3 regresa a IDLE")
+
+
+func test_combo_allows_8_direction_reorientation_between_slashes() -> void:
+	## RN-01 / Escenario 2: Reorientación a múltiplos de 45° entre golpes del combo
+	_fake_input.dpad_vector = Vector2(0.0, 1.0) ## Mirando a 0 rad (+Z)
+	_fake_input.button_a_just_pressed = true
+	var facing: float = _combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz)
+	_fake_input.button_a_just_pressed = false
+	assert_almost_eq(facing, 0.0, 0.001, "ATTACK_1 inicia mirando a 0 rad")
+
+	## Durante ATTACK_1 cambia el D-Pad hacia +X (90°, PI/2) y presiona [A] para encadenar
+	_fake_input.dpad_vector = Vector2(1.0, 0.0)
+	for _i in range(4):
+		facing = _combat_core.step_combat(true, false, facing, 0.2, _tick_60hz)
+	_fake_input.button_a_just_pressed = true
+	facing = _combat_core.step_combat(true, false, facing, 0.2, _tick_60hz)
+	_fake_input.button_a_just_pressed = false
+
+	while _combat_core.get_state() == MeleeCombatCore.STATE_ATTACK_1:
+		facing = _combat_core.step_combat(true, false, facing, 0.2, _tick_60hz)
+
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_ATTACK_2, "Debe haber transicionado a ATTACK_2")
+	assert_almost_eq(facing, PI * 0.5, 0.001, "Al iniciar ATTACK_2 se reorienta hacia +X (90 grados)")
+	var step_vel_2: Vector3 = _combat_core.get_step_forward_velocity(facing)
+	assert_true(step_vel_2.x > 0.0, "El micro-impulso de ATTACK_2 ahora empuja en dirección +X")
+
+
+func test_holding_button_a_charges_at_half_speed_and_releases_spin_slash_360() -> void:
+	## RN-02 / Escenario 3: Mantener [A] carga al 50% de velocidad y soltar dispara Spin Slash 360°
+	_fake_input.button_a_held = true
+	for _i in range(_config.charge_threshold_frames):
+		_combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz)
+
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_CHARGING, "Mantener [A] entra en estado CHARGING")
+	assert_almost_eq(
+		_combat_core.get_move_speed_multiplier(),
+		_config.charge_move_speed_multiplier,
+		0.0001,
+		"Durante CHARGING se mueve al 50% de velocidad"
+	)
+
+	## Seguir manteniendo [A] hasta alcanzar CHARGE_READY
+	for _i in range(_config.charge_ready_frames):
+		_combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz)
+
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_CHARGE_READY, "Al completar los frames de carga pasa a CHARGE_READY")
+
+	## Soltar [A] -> ejecuta CHARGE_ATTACK (Spin Slash 360°)
+	_fake_input.button_a_held = false
+	_combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz)
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_CHARGE_ATTACK, "Soltar [A] desde CHARGE_READY dispara CHARGE_ATTACK")
+	assert_true(_combat_core.is_spin_attack(), "CHARGE_ATTACK es un corte circular 360°")
+	assert_true(_combat_core.is_heavy_attack(), "CHARGE_ATTACK es un golpe pesado con 5 frames de hitstop")
+
+
+func test_air_jump_attack_triggers_once_per_jump_and_resets_on_landing() -> void:
+	## RN-03 / Escenario 4: Ataque Aéreo ([B] -> [A]) limitado a 1 por salto
+	_fake_input.button_a_just_pressed = true
+	_combat_core.step_combat(false, false, 0.0, 0.2, _tick_60hz)
+	_fake_input.button_a_just_pressed = false
+
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_JUMP_ATTACK, "Presionar [A] en el aire activa JUMP_ATTACK")
+
+	## Dejar que termine JUMP_ATTACK mientras sigue en el aire
+	for _i in range(_config.jump_attack_total_frames + 2):
+		_combat_core.step_combat(false, false, 0.0, 0.2, _tick_60hz)
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_IDLE, "Termina JUMP_ATTACK en el aire")
+
+	## Intentar otro [A] sin haber tocado el suelo -> bloqueado
+	_fake_input.button_a_just_pressed = true
+	_combat_core.step_combat(false, false, 0.0, 0.2, _tick_60hz)
+	_fake_input.button_a_just_pressed = false
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_IDLE, "No permite un segundo JUMP_ATTACK en el mismo salto")
+
+	## Tocar suelo (is_on_floor = true) resetea el permiso aéreo
+	_combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz)
+	_fake_input.button_a_just_pressed = true
+	_combat_core.step_combat(false, false, 0.0, 0.2, _tick_60hz)
+	_fake_input.button_a_just_pressed = false
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_JUMP_ATTACK, "Tras aterrizar permite un nuevo JUMP_ATTACK al saltar")
+
+
+func test_hitbox_resolver_prevents_multihit_per_swing_and_applies_hitstop_and_knockback() -> void:
+	## RN-04 y RN-05: Un mismo swing_id solo golpea 1 vez por objetivo, aplica hitstop, knockback y parpadeo
+	var target := CombatTargetCore.new("goblin_test", "Goblin", 60, 2, false, Vector3(0.0, 0.0, 1.2), 3.0)
+	var targets: Array[CombatTargetCore] = [target]
+
+	_fake_input.button_a_just_pressed = true
+	_combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz)
+	_fake_input.button_a_just_pressed = false
+
+	## Avanzar hasta que la hitbox de ATTACK_1 esté activa
+	while not _combat_core.is_hitbox_active():
+		_combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz)
+
+	var hits_first_frame: int = _resolver.resolve_active_hitbox(Vector3.ZERO, 0.0, _combat_core, targets)
+	var hits_second_frame: int = _resolver.resolve_active_hitbox(Vector3.ZERO, 0.0, _combat_core, targets)
+
+	assert_eq(hits_first_frame, 1, "Debe impactar en el primer frame activo del swing")
+	assert_eq(hits_second_frame, 0, "No debe volver a golpear al mismo objetivo con el mismo swing_id")
+	assert_eq(target.get_current_hp(), 60 - (_config.attack_1_damage - 2), "El daño descuenta la defensa del objetivo")
+	assert_eq(_combat_core.get_hitstop_frames_remaining(), _config.attack_1_hitstop_frames, "El atacante recibe hitstop")
+	assert_eq(target.get_hitstop_frames_remaining(), _config.attack_1_hitstop_frames, "El objetivo recibe hitstop")
+	assert_true(target.is_flashing(), "El objetivo entra en parpadeo de daño")
+	assert_eq(_fake_feedback.hit_events.size(), 1, "Se emite 1 evento de número de daño flotante")
+
+	## Avanzar los frames de hitstop + knockback del objetivo
+	var initial_z: float = target.get_current_position().z
+	for _i in range(10):
+		_resolver.step_targets(targets, _tick_60hz)
+	assert_true(target.get_current_position().z > initial_z, "El knockback desplaza al objetivo hacia atrás (+Z)")
+
+
+func test_immortal_dummy_survives_while_mortal_target_dies_and_respawns() -> void:
+	## RN-06 / Escenario 5: Dummy inmortal nunca muere; objetivo mortal muere a 0 HP y reaparece tras 3.0s
+	var dummy := CombatTargetCore.new("dummy", "Dummy", 10, 0, true, Vector3(0.0, 0.0, 1.0), 0.0)
+	var goblin := CombatTargetCore.new("goblin", "Goblin", 25, 0, false, Vector3(0.2, 0.0, 1.0), 3.0)
+	var targets: Array[CombatTargetCore] = [dummy, goblin]
+
+	## Aplicar 2 golpes de 15 de daño cada uno (total 30 > 25 HP)
+	dummy.apply_hit(1, 15, Vector3.BACK, 1000, 3, 6)
+	goblin.apply_hit(1, 15, Vector3.BACK, 1000, 3, 6)
+	dummy.apply_hit(2, 15, Vector3.BACK, 1000, 3, 6)
+	goblin.apply_hit(2, 15, Vector3.BACK, 1000, 3, 6)
+
+	assert_false(dummy.is_defeated(), "El Dummy inmortal nunca entra en estado DEFEATED")
+	assert_eq(dummy.get_current_hp(), 1, "El HP del Dummy inmortal nunca baja de 1")
+	assert_eq(dummy.get_total_damage_taken(), 30, "El Dummy registra el daño total acumulado")
+
+	assert_true(goblin.is_defeated(), "El enemigo mortal queda DEFEATED al llegar a 0 HP")
+	assert_eq(goblin.get_current_hp(), 0, "El HP del enemigo derrotado es 0")
+	assert_false(goblin.can_be_hit_by_swing(3), "Un enemigo derrotado ignora nuevos swings")
+
+	## Avanzar 3.1 segundos para verificar el respawn automático
+	_resolver.step_targets(targets, 3.1)
+	assert_false(goblin.is_defeated(), "Tras cumplir respawn_seconds el enemigo vuelve a estar activo")
+	assert_eq(goblin.get_current_hp(), 25, "Al reaparecer restaura su max_hp")
+	assert_eq(_fake_feedback.respawned_events.size(), 1, "Emite evento on_target_respawned")
+
+
+func test_holding_button_y_stance_blocks_melee_attack_initiation() -> void:
+	## Caso borde: Mantener [Y] (Target Ring Stance) impide iniciar ataques cuerpo a cuerpo con [A]
+	_fake_input.button_y_held = true
+	_fake_input.button_a_just_pressed = true
+	_combat_core.step_combat(true, true, 0.0, 0.2, _tick_60hz)
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_IDLE, "Con postura [Y] activa no debe iniciar ATTACK_1")
+
+
+func test_combat_arena_adapter_builds_three_targets_and_spawns_floating_damage_numbers() -> void:
+	var arena_root := Node3D.new()
+	var layout_cfg := ArenaLayoutConfig.new()
+	layout_cfg.apply_stage_definition(StageDefinitionBuilder.tutorial_stage(1))
+	var adapter := GodotCombatArenaAdapter.new(arena_root, layout_cfg)
+
+	assert_eq(adapter.get_targets().size(), 3, "Stage 2 debe poblar 1 Dummy inmortal y 2 Orcos")
+	adapter.on_hit_landed("dummy_immortal", 30, Vector3(0.0, 0.0, 1.2), true)
+	assert_eq(adapter.get_active_floating_number_count(), 1, "Debe instanciar un número de daño flotante retro")
+
+	adapter.sync_visuals(0.75)
+	assert_eq(adapter.get_active_floating_number_count(), 0, "El número de daño flotante se libera tras su parábola")
+
+	arena_root.free()
