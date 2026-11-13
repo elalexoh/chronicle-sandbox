@@ -54,5 +54,12 @@ if defined GODOT_BIN (
 
 echo.
 echo --- Estado de Git ---
-git status -s 2>nul || echo [INFO] Repositorio Git aun no inicializado en esta carpeta.
+git rev-parse --is-inside-work-tree >nul 2>&1
+if %errorlevel% equ 0 (
+    git status -s
+    echo [OK] Repositorio Git activo en rama:
+    git branch --show-current
+) else (
+    echo [INFO] Repositorio Git aun no inicializado en esta carpeta.
+)
 exit /b 0
