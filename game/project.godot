@@ -19,7 +19,6 @@ config/description="Recreación Action-RPG de Final Fantasy Crystal Chronicles (
 run/main_scene="res://src/scenes/boot_selector.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
-
 [shader_globals]
 
 wind_direction={
