@@ -44,5 +44,8 @@ if not exist "!GODOT_BIN!" (
 
 echo Ejecutando pruebas con: "!GODOT_BIN!"
 "!GODOT_BIN!" --headless --path "%~dp0game" --import >nul 2>&1
-"!GODOT_BIN!" --headless --path "%~dp0game" -s res://tests/run_tests.gd
-exit /b %ERRORLEVEL%
+"!GODOT_BIN!" --headless --path "%~dp0game" -s res://tests/run_tests.gd > "%TEMP%\clone_ffcc_test.log" 2>&1
+set "TEST_EXIT=%ERRORLEVEL%"
+findstr /v /c:"RID allocations" /c:"RIDs of type" /c:"RID of type" /c:"Leaked instance dependency" /c:"ObjectDB instances were leaked" /c:"resources still in use at exit" /c:"Pages in use exist at exit" /c:"_free_rids" /c:"~PagedAllocator" /c:"utilities.cpp:56" /c:"object.cpp:2536" /c:"resource.cpp:822" /c:"~Dependency" /c:"--verbose for details" "%TEMP%\clone_ffcc_test.log"
+del "%TEMP%\clone_ffcc_test.log" >nul 2>&1
+exit /b %TEST_EXIT%
