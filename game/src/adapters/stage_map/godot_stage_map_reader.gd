@@ -97,6 +97,18 @@ func read_stage(scene: PackedScene, is_last: bool = false, stage_idx: int = 0) -
 			if cloned_block != null and loose_block is Node3D:
 				decor_node.add_child(cloned_block)
 
+	## Recolectar entidades instanciables (ej. GodotWyvernBoss) fuera de Decor para preservarlas en el stage
+	for candidate in root_instance.find_children("*", "", true, false):
+		if candidate is GodotWyvernBoss:
+			if decor_node == null:
+				decor_node = Node3D.new()
+				decor_node.name = "LevelDecor"
+				root_instance.add_child(decor_node)
+			if not decor_node.is_ancestor_of(candidate):
+				var cloned_boss := candidate.duplicate() as Node3D
+				if cloned_boss != null:
+					decor_node.add_child(cloned_boss)
+
 	if decor_node != null and decor_node is Node3D:
 		if _decor_cache.has(stage_idx) and is_instance_valid(_decor_cache[stage_idx]):
 			var old_node: Node = _decor_cache[stage_idx]

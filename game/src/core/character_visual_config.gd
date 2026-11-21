@@ -60,6 +60,16 @@ var spin_disc_color: Color = Color(1.0, 1.0, 1.0, 0.90)
 var trail_max_samples: int = 14
 var blade_tip_length: float = 0.72
 
+## Configuración de animación y feedback visual de Ataque Cargado (Spec 101)
+var charge_vfx_enabled: bool = true
+var charge_vfx_color: Color = Color(1.0, 1.0, 1.0, 0.92)
+var charge_sphere_max_radius: float = 0.22
+var charge_kinetic_line_count: int = 12
+var charge_kinetic_outer_radius: float = 0.85
+var charge_kinetic_speed: float = 2.6
+var charge_pose_arm_back_deg: float = 55.0
+var charge_ready_shake_amp: float = 0.025
+
 ## Perfiles editables de pose de combo de 3 golpes (Spec 91) y referencia a MeleeCombatConfig
 var attack_1_pose_profile: AttackPoseProfile = null
 var attack_2_pose_profile: AttackPoseProfile = null
@@ -82,6 +92,7 @@ var durazno_model_resource_path: String = "res://assets/models/characters/durazn
 var durazno_walk_animation_path: String = "res://assets/models/characters/durazno/Durazno_Walking.fbx"
 var durazno_idle_animation_path: String = "res://assets/models/characters/durazno/Durazno_Breathing_Idle.fbx"
 var durazno_jump_animation_path: String = "res://assets/models/characters/deeply/Jumping.fbx"
+var durazno_animations_path: String = "res://assets/models/characters/durazno/durazno_animations.fbx"
 ## Escalas de velocidad de reproducción para caminata y carrera
 var walk_animation_speed: float = 0.85
 var run_animation_speed: float = 1.25
@@ -102,6 +113,12 @@ func get_durazno_idle_path() -> String:
 func get_durazno_jump_path() -> String:
 	if ResourceLoader.exists(durazno_jump_animation_path):
 		return durazno_jump_animation_path
+	return ""
+
+
+func get_durazno_animations_path() -> String:
+	if ResourceLoader.exists(durazno_animations_path):
+		return durazno_animations_path
 	return ""
 
 

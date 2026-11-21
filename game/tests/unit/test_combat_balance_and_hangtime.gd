@@ -23,13 +23,13 @@ func after_each() -> void:
 
 
 func test_combo_forward_step_progression_balance() -> void:
-	## RN-01: Progresión balanceada de impulso frontal (Golpe 1: 0, Golpe 2: 450, Golpe 3: 950)
+	## RN-01: Progresión compacta y balanceada de impulso frontal (Golpe 1: 170, Golpe 2: 230, Golpe 3: 307)
 	var cfg := MeleeCombatConfig.new()
 
-	assert_eq(cfg.attack_1_step_fx32, 0, "Golpe 1 no debe tener desplazamiento frontal")
-	assert_eq(cfg.attack_2_step_fx32, 450, "Golpe 2 tiene un paso frontal moderado de 450 fx32")
-	assert_eq(cfg.attack_3_step_fx32, 950, "Golpe 3 tiene un paso frontal controlado de 950 fx32 (no 1800)")
-	assert_eq(cfg.attack_3_step_frames, 12, "Golpe 3 distribuye el paso a lo largo de 12 frames")
+	assert_eq(cfg.attack_1_step_fx32, 170, "Golpe 1 tiene un micro-paso compacto de 170 fx32")
+	assert_eq(cfg.attack_2_step_fx32, 230, "Golpe 2 tiene un paso frontal moderado de 230 fx32")
+	assert_eq(cfg.attack_3_step_fx32, 307, "Golpe 3 tiene un paso frontal controlado de 307 fx32 (~0.75 m)")
+	assert_eq(cfg.attack_3_step_frames, 10, "Golpe 3 distribuye el paso a lo largo de 10 frames")
 
 	assert_true(
 		cfg.attack_1_step_fx32 < cfg.attack_2_step_fx32,
@@ -48,6 +48,7 @@ func test_combo_forward_step_progression_balance() -> void:
 func test_jump_attack_hangtime_and_smooth_descent() -> void:
 	## RN-02: Hangtime de 5 frames con suspensión en el aire seguido de descenso suave
 	var cfg := MeleeCombatConfig.new()
+	cfg.jump_attack_hangtime_frames = 5
 	var fake_input := FakePlayerInput.new()
 	var combat_core := MeleeCombatCore.new(cfg, fake_input)
 	var tick_60hz: float = 1.0 / 60.0

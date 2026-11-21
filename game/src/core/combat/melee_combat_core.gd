@@ -135,6 +135,19 @@ func is_charging() -> bool:
 	return _state == STATE_CHARGING or _state == STATE_CHARGE_READY
 
 
+## Retorna el progreso normalizado [0.0, 1.0] de la carga actual del ataque.
+func get_charge_progress() -> float:
+	if _state == STATE_CHARGE_READY:
+		return 1.0
+	if _state != STATE_CHARGING:
+		return 0.0
+	var denom: int = _config.charge_ready_frames - _config.charge_threshold_frames
+	if denom <= 0:
+		return 1.0
+	var elapsed: int = _a_hold_frames - _config.charge_threshold_frames
+	return clampf(float(elapsed) / float(denom), 0.0, 1.0)
+
+
 func get_move_speed_multiplier() -> float:
 	if is_in_attack_lock():
 		return 0.0
@@ -143,8 +156,33 @@ func get_move_speed_multiplier() -> float:
 	return 1.0
 
 
-func get_step_forward_velocity(facing_rad: float) -> Vector3:
-	if _hitstop_frames_remaining > 0:
+func should_brake_step_for_targets(
+	player_pos: Vector3,
+	facing_rad: float,
+	target_positions: Array[Vector3]
+) -> bool:
+	if _state != STATE_ATTACK_1 and _state != STATE_ATTACK_2 and _state != STATE_ATTACK_3:
+		return false
+	if target_positions.is_empty():
+		return false
+	var stop_range: float = maxf(0.2, _config.anti_overshoot_stop_range)
+	var min_dot: float = clampf(_config.anti_overshoot_cone_dot, -1.0, 1.0)
+	var forward_xz := Vector2(sin(facing_rad), cos(facing_rad)).normalized()
+	var player_xz := Vector2(player_pos.x, player_pos.z)
+	for t_pos in target_positions:
+		var delta_xz := Vector2(t_pos.x, t_pos.z) - player_xz
+		var dist: float = delta_xz.length()
+		if dist > stop_range:
+			continue
+		if dist <= 0.65:
+			return true
+		if forward_xz.dot(delta_xz / dist) >= min_dot:
+			return true
+	return false
+
+
+func get_step_forward_velocity(facing_rad: float, brake_for_target: bool = false) -> Vector3:
+	if _hitstop_frames_remaining > 0 or brake_for_target:
 		return Vector3.ZERO
 
 	var fx32_step: int = 0
@@ -344,11 +382,21 @@ func _step_single_tick(
 					_swing_id += 1
 				else:
 					_state_frame += 1
-					if _state_frame >= _config.jump_attack_total_frames:
+					if _state_frame >= _config.jump_attack_max_air_frames:
 						_state = STATE_IDLE
 						_state_frame = 0
 			else:
 				_landing_recovery_frame += 1
+				if _landing_recovery_frame >= _config.jump_attack_landing_cancel_frame:
+					if just_pressed_a:
+						return _enter_attack_state(STATE_ATTACK_1, next_facing_rad, dpad_deadzone, quantize_8_dir, camera_relative, camera_yaw_rad)
+					var move_vec: Vector2 = _input.get_dpad_vector() if _input != null else Vector2.ZERO
+					if move_vec.length() > dpad_deadzone:
+						_is_landing_recovery = false
+						_landing_recovery_frame = 0
+						_state = STATE_IDLE
+						_state_frame = 0
+						return next_facing_rad
 				if _landing_recovery_frame >= _config.jump_attack_landing_recovery_frames:
 					_is_landing_recovery = false
 					_landing_recovery_frame = 0

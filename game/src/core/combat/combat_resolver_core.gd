@@ -60,6 +60,8 @@ func resolve_active_hitbox(
 			hitstop_frames,
 			_config.target_flash_frames
 		)
+		if is_spin:
+			target.mark_heavy_hit()
 
 		combat_core.apply_attacker_hitstop(hitstop_frames)
 		hits_landed += 1

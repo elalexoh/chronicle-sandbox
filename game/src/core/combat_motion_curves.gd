@@ -42,3 +42,47 @@ static func calculate_slash_alpha(progress: float) -> float:
 	else:
 		var u: float = (p - 0.60) / 0.40
 		return lerpf(0.75, 0.0, u)
+
+
+## Radio actual de la esfera de energía en la mano durante la carga [0.0, 1.0].
+## Crece desde un núcleo mínimo hasta max_radius y pulsa suavemente al estar lista.
+static func calculate_charge_sphere_radius(progress: float, time_sec: float, max_radius: float, is_ready: bool) -> float:
+	var p: float = clampf(progress, 0.0, 1.0)
+	var eased: float = 1.0 - pow(1.0 - p, 2.0)
+	var base_r: float = maxf(0.0, max_radius) * lerpf(0.18, 1.0, eased)
+	if is_ready:
+		base_r *= 1.0 + (0.12 * sin(time_sec * 14.0))
+	return base_r
+
+
+## Calcula posición radial y opacidad de una línea cinética convergente desde el exterior hacia la mano.
+static func calculate_kinetic_line_sample(
+	line_idx: int,
+	line_count: int,
+	time_sec: float,
+	speed: float,
+	outer_radius: float
+) -> Dictionary:
+	var count: int = maxi(1, line_count)
+	var golden_angle: float = PI * (3.0 - sqrt(5.0))
+	var y: float = 1.0 - ((float(line_idx) + 0.5) / float(count)) * 2.0
+	var r_xz: float = sqrt(maxf(0.0, 1.0 - y * y))
+	var theta: float = golden_angle * float(line_idx)
+	var dir := Vector3(cos(theta) * r_xz, y, sin(theta) * r_xz).normalized()
+
+	var phase: float = fposmod(time_sec * maxf(0.1, speed) + (float(line_idx) / float(count)), 1.0)
+	var dist: float = lerpf(maxf(0.1, outer_radius), 0.04, phase)
+
+	var alpha: float = 1.0
+	if phase < 0.2:
+		alpha = phase / 0.2
+	elif phase > 0.78:
+		alpha = (1.0 - phase) / 0.22
+
+	var line_len: float = lerpf(0.10, 0.28, phase)
+	return {
+		"direction": dir,
+		"distance": dist,
+		"alpha": clampf(alpha, 0.0, 1.0),
+		"length": line_len,
+	}

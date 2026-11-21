@@ -104,6 +104,7 @@ func test_attack_3_sword_tip_clamped_above_floor() -> void:
 func test_aerial_slam_plunging_velocity_and_landing_recovery() -> void:
 	## RN-04: Ataque aéreo en picada con impacto al aterrizar
 	var cfg := MeleeCombatConfig.new()
+	cfg.jump_attack_hangtime_frames = 5
 	var fake_input := FakePlayerInput.new()
 	var combat_core := MeleeCombatCore.new(cfg, fake_input)
 	var tick_60hz: float = 1.0 / 60.0

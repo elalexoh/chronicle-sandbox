@@ -1,0 +1,31 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://src/adapters/props/godot_tree_prop.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://cfdi4ctshbpjl" path="res://assets/models/forest/gnarled_tree.glb" id="2_model"]
+[ext_resource type="Material" path="res://assets/materials/forest/gnarled_trunk_mat.tres" id="3_trunk_mat"]
+[ext_resource type="Material" path="res://assets/materials/forest/leaves_alamo_mat.tres" id="4_leaves_mat"]
+[ext_resource type="PackedScene" path="res://src/scenes/props/tree_leaf_particles.tscn" id="5_particles"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_trunk"]
+height = 4.0
+radius = 0.45
+
+[node name="GnarledTree" type="Node3D"]
+script = ExtResource("1_script")
+trunk_material = ExtResource("3_trunk_mat")
+leaves_material = ExtResource("4_leaves_mat")
+trunk_collision_radius = 0.45
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="LeafParticles" parent="." instance=ExtResource("5_particles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.5, 0)
+emitting = false
+visible = false
+
+[node name="TreeStaticBody" type="StaticBody3D" parent="."]
+top_level = true
+
+[node name="TreeCollisionShape" type="CollisionShape3D" parent="TreeStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("CylinderShape3D_trunk")

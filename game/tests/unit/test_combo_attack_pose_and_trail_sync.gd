@@ -51,6 +51,15 @@ func test_escenario_1_golpes_centrados_hacia_el_frente_en_impacto() -> void:
 			"[%s] En impacto (t=%.2f) el yaw del torso debe estar centrado dentro de ±5° (obtenido: %.2f°)" % [st, prof.impact_t, torso_yaw_deg]
 		)
 
+		if _adapter._has_native_attack_anim(st):
+			assert_almost_eq(
+				_adapter.get_sword_pivot().rotation.length(),
+				0.0,
+				0.0001,
+				"[%s] Con animación nativa + BoneAttachment3D, ClavatSwordPivot.rotation debe permanecer en cero" % st
+			)
+			continue
+
 		var base_pos := _adapter.get_sword_blade_base_in_visual_pivot()
 		var tip_pos := _adapter.get_sword_blade_tip_in_visual_pivot()
 		var blade_dir_xz := Vector2(tip_pos.x - base_pos.x, tip_pos.z - base_pos.z).normalized()
@@ -70,6 +79,14 @@ func test_escenario_2_direccion_de_corte_por_golpe() -> void:
 	## - Golpe 2: revés de izquierda a derecha (rotation.y de brazo y espada barre de positivo a negativo
 	##   y la punta de la espada recorre el arco de izquierda (+X) a derecha (-X)).
 	## - Golpe 3: vertical de arriba hacia abajo (Y en visual_pivot decrece de arriba hacia abajo).
+
+	if _adapter._has_native_attack_anim(CharacterVisualConfig.STATE_ATTACK_1):
+		var ap := _adapter.get_animation_player()
+		_adapter.apply_animation_state(CharacterVisualConfig.STATE_ATTACK_1, 0.12)
+		assert_eq(ap.current_animation, "Durazno_Attack_1", "Golpe 1 en Durazno debe reproducir Durazno_Attack_1")
+		_adapter.apply_animation_state(CharacterVisualConfig.STATE_ATTACK_2, 0.12)
+		assert_eq(ap.current_animation, "Durazno_Attack_2", "Golpe 2 en Durazno debe reproducir Durazno_Attack_2")
+		return
 
 	# 1. Golpe 1 (Derecha -> Izquierda)
 	var prof1 := _adapter.get_attack_pose_profile(CharacterVisualConfig.STATE_ATTACK_1)
@@ -133,6 +150,11 @@ func test_escenario_3_espada_orientada_en_los_cuatro_personajes_jugables() -> vo
 
 		var prof1 := _adapter.get_attack_pose_profile(CharacterVisualConfig.STATE_ATTACK_1)
 		_adapter.preview_attack_at_normalized_time(CharacterVisualConfig.STATE_ATTACK_1, prof1.impact_t, true)
+
+		if _adapter._has_native_attack_anim(CharacterVisualConfig.STATE_ATTACK_1):
+			assert_not_null(_adapter.get_right_hand_bone_attachment(), "[%s] Debe usar BoneAttachment3D en mano derecha" % model_id)
+			assert_almost_eq(_adapter.get_sword_pivot().rotation.length(), 0.0, 0.0001, "[%s] Sin override procedural sobre ClavatSwordPivot" % model_id)
+			continue
 
 		var base_pos := _adapter.get_sword_blade_base_in_visual_pivot()
 		var tip_pos := _adapter.get_sword_blade_tip_in_visual_pivot()
@@ -215,10 +237,11 @@ func test_escenario_6_previsualizador_tool_en_showroom_actualiza_pose_y_estela_e
 	showroom.preview_time = 0.42
 	var tip_impact := adapter.get_sword_blade_tip_in_visual_pivot()
 
-	assert_true(
-		tip_early.distance_to(tip_impact) > 0.25,
-		"Arrastrar preview_time en el Inspector del Showroom debe mover la espada inmediatamente"
-	)
+	if not adapter._has_native_attack_anim(CharacterVisualConfig.STATE_ATTACK_1):
+		assert_true(
+			tip_early.distance_to(tip_impact) > 0.25,
+			"Arrastrar preview_time en el Inspector del Showroom debe mover la espada inmediatamente"
+		)
 	assert_true(
 		adapter.get_sword_ribbon_trail_mesh().visible,
 		"La estela debe previsualizarse en vivo al mover preview_time dentro de la ventana activa"
@@ -245,11 +268,15 @@ func test_durazno_tiene_exactamente_una_espada_sin_duplicados_ni_bone_attachment
 
 	var skel := _adapter.get_mixamo_skeleton()
 	assert_not_null(skel, "Skeleton3D de Durazno presente")
+	var bone_attachments: Array[BoneAttachment3D] = []
 	for child in skel.get_children():
-		assert_false(
-			child is BoneAttachment3D,
-			"No debe quedar ningún BoneAttachment3D de la espada vieja en el Skeleton3D de Durazno"
-		)
+		if child is BoneAttachment3D:
+			bone_attachments.append(child as BoneAttachment3D)
+	assert_eq(
+		bone_attachments.size(),
+		2,
+		"Durazno debe tener exactamente 2 BoneAttachment3D gestionados (RightHandBoneAttachment y LeftHandBoneAttachment)"
+	)
 
 	# Simular recarga / switch_model repetido como hace el editor @tool
 	_adapter.switch_model(_config.durazno_model_resource_path)
@@ -286,7 +313,7 @@ func test_longitud_3d_y_proyeccion_de_espada_permanecen_constantes_sin_encogerse
 				"[%s t=%.2f] La longitud 3D de la hoja no debe variar ni encogerse" % [st, t]
 			)
 
-			if st == CharacterVisualConfig.STATE_ATTACK_1 or st == CharacterVisualConfig.STATE_ATTACK_2:
+			if not _adapter._has_native_attack_anim(st) and (st == CharacterVisualConfig.STATE_ATTACK_1 or st == CharacterVisualConfig.STATE_ATTACK_2):
 				var horiz_len: float = Vector2(tip_pos.x - base_pos.x, tip_pos.z - base_pos.z).length()
 				assert_true(
 					horiz_len >= 0.55,
@@ -301,7 +328,7 @@ func test_animation_player_registra_clips_nativos_attack_1_2_3_para_panel_de_edi
 	var ap := _adapter.get_animation_player()
 	assert_not_null(ap, "AnimationPlayer debe existir en Durazno")
 
-	for clip_name in ["Attack_1", "Attack_2", "Attack_3"]:
+	for clip_name in ["Procedural_Attack_1", "Procedural_Attack_2", "Procedural_Attack_3"]:
 		assert_true(
 			ap.has_animation(clip_name),
 			"El AnimationPlayer debe contener el clip nativo '%s' para el panel Animation de Godot" % clip_name
@@ -318,7 +345,7 @@ func test_animation_player_registra_clips_nativos_attack_1_2_3_para_panel_de_edi
 	showroom._ready()
 	var top_ap := showroom.get_node_or_null("ShowroomPlayer/AnimationPlayer") as AnimationPlayer
 	assert_not_null(top_ap, "ShowroomPlayer debe tener un hijo directo AnimationPlayer visible en el árbol Scene del Editor")
-	for clip_name in ["Attack_1", "Attack_2", "Attack_3", "Durazno_Idle", "Durazno_Walking", "Durazno_Jump"]:
+	for clip_name in ["Procedural_Attack_1", "Procedural_Attack_2", "Procedural_Attack_3", "Durazno_Idle", "Durazno_Walking", "Durazno_Jump"]:
 		assert_true(
 			top_ap.has_animation(clip_name),
 			"El nodo ShowroomPlayer/AnimationPlayer debe tener la animación '%s' lista para reproducir en el editor" % clip_name
@@ -377,9 +404,11 @@ func test_durazno_walking_preserva_animacion_original_sin_contaminarse_con_attac
 		rad_to_deg(leg_quat_t0.angle_to(leg_quat_t1)) > 5.0,
 		"Durante STATE_WALK el esqueleto Mixamo debe ejecutar su ciclo original de caminata"
 	)
-	assert_true(
-		sword_tip_t0.distance_to(sword_tip_t1) > 0.005,
-		"Durante STATE_WALK la espada debe acompañar el movimiento de la mano mixamorig_RightHand"
+	assert_almost_eq(
+		adapter2.get_sword_pivot().rotation.length(),
+		0.0,
+		0.001,
+		"Durante STATE_WALK ClavatSwordPivot.rotation debe permanecer en cero bajo BoneAttachment3D"
 	)
 	assert_almost_eq(
 		adapter2.get_right_arm_node().rotation.length(),

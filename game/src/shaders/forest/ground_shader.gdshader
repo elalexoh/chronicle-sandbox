@@ -2,7 +2,14 @@ shader_type spatial;
 render_mode specular_disabled;
 
 uniform vec4 ground_color : source_color;
+uniform vec4 dry_ground_color : source_color = vec4(0.56, 0.50, 0.19, 1.0);
+uniform vec4 dirt_road_color : source_color = vec4(0.49, 0.36, 0.22, 1.0);
+uniform vec4 stone_path_color : source_color = vec4(0.48, 0.50, 0.54, 1.0);
+uniform vec4 sand_shore_color : source_color = vec4(0.80, 0.72, 0.48, 1.0);
 uniform float outline_mask = 1.0;
+
+#include "res://src/shaders/forest/dry_grass_common.gdshaderinc"
+#include "res://src/shaders/forest/terrain_splat_common.gdshaderinc"
 
 // Parámetros de interacción mágica multianillo
 uniform int u_magic_rings_count = 0;
@@ -16,7 +23,12 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 base_color = ground_color.rgb;
+	vec4 splat = sample_terrain_splat(world_pos.xz);
+	float dryness = max(compute_dryness(world_pos.xz), splat.b);
+	vec3 base_color = mix(ground_color.rgb, dry_ground_color.rgb, dryness);
+	base_color = mix(base_color, dirt_road_color.rgb, splat.r);
+	base_color = mix(base_color, stone_path_color.rgb, splat.g);
+	base_color = mix(base_color, sand_shore_color.rgb, splat.a);
 
 	// Anillo perimetral e iluminación en la superficie del suelo
 	vec3 ring_glow_accum = vec3(0.0);

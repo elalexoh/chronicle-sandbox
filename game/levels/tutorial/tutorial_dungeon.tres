@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="StageSequence" format=3 uid="uid://dungeonseq001"]
 
 [ext_resource type="Script" path="res://src/adapters/stage_map/stage_sequence.gd" id="1_seq"]
-[ext_resource type="PackedScene" uid="uid://b0au88qee45r4" path="res://levels/tutorial/stage_01_movement.tscn" id="2_stg1"]
+[ext_resource type="PackedScene" uid="uid://4i7jr205otdk" path="res://levels/tutorial/stage_01_movement.tscn" id="2_stg1"]
 [ext_resource type="PackedScene" path="res://levels/tutorial/stage_02_combat.tscn" id="3_stg2"]
 [ext_resource type="PackedScene" path="res://levels/tutorial/stage_03_loot.tscn" id="4_stg3"]
 [ext_resource type="PackedScene" path="res://levels/tutorial/stage_04_puzzles.tscn" id="5_stg4"]

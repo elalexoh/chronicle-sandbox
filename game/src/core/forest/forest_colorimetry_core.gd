@@ -21,9 +21,11 @@ const PRESETS: Array[Dictionary] = [
 		"fog_color": Color(0.40, 0.67, 0.85, 1.0),
 		"fog_density": 0.007,
 		"ground_color": Color(0.102, 0.690, 0.212, 1.0),
+		"dry_ground_color": Color(0.56, 0.50, 0.19, 1.0),
 		"leaves_color": Color(0.365, 0.659, 0.176, 1.0),
 		"araguaney_leaves_color": Color(0.94, 0.72, 0.05, 1.0),
 		"grass_color": Color(0.102, 0.690, 0.212, 1.0),
+		"dry_grass_color": Color(0.56, 0.50, 0.19, 1.0),
 		"flower_color": Color(1.0, 1.0, 1.0, 1.0),
 	},
 	{
@@ -42,9 +44,11 @@ const PRESETS: Array[Dictionary] = [
 		"fog_color": Color(0.42, 0.68, 0.84, 1.0),
 		"fog_density": 0.008,
 		"ground_color": Color(0.12, 0.65, 0.22, 1.0),
+		"dry_ground_color": Color(0.58, 0.49, 0.20, 1.0),
 		"leaves_color": Color(0.40, 0.66, 0.18, 1.0),
 		"araguaney_leaves_color": Color(0.92, 0.62, 0.08, 1.0),
 		"grass_color": Color(0.15, 0.72, 0.16, 1.0),
+		"dry_grass_color": Color(0.68, 0.57, 0.22, 1.0),
 		"flower_color": Color(0.98, 0.95, 0.85, 1.0),
 	},
 	{
@@ -63,9 +67,11 @@ const PRESETS: Array[Dictionary] = [
 		"fog_color": Color(0.66, 0.60, 0.58, 1.0),
 		"fog_density": 0.010,
 		"ground_color": Color(0.22, 0.55, 0.22, 1.0),
+		"dry_ground_color": Color(0.62, 0.45, 0.18, 1.0),
 		"leaves_color": Color(0.52, 0.68, 0.18, 1.0),
 		"araguaney_leaves_color": Color(0.90, 0.48, 0.06, 1.0),
 		"grass_color": Color(0.28, 0.65, 0.18, 1.0),
+		"dry_grass_color": Color(0.72, 0.54, 0.20, 1.0),
 		"flower_color": Color(1.0, 0.88, 0.65, 1.0),
 	},
 	{
@@ -84,9 +90,11 @@ const PRESETS: Array[Dictionary] = [
 		"fog_color": Color(0.60, 0.42, 0.42, 1.0),
 		"fog_density": 0.012,
 		"ground_color": Color(0.35, 0.32, 0.22, 1.0),
+		"dry_ground_color": Color(0.50, 0.30, 0.18, 1.0),
 		"leaves_color": Color(0.55, 0.35, 0.20, 1.0),
 		"araguaney_leaves_color": Color(0.82, 0.35, 0.10, 1.0),
 		"grass_color": Color(0.30, 0.38, 0.18, 1.0),
+		"dry_grass_color": Color(0.56, 0.34, 0.18, 1.0),
 		"flower_color": Color(1.0, 0.65, 0.45, 1.0),
 	}
 ]

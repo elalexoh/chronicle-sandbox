@@ -282,6 +282,52 @@ func get_targets() -> Array[CombatTargetCore]:
 	return _targets
 
 
+func get_living_target_positions() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for t in _targets:
+		if t != null and t.is_alive():
+			out.append(t.position)
+	return out
+
+
+func register_external_target(target: CombatTargetCore, host_node: Node3D = null) -> void:
+	if target == null:
+		return
+	if not _targets.has(target):
+		_targets.append(target)
+	if host_node != null and host_node.has_signal("defeated"):
+		var cb := Callable(self, "_on_external_boss_defeated")
+		if not host_node.is_connected("defeated", cb):
+			host_node.connect("defeated", cb)
+
+
+func _on_external_boss_defeated(_boss_node: Node3D, world_pos: Vector3, gil_amount: int, magicite_count: int) -> void:
+	var ls: LootSystemCore = _get_loot_system()
+	if ls == null:
+		return
+	if gil_amount > 0:
+		ls.spawn_drop(
+			LootDropConfig.CATEGORY_GIL,
+			LootDropConfig.ITEM_GIL,
+			"Gil",
+			gil_amount,
+			world_pos,
+			0.0,
+			world_pos.y
+		)
+	for i in range(magicite_count):
+		var angle_rad: float = TAU * float(i + 1) / float(maxi(1, magicite_count + 1))
+		ls.spawn_drop(
+			LootDropConfig.CATEGORY_MAGICITE,
+			LootDropConfig.ITEM_MAGICITE_FIRE,
+			"Fire Magicite",
+			1,
+			world_pos,
+			angle_rad,
+			world_pos.y
+		)
+
+
 func get_active_floating_number_count() -> int:
 	return _floating_numbers.size()
 

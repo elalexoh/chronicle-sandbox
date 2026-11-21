@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" uid="uid://c0dy1aqj1b4q3" path="res://src/shaders/forest/trunk_shader.gdshader" id="1_trunk_shader"]
+[ext_resource type="Texture2D" uid="uid://bwltl8sdtwkm8" path="res://assets/textures/forest/tree_bark.png" id="2_bark"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_trunk_shader")
+shader_parameter/light_steps = 3.0
+shader_parameter/color_texture = ExtResource("2_bark")
+shader_parameter/uv_scale = Vector2(4.5, 3)
+shader_parameter/outline_mask = 1.0

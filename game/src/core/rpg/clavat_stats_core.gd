@@ -139,11 +139,20 @@ func heal_hp(amount: int) -> int:
 	return _current_hp - before
 
 
-func take_damage(raw_damage: int) -> int:
+func is_alive() -> bool:
+	return _current_hp > 0
+
+
+func reset_full_hp() -> void:
+	_current_hp = get_max_hp()
+
+
+func take_damage(raw_damage: int, allow_lethal: bool = false) -> int:
 	if raw_damage <= 0:
 		return 0
 	var mitigated: int = maxi(1, raw_damage - int(get_total_def() / 3))
-	_current_hp = clampi(_current_hp - mitigated, 1, get_max_hp())
+	var min_hp: int = 0 if allow_lethal else 1
+	_current_hp = clampi(_current_hp - mitigated, min_hp, get_max_hp())
 	return mitigated
 
 

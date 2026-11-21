@@ -171,19 +171,19 @@ static func create_default_attack_1() -> AttackPoseProfile:
 	p.anticipation_torso_rot_deg = Vector3(0.0, -24.0, 0.0)
 	p.anticipation_right_arm_rot_deg = Vector3(-12.0, -52.0, 0.0)
 	p.anticipation_left_arm_rot_deg = Vector3(14.0, 20.0, 0.0)
-	p.anticipation_sword_rot_deg = Vector3(18.0, -38.0, 45.0)
+	p.anticipation_sword_rot_deg = Vector3(0.0, -38.0, 45.0)
 
 	# 2. Impacto Frontal (t = impact_t): Torso centrado al frente (Yaw = 0°), espada apuntando a +Z
 	p.impact_torso_rot_deg = Vector3(0.0, 0.0, 0.0)
 	p.impact_right_arm_rot_deg = Vector3(-12.0, 0.0, 0.0)
 	p.impact_left_arm_rot_deg = Vector3(-8.0, 4.0, 0.0)
-	p.impact_sword_rot_deg = Vector3(18.0, 12.0, 45.0)
+	p.impact_sword_rot_deg = Vector3(0.0, 12.0, 45.0)
 
 	# 3. Seguimiento (Follow-through): Barrido simétrico hacia la izquierda (+Y = +24°) manteniendo hoja horizontal
 	p.follow_torso_rot_deg = Vector3(0.0, 24.0, 0.0)
 	p.follow_right_arm_rot_deg = Vector3(-12.0, 52.0, 0.0)
 	p.follow_left_arm_rot_deg = Vector3(-20.0, -12.0, 0.0)
-	p.follow_sword_rot_deg = Vector3(18.0, 38.0, 45.0)
+	p.follow_sword_rot_deg = Vector3(0.0, 38.0, 45.0)
 	return p
 
 
@@ -200,19 +200,19 @@ static func create_default_attack_2() -> AttackPoseProfile:
 	p.anticipation_torso_rot_deg = Vector3(0.0, 22.0, 0.0)
 	p.anticipation_right_arm_rot_deg = Vector3(-10.0, 52.0, 0.0)
 	p.anticipation_left_arm_rot_deg = Vector3(-14.0, -18.0, 0.0)
-	p.anticipation_sword_rot_deg = Vector3(18.0, 36.0, 45.0)
+	p.anticipation_sword_rot_deg = Vector3(0.0, 36.0, 45.0)
 
 	# 2. Impacto Frontal (t = impact_t): Torso centrado al frente (Yaw = 0°), hoja cortando hacia +Z
 	p.impact_torso_rot_deg = Vector3(0.0, 0.0, 0.0)
 	p.impact_right_arm_rot_deg = Vector3(-10.0, 0.0, 0.0)
 	p.impact_left_arm_rot_deg = Vector3(4.0, 2.0, 0.0)
-	p.impact_sword_rot_deg = Vector3(18.0, 12.0, 45.0)
+	p.impact_sword_rot_deg = Vector3(0.0, 12.0, 45.0)
 
 	# 3. Seguimiento (Follow-through): Barrido simétrico hacia la derecha (-Y = -22°)
 	p.follow_torso_rot_deg = Vector3(0.0, -22.0, 0.0)
 	p.follow_right_arm_rot_deg = Vector3(-10.0, -52.0, 0.0)
 	p.follow_left_arm_rot_deg = Vector3(14.0, 18.0, 0.0)
-	p.follow_sword_rot_deg = Vector3(18.0, -36.0, 45.0)
+	p.follow_sword_rot_deg = Vector3(0.0, -36.0, 45.0)
 	return p
 
 

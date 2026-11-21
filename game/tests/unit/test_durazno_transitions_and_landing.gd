@@ -91,7 +91,7 @@ func test_jump_attack_preserves_animation_continuity_without_abrupt_stop() -> vo
 	_adapter.apply_animation_state(CharacterVisualConfig.STATE_JUMP_ATTACK, 0.05)
 	# No debe haberse detenido bruscamente (no debe estar en pose neutra)
 	assert_true(_anim_player.is_playing(), "En STATE_JUMP_ATTACK el AnimationPlayer NO debe detenerse abruptamente")
-	assert_eq(_anim_player.current_animation, "Durazno_Jump", "Debe mantener la continuidad de Durazno_Jump")
+	assert_eq(_anim_player.current_animation, "Durazno_Jump_Attack", "Debe reproducir Durazno_Jump_Attack")
 
 	# 3. Finalizar el ataque aéreo y volver a caída libre
 	_adapter.apply_animation_state(CharacterVisualConfig.STATE_JUMP_FALL, 0.3)

@@ -27,7 +27,8 @@ func test_jump_attack_preserves_horizontal_momentum() -> void:
 	var player_ctrl := GodotPlayerController.new()
 	player_ctrl.setup(null, 1.4, 0.35)
 
-	# Simular carrera con salto hacia adelante
+	# Simular carrera con salto hacia adelante y hangtime opcional activado
+	player_ctrl.jump_attack_hangtime_frames = 5
 	player_ctrl.velocity = Vector3(0.0, 4.5, 3.8)
 	var combat_core := player_ctrl.get_combat_core()
 	var input_adapter := player_ctrl.get_input_adapter()

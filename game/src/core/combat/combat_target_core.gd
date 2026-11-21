@@ -25,6 +25,8 @@ var _flash_frames_remaining: int = 0
 var _knockback_velocity: Vector3 = Vector3.ZERO
 var _total_damage_taken: int = 0
 var _last_hit_swing_id: int = -1
+var _incoming_damage_multiplier: float = 1.0
+var _heavy_hit_pending: bool = false
 
 
 func _init(
@@ -143,6 +145,24 @@ func get_last_hit_swing_id() -> int:
 	return _last_hit_swing_id
 
 
+func set_incoming_damage_multiplier(mult: float) -> void:
+	_incoming_damage_multiplier = maxf(0.1, mult)
+
+
+func get_incoming_damage_multiplier() -> float:
+	return _incoming_damage_multiplier
+
+
+func mark_heavy_hit() -> void:
+	_heavy_hit_pending = true
+
+
+func consume_heavy_hit() -> bool:
+	var was_pending: bool = _heavy_hit_pending
+	_heavy_hit_pending = false
+	return was_pending
+
+
 func get_respawn_timer_sec() -> float:
 	return _respawn_timer_sec
 
@@ -160,7 +180,8 @@ func apply_hit(
 	flash_frames: int
 ) -> int:
 	_last_hit_swing_id = swing_id
-	var final_damage: int = maxi(1, raw_damage - _defense)
+	var base_damage: int = maxi(1, raw_damage - _defense)
+	var final_damage: int = maxi(1, int(roundf(float(base_damage) * _incoming_damage_multiplier)))
 	_total_damage_taken += final_damage
 
 	_hitstop_frames_remaining = maxi(_hitstop_frames_remaining, hitstop_frames)
@@ -227,3 +248,16 @@ func step_target(
 				_current_position = arena_config.resolve_wall_collisions(_current_position, 0.45)
 
 	return false
+
+
+func force_respawn() -> void:
+	_defeated = false
+	_current_hp = _max_hp
+	_current_position = _spawn_position
+	_knockback_velocity = Vector3.ZERO
+	_hitstop_frames_remaining = 0
+	_flash_frames_remaining = 0
+	_respawn_timer_sec = 0.0
+	_last_hit_swing_id = -1
+	_incoming_damage_multiplier = 1.0
+	_heavy_hit_pending = false

@@ -129,8 +129,19 @@ func transition_to_scene(scene_path: String, preset: int = -1) -> void:
 		if scene_path.is_empty():
 			return
 		var tree := get_tree()
-		if tree != null:
+		if tree == null:
+			return
+		var packed := ResourceLoader.load(scene_path) as PackedScene
+		if packed == null:
 			tree.change_scene_to_file(scene_path)
+			return
+		var old_scene: Node = tree.current_scene
+		if old_scene != null:
+			old_scene.queue_free()
+		var next_scene: Node = packed.instantiate()
+		if next_scene != null:
+			tree.root.add_child(next_scene)
+			tree.current_scene = next_scene
 	)
 	_sync_visuals()
 

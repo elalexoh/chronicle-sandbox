@@ -5,6 +5,9 @@ extends CharacterBody3D
 ## Ejecuta PlayerLocomotionCore, MeleeCombatCore y CharacterVisualCore, exponiendo
 ## todos los parámetros de locomoción, combate, knockback, animaciones, estelas y sombras en el Inspector.
 
+signal player_hit(damage: int, remaining_hp: int, max_hp: int)
+signal player_defeated()
+
 enum CharacterPreset {
 	DURAZNO = 0,
 	KENNEY_CUBITO = 1,
@@ -26,6 +29,7 @@ var _locomotion_core: PlayerLocomotionCore
 var _combat_config: MeleeCombatConfig
 var _combat_core: MeleeCombatCore
 var _arena_config: ArenaLayoutConfig
+var _combat_arena_ref: Variant = null
 var _visual_pivot: Node3D
 var _visual_config: CharacterVisualConfig
 var _visual_adapter: GodotCharacterVisualAdapter
@@ -42,9 +46,19 @@ var _current_collider_tuck: float = 0.0
 var _editor_anim_is_jump_preview: bool = false
 var lock_horizontal_movement: bool = false
 var auto_physics_step: bool = false
+var _stats_core: ClavatStatsCore = null
+var _invuln_timer_sec: float = 0.0
+var _stun_timer_sec: float = 0.0
+var _last_enemy_swing_id: int = -1
+var _knockback_velocity: Vector3 = Vector3.ZERO
+var _pending_knockback_up: float = 0.0
+var _player_hp_hud: GodotPlayerHealthHud = null
+var _player_debug_label: Label3D = null
 
 @export var simulate_walk_in_place: bool = false
 @export var combat_enabled: bool = true
+@export var show_player_hp_hud: bool = true
+@export var show_debug_status: bool = true
 
 # ==============================================================================
 # 1. MODELO 3D Y CÁPSULA DE COLISIÓN
@@ -88,6 +102,17 @@ var auto_physics_step: bool = false
 	set(value):
 		jump_collider_tuck = clampf(value, 0.0, 0.80)
 		_sync_collision_capsule()
+
+@export_group("Weapon & Moveset")
+@export var weapon_visual_profile: WeaponVisualProfile = null:
+	set(value):
+		if weapon_visual_profile != null and weapon_visual_profile.changed.is_connected(_on_weapon_visual_profile_changed):
+			weapon_visual_profile.changed.disconnect(_on_weapon_visual_profile_changed)
+		weapon_visual_profile = value
+		if weapon_visual_profile != null and not weapon_visual_profile.changed.is_connected(_on_weapon_visual_profile_changed):
+			weapon_visual_profile.changed.connect(_on_weapon_visual_profile_changed)
+		if _visual_adapter != null:
+			_visual_adapter.set_weapon_visual_profile(weapon_visual_profile)
 
 @export var preview_jump_collider_in_editor: bool = false:
 	set(value):
@@ -212,6 +237,25 @@ var auto_physics_step: bool = false
 		jump_attack_damage = maxi(1, value)
 		if _combat_config != null:
 			_combat_config.jump_attack_damage = jump_attack_damage
+
+@export_subgroup("Jump Attack Air Behavior")
+@export_range(0, 20, 1) var jump_attack_hangtime_frames: int = 0:
+	set(value):
+		jump_attack_hangtime_frames = maxi(0, value)
+		if _combat_config != null:
+			_combat_config.jump_attack_hangtime_frames = jump_attack_hangtime_frames
+
+@export var jump_attack_use_natural_gravity: bool = true:
+	set(value):
+		jump_attack_use_natural_gravity = value
+		if _combat_config != null:
+			_combat_config.jump_attack_use_natural_gravity = jump_attack_use_natural_gravity
+
+@export_range(1.0, 25.0, 0.5) var jump_attack_plunge_speed_mps: float = 12.0:
+	set(value):
+		jump_attack_plunge_speed_mps = maxf(1.0, value)
+		if _combat_config != null:
+			_combat_config.jump_attack_plunge_speed_fx32 = MeleeCombatConfig.mps_to_fx32_per_frame(jump_attack_plunge_speed_mps)
 
 @export_subgroup("Reach, Forward Step & Hitstop")
 @export_range(0.5, 5.0, 0.05) var melee_reach: float = 1.95:
@@ -398,6 +442,55 @@ var auto_physics_step: bool = false
 		if _visual_config != null:
 			_visual_config.spin_disc_color = spin_disc_color
 
+@export_group("Charge Attack Animation & VFX")
+@export var charge_vfx_enabled: bool = true:
+	set(value):
+		charge_vfx_enabled = value
+		if _visual_config != null:
+			_visual_config.charge_vfx_enabled = charge_vfx_enabled
+
+@export var charge_vfx_color: Color = Color(1.0, 1.0, 1.0, 0.92):
+	set(value):
+		charge_vfx_color = value
+		if _visual_config != null:
+			_visual_config.charge_vfx_color = charge_vfx_color
+
+@export_range(0.05, 0.60, 0.01) var charge_sphere_max_radius: float = 0.22:
+	set(value):
+		charge_sphere_max_radius = maxf(0.05, value)
+		if _visual_config != null:
+			_visual_config.charge_sphere_max_radius = charge_sphere_max_radius
+
+@export_range(0, 32, 1) var charge_kinetic_line_count: int = 12:
+	set(value):
+		charge_kinetic_line_count = clampi(value, 0, 32)
+		if _visual_config != null:
+			_visual_config.charge_kinetic_line_count = charge_kinetic_line_count
+
+@export_range(0.25, 2.0, 0.05) var charge_kinetic_outer_radius: float = 0.85:
+	set(value):
+		charge_kinetic_outer_radius = maxf(0.25, value)
+		if _visual_config != null:
+			_visual_config.charge_kinetic_outer_radius = charge_kinetic_outer_radius
+
+@export_range(0.5, 8.0, 0.1) var charge_kinetic_speed: float = 2.6:
+	set(value):
+		charge_kinetic_speed = maxf(0.5, value)
+		if _visual_config != null:
+			_visual_config.charge_kinetic_speed = charge_kinetic_speed
+
+@export_range(10.0, 110.0, 1.0) var charge_pose_arm_back_deg: float = 55.0:
+	set(value):
+		charge_pose_arm_back_deg = clampf(value, 10.0, 110.0)
+		if _visual_config != null:
+			_visual_config.charge_pose_arm_back_deg = charge_pose_arm_back_deg
+
+@export_range(0.0, 0.08, 0.005) var charge_ready_shake_amp: float = 0.025:
+	set(value):
+		charge_ready_shake_amp = maxf(0.0, value)
+		if _visual_config != null:
+			_visual_config.charge_ready_shake_amp = charge_ready_shake_amp
+
 @export_subgroup("Blob Shadow")
 @export_range(0.2, 2.5, 0.05) var max_shadow_scale: float = 1.0:
 	set(value):
@@ -582,6 +675,11 @@ func _apply_model_switch(new_model_path: String) -> void:
 		_visual_core.update_visuals(on_floor, 0.0, false, position.y, 0.0, 0.0)
 
 
+func _on_weapon_visual_profile_changed() -> void:
+	if _visual_adapter != null:
+		_visual_adapter.set_weapon_visual_profile(weapon_visual_profile)
+
+
 func set_magic_caster(caster: MagicCasterCore) -> void:
 	_magic_caster_core = caster
 
@@ -599,8 +697,163 @@ func set_force_floor_for_testing(force: bool) -> void:
 
 
 func _ready() -> void:
+	if not Engine.is_editor_hint() and not is_in_group("player"):
+		add_to_group("player")
 	if _locomotion_core == null:
 		setup(null, capsule_height, capsule_radius)
+	if not Engine.is_editor_hint():
+		_ensure_player_hp_hud()
+		_ensure_player_debug_label()
+
+
+func _ensure_player_debug_label() -> void:
+	if Engine.is_editor_hint() or _player_debug_label != null:
+		return
+	_player_debug_label = Label3D.new()
+	_player_debug_label.name = "PlayerDebugStatusLabel"
+	_player_debug_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_player_debug_label.no_depth_test = true
+	_player_debug_label.font_size = 24
+	_player_debug_label.outline_size = 6
+	_player_debug_label.position = Vector3(0.0, 2.05, 0.0)
+	_player_debug_label.visible = false
+	add_child(_player_debug_label)
+
+
+func get_debug_status_label() -> Label3D:
+	return _player_debug_label
+
+
+func _sync_player_debug_label() -> void:
+	if _player_debug_label == null:
+		return
+	if not show_debug_status:
+		_player_debug_label.visible = false
+		return
+	if _stun_timer_sec > 0.0:
+		_player_debug_label.visible = true
+		_player_debug_label.text = "STUN %.2fs" % _stun_timer_sec
+		_player_debug_label.modulate = Color(1.0, 0.28, 0.22, 1.0)
+	elif _invuln_timer_sec > 0.0:
+		_player_debug_label.visible = true
+		_player_debug_label.text = "I-FRAMES %.2fs" % _invuln_timer_sec
+		_player_debug_label.modulate = Color(1.0, 0.85, 0.25, 1.0)
+	else:
+		_player_debug_label.visible = false
+
+
+func _ensure_player_hp_hud() -> void:
+	if Engine.is_editor_hint() or not show_player_hp_hud:
+		return
+	if _player_hp_hud == null:
+		_player_hp_hud = GodotPlayerHealthHud.new()
+		_player_hp_hud.name = "PlayerHealthHud"
+	HudViewportHostHelper.attach_hud_layer(self, _player_hp_hud)
+	_sync_player_hp_hud()
+
+
+func _exit_tree() -> void:
+	if _player_hp_hud != null:
+		HudViewportHostHelper.detach_hud_layer(_player_hp_hud)
+		_player_hp_hud = null
+
+
+func _sync_player_hp_hud() -> void:
+	if _player_hp_hud == null:
+		return
+	var stats: ClavatStatsCore = get_stats_core()
+	_player_hp_hud.set_vitals(
+		stats.get_current_hp(),
+		stats.get_max_hp(),
+		stats.get_current_sp(),
+		stats.get_max_sp()
+	)
+	_player_hp_hud.set_hud_visible(show_player_hp_hud)
+
+
+func get_player_hp_hud() -> GodotPlayerHealthHud:
+	return _player_hp_hud
+
+
+func bind_stats_core(stats: ClavatStatsCore) -> void:
+	_stats_core = stats
+	_sync_player_hp_hud()
+
+
+func get_stats_core() -> ClavatStatsCore:
+	if _stats_core == null:
+		_stats_core = ClavatStatsCore.new()
+	return _stats_core
+
+
+func is_invulnerable() -> bool:
+	return _invuln_timer_sec > 0.0
+
+
+func get_invuln_timer_sec() -> float:
+	return _invuln_timer_sec
+
+
+func is_player_stunned() -> bool:
+	return _stun_timer_sec > 0.0
+
+
+func get_stun_timer_sec() -> float:
+	return _stun_timer_sec
+
+
+func is_player_alive() -> bool:
+	return get_stats_core().is_alive()
+
+
+func receive_enemy_hit(
+	raw_damage: int,
+	knockback_dir: Vector3,
+	knockback_speed: float,
+	swing_id: int = -1,
+	invuln_sec: float = 0.8,
+	stun_sec: float = 0.22
+) -> int:
+	if raw_damage <= 0 or is_invulnerable():
+		return 0
+	if swing_id >= 0 and swing_id == _last_enemy_swing_id:
+		return 0
+	var stats: ClavatStatsCore = get_stats_core()
+	if not stats.is_alive():
+		return 0
+
+	var dealt: int = stats.take_damage(raw_damage, true)
+	_invuln_timer_sec = maxf(0.0, invuln_sec)
+	_stun_timer_sec = maxf(_stun_timer_sec, maxf(0.0, stun_sec))
+	if swing_id >= 0:
+		_last_enemy_swing_id = swing_id
+
+	var dir_xz := Vector3(knockback_dir.x, 0.0, knockback_dir.z)
+	var kb_dir: Vector3 = dir_xz.normalized() if dir_xz.length_squared() > 0.001 else Vector3.BACK
+	_knockback_velocity = kb_dir * maxf(0.0, knockback_speed)
+	if knockback_speed >= 8.0:
+		_pending_knockback_up = 3.2
+
+	player_hit.emit(dealt, stats.get_current_hp(), stats.get_max_hp())
+	_trigger_camera_shake(0.22, 0.24)
+	if not stats.is_alive():
+		player_defeated.emit()
+		stats.reset_full_hp()
+		_knockback_velocity = Vector3.ZERO
+	_sync_player_hp_hud()
+	_sync_player_debug_label()
+	return dealt
+
+
+func _trigger_camera_shake(intensity: float, duration_sec: float) -> void:
+	if not is_inside_tree():
+		return
+	var tree: SceneTree = get_tree()
+	if tree == null:
+		return
+	for cam_node in tree.get_nodes_in_group("follow_camera"):
+		if cam_node != null and cam_node.has_method("trigger_shake"):
+			cam_node.trigger_shake(intensity, duration_sec)
 
 
 func _notification(what: int) -> void:
@@ -672,6 +925,26 @@ func get_combat_config() -> MeleeCombatConfig:
 	return _combat_config
 
 
+func set_combat_arena(arena: Variant) -> void:
+	_combat_arena_ref = arena
+
+
+func _resolve_combat_arena() -> Variant:
+	if _combat_arena_ref != null and is_instance_valid(_combat_arena_ref):
+		return _combat_arena_ref
+	var p := get_parent()
+	if p != null:
+		var parent_arena: Variant = p.get("_combat_arena")
+		if parent_arena != null and is_instance_valid(parent_arena):
+			_combat_arena_ref = parent_arena
+			return _combat_arena_ref
+		for child in p.get_children():
+			if child.has_method("get_living_target_positions"):
+				_combat_arena_ref = child
+				return _combat_arena_ref
+	return null
+
+
 func setup(arena_config: ArenaLayoutConfig = null, height: float = -1.0, radius: float = -1.0) -> void:
 	_arena_config = arena_config
 	if height > 0.0:
@@ -699,6 +972,8 @@ func setup(arena_config: ArenaLayoutConfig = null, height: float = -1.0, radius:
 	if _visual_adapter == null:
 		_build_character_nodes(capsule_height, capsule_radius)
 		_visual_adapter = GodotCharacterVisualAdapter.new(_visual_pivot, self, _visual_config)
+		if weapon_visual_profile != null:
+			_visual_adapter.set_weapon_visual_profile(weapon_visual_profile)
 	else:
 		_sync_collision_capsule()
 
@@ -748,6 +1023,9 @@ func _sync_all_configs_from_exports() -> void:
 		_combat_config.attack_3_damage = attack_3_damage
 		_combat_config.charge_attack_damage = charge_attack_damage
 		_combat_config.jump_attack_damage = jump_attack_damage
+		_combat_config.jump_attack_hangtime_frames = jump_attack_hangtime_frames
+		_combat_config.jump_attack_use_natural_gravity = jump_attack_use_natural_gravity
+		_combat_config.jump_attack_plunge_speed_fx32 = MeleeCombatConfig.mps_to_fx32_per_frame(jump_attack_plunge_speed_mps)
 		_combat_config.melee_reach = melee_reach
 		_combat_config.charge_attack_radius = charge_attack_radius
 		_combat_config.attack_2_step_fx32 = attack_2_step_fx32
@@ -780,6 +1058,14 @@ func _sync_all_configs_from_exports() -> void:
 		_visual_config.slash_trail_color = slash_trail_color
 		_visual_config.spin_disc_radius = spin_disc_radius
 		_visual_config.spin_disc_color = spin_disc_color
+		_visual_config.charge_vfx_enabled = charge_vfx_enabled
+		_visual_config.charge_vfx_color = charge_vfx_color
+		_visual_config.charge_sphere_max_radius = charge_sphere_max_radius
+		_visual_config.charge_kinetic_line_count = charge_kinetic_line_count
+		_visual_config.charge_kinetic_outer_radius = charge_kinetic_outer_radius
+		_visual_config.charge_kinetic_speed = charge_kinetic_speed
+		_visual_config.charge_pose_arm_back_deg = charge_pose_arm_back_deg
+		_visual_config.charge_ready_shake_amp = charge_ready_shake_amp
 		_visual_config.max_shadow_scale = max_shadow_scale
 		_visual_config.min_shadow_scale = min_shadow_scale
 		_visual_config.max_shadow_alpha = max_shadow_alpha
@@ -848,7 +1134,13 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 	_locomotion_core.set_facing_angle_rad(next_facing_rad)
 
 	var in_attack_lock: bool = _combat_core.is_in_attack_lock()
-	var step_vel: Vector3 = _combat_core.get_step_forward_velocity(next_facing_rad)
+	var brake_step: bool = false
+	if in_attack_lock:
+		var arena: Variant = _resolve_combat_arena()
+		if arena != null and arena.has_method("get_living_target_positions"):
+			var target_positions: Array[Vector3] = arena.get_living_target_positions()
+			brake_step = _combat_core.should_brake_step_for_targets(global_position, next_facing_rad, target_positions)
+	var step_vel: Vector3 = _combat_core.get_step_forward_velocity(next_facing_rad, brake_step)
 	var speed_mult: float = _combat_core.get_move_speed_multiplier() * _carry_speed_multiplier
 	var is_hitstopped: bool = _combat_core.get_hitstop_frames_remaining() > 0
 	var prev_horiz_vel := Vector2(velocity.x, velocity.z)
@@ -866,18 +1158,39 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 	if _combat_core != null:
 		if _combat_core.is_jump_attack_hangtime():
 			if prev_horiz_vel.length_squared() > 0.01:
-				velocity.x = prev_horiz_vel.x
-				velocity.z = prev_horiz_vel.y
-			velocity.y = maxf(velocity.y * 0.85, -2.5)
+				velocity.x = prev_horiz_vel.x * 0.70
+				velocity.z = prev_horiz_vel.y * 0.70
+			velocity.y = maxf(velocity.y * 0.80, -1.5)
 		elif _combat_core.is_jump_attack_plunging():
-			var forward_speed: float = maxf(prev_horiz_vel.length(), step_vel.length())
-			if forward_speed > 0.01 and step_vel.length_squared() > 0.001:
-				var forward_norm := Vector2(step_vel.x, step_vel.z).normalized()
-				velocity.x = forward_norm.x * forward_speed
-				velocity.z = forward_norm.y * forward_speed
-			velocity.y = -_combat_core.get_jump_attack_plunge_speed()
+			if not jump_attack_use_natural_gravity:
+				var forward_speed: float = maxf(prev_horiz_vel.length(), step_vel.length())
+				if forward_speed > 0.01 and step_vel.length_squared() > 0.001:
+					var forward_norm := Vector2(step_vel.x, step_vel.z).normalized()
+					velocity.x = forward_norm.x * forward_speed
+					velocity.z = forward_norm.y * forward_speed
+				var plunge_spd: float = _combat_core.get_jump_attack_plunge_speed()
+				velocity.y = move_toward(velocity.y, -plunge_spd, plunge_spd * 14.0 * maxf(delta, 0.0166))
+		elif _combat_core.is_jump_attack_landing():
+			velocity.x *= 0.35
+			velocity.z *= 0.35
 
 	var raw_input_speed: float = Vector2(velocity.x, velocity.z).length()
+
+	if _invuln_timer_sec > 0.0:
+		_invuln_timer_sec = maxf(0.0, _invuln_timer_sec - delta)
+	if _stun_timer_sec > 0.0:
+		_stun_timer_sec = maxf(0.0, _stun_timer_sec - delta)
+		velocity.x = 0.0
+		velocity.z = 0.0
+	_sync_player_hp_hud()
+	_sync_player_debug_label()
+	if _knockback_velocity.length_squared() > 0.001:
+		velocity.x += _knockback_velocity.x
+		velocity.z += _knockback_velocity.z
+		_knockback_velocity = _knockback_velocity.move_toward(Vector3.ZERO, 12.0 * delta)
+	if _pending_knockback_up > 0.0:
+		velocity.y = maxf(velocity.y, _pending_knockback_up)
+		_pending_knockback_up = 0.0
 
 	if lock_horizontal_movement:
 		velocity.x = 0.0
@@ -934,6 +1247,9 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 		var current_y := global_position.y if is_inside_tree() else position.y
 		var is_airborne: bool = (not is_on_floor()) or velocity.y > 0.05
 		var on_floor_visual: bool = (not is_airborne) or (_force_floor_for_testing and velocity.y <= 0.05) or simulate_walk_in_place
+		_visual_adapter.set_charge_progress(_combat_core.get_charge_progress())
+		_visual_adapter.set_charge_move_speed(horiz_speed)
+		_visual_adapter.set_jump_attack_landing(_combat_core.is_jump_attack_landing(), _combat_core.get_landing_recovery_frame())
 		_visual_core.update_visuals(
 			on_floor_visual,
 			horiz_speed,

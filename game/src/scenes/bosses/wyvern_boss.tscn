@@ -4,4 +4,3 @@
 
 [node name="WyvernBoss" type="Node3D" unique_id=717975939]
 script = ExtResource("1_wyvern_boss_script")
-active_animation = 2

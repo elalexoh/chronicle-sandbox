@@ -8,7 +8,11 @@ global uniform vec3 wind_direction;
 global uniform sampler2D wind_noise : filter_linear_mipmap;
 
 uniform vec4 grass_color : source_color;
+uniform vec4 dry_grass_color : source_color = vec4(0.66, 0.58, 0.21, 1.0);
 uniform sampler2D grass_alpha : source_color;
+
+#include "res://src/shaders/forest/dry_grass_common.gdshaderinc"
+#include "res://src/shaders/forest/terrain_splat_common.gdshaderinc"
 uniform float grass_bend_amount = 1.0;
 uniform float sway_back : hint_range(0.0, 1.0, 0.01) = 1.0;
 uniform float light_steps = 3.0;
@@ -75,7 +79,14 @@ void vertex() {
 	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
 
 	VERTEX += displace.rgb;
-	v_world_pos = world_pos.xyz;
+	v_world_pos = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+	vec4 v_splat = sample_terrain_splat(v_world_pos.xz);
+	float splat_grass_scale = compute_splat_grass_scale(v_splat);
+	if (splat_grass_scale <= 0.01) {
+		VERTEX = vec3(0.0);
+	} else {
+		VERTEX *= splat_grass_scale;
+	}
 
 	// Interacción mágica multianillo sutil (Activo + Fijados)
 	if (u_magic_rings_count > 0) {
@@ -121,7 +132,13 @@ void fragment() {
 	noise = (noise + 2.5) / 3.5;
 	noise = ceil(noise * 5.0) / 5.0;
 
-	vec3 base_color = grass_color.rgb * noise;
+	vec4 f_splat = sample_terrain_splat(v_world_pos.xz);
+	if (compute_splat_grass_scale(f_splat) <= 0.01) {
+		discard;
+	}
+	float dryness = max(compute_dryness(v_world_pos.xz), f_splat.b);
+	vec3 tinted_grass = mix(grass_color.rgb, dry_grass_color.rgb, dryness);
+	vec3 base_color = tinted_grass * noise;
 
 	// Resplandor y tinte elemental en las puntas de la hierba + Anillo perimetral luminoso
 	vec3 ring_glow_accum = vec3(0.0);

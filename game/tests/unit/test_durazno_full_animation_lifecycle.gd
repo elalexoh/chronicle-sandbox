@@ -59,7 +59,7 @@ func test_clip_resolution_by_character_state() -> void:
 	assert_eq(walk_clip, "Durazno_Walking", "STATE_WALK debe resolver a Durazno_Walking")
 	
 	var run_clip := _adapter._resolve_clip_name(CharacterVisualConfig.STATE_RUN)
-	assert_eq(run_clip, "Durazno_Walking", "STATE_RUN debe resolver a Durazno_Walking")
+	assert_eq(run_clip, "Durazno_Walking", "STATE_RUN debe resolver a Durazno_Walking hasta implementar sprint")
 	
 	# Salto en el aire
 	var jump_clip := _adapter._resolve_clip_name(CharacterVisualConfig.STATE_JUMP_FALL)
@@ -99,7 +99,7 @@ func test_animation_speed_scale_by_movement_intensity() -> void:
 	
 	# Aplicar RUN
 	_adapter.apply_animation_state(CharacterVisualConfig.STATE_RUN, 0.0)
-	assert_eq(_anim_player.current_animation, "Durazno_Walking", "Animación en RUN debe ser Durazno_Walking")
+	assert_eq(_anim_player.current_animation, "Durazno_Walking", "Animación en RUN debe ser Durazno_Walking hasta implementar sprint")
 	assert_almost_eq(_anim_player.speed_scale, 1.25, 0.01, "Para Durazno en RUN debe acelerar a 1.25x")
 	assert_true(_anim_player.is_playing(), "AnimationPlayer debe estar reproduciéndose en RUN")
 	
@@ -133,11 +133,11 @@ func test_combat_and_magic_strictly_isolated_from_walk_and_run() -> void:
 		
 	# Canalización de Magia (Target Ring)
 	_adapter.apply_animation_state(CharacterVisualConfig.STATE_CASTING_STANCE, 0.0)
-	assert_eq(_anim_player.current_animation, "Durazno_Idle", "STATE_CASTING_STANCE debe mantenerse en postura de reposo Durazno_Idle")
+	assert_eq(_anim_player.current_animation, "Durazno_Casting_Stance", "STATE_CASTING_STANCE debe reproducir Durazno_Casting_Stance")
 	
 	# Carga de Giro Melee
 	_adapter.apply_animation_state(CharacterVisualConfig.STATE_CHARGING, 0.0)
-	assert_eq(_anim_player.current_animation, "Durazno_Idle", "STATE_CHARGING debe mantenerse en postura de reposo Durazno_Idle")
+	assert_eq(_anim_player.current_animation, "Durazno_Charge_Stance", "STATE_CHARGING debe reproducir Durazno_Charge_Stance")
 
 
 func test_live_step_physics_jump_and_landing_simulation() -> void:

@@ -29,7 +29,7 @@ func test_ground_three_hit_combo_chains_with_input_buffering_and_step_forward() 
 	assert_true(_combat_core.is_in_attack_lock(), "Durante ATTACK_1 la caminata libre queda bloqueada")
 	assert_almost_eq(_combat_core.get_move_speed_multiplier(), 0.0, 0.0001, "Multiplicador de caminata libre = 0.0")
 	var step_vel_1: Vector3 = _combat_core.get_step_forward_velocity(facing)
-	assert_eq(step_vel_1, Vector3.ZERO, "Golpe 1 debe ser completamente estático en el sitio (step_fx32 = 0)")
+	assert_true(step_vel_1.z > 0.0, "Golpe 1 debe tener un micro-paso frontal compacto")
 
 	## Avanzar a mitad de ATTACK_1 y bufferear el segundo golpe con [A]
 	for _i in range(6):
@@ -63,7 +63,7 @@ func test_ground_three_hit_combo_chains_with_input_buffering_and_step_forward() 
 	assert_eq(_combat_core.get_swing_id(), 3, "Tercer eslabón incrementa swing_id a 3")
 	assert_true(_combat_core.is_heavy_attack(), "ATTACK_3 se marca como golpe pesado (Finisher)")
 	var step_vel_3: Vector3 = _combat_core.get_step_forward_velocity(facing)
-	assert_true(step_vel_3.z > step_vel_2.z * 2.0, "Golpe 3 debe ser un gran lunge notablemente mayor que Golpe 2")
+	assert_true(step_vel_3.z > step_vel_2.z, "Golpe 3 debe avanzar más que Golpe 2")
 
 	## Completar ATTACK_3 -> vuelve a IDLE
 	for _i in range(_config.attack_3_total_frames + 2):
@@ -91,7 +91,7 @@ func test_spaced_out_attacks_reset_to_static_attack_1() -> void:
 	_fake_input.button_a_just_pressed = false
 
 	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_ATTACK_1, "Ataque distanciado debe reiniciar en Golpe 1")
-	assert_eq(_combat_core.get_step_forward_velocity(facing), Vector3.ZERO, "El nuevo Golpe 1 debe ser estático")
+	assert_true(_combat_core.get_step_forward_velocity(facing).z < _config.fx32_per_frame_to_mps(_config.attack_2_step_fx32), "El nuevo Golpe 1 debe usar el micro-paso compacto de Attack 1")
 
 
 func test_early_combo_chain_cancels_recovery_when_buffered() -> void:
@@ -175,8 +175,8 @@ func test_air_jump_attack_triggers_once_per_jump_and_resets_on_landing() -> void
 
 	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_JUMP_ATTACK, "Presionar [A] en el aire activa JUMP_ATTACK")
 
-	## Dejar que termine JUMP_ATTACK mientras sigue en el aire
-	for _i in range(_config.jump_attack_total_frames + 2):
+	## Dejar que termine JUMP_ATTACK mientras sigue en el aire (tras jump_attack_max_air_frames)
+	for _i in range(_config.jump_attack_max_air_frames + 2):
 		_combat_core.step_combat(false, false, 0.0, 0.2, _tick_60hz)
 	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_IDLE, "Termina JUMP_ATTACK en el aire")
 

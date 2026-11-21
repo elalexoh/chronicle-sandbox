@@ -41,6 +41,34 @@ lights_and_shadows/directional_shadow/16_bits=false
 
 [shader_globals]
 
+terrain_splat_bounds={
+"type": "vec4",
+"value": Vector4(-60, -60, 120, 120)
+}
+terrain_splat_edge_softness={
+"type": "float",
+"value": 0.18
+}
+terrain_splat_enabled={
+"type": "float",
+"value": 0.0
+}
+terrain_splat_noise_scale={
+"type": "float",
+"value": 0.08
+}
+terrain_splat_noise_strength={
+"type": "float",
+"value": 0.22
+}
+terrain_splat_pixel_steps={
+"type": "float",
+"value": 0.0
+}
+terrain_splatmap={
+"type": "sampler2D",
+"value": ""
+}
 wind_direction={
 "type": "vec3",
 "value": Vector3(0, 0, 1)

@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://bf6watus2w361"]
 
-[ext_resource type="Script" path="res://levels/hub_town_prototype/hub_town_prototype.gd" id="1_inicio"]
+[ext_resource type="Script" uid="uid://sbf3jxkwv3qb" path="res://levels/hub_town_prototype/hub_town_prototype.gd" id="1_inicio"]
 [ext_resource type="Script" uid="uid://u2kq7fluf2tu" path="res://addons/cyclops_level_builder/nodes/cyclops_blocks.gd" id="2_cyclops_blocks"]
 [ext_resource type="Script" uid="uid://bchix0jpv46lx" path="res://addons/cyclops_level_builder/nodes/cyclops_block.gd" id="3_iph01"]
 [ext_resource type="Script" uid="uid://c5jpx1aoa7iso" path="res://addons/cyclops_level_builder/resources/data_vector_byte.gd" id="4_3wfvr"]
@@ -8,6 +8,8 @@
 [ext_resource type="Script" uid="uid://dfd47cc554yqi" path="res://addons/cyclops_level_builder/resources/data_vector_int.gd" id="6_vihvt"]
 [ext_resource type="Script" uid="uid://dmot4k5n7k0w6" path="res://addons/cyclops_level_builder/resources/mesh_vector_data.gd" id="7_tl85n"]
 [ext_resource type="PackedScene" uid="uid://cmqsgx2hv2ake" path="res://src/scenes/player/player_character.tscn" id="8_player_char"]
+[ext_resource type="Shader" uid="uid://bifltg3r6fjhh" path="res://src/shaders/forest/ground_shader.gdshader" id="9_4u5q6"]
+[ext_resource type="Script" uid="uid://c680h318ruu4t" path="res://src/adapters/terrain/godot_terrain_splat_surface.gd" id="9_38gij"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.35, 0.55, 0.85, 1)
@@ -26,119 +28,6 @@ ambient_light_color = Color(0.65, 0.7, 0.75, 1)
 ambient_light_energy = 0.8
 tonemap_mode = 2
 
-[sub_resource type="Resource" id="Resource_3wfvr"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAAAAAAAAAA")
-
-[sub_resource type="Resource" id="Resource_kjh8u"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAAAAAAAAAA")
-
-[sub_resource type="Resource" id="Resource_vihvt"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAA")
-
-[sub_resource type="Resource" id="Resource_tl85n"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AQEBAQEB")
-
-[sub_resource type="Resource" id="Resource_4wrmv"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_0ueq7"]
-script = ExtResource("6_vihvt")
-data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
-data_type = 1
-
-[sub_resource type="Resource" id="Resource_fiewg"]
-script = ExtResource("6_vihvt")
-data = PackedInt32Array(0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5)
-data_type = 1
-
-[sub_resource type="Resource" id="Resource_0s1fg"]
-script = ExtResource("6_vihvt")
-data = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
-data_type = 1
-
-[sub_resource type="Resource" id="Resource_pew5f"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(-1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_k7d5l"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
-
-[sub_resource type="Resource" id="Resource_gluu6"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
-data_type = 4
-stride = 4
-
-[sub_resource type="Resource" id="Resource_ys2vr"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(8, 0, -8, 0, -8, 1, 8, 1, 8, 1, -8, 1, -8, 0, 8, 0, 8, -8, 8, 8, -8, 8, -8, -8, 8, 1, 8, 0, -8, 0, -8, 1, 8, 8, 8, -8, -8, -8, -8, 8, 8, 0, 8, 1, -8, 1, -8, 0)
-data_type = 5
-stride = 2
-
-[sub_resource type="Resource" id="Resource_ynhn6"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(0, 1, 0, 0, 1, 16, 0, 0, 16, 0, 0, 0, 16, 1, 0, 16, 1, 16, 16, 0, 16, 16, 0, 0)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_2mr1s"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(-0.062257282, 0.9961165, -0.062257282, -0.062257282, 0.9961165, 0.062257282, -0.062257282, -0.9961165, 0.062257282, -0.062257282, -0.9961165, -0.062257282, 0.062257282, 0.9961165, -0.062257282, 0.062257282, 0.9961165, 0.062257282, 0.062257282, -0.9961165, 0.062257282, 0.062257282, -0.9961165, -0.062257282)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_k0ps6"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAAAAA=")
-
-[sub_resource type="Resource" id="Resource_5tlog"]
-script = ExtResource("7_tl85n")
-num_vertices = 8
-num_edges = 12
-num_faces = 6
-num_face_vertices = 24
-active_vertex = -1
-active_edge = -1
-active_face = -1
-active_face_vertex = -1
-edge_vertex_indices = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 0, 7, 6, 6, 5, 5, 4, 4, 7, 0, 4, 5, 1, 6, 2, 7, 3)
-edge_face_indices = PackedInt32Array(0, 2, 0, 3, 0, 4, 0, 5, 1, 4, 1, 3, 1, 2, 1, 5, 2, 5, 2, 3, 3, 4, 4, 5)
-face_vertex_count = PackedInt32Array(4, 4, 4, 4, 4, 4)
-face_vertex_indices = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
-vertex_data = {
-"normal": SubResource("Resource_2mr1s"),
-"position": SubResource("Resource_ynhn6"),
-"selected": SubResource("Resource_k0ps6")
-}
-edge_data = {
-"selected": SubResource("Resource_3wfvr"),
-"uv_seam": SubResource("Resource_kjh8u")
-}
-face_data = {
-"material_index": SubResource("Resource_0ueq7"),
-"normal": SubResource("Resource_4wrmv"),
-"selected": SubResource("Resource_vihvt"),
-"visible": SubResource("Resource_tl85n")
-}
-face_vertex_data = {
-"color": SubResource("Resource_gluu6"),
-"face_index": SubResource("Resource_fiewg"),
-"normal": SubResource("Resource_pew5f"),
-"selected": SubResource("Resource_k7d5l"),
-"uv0": SubResource("Resource_ys2vr"),
-"vertex_index": SubResource("Resource_0s1fg")
-}
-
 [sub_resource type="Resource" id="Resource_mupl4"]
 script = ExtResource("4_3wfvr")
 data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
@@ -146,6 +35,17 @@ data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 [sub_resource type="Resource" id="Resource_rufpo"]
 script = ExtResource("4_3wfvr")
 data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
+
+[sub_resource type="Resource" id="Resource_xekgr"]
+script = ExtResource("6_vihvt")
+data = PackedInt32Array(-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_fwjaq"]
+script = ExtResource("5_kjh8u")
+data = PackedFloat32Array(0, -1, 0, -1.9469304e-09, 1, -1.9469304e-09, -0.98078525, 0, 0.19509038, -0.83146966, 0, 0.55557024, -0.5555702, 0, 0.83146966, -0.19509037, 0, 0.98078525, 0.19509017, 0, 0.9807853, 0.55557036, 0, 0.83146954, 0.8314696, 0, 0.55557024, 0.98078525, 0, 0.19509032, 0.98078525, 0, -0.19509043, 0.83146966, 0, -0.5555701, 0.5555704, 0, -0.8314695, 0.19509031, 0, -0.98078525, -0.19509056, 0, -0.9807852, -0.5555702, 0, -0.8314697, -0.83146954, 0, -0.5555705, -0.9807853, 0, -0.19509013)
+data_type = 6
+stride = 3
 
 [sub_resource type="Resource" id="Resource_4cpys"]
 script = ExtResource("4_3wfvr")
@@ -155,25 +55,15 @@ data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAA")
 script = ExtResource("4_3wfvr")
 data = PackedByteArray("AQEBAQEBAQEBAQEBAQEBAQEB")
 
-[sub_resource type="Resource" id="Resource_fwjaq"]
+[sub_resource type="Resource" id="Resource_xv2gr"]
 script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(0, -1, 0, -1.9469304e-09, 1, -1.9469304e-09, -0.98078525, 0, 0.19509038, -0.83146966, 0, 0.55557024, -0.5555702, 0, 0.83146966, -0.19509037, 0, 0.98078525, 0.19509017, 0, 0.9807853, 0.55557036, 0, 0.83146954, 0.8314696, 0, 0.55557024, 0.98078525, 0, 0.19509032, 0.98078525, 0, -0.19509043, 0.83146966, 0, -0.5555701, 0.5555704, 0, -0.8314695, 0.19509031, 0, -0.98078525, -0.19509056, 0, -0.9807852, -0.5555702, 0, -0.8314697, -0.83146954, 0, -0.5555705, -0.9807853, 0, -0.19509013)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_xekgr"]
-script = ExtResource("6_vihvt")
-data = PackedInt32Array(-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1)
-data_type = 1
+data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+data_type = 4
+stride = 4
 
 [sub_resource type="Resource" id="Resource_57m4a"]
 script = ExtResource("6_vihvt")
 data = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 9, 10, 10, 10, 10, 11, 11, 11, 11, 12, 12, 12, 12, 13, 13, 13, 13, 14, 14, 14, 14, 15, 15, 15, 15, 16, 16, 16, 16, 17, 17, 17, 17)
-data_type = 1
-
-[sub_resource type="Resource" id="Resource_833e4"]
-script = ExtResource("6_vihvt")
-data = PackedInt32Array(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 1, 0, 16, 17, 2, 1, 17, 18, 3, 2, 18, 19, 4, 3, 19, 20, 5, 4, 20, 21, 6, 5, 21, 22, 7, 6, 22, 23, 8, 7, 23, 24, 9, 8, 24, 25, 10, 9, 25, 26, 11, 10, 26, 27, 12, 11, 27, 28, 13, 12, 28, 29, 14, 13, 29, 30, 15, 14, 30, 31, 0, 15, 31, 16)
 data_type = 1
 
 [sub_resource type="Resource" id="Resource_o3fgm"]
@@ -186,27 +76,26 @@ stride = 3
 script = ExtResource("4_3wfvr")
 data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
 
-[sub_resource type="Resource" id="Resource_xv2gr"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
-data_type = 4
-stride = 4
-
 [sub_resource type="Resource" id="Resource_dnklx"]
 script = ExtResource("5_kjh8u")
 data = PackedFloat32Array(2.236068, 0, 2.0658574, -0.8557062, 1.5811388, -1.5811388, 0.85570616, -2.0658574, -9.774164e-08, -2.236068, -0.8557061, -2.0658576, -1.5811388, -1.5811388, -2.0658574, -0.8557063, -2.236068, 1.9548328e-07, -2.0658574, 0.85570616, -1.581139, 1.5811387, -0.8557065, 2.0658574, 2.6664845e-08, 2.236068, 0.8557066, 2.0658572, 1.5811386, 1.5811391, 2.0658576, 0.85570616, 2.0658576, 0.85570616, 1.5811386, 1.5811391, 0.8557066, 2.0658572, 2.6664845e-08, 2.236068, -0.8557065, 2.0658574, -1.581139, 1.5811387, -2.0658574, 0.85570616, -2.236068, 1.9548328e-07, -2.0658574, -0.8557063, -1.5811388, -1.5811388, -0.8557061, -2.0658576, -9.774164e-08, -2.236068, 0.85570616, -2.0658574, 1.5811388, -1.5811388, 2.0658574, -0.8557062, 2.236068, 0, -0.8557062, 0, 0, 0, 0, -1, -0.8557062, -1, -1.5811388, 0, -0.8557062, 0, -0.8557062, -1, -1.5811388, -1, 0.85570616, 0, 1.5811388, 0, 1.5811388, -1, 0.85570616, -1, -9.774164e-08, 0, 0.85570616, 0, 0.85570616, -1, -9.774164e-08, -1, -0.8557061, 0, -9.774164e-08, 0, -9.774164e-08, -1, -0.8557061, -1, -1.5811388, 0, -0.8557061, 0, -0.8557061, -1, -1.5811388, -1, -0.8557063, 0, -1.5811388, 0, -1.5811388, -1, -0.8557063, -1, 1.9548328e-07, 0, -0.8557063, 0, -0.8557063, -1, 1.9548328e-07, -1, 0.85570616, 0, 1.9548328e-07, 0, 1.9548328e-07, -1, 0.85570616, -1, 1.5811387, 0, 0.85570616, 0, 0.85570616, -1, 1.5811387, -1, -0.8557065, 0, -1.581139, 0, -1.581139, -1, -0.8557065, -1, 2.6664845e-08, 0, -0.8557065, 0, -0.8557065, -1, 2.6664845e-08, -1, 0.8557066, 0, 2.6664845e-08, 0, 2.6664845e-08, -1, 0.8557066, -1, 1.5811386, 0, 0.8557066, 0, 0.8557066, -1, 1.5811386, -1, 0.85570616, 0, 1.5811391, 0, 1.5811391, -1, 0.85570616, -1, 0, 0, 0.85570616, 0, 0.85570616, -1, 0, -1)
 data_type = 5
 stride = 2
 
-[sub_resource type="Resource" id="Resource_2pkt1"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(-2.236068, 0, 0, -2.0658574, 0, 0.8557062, -1.5811388, 0, 1.5811388, -0.85570616, 0, 2.0658574, 9.774164e-08, 0, 2.236068, 0.8557061, 0, 2.0658576, 1.5811388, 0, 1.5811388, 2.0658574, 0, 0.8557063, 2.236068, 0, -1.9548328e-07, 2.0658574, 0, -0.85570616, 1.581139, 0, -1.5811387, 0.8557065, 0, -2.0658574, -2.6664845e-08, 0, -2.236068, -0.8557066, 0, -2.0658572, -1.5811386, 0, -1.5811391, -2.0658576, 0, -0.85570616, -2.236068, 1, 0, -2.0658574, 1, 0.8557062, -1.5811388, 1, 1.5811388, -0.85570616, 1, 2.0658574, 9.774164e-08, 1, 2.236068, 0.8557061, 1, 2.0658576, 1.5811388, 1, 1.5811388, 2.0658574, 1, 0.8557063, 2.236068, 1, -1.9548328e-07, 2.0658574, 1, -0.85570616, 1.581139, 1, -1.5811387, 0.8557065, 1, -2.0658574, -2.6664845e-08, 1, -2.236068, -0.8557066, 1, -2.0658572, -1.5811386, 1, -1.5811391, -2.0658576, 1, -0.85570616)
-data_type = 6
-stride = 3
+[sub_resource type="Resource" id="Resource_833e4"]
+script = ExtResource("6_vihvt")
+data = PackedInt32Array(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 1, 0, 16, 17, 2, 1, 17, 18, 3, 2, 18, 19, 4, 3, 19, 20, 5, 4, 20, 21, 6, 5, 21, 22, 7, 6, 22, 23, 8, 7, 23, 24, 9, 8, 24, 25, 10, 9, 25, 26, 11, 10, 26, 27, 12, 11, 27, 28, 13, 12, 28, 29, 14, 13, 29, 30, 15, 14, 30, 31, 0, 15, 31, 16)
+data_type = 1
 
 [sub_resource type="Resource" id="Resource_3pmn0"]
 script = ExtResource("5_kjh8u")
 data = PackedFloat32Array(-0.9858216, -0.16779715, 1.3733579e-07, -0.9107804, -0.16779718, 0.3772576, -0.6970811, -0.16779727, 0.6970811, -0.37725756, -0.1677972, 0.9107804, -1.373358e-07, -0.16779716, 0.98582155, 0.3772576, -0.16779731, 0.9107803, 0.69708115, -0.16779716, 0.6970811, 0.9107804, -0.16779722, 0.37725753, 0.98582155, -0.16779727, 0, 0.91078043, -0.16779712, -0.3772576, 0.6970812, -0.16779715, -0.697081, 0.3772576, -0.16779731, -0.9107803, -1.3733572e-07, -0.16779736, -0.9858215, -0.37725753, -0.16779704, -0.91078043, -0.697081, -0.16779712, -0.69708115, -0.9107803, -0.16779743, -0.37725765, -0.9858216, 0.16779715, 1.3733579e-07, -0.9107804, 0.16779718, 0.3772576, -0.6970811, 0.16779727, 0.6970811, -0.37725756, 0.1677972, 0.9107804, -1.373358e-07, 0.16779716, 0.98582155, 0.3772576, 0.16779731, 0.9107803, 0.69708115, 0.16779716, 0.6970811, 0.9107804, 0.16779722, 0.37725753, 0.98582155, 0.16779727, 0, 0.91078043, 0.16779712, -0.3772576, 0.6970812, 0.16779715, -0.697081, 0.3772576, 0.16779731, -0.9107803, -1.3733572e-07, 0.16779736, -0.9858215, -0.37725753, 0.16779704, -0.91078043, -0.697081, 0.16779712, -0.69708115, -0.9107803, 0.16779743, -0.37725765)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_2pkt1"]
+script = ExtResource("5_kjh8u")
+data = PackedFloat32Array(-2.236068, 0, 0, -2.0658574, 0, 0.8557062, -1.5811388, 0, 1.5811388, -0.85570616, 0, 2.0658574, 9.774164e-08, 0, 2.236068, 0.8557061, 0, 2.0658576, 1.5811388, 0, 1.5811388, 2.0658574, 0, 0.8557063, 2.236068, 0, -1.9548328e-07, 2.0658574, 0, -0.85570616, 1.581139, 0, -1.5811387, 0.8557065, 0, -2.0658574, -2.6664845e-08, 0, -2.236068, -0.8557066, 0, -2.0658572, -1.5811386, 0, -1.5811391, -2.0658576, 0, -0.85570616, -2.236068, 1, 0, -2.0658574, 1, 0.8557062, -1.5811388, 1, 1.5811388, -0.85570616, 1, 2.0658574, 9.774164e-08, 1, 2.236068, 0.8557061, 1, 2.0658576, 1.5811388, 1, 1.5811388, 2.0658574, 1, 0.8557063, 2.236068, 1, -1.9548328e-07, 2.0658574, 1, -0.85570616, 1.581139, 1, -1.5811387, 0.8557065, 1, -2.0658574, -2.6664845e-08, 1, -2.236068, -0.8557066, 1, -2.0658572, -1.5811386, 1, -1.5811391, -2.0658576, 1, -0.85570616)
 data_type = 6
 stride = 3
 
@@ -260,6 +149,17 @@ data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 script = ExtResource("4_3wfvr")
 data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
 
+[sub_resource type="Resource" id="Resource_c5e4u"]
+script = ExtResource("6_vihvt")
+data = PackedInt32Array(-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_rkof8"]
+script = ExtResource("5_kjh8u")
+data = PackedFloat32Array(0, -1, -4.867326e-09, -4.867327e-08, 1, 4.867327e-08, -0.98078525, 0, 0.19509038, -0.83146966, 0, 0.55557024, -0.5555702, 0, 0.8314696, -0.19509038, 0, 0.98078525, 0.19509028, 0, 0.9807853, 0.5555703, 0, 0.8314696, 0.83146954, 0, 0.55557024, 0.98078525, 0, 0.19509032, 0.98078525, 0, -0.19509044, 0.83146966, 0, -0.5555702, 0.5555704, 0, -0.8314695, 0.19509032, 0, -0.98078525, -0.19509046, 0, -0.98078525, -0.55557024, 0, -0.8314696, -0.83146954, 0, -0.55557036, -0.9807853, 0, -0.19509025)
+data_type = 6
+stride = 3
+
 [sub_resource type="Resource" id="Resource_soch3"]
 script = ExtResource("4_3wfvr")
 data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAA")
@@ -268,25 +168,15 @@ data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAA")
 script = ExtResource("4_3wfvr")
 data = PackedByteArray("AQEBAQEBAQEBAQEBAQEBAQEB")
 
-[sub_resource type="Resource" id="Resource_rkof8"]
+[sub_resource type="Resource" id="Resource_54qw6"]
 script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(0, -1, -4.867326e-09, -4.867327e-08, 1, 4.867327e-08, -0.98078525, 0, 0.19509038, -0.83146966, 0, 0.55557024, -0.5555702, 0, 0.8314696, -0.19509038, 0, 0.98078525, 0.19509028, 0, 0.9807853, 0.5555703, 0, 0.8314696, 0.83146954, 0, 0.55557024, 0.98078525, 0, 0.19509032, 0.98078525, 0, -0.19509044, 0.83146966, 0, -0.5555702, 0.5555704, 0, -0.8314695, 0.19509032, 0, -0.98078525, -0.19509046, 0, -0.98078525, -0.55557024, 0, -0.8314696, -0.83146954, 0, -0.55557036, -0.9807853, 0, -0.19509025)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_c5e4u"]
-script = ExtResource("6_vihvt")
-data = PackedInt32Array(-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1)
-data_type = 1
+data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+data_type = 4
+stride = 4
 
 [sub_resource type="Resource" id="Resource_1e0c3"]
 script = ExtResource("6_vihvt")
 data = PackedInt32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 9, 10, 10, 10, 10, 11, 11, 11, 11, 12, 12, 12, 12, 13, 13, 13, 13, 14, 14, 14, 14, 15, 15, 15, 15, 16, 16, 16, 16, 17, 17, 17, 17)
-data_type = 1
-
-[sub_resource type="Resource" id="Resource_bj0k4"]
-script = ExtResource("6_vihvt")
-data = PackedInt32Array(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 1, 0, 16, 17, 2, 1, 17, 18, 3, 2, 18, 19, 4, 3, 19, 20, 5, 4, 20, 21, 6, 5, 21, 22, 7, 6, 22, 23, 8, 7, 23, 24, 9, 8, 24, 25, 10, 9, 25, 26, 11, 10, 26, 27, 12, 11, 27, 28, 13, 12, 28, 29, 14, 13, 29, 30, 15, 14, 30, 31, 0, 15, 31, 16)
 data_type = 1
 
 [sub_resource type="Resource" id="Resource_ayj4j"]
@@ -299,27 +189,26 @@ stride = 3
 script = ExtResource("4_3wfvr")
 data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
 
-[sub_resource type="Resource" id="Resource_54qw6"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
-data_type = 4
-stride = 4
-
 [sub_resource type="Resource" id="Resource_yx114"]
 script = ExtResource("5_kjh8u")
 data = PackedFloat32Array(1, 0, 0.9238795, -0.38268346, 0.70710677, -0.70710677, 0.38268343, -0.9238795, -4.371139e-08, -1, -0.3826834, -0.92387956, -0.70710677, -0.70710677, -0.9238795, -0.3826835, -1, 8.742278e-08, -0.9238795, 0.38268343, -0.7071068, 0.7071067, -0.38268358, 0.9238795, 1.1924881e-08, 1, 0.3826836, 0.92387944, 0.70710665, 0.7071069, 0.92387956, 0.38268343, 0.92387956, 0.38268343, 0.70710665, 0.7071069, 0.3826836, 0.92387944, 1.3871811e-08, 1, -0.38268358, 0.9238795, -0.7071068, 0.7071067, -0.9238795, 0.38268343, -1, 8.9369706e-08, -0.9238795, -0.3826835, -0.70710677, -0.70710677, -0.3826834, -0.92387956, -4.176446e-08, -1, 0.38268343, -0.9238795, 0.70710677, -0.70710677, 0.9238795, -0.38268346, 1, 1.9469304e-09, -0.38268346, -1, 0, -1, 1.9469304e-09, -2, -0.38268346, -2, -0.70710677, -1, -0.38268346, -1, -0.38268346, -2, -0.70710677, -2, 0.38268343, -1, 0.70710677, -1, 0.70710677, -2, 0.38268343, -2, -4.371139e-08, -1, 0.38268343, -1, 0.38268343, -2, -4.176446e-08, -2, -0.3826834, -1, -4.371139e-08, -1, -4.176446e-08, -2, -0.3826834, -2, -0.70710677, -1, -0.3826834, -1, -0.3826834, -2, -0.70710677, -2, -0.3826835, -1, -0.70710677, -1, -0.70710677, -2, -0.3826835, -2, 8.742278e-08, -1, -0.3826835, -1, -0.3826835, -2, 8.9369706e-08, -2, 0.38268343, -1, 8.742278e-08, -1, 8.9369706e-08, -2, 0.38268343, -2, 0.7071067, -1, 0.38268343, -1, 0.38268343, -2, 0.7071067, -2, -0.38268358, -1, -0.7071068, -1, -0.7071068, -2, -0.38268358, -2, 1.1924881e-08, -1, -0.38268358, -1, -0.38268358, -2, 1.3871811e-08, -2, 0.3826836, -1, 1.1924881e-08, -1, 1.3871811e-08, -2, 0.3826836, -2, 0.70710665, -1, 0.3826836, -1, 0.3826836, -2, 0.70710665, -2, 0.38268343, -1, 0.7071069, -1, 0.7071069, -2, 0.38268343, -2, 0, -1, 0.38268343, -1, 0.38268343, -2, 1.9469304e-09, -2)
 data_type = 5
 stride = 2
 
-[sub_resource type="Resource" id="Resource_o3jhq"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(-1, 0, 0, -0.9238795, 0, 0.38268346, -0.70710677, 0, 0.70710677, -0.38268343, 0, 0.9238795, 4.371139e-08, 0, 1, 0.3826834, 0, 0.92387956, 0.70710677, 0, 0.70710677, 0.9238795, 0, 0.3826835, 1, 0, -8.742278e-08, 0.9238795, 0, -0.38268343, 0.7071068, 0, -0.7071067, 0.38268358, 0, -0.9238795, -1.1924881e-08, 0, -1, -0.3826836, 0, -0.92387944, -0.70710665, 0, -0.7071069, -0.92387956, 0, -0.38268343, -1, 1, -1.9469304e-09, -0.9238795, 1, 0.38268346, -0.70710677, 1, 0.70710677, -0.38268343, 1, 0.9238795, 4.176446e-08, 1, 1, 0.3826834, 1, 0.92387956, 0.70710677, 1, 0.70710677, 0.9238795, 1, 0.3826835, 1, 1, -8.9369706e-08, 0.9238795, 1, -0.38268343, 0.7071068, 1, -0.7071067, 0.38268358, 1, -0.9238795, -1.3871811e-08, 1, -1, -0.3826836, 1, -0.92387944, -0.70710665, 1, -0.7071069, -0.92387956, 1, -0.38268343)
-data_type = 6
-stride = 3
+[sub_resource type="Resource" id="Resource_bj0k4"]
+script = ExtResource("6_vihvt")
+data = PackedInt32Array(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 1, 0, 16, 17, 2, 1, 17, 18, 3, 2, 18, 19, 4, 3, 19, 20, 5, 4, 20, 21, 6, 5, 21, 22, 7, 6, 22, 23, 8, 7, 23, 24, 9, 8, 24, 25, 10, 9, 25, 26, 11, 10, 26, 27, 12, 11, 27, 28, 13, 12, 28, 29, 14, 13, 29, 30, 15, 14, 30, 31, 0, 15, 31, 16)
+data_type = 1
 
 [sub_resource type="Resource" id="Resource_3ythr"]
 script = ExtResource("5_kjh8u")
 data = PackedFloat32Array(-0.9971154, -0.07590088, 7.765257e-08, -0.92121446, -0.075900875, 0.38157955, -0.705067, -0.075900875, 0.70506704, -0.38157952, -0.07590087, 0.92121446, -7.765258e-08, -0.07590089, 0.9971154, 0.38157958, -0.07590091, 0.92121446, 0.705067, -0.07590085, 0.705067, 0.92121446, -0.07590091, 0.38157952, 0.9971154, -0.07590092, 0, 0.92121446, -0.07590084, -0.38157955, 0.70506716, -0.075900845, -0.7050669, 0.3815796, -0.07590094, -0.92121446, -7.7652544e-08, -0.07590095, -0.9971154, -0.3815795, -0.075900845, -0.9212145, -0.70506704, -0.07590083, -0.70506704, -0.9212144, -0.07590096, -0.3815796, -0.9971154, 0.07590088, 7.765257e-08, -0.92121446, 0.075900875, 0.38157955, -0.705067, 0.075900875, 0.70506704, -0.38157952, 0.07590087, 0.92121446, -7.765258e-08, 0.07590089, 0.9971154, 0.38157958, 0.07590091, 0.92121446, 0.705067, 0.07590085, 0.705067, 0.92121446, 0.07590091, 0.38157952, 0.9971154, 0.07590092, 0, 0.92121446, 0.07590084, -0.38157955, 0.70506716, 0.075900845, -0.7050669, 0.3815796, 0.07590094, -0.92121446, -7.7652544e-08, 0.07590095, -0.9971154, -0.3815795, 0.075900845, -0.9212145, -0.70506704, 0.07590083, -0.70506704, -0.9212144, 0.07590096, -0.3815796)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_o3jhq"]
+script = ExtResource("5_kjh8u")
+data = PackedFloat32Array(-1, 0, 0, -0.9238795, 0, 0.38268346, -0.70710677, 0, 0.70710677, -0.38268343, 0, 0.9238795, 4.371139e-08, 0, 1, 0.3826834, 0, 0.92387956, 0.70710677, 0, 0.70710677, 0.9238795, 0, 0.3826835, 1, 0, -8.742278e-08, 0.9238795, 0, -0.38268343, 0.7071068, 0, -0.7071067, 0.38268358, 0, -0.9238795, -1.1924881e-08, 0, -1, -0.3826836, 0, -0.92387944, -0.70710665, 0, -0.7071069, -0.92387956, 0, -0.38268343, -1, 1, -1.9469304e-09, -0.9238795, 1, 0.38268346, -0.70710677, 1, 0.70710677, -0.38268343, 1, 0.9238795, 4.176446e-08, 1, 1, 0.3826834, 1, 0.92387956, 0.70710677, 1, 0.70710677, 0.9238795, 1, 0.3826835, 1, 1, -8.9369706e-08, 0.9238795, 1, -0.38268343, 0.7071068, 1, -0.7071067, 0.38268358, 1, -0.9238795, -1.3871811e-08, 1, -1, -0.3826836, 1, -0.92387944, -0.70710665, 1, -0.7071069, -0.92387956, 1, -0.38268343)
 data_type = 6
 stride = 3
 
@@ -365,458 +254,6 @@ face_vertex_data = {
 "vertex_index": SubResource("Resource_bj0k4")
 }
 
-[sub_resource type="Resource" id="Resource_4rsnd"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAAAAAAAAAA")
-
-[sub_resource type="Resource" id="Resource_72ynn"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAAAAAAAAAA")
-
-[sub_resource type="Resource" id="Resource_atdmm"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAA")
-
-[sub_resource type="Resource" id="Resource_222ga"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AQEBAQEB")
-
-[sub_resource type="Resource" id="Resource_7ml21"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_24mpv"]
-script = ExtResource("6_vihvt")
-data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
-data_type = 1
-
-[sub_resource type="Resource" id="Resource_lnw7g"]
-script = ExtResource("6_vihvt")
-data = PackedInt32Array(0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5)
-data_type = 1
-
-[sub_resource type="Resource" id="Resource_8h703"]
-script = ExtResource("6_vihvt")
-data = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
-data_type = 1
-
-[sub_resource type="Resource" id="Resource_uoyjt"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(-1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_w537d"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
-
-[sub_resource type="Resource" id="Resource_4vumy"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
-data_type = 4
-stride = 4
-
-[sub_resource type="Resource" id="Resource_yste8"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(8, 0, -8, 0, -8, 1, 8, 1, 8, 1, -8, 1, -8, 0, 8, 0, 16, -8, 16, 8, 8, 8, 8, -8, 16, 1, 16, 0, 8, 0, 8, 1, 16, 8, 16, -8, 8, -8, 8, 8, 16, 0, 16, 1, 8, 1, 8, 0)
-data_type = 5
-stride = 2
-
-[sub_resource type="Resource" id="Resource_3fq3s"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(0, 1, 0, 0, 1, 16, 0, 0, 16, 0, 0, 0, 8, 1, 0, 8, 1, 16, 8, 0, 16, 8, 0, 0)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_dg230"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(-0.12379689, 0.9903751, -0.061898444, -0.12379689, 0.9903751, 0.061898444, -0.12379689, -0.9903751, 0.061898444, -0.12379689, -0.9903751, -0.061898444, 0.12379689, 0.9903751, -0.061898444, 0.12379689, 0.9903751, 0.061898444, 0.12379689, -0.9903751, 0.061898444, 0.12379689, -0.9903751, -0.061898444)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_x24sc"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAAAAA=")
-
-[sub_resource type="Resource" id="Resource_mnu07"]
-script = ExtResource("7_tl85n")
-num_vertices = 8
-num_edges = 12
-num_faces = 6
-num_face_vertices = 24
-active_vertex = -1
-active_edge = -1
-active_face = -1
-active_face_vertex = -1
-edge_vertex_indices = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 0, 7, 6, 6, 5, 5, 4, 4, 7, 0, 4, 5, 1, 6, 2, 7, 3)
-edge_face_indices = PackedInt32Array(0, 2, 0, 3, 0, 4, 0, 5, 1, 4, 1, 3, 1, 2, 1, 5, 2, 5, 2, 3, 3, 4, 4, 5)
-face_vertex_count = PackedInt32Array(4, 4, 4, 4, 4, 4)
-face_vertex_indices = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
-vertex_data = {
-"normal": SubResource("Resource_dg230"),
-"position": SubResource("Resource_3fq3s"),
-"selected": SubResource("Resource_x24sc")
-}
-edge_data = {
-"selected": SubResource("Resource_4rsnd"),
-"uv_seam": SubResource("Resource_72ynn")
-}
-face_data = {
-"material_index": SubResource("Resource_24mpv"),
-"normal": SubResource("Resource_7ml21"),
-"selected": SubResource("Resource_atdmm"),
-"visible": SubResource("Resource_222ga")
-}
-face_vertex_data = {
-"color": SubResource("Resource_4vumy"),
-"face_index": SubResource("Resource_lnw7g"),
-"normal": SubResource("Resource_uoyjt"),
-"selected": SubResource("Resource_w537d"),
-"uv0": SubResource("Resource_yste8"),
-"vertex_index": SubResource("Resource_8h703")
-}
-
-[sub_resource type="Resource" id="Resource_vlf2n"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAAAAAAAAAA")
-
-[sub_resource type="Resource" id="Resource_fcbe4"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAAAAAAAAAA")
-
-[sub_resource type="Resource" id="Resource_gbbiv"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAA")
-
-[sub_resource type="Resource" id="Resource_t5pad"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AQEBAQEB")
-
-[sub_resource type="Resource" id="Resource_lpxxe"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_qvb3v"]
-script = ExtResource("6_vihvt")
-data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
-data_type = 1
-
-[sub_resource type="Resource" id="Resource_rq4qi"]
-script = ExtResource("6_vihvt")
-data = PackedInt32Array(0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5)
-data_type = 1
-
-[sub_resource type="Resource" id="Resource_mooki"]
-script = ExtResource("6_vihvt")
-data = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
-data_type = 1
-
-[sub_resource type="Resource" id="Resource_rtjee"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(-1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_40hal"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
-
-[sub_resource type="Resource" id="Resource_d6g3a"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
-data_type = 4
-stride = 4
-
-[sub_resource type="Resource" id="Resource_xq13h"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(8, 0, -8, 0, -8, 1, 8, 1, 8, 1, -8, 1, -8, 0, 8, 0, -8, -8, -8, 8, -16, 8, -16, -8, -8, 1, -8, 0, -16, 0, -16, 1, -8, 8, -8, -8, -16, -8, -16, 8, -8, 0, -8, 1, -16, 1, -16, 0)
-data_type = 5
-stride = 2
-
-[sub_resource type="Resource" id="Resource_sjh13"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(0, 1, 0, 0, 1, 16, 0, 0, 16, 0, 0, 0, 8, 1, 0, 8, 1, 16, 8, 0, 16, 8, 0, 0)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_t60fp"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(-0.12379689, 0.9903751, -0.061898444, -0.12379689, 0.9903751, 0.061898444, -0.12379689, -0.9903751, 0.061898444, -0.12379689, -0.9903751, -0.061898444, 0.12379689, 0.9903751, -0.061898444, 0.12379689, 0.9903751, 0.061898444, 0.12379689, -0.9903751, 0.061898444, 0.12379689, -0.9903751, -0.061898444)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_h8srk"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAAAAA=")
-
-[sub_resource type="Resource" id="Resource_ln381"]
-script = ExtResource("7_tl85n")
-num_vertices = 8
-num_edges = 12
-num_faces = 6
-num_face_vertices = 24
-active_vertex = -1
-active_edge = -1
-active_face = -1
-active_face_vertex = -1
-edge_vertex_indices = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 0, 7, 6, 6, 5, 5, 4, 4, 7, 0, 4, 5, 1, 6, 2, 7, 3)
-edge_face_indices = PackedInt32Array(0, 2, 0, 3, 0, 4, 0, 5, 1, 4, 1, 3, 1, 2, 1, 5, 2, 5, 2, 3, 3, 4, 4, 5)
-face_vertex_count = PackedInt32Array(4, 4, 4, 4, 4, 4)
-face_vertex_indices = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
-vertex_data = {
-"normal": SubResource("Resource_t60fp"),
-"position": SubResource("Resource_sjh13"),
-"selected": SubResource("Resource_h8srk")
-}
-edge_data = {
-"selected": SubResource("Resource_vlf2n"),
-"uv_seam": SubResource("Resource_fcbe4")
-}
-face_data = {
-"material_index": SubResource("Resource_qvb3v"),
-"normal": SubResource("Resource_lpxxe"),
-"selected": SubResource("Resource_gbbiv"),
-"visible": SubResource("Resource_t5pad")
-}
-face_vertex_data = {
-"color": SubResource("Resource_d6g3a"),
-"face_index": SubResource("Resource_rq4qi"),
-"normal": SubResource("Resource_rtjee"),
-"selected": SubResource("Resource_40hal"),
-"uv0": SubResource("Resource_xq13h"),
-"vertex_index": SubResource("Resource_mooki")
-}
-
-[sub_resource type="Resource" id="Resource_gjhx6"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAAAAAAAAAA")
-
-[sub_resource type="Resource" id="Resource_685cc"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAAAAAAAAAA")
-
-[sub_resource type="Resource" id="Resource_mm04g"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAA")
-
-[sub_resource type="Resource" id="Resource_qrpjt"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AQEBAQEB")
-
-[sub_resource type="Resource" id="Resource_k0ej7"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_f4ein"]
-script = ExtResource("6_vihvt")
-data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
-data_type = 1
-
-[sub_resource type="Resource" id="Resource_moqh1"]
-script = ExtResource("6_vihvt")
-data = PackedInt32Array(0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5)
-data_type = 1
-
-[sub_resource type="Resource" id="Resource_ci0fe"]
-script = ExtResource("6_vihvt")
-data = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
-data_type = 1
-
-[sub_resource type="Resource" id="Resource_f6am1"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(-1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_wvxw1"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
-
-[sub_resource type="Resource" id="Resource_fjwhk"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
-data_type = 4
-stride = 4
-
-[sub_resource type="Resource" id="Resource_hip52"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(-8, 0, -16, 0, -16, 1, -8, 1, -8, 1, -16, 1, -16, 0, -8, 0, 16, -16, 16, -8, -16, -8, -16, -16, 16, 1, 16, 0, -16, 0, -16, 1, 16, -8, 16, -16, -16, -16, -16, -8, 16, 0, 16, 1, -16, 1, -16, 0)
-data_type = 5
-stride = 2
-
-[sub_resource type="Resource" id="Resource_oxrk8"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(0, 1, 0, 0, 1, 8, 0, 0, 8, 0, 0, 0, 32, 1, 0, 32, 1, 8, 32, 0, 8, 32, 0, 0)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_ylfqc"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(-0.030993788, 0.9918012, -0.12397515, -0.030993788, 0.9918012, 0.12397515, -0.030993788, -0.9918012, 0.12397515, -0.030993788, -0.9918012, -0.12397515, 0.030993788, 0.9918012, -0.12397515, 0.030993788, 0.9918012, 0.12397515, 0.030993788, -0.9918012, 0.12397515, 0.030993788, -0.9918012, -0.12397515)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_q8hkt"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAAAAA=")
-
-[sub_resource type="Resource" id="Resource_jj81e"]
-script = ExtResource("7_tl85n")
-num_vertices = 8
-num_edges = 12
-num_faces = 6
-num_face_vertices = 24
-active_vertex = -1
-active_edge = -1
-active_face = -1
-active_face_vertex = -1
-edge_vertex_indices = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 0, 7, 6, 6, 5, 5, 4, 4, 7, 0, 4, 5, 1, 6, 2, 7, 3)
-edge_face_indices = PackedInt32Array(0, 2, 0, 3, 0, 4, 0, 5, 1, 4, 1, 3, 1, 2, 1, 5, 2, 5, 2, 3, 3, 4, 4, 5)
-face_vertex_count = PackedInt32Array(4, 4, 4, 4, 4, 4)
-face_vertex_indices = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
-vertex_data = {
-"normal": SubResource("Resource_ylfqc"),
-"position": SubResource("Resource_oxrk8"),
-"selected": SubResource("Resource_q8hkt")
-}
-edge_data = {
-"selected": SubResource("Resource_gjhx6"),
-"uv_seam": SubResource("Resource_685cc")
-}
-face_data = {
-"material_index": SubResource("Resource_f4ein"),
-"normal": SubResource("Resource_k0ej7"),
-"selected": SubResource("Resource_mm04g"),
-"visible": SubResource("Resource_qrpjt")
-}
-face_vertex_data = {
-"color": SubResource("Resource_fjwhk"),
-"face_index": SubResource("Resource_moqh1"),
-"normal": SubResource("Resource_f6am1"),
-"selected": SubResource("Resource_wvxw1"),
-"uv0": SubResource("Resource_hip52"),
-"vertex_index": SubResource("Resource_ci0fe")
-}
-
-[sub_resource type="Resource" id="Resource_vkwmx"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAAAAAAAAAA")
-
-[sub_resource type="Resource" id="Resource_kg2f0"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAAAAAAAAAA")
-
-[sub_resource type="Resource" id="Resource_7gkbu"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAA")
-
-[sub_resource type="Resource" id="Resource_gaykf"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AQEBAQEB")
-
-[sub_resource type="Resource" id="Resource_1oo03"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_m55f2"]
-script = ExtResource("6_vihvt")
-data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
-data_type = 1
-
-[sub_resource type="Resource" id="Resource_5th8m"]
-script = ExtResource("6_vihvt")
-data = PackedInt32Array(0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5)
-data_type = 1
-
-[sub_resource type="Resource" id="Resource_r4wic"]
-script = ExtResource("6_vihvt")
-data = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
-data_type = 1
-
-[sub_resource type="Resource" id="Resource_f4nh5"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(-1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_f351j"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
-
-[sub_resource type="Resource" id="Resource_nxwmb"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
-data_type = 4
-stride = 4
-
-[sub_resource type="Resource" id="Resource_2jpc8"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(16, 0, 8, 0, 8, 1, 16, 1, 16, 1, 8, 1, 8, 0, 16, 0, 16, 8, 16, 16, -16, 16, -16, 8, 16, 1, 16, 0, -16, 0, -16, 1, 16, 16, 16, 8, -16, 8, -16, 16, 16, 0, 16, 1, -16, 1, -16, 0)
-data_type = 5
-stride = 2
-
-[sub_resource type="Resource" id="Resource_8s1bw"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(0, 1, 0, 0, 1, 8, 0, 0, 8, 0, 0, 0, 32, 1, 0, 32, 1, 8, 32, 0, 8, 32, 0, 0)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_f8jk6"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(-0.030993788, 0.9918012, -0.12397515, -0.030993788, 0.9918012, 0.12397515, -0.030993788, -0.9918012, 0.12397515, -0.030993788, -0.9918012, -0.12397515, 0.030993788, 0.9918012, -0.12397515, 0.030993788, 0.9918012, 0.12397515, 0.030993788, -0.9918012, 0.12397515, 0.030993788, -0.9918012, -0.12397515)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_ig3uf"]
-script = ExtResource("4_3wfvr")
-data = PackedByteArray("AAAAAAAAAAA=")
-
-[sub_resource type="Resource" id="Resource_oagfb"]
-script = ExtResource("7_tl85n")
-num_vertices = 8
-num_edges = 12
-num_faces = 6
-num_face_vertices = 24
-active_vertex = -1
-active_edge = -1
-active_face = -1
-active_face_vertex = -1
-edge_vertex_indices = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 0, 7, 6, 6, 5, 5, 4, 4, 7, 0, 4, 5, 1, 6, 2, 7, 3)
-edge_face_indices = PackedInt32Array(0, 2, 0, 3, 0, 4, 0, 5, 1, 4, 1, 3, 1, 2, 1, 5, 2, 5, 2, 3, 3, 4, 4, 5)
-face_vertex_count = PackedInt32Array(4, 4, 4, 4, 4, 4)
-face_vertex_indices = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
-vertex_data = {
-"normal": SubResource("Resource_f8jk6"),
-"position": SubResource("Resource_8s1bw"),
-"selected": SubResource("Resource_ig3uf")
-}
-edge_data = {
-"selected": SubResource("Resource_vkwmx"),
-"uv_seam": SubResource("Resource_kg2f0")
-}
-face_data = {
-"material_index": SubResource("Resource_m55f2"),
-"normal": SubResource("Resource_1oo03"),
-"selected": SubResource("Resource_7gkbu"),
-"visible": SubResource("Resource_gaykf")
-}
-face_vertex_data = {
-"color": SubResource("Resource_nxwmb"),
-"face_index": SubResource("Resource_5th8m"),
-"normal": SubResource("Resource_f4nh5"),
-"selected": SubResource("Resource_f351j"),
-"uv0": SubResource("Resource_2jpc8"),
-"vertex_index": SubResource("Resource_r4wic")
-}
-
 [sub_resource type="Resource" id="Resource_7odqs"]
 script = ExtResource("4_3wfvr")
 data = PackedByteArray("AAAAAAAAAAAAAAAA")
@@ -824,6 +261,17 @@ data = PackedByteArray("AAAAAAAAAAAAAAAA")
 [sub_resource type="Resource" id="Resource_rjfbf"]
 script = ExtResource("4_3wfvr")
 data = PackedByteArray("AAAAAAAAAAAAAAAA")
+
+[sub_resource type="Resource" id="Resource_rlhj8"]
+script = ExtResource("6_vihvt")
+data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_4ohbq"]
+script = ExtResource("5_kjh8u")
+data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
+data_type = 6
+stride = 3
 
 [sub_resource type="Resource" id="Resource_mhlcg"]
 script = ExtResource("4_3wfvr")
@@ -833,25 +281,15 @@ data = PackedByteArray("AAAAAAAA")
 script = ExtResource("4_3wfvr")
 data = PackedByteArray("AQEBAQEB")
 
-[sub_resource type="Resource" id="Resource_4ohbq"]
+[sub_resource type="Resource" id="Resource_w5712"]
 script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_rlhj8"]
-script = ExtResource("6_vihvt")
-data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
-data_type = 1
+data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+data_type = 4
+stride = 4
 
 [sub_resource type="Resource" id="Resource_6i23h"]
 script = ExtResource("6_vihvt")
 data = PackedInt32Array(0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5)
-data_type = 1
-
-[sub_resource type="Resource" id="Resource_brwau"]
-script = ExtResource("6_vihvt")
-data = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
 data_type = 1
 
 [sub_resource type="Resource" id="Resource_661mq"]
@@ -864,27 +302,26 @@ stride = 3
 script = ExtResource("4_3wfvr")
 data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
 
-[sub_resource type="Resource" id="Resource_w5712"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
-data_type = 4
-stride = 4
-
 [sub_resource type="Resource" id="Resource_phyrb"]
 script = ExtResource("5_kjh8u")
 data = PackedFloat32Array(16, -18, -16, -18, -16, 0, 16, 0, 16, 0, -16, 0, -16, -18, 16, -18, 17, -16, 17, 16, 16, 16, 16, -16, 17, 0, 17, -18, 16, -18, 16, 0, 17, 16, 17, -16, 16, -16, 16, 16, 17, -18, 17, 0, 16, 0, 16, -18)
 data_type = 5
 stride = 2
 
-[sub_resource type="Resource" id="Resource_8xy0y"]
-script = ExtResource("5_kjh8u")
-data = PackedFloat32Array(0, 18, 0, 0, 18, 32, 0, 0, 32, 0, 0, 0, 1, 18, 0, 1, 18, 32, 1, 0, 32, 1, 0, 0)
-data_type = 6
-stride = 3
+[sub_resource type="Resource" id="Resource_brwau"]
+script = ExtResource("6_vihvt")
+data = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+data_type = 1
 
 [sub_resource type="Resource" id="Resource_8l7dm"]
 script = ExtResource("5_kjh8u")
 data = PackedFloat32Array(-0.9979747, 0.055443037, -0.03118671, -0.9979747, 0.055443037, 0.03118671, -0.9979747, -0.055443037, 0.03118671, -0.9979747, -0.055443037, -0.03118671, 0.9979747, 0.055443037, -0.03118671, 0.9979747, 0.055443037, 0.03118671, 0.9979747, -0.055443037, 0.03118671, 0.9979747, -0.055443037, -0.03118671)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_8xy0y"]
+script = ExtResource("5_kjh8u")
+data = PackedFloat32Array(0, 18, 0, 0, 18, 32, 0, 0, 32, 0, 0, 0, 1, 18, 0, 1, 18, 32, 1, 0, 32, 1, 0, 0)
 data_type = 6
 stride = 3
 
@@ -929,6 +366,149 @@ face_vertex_data = {
 "uv0": SubResource("Resource_phyrb"),
 "vertex_index": SubResource("Resource_brwau")
 }
+
+[sub_resource type="Resource" id="Resource_4u5q6"]
+script = ExtResource("4_3wfvr")
+data = PackedByteArray("AAAAAAAAAAAAAAAA")
+
+[sub_resource type="Resource" id="Resource_5aj26"]
+script = ExtResource("4_3wfvr")
+data = PackedByteArray("AAAAAAAAAAAAAAAA")
+
+[sub_resource type="Resource" id="Resource_040rw"]
+script = ExtResource("6_vihvt")
+data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_1g5k5"]
+script = ExtResource("5_kjh8u")
+data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_1tg3k"]
+script = ExtResource("4_3wfvr")
+data = PackedByteArray("AAAAAAAA")
+
+[sub_resource type="Resource" id="Resource_cx40v"]
+script = ExtResource("4_3wfvr")
+data = PackedByteArray("AQEBAQEB")
+
+[sub_resource type="Resource" id="Resource_i84fv"]
+script = ExtResource("5_kjh8u")
+data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+data_type = 4
+stride = 4
+
+[sub_resource type="Resource" id="Resource_6dhtq"]
+script = ExtResource("6_vihvt")
+data = PackedInt32Array(0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_lf1d2"]
+script = ExtResource("5_kjh8u")
+data = PackedFloat32Array(-1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_dr3gr"]
+script = ExtResource("4_3wfvr")
+data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
+
+[sub_resource type="Resource" id="Resource_kj728"]
+script = ExtResource("5_kjh8u")
+data = PackedFloat32Array(16, 0, -16, 0, -16, 1, 16, 1, 16, 1, -16, 1, -16, 0, 16, 0, 16, -16, 16, 16, -16, 16, -16, -16, 16, 1, 16, 0, -16, 0, -16, 1, 16, 16, 16, -16, -16, -16, -16, 16, 16, 0, 16, 1, -16, 1, -16, 0)
+data_type = 5
+stride = 2
+
+[sub_resource type="Resource" id="Resource_ujdi1"]
+script = ExtResource("6_vihvt")
+data = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_053bn"]
+script = ExtResource("5_kjh8u")
+data = PackedFloat32Array(-0.031219527, 0.99902487, -0.031219527, -0.031219527, 0.99902487, 0.031219527, -0.031219527, -0.99902487, 0.031219527, -0.031219527, -0.99902487, -0.031219527, 0.031219527, 0.99902487, -0.031219527, 0.031219527, 0.99902487, 0.031219527, 0.031219527, -0.99902487, 0.031219527, 0.031219527, -0.99902487, -0.031219527)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_1vfv4"]
+script = ExtResource("5_kjh8u")
+data = PackedFloat32Array(0, 1, 0, 0, 1, 32, 0, 0, 32, 0, 0, 0, 32, 1, 0, 32, 1, 32, 32, 0, 32, 32, 0, 0)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_g3bwa"]
+script = ExtResource("4_3wfvr")
+data = PackedByteArray("AAAAAAAAAAA=")
+
+[sub_resource type="Resource" id="Resource_t7a72"]
+script = ExtResource("7_tl85n")
+num_vertices = 8
+num_edges = 12
+num_faces = 6
+num_face_vertices = 24
+active_vertex = -1
+active_edge = -1
+active_face = -1
+active_face_vertex = -1
+edge_vertex_indices = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 0, 7, 6, 6, 5, 5, 4, 4, 7, 0, 4, 5, 1, 6, 2, 7, 3)
+edge_face_indices = PackedInt32Array(0, 2, 0, 3, 0, 4, 0, 5, 1, 4, 1, 3, 1, 2, 1, 5, 2, 5, 2, 3, 3, 4, 4, 5)
+face_vertex_count = PackedInt32Array(4, 4, 4, 4, 4, 4)
+face_vertex_indices = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+vertex_data = {
+"normal": SubResource("Resource_053bn"),
+"position": SubResource("Resource_1vfv4"),
+"selected": SubResource("Resource_g3bwa")
+}
+edge_data = {
+"selected": SubResource("Resource_4u5q6"),
+"uv_seam": SubResource("Resource_5aj26")
+}
+face_data = {
+"material_index": SubResource("Resource_040rw"),
+"normal": SubResource("Resource_1g5k5"),
+"selected": SubResource("Resource_1tg3k"),
+"visible": SubResource("Resource_cx40v")
+}
+face_vertex_data = {
+"color": SubResource("Resource_i84fv"),
+"face_index": SubResource("Resource_6dhtq"),
+"normal": SubResource("Resource_lf1d2"),
+"selected": SubResource("Resource_dr3gr"),
+"uv0": SubResource("Resource_kj728"),
+"vertex_index": SubResource("Resource_ujdi1")
+}
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0eb53"]
+render_priority = 0
+shader = ExtResource("9_4u5q6")
+shader_parameter/ground_color = Color(0.14939797, 0.33021513, 0.2970458, 1)
+shader_parameter/dry_ground_color = Color(0.56, 0.5, 0.19, 1)
+shader_parameter/dirt_road_color = Color(0.49, 0.36, 0.22, 1)
+shader_parameter/stone_path_color = Color(0.48, 0.5, 0.54, 1)
+shader_parameter/sand_shore_color = Color(0.8, 0.72, 0.48, 1)
+shader_parameter/outline_mask = 1.0
+shader_parameter/u_dry_enabled = true
+shader_parameter/u_dry_quantize_steps = 0.0
+shader_parameter/u_dry_patches_count = 0
+shader_parameter/u_dry_patches = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/u_dry_patch_softness = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/u_magic_rings_count = 0
+shader_parameter/u_magic_rings_pos = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/u_magic_rings_color = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Image" id="Image_4u5q6"]
+data = {
+"data": PackedByteArray("AABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoIAEmSJEmSBAAAAACqqqqqFQBJkiRJgiUAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqv4ASZLcORUCAAAAAKqqqqr+AElC9gAGAAAAAACqqqqq/gBJFwIEAAAAAAAAqqqqqv4nWwNgAAAAAAAAAKqqqqrnAEnyJEsCdwAAAACqqqqqwgBJkiRPAvEAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqr+KxFgAAZQAAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv79AQAAAAAAAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/sSKAAAAAAAAAAAAqqqqqv6YgAJAAAAAAAAAAKqqqqrtAE/SJEqCJwAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqq/l0HcAAHEAAAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq+AB4gidwAicAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqv44BxAAARAAAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqvsAaIImaAImAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqr+GAdwAAcQAQAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr9AGiCJmCCJQAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqq/gAREAEZkAEAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/gBYAiVQAjwAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqq8ABJkiTJGwsAAAAAqqqqqv4AIRACHAAAAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv4AwAM4QAMwAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqKgBJkiRJngQAAAAAqqqqqv45EUAAAgAAAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+AcACKAAOwAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqvMASZpkSZQYAAAAAKqqqqr+/QEQAAAAAAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/n0AAsAACmAAAAAAqqqqqg8ASZIkToIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqr+AAmRCyFgAAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/QAAAAAQAAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7rAAKAAAQAAAAAAKqqqqq0AE/SJEuCJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqrkAEmSpEmUBAAAAACqqqqq/tkBAAAAAAAAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+9gAEoAAC4AAAAACqqqqq/uYCMAAEEAAAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq+gBKgidwgiYAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqq4ABJkERJmiQAAAAAqqqqqv5+AAAAAhABAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/vkAAsAADKAAAAAAqqqqqv6sBGAAF5ABAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv4AYIIlUAI8AAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqrCAOmQ5Eme5AAAAACqqqqq/s0CYAAHEAAAAAAAqqqqqv76AAIgAALAAAAAAKqqqqr+nhkQAinwAAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+AMADOAADLAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqEgBJkGRJmMQAAAAAqqqqqv64B3AAARAAAAAAAKqqqqr++wACoAAGYAAAAACqqqqq/iUrsAOLoAgAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/gaAAigADqAAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgIASZAESZIkAAAAAKqqqqr+kAVQAAcQAAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv0pyqAQSqEcAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv6ZAAKgAAZAAAAAAKqqqqonAEmSJE6CJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqq/l8HcAAREAEAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr7BfohR3CEfQAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr++QACoAAEQAAAAACqqqqqrABNsiRKgiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqv48F3ABERABAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/rHAA6AABkAAAAAAqqqqqv78BEAAARAAAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqvkASqIneAInAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqr+JhEQAREQAQAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv78AAIAAAAAAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+AGgCJlgCJQAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqq/gMXEAEZEAIAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/gDQAzhAAzAAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqv4AIRACKZACAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv4AwAIsgAIoAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqr+ADEQA7GQCwAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+IgAC4AAMoAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqq/gC5kAvJkAwAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/qAAAsAACoAAAAAAqqqqqg4ASfIkTIIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqvkACZEQCZEUAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7iAALAAAhgAAAAAKqqqqpTAE7CJEuCJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqrxAEmRGImRGAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/QAAAAAABAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr++AACYAAEAAAAAACqqqqqvwBMsiRIgiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqq7gCJkRzJkVwAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/uMAAAAAAEQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v0AAiAAAAAAAAAAqqqqqtUASqIneIInAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqquQAyZEcyZEcAAAAAKqqqqr+/QEAAAAAAAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv6OwAFcwAVEAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv78AAAQAAEEAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqrzAHgCJ2iCJgAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqrcAMmRHEmQHAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+g0AGhMAL2AAAAACqqqqq/vwAQAAEEAAAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+wQAACAABBQAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq+wBogiZgAiYAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqzgBJkERJlGQAAAAAqqqqqv78BEAAARAAAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/gDACMzAAjAAAAAAqqqqqv4kACAABBACAAAAAKqqqqr+twAAAAAAKAAAAACqqqqq/gAQARq78RwAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv0AWIIlWIIlAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqpAASZBESZjEAAAAAKqqqqr+7AIwAAQQAAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv4AwAIsAAM0AAAAAKqqqqqnADmRJEmSJAAAAACqqqqquwAQnyRJkiQAAAAAqqqqqvkAyZEcSZSkAAAAAKqqqqr+9gAAAAAQAAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr9AFiCJViCJgAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoJAEmQJEmSJAAAAACqqqqq/gICMAAGkAEAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+AIADPFCCJgAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoCAEmQJEmSJAAAAACqqqqq/gAEEAsJkRQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+5wAAoAACYAAAAACqqqqq1ABwwiRPsiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqvcA+ZC8SZIkAAAAAKqqqqr9AACw0UmSJAAAAACqqqqqiABIkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqtgAiZGESZ4kAAAAAKqqqqr+XAAAAAQQAAAAAACqqqqq/v0AAgAAAAAAAAAAqqqqqv0AcgImWAIlAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqq/gARkAEZkAEAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+ANADPYADNAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqv4AIZACMZAIAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/gDAAigADMAAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqr8AMmQWEmaJAAAAACqqqqq/jYAAAACkLIAAAAAqqqqqv4AgA4w4uMkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgUACZYkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqq+wBJkiS5fwEAAAAAqqqqqv4ASZIknygAAAAAAKqqqqpxAEmSJE+CyQAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqr+mAFgAAVgAAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7eFQIAAAAAAAAAAKqqqqqeAE+yJEqCJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqv6HBnAABxAAAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqswASqIkSoIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqqQAEmSJEmSHAAAAACqqqqq/k8HEAABMAAAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/QBKgiR4AicAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqv4AyZAAMRACAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+AGgCJlgCJQAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqpuAEmSJEmcBAAAAACqqqqq/gYRUAAAAAAAAAAAqqqqqv71AAAA0AAGAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv4AwAM4AAMsAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqmkASZDkSZIkAAAAAKqqqqr+AAAgAC+QCAAAAACqqqqq/qzAABTAAQQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/gCAAiAADsAAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqv4AiZAIiZAIAAAAAKqqqqr+fsABRMAHvAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+dQACwAAGQAAAAACqqqqqDABJkiRJgiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqq/gDJkAwJkRAAAAAAqqqqqv5tgA8wAAYAAAAAAKqqqqr+/QAAAAAQAAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv78AAIAAAAAAAAAAKqqqqqbAE7CJEuCJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqr+AAmREEmRFAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv0AS6IkeAInAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqvwAiZEYyZEcAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/gBwgiZggiUAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqq7QBJkERJlGQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+AFACJUACPAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqqmAEmQBEmUZAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv71AAAAAIAAAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/v5JkiRJkiQAAAAAqqqqqv4AgAM0QAM0AAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqoIASZAESZREAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/qwoAAMIgAAAAAAAqqqqqv7mAAAAAAQoAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq/gAAAyzAAiwAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqaABJkERJmMQAAAAAqqqqqv73ACAAAxAAAAAAAKqqqqr+ACAAE3AMJwAAAACqqqqq/gCABpl+mMQAAAAAqqqqqv78AAAAABAAAAAAAKqqqqr+AYACKIACLAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoCAEmQJEmSJAAAAACqqqqq/gACUAChliQAAAAAqqqqqvkAeKIkT5IkAAAAAKqqqqoBAEmQJEmSJAAAAACqqqqq/gAFkAEpkAwAAAAAqqqqqv4AQAM8wAIoAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqr+AEmRGImRHAAAAACqqqqq/hAAAuAACoAAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqrQASZDkSZIkAAAAAKqqqqr+AABKNUmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqr+AEliTgIgAAAAAACqqqqq/gBJ8ifAAzgAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqopAEmSJEmSBAAAAACqqqqq/rEFYAABYAAAAAAAqqqqqv4AQAM0QAMwAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqq/gBJlBwJkQMAAAAAqqqqqv77AAAAALAAAAAAAKqqqqr+AMACKAAOwAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqv4AOZAcSZBEAAAAAKqqqqr+pxAAAjCAAAAAAACqqqqq/nIAAsAACEAAAAAAqqqqqgMASZIkSYIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqrYAEmQBEmURAAAAACqqqqq/o8IAAEAAAAAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqqSAE7SJEuCJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqnQBJkERJloQAAAAAqqqqqv7+SZIkSZIkAAAAAKqqqqr+/kmSJEmSJAAAAACqqqqq+gBLoiRIgiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqlIASZBESZZkAAAAAKqqqqr+1AAAAIABBAAAAACqqqqq/vYAAAAAgAAAAAAAqqqqqv4AeAIncIImAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqovAEmQhEmSJAAAAACqqqqq/gDABOxC8yYAAAAAqqqqqv4AIHADCZEcAAAAAKqqqqr+AGiCJniCJgAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqqwAEmQREmcJAAAAACqqqqq/gBggiVqkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqq/gCJmwiJkAgAAAAAqqqqqv4AT4IneAInAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqr+ACEQARmQCgAAAACqqqqq/gBoAiZYAiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqv4AqZACMZADAAAAAKqqqqr+AMADOEADNAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqq/gA5kAM5mPAAAAAAqqqqqv4AAAMsxZIxAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqq0gApkjRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqq/gChEzDFYigAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqv4FB3LgARzSAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqpKAImRJEmSJAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqgAASZIkSZIkAAAAAKqqqqqnAEmSJAmdgAAAAACqqqqqAABJkiRJkiQAAAAAqqqqqpMACZAMSZ4kAAAAAKqqqqoAAEmSJEmSJAAAAACqqqqqhgBJEiVBkiQAAAAAqqqqqiMAS4IkSZIkAAAAAKqqqqoQAEiSJEmSJAAAAACqqqqq"),
+"format": "DXT5 RGBA8",
+"height": 256,
+"mipmaps": true,
+"width": 256
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_ys433"]
+image = SubResource("Image_4u5q6")
 
 [node name="HubTownPrototype" type="Node3D" unique_id=956790464]
 script = ExtResource("1_inicio")
@@ -991,11 +571,6 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 13
 text = "[WASD/Flechas] Mover | [Espacio] Saltar | [J/Z] Atacar | [ESC] Salir al Menú"
 
-[node name="Block_0" type="Node3D" parent="." unique_id=2126665049]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -1, -8)
-script = ExtResource("3_iph01")
-mesh_vector_data = SubResource("Resource_5tlog")
-
 [node name="Block_1" type="Node3D" parent="." unique_id=500378233]
 script = ExtResource("3_iph01")
 mesh_vector_data = SubResource("Resource_vihuy")
@@ -1005,27 +580,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 script = ExtResource("3_iph01")
 mesh_vector_data = SubResource("Resource_00xcw")
 
-[node name="Block_3" type="Node3D" parent="." unique_id=1838930976]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, -1, -8)
-script = ExtResource("3_iph01")
-mesh_vector_data = SubResource("Resource_mnu07")
-
-[node name="Block_4" type="Node3D" parent="." unique_id=1127744653]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -1, -8)
-script = ExtResource("3_iph01")
-mesh_vector_data = SubResource("Resource_ln381")
-
-[node name="Block_5" type="Node3D" parent="." unique_id=170192811]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, -1, 8)
-script = ExtResource("3_iph01")
-mesh_vector_data = SubResource("Resource_jj81e")
-
-[node name="Block_6" type="Node3D" parent="." unique_id=1317569600]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, -1, -16)
-script = ExtResource("3_iph01")
-mesh_vector_data = SubResource("Resource_oagfb")
-
-[node name="Block_7" type="Node3D" parent="." unique_id=314649571]
+[node name="Background" type="Node3D" parent="." unique_id=314649571]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -16)
 script = ExtResource("3_iph01")
 mesh_vector_data = SubResource("Resource_xl0mu")
+
+[node name="Floor" type="Node3D" parent="." unique_id=1926784692]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, -1, -16)
+script = ExtResource("3_iph01")
+mesh_vector_data = SubResource("Resource_t7a72")

@@ -350,6 +350,8 @@ func _apply_spell_effects(
 				hitstop,
 				10
 			)
+			if applied_dmg > 0:
+				target.mark_heavy_hit()
 			if _combat_feedback_port != null:
 				_combat_feedback_port.on_hit_landed(
 					target.get_target_id(),

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="WeaponVisualProfile" format=3 uid="uid://dt76ptisokgpw"]
+
+[ext_resource type="Script" uid="uid://do57dkreye85x" path="res://src/core/combat/weapon_visual_profile.gd" id="1_weapon_profile_script"]
+[ext_resource type="PackedScene" uid="uid://bib1cd1tgiatb" path="res://assets/models/weapon/Executioner/1C.WEP.gltf" id="2_sword_scene"]
+
+[resource]
+script = ExtResource("1_weapon_profile_script")
+weapon_scene = ExtResource("2_sword_scene")
+grip_local_position = Vector3(0.1, 0.15, 0)
+grip_local_rotation_deg = Vector3(0, 35, -15)

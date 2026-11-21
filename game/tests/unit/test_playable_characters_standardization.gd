@@ -68,24 +68,38 @@ func test_all_playable_characters_execute_procedural_three_hit_combo_and_jump_at
 		var sword_pivot := adapter.get_sword_pivot()
 		assert_not_null(sword_pivot, "[%s] Must create sword pivot" % model_id)
 
+		var ap := adapter.get_animation_player()
+
 		# Attack 1 (Horizontal Slash)
 		adapter.apply_animation_state(CharacterVisualConfig.STATE_ATTACK_1, 0.08)
 		adapter.update_motion_frame(0.016)
-		assert_true(sword_pivot.rotation.length() > 0.001, "[%s] Attack 1 must rotate sword pivot" % model_id)
+		if adapter._has_native_attack_anim(CharacterVisualConfig.STATE_ATTACK_1):
+			assert_eq(ap.current_animation, "Durazno_Attack_1", "[%s] Attack 1 must play native Durazno_Attack_1" % model_id)
+		else:
+			assert_true(sword_pivot.rotation.length() > 0.001, "[%s] Attack 1 must rotate sword pivot" % model_id)
 
 		# Attack 2 (Diagonal Backhand)
 		adapter.apply_animation_state(CharacterVisualConfig.STATE_ATTACK_2, 0.08)
 		adapter.update_motion_frame(0.016)
-		assert_true(sword_pivot.rotation.length() > 0.001, "[%s] Attack 2 must rotate sword pivot" % model_id)
+		if adapter._has_native_attack_anim(CharacterVisualConfig.STATE_ATTACK_2):
+			assert_eq(ap.current_animation, "Durazno_Attack_2", "[%s] Attack 2 must play native Durazno_Attack_2" % model_id)
+		else:
+			assert_true(sword_pivot.rotation.length() > 0.001, "[%s] Attack 2 must rotate sword pivot" % model_id)
 
 		# Attack 3 (Vertical Sagittal Finisher)
 		adapter.apply_animation_state(CharacterVisualConfig.STATE_ATTACK_3, 0.08)
 		adapter.update_motion_frame(0.016)
-		assert_true(sword_pivot.rotation.length() > 0.001, "[%s] Attack 3 must rotate sword pivot" % model_id)
+		if adapter._has_native_attack_anim(CharacterVisualConfig.STATE_ATTACK_3):
+			assert_eq(ap.current_animation, "Durazno_Attack_3", "[%s] Attack 3 must play native Durazno_Attack_3" % model_id)
+		else:
+			assert_true(sword_pivot.rotation.length() > 0.001, "[%s] Attack 3 must rotate sword pivot" % model_id)
 
 		# Jump Attack (Plunge)
 		adapter.apply_animation_state(CharacterVisualConfig.STATE_JUMP_ATTACK, 0.08)
 		adapter.update_motion_frame(0.016)
-		assert_true(sword_pivot.rotation.length() > 0.001, "[%s] Jump Attack must rotate sword pivot" % model_id)
+		if adapter._has_native_attack_anim(CharacterVisualConfig.STATE_JUMP_ATTACK):
+			assert_eq(ap.current_animation, "Durazno_Jump_Attack", "[%s] Jump Attack must play native Durazno_Jump_Attack" % model_id)
+		else:
+			assert_true(sword_pivot.rotation.length() > 0.001, "[%s] Jump Attack must rotate sword pivot" % model_id)
 
 		pivot.free()

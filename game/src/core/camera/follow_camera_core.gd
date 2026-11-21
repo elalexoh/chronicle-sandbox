@@ -36,6 +36,11 @@ var _target_pitch_deg: float = 45.0
 var _target_yaw_deg: float = -35.0
 var _target_look_offset: Vector3 = Vector3(0.0, 0.70, 0.0)
 
+var _shake_intensity: float = 0.0
+var _shake_time_remaining: float = 0.0
+var _shake_duration_total: float = 0.0
+var _shake_phase: float = 0.0
+
 
 func _init(initial_config: FollowCameraConfig = null) -> void:
 	if initial_config != null:
@@ -170,3 +175,21 @@ func step_camera(current_cam_pos: Vector3, target_pos: Vector3, delta: float) ->
 
 func get_look_target_from_camera(cam_pos: Vector3) -> Vector3:
 	return cam_pos - offset + look_offset
+
+
+func trigger_shake(intensity: float = 0.22, duration_sec: float = 0.24) -> void:
+	_shake_intensity = maxf(_shake_intensity, maxf(0.0, intensity))
+	_shake_duration_total = maxf(0.01, duration_sec)
+	_shake_time_remaining = maxf(_shake_time_remaining, _shake_duration_total)
+
+
+func step_shake(delta: float) -> Vector3:
+	if _shake_time_remaining <= 0.0 or delta <= 0.0:
+		_shake_intensity = 0.0
+		_shake_time_remaining = 0.0
+		return Vector3.ZERO
+	_shake_time_remaining = maxf(0.0, _shake_time_remaining - delta)
+	_shake_phase += delta * 48.0
+	var decay: float = _shake_time_remaining / maxf(0.01, _shake_duration_total)
+	var amp: float = _shake_intensity * decay
+	return Vector3(sin(_shake_phase) * amp, cos(_shake_phase * 1.35) * amp * 0.65, cos(_shake_phase * 0.9) * amp * 0.45)

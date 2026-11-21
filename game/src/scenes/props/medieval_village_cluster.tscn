@@ -1,0 +1,16 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://assets/models/buildings/medieval_village_cluster/medieval_village_cluster.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_footprint"]
+size = Vector3(13.5, 6.0, 10.5)
+
+[node name="MedievalVillageCluster" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 3.0, -2.8)
+shape = SubResource("BoxShape3D_footprint")

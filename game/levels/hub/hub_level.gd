@@ -63,6 +63,7 @@ func _ready() -> void:
 	_setup_viewport_and_camera()
 	_setup_ground_and_lighting()
 	_setup_pedestal()
+	_setup_npc()
 	_setup_portals()
 	_setup_player()
 	_setup_hud()
@@ -297,6 +298,25 @@ func _setup_pedestal() -> void:
 	pedestal_root.add_child(_pedestal_area)
 
 	_world.add_child(pedestal_root)
+
+
+func _setup_npc() -> void:
+	if _world == null:
+		return
+	var existing: Node = _world.get_node_or_null("HubGuideNpc")
+	if existing != null:
+		return
+	var npc := GodotNpcInteractable.new()
+	npc.name = "HubGuideNpc"
+	npc.npc_name = "GUÍA CUBITO"
+	npc.dialogue_lines = [
+		"¡Bienvenido a la Plaza del Reino!",
+		"Usa los portales para viajar al Tutorial o al Bosque.",
+		"¡Cuidado con el Wyvern si entras en combate!",
+		"coño, es arrecho"
+	]
+	npc.position = Vector3(3.4, 0.0, 2.2)
+	_world.add_child(npc)
 
 
 func _setup_portals() -> void:

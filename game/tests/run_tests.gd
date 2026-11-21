@@ -46,6 +46,10 @@ func _init() -> void:
 			if instance.has_method("get_failures"):
 				failures = instance.call("get_failures")
 
+			for child in root.get_children():
+				root.remove_child(child)
+				child.free()
+
 			if failures.is_empty():
 				passed_tests += 1
 				print("  [PASS] %s" % method_name)

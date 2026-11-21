@@ -32,6 +32,12 @@ var _slash_arc_mesh: MeshInstance3D
 var _slash_arc_material: StandardMaterial3D
 var _spin_disc_mesh: MeshInstance3D
 var _spin_disc_material: StandardMaterial3D
+var _charge_vfx_root: Node3D
+var _charge_sphere_mesh: MeshInstance3D
+var _charge_sphere_material: StandardMaterial3D
+var _charge_kinetic_lines: Array[MeshInstance3D] = []
+var _charge_kinetic_materials: Array[StandardMaterial3D] = []
+var _charge_progress: float = 0.0
 var _sparks_particles: CPUParticles3D
 var _sparks_material: StandardMaterial3D
 var _grass_blades_particles: CPUParticles3D
@@ -65,6 +71,7 @@ var _sparks_triggered_in_current_swing: bool = false
 var _grass_reaction_triggered_in_current_swing: bool = false
 var _forced_surface_type_for_testing: String = ""
 var _landing_squash_offset: float = 0.0
+var _charge_move_speed: float = 0.0
 
 ## Spec 91: Perfiles de pose del combo de 3 golpes, perfil de empuñadura por rig,
 ## articulación de brazos en Skeleton3D Mixamo y cinta de estela que sigue la punta de la espada.
@@ -86,6 +93,12 @@ var _trail_buffer: SwordTrailBufferCore
 var _sword_ribbon_trail_mesh: MeshInstance3D
 var _sword_ribbon_trail_material: StandardMaterial3D
 var _editor_top_anim_player: AnimationPlayer
+var _weapon_visual_profile: WeaponVisualProfile = null
+var _right_hand_bone_attachment: BoneAttachment3D = null
+var _left_hand_bone_attachment: BoneAttachment3D = null
+var _active_weapon_node: Node3D = null
+var _is_jump_attack_landing: bool = false
+var _jump_attack_landing_frame: int = 0
 
 ## Nodos usados solo cuando no hay archivo .glb importado
 var _torso_node: Node3D
@@ -131,6 +144,30 @@ func get_retro_shader() -> Shader:
 
 func get_silhouette_material() -> ShaderMaterial:
 	return _silhouette_material
+
+
+func get_weapon_visual_profile() -> WeaponVisualProfile:
+	return _weapon_visual_profile
+
+
+func set_weapon_visual_profile(profile: WeaponVisualProfile) -> void:
+	_weapon_visual_profile = profile if profile != null else WeaponVisualProfile.create_default_sword()
+	_rebuild_weapon_in_socket()
+
+
+func get_right_hand_bone_attachment() -> BoneAttachment3D:
+	return _right_hand_bone_attachment
+
+
+func get_left_hand_bone_attachment() -> BoneAttachment3D:
+	return _left_hand_bone_attachment
+
+
+func set_jump_attack_landing(active: bool, recovery_frame: int = 0) -> void:
+	if active and not _is_jump_attack_landing:
+		trigger_landing_squash(-12.0)
+	_is_jump_attack_landing = active
+	_jump_attack_landing_frame = recovery_frame
 
 
 func set_silhouette_enabled(enabled: bool) -> void:
@@ -210,6 +247,26 @@ func get_slash_arc_mesh() -> MeshInstance3D:
 
 func get_spin_disc_mesh() -> MeshInstance3D:
 	return _spin_disc_mesh
+
+
+func set_charge_progress(progress: float) -> void:
+	_charge_progress = clampf(progress, 0.0, 1.0)
+
+
+func get_charge_progress() -> float:
+	return _charge_progress
+
+
+func get_charge_vfx_root() -> Node3D:
+	return _charge_vfx_root
+
+
+func get_charge_sphere_mesh() -> MeshInstance3D:
+	return _charge_sphere_mesh
+
+
+func get_charge_kinetic_lines() -> Array[MeshInstance3D]:
+	return _charge_kinetic_lines
 
 
 func get_slash_effect_mesh() -> MeshInstance3D:
@@ -353,7 +410,15 @@ func _transform_sword_point_to_visual_pivot(point_in_sword_pivot: Vector3) -> Ve
 	var xform := Transform3D.IDENTITY
 	var curr: Node = _sword_pivot
 	while curr != null and curr != _visual_pivot:
-		if curr is Node3D:
+		if curr is BoneAttachment3D and _mixamo_skeleton != null:
+			var ba := curr as BoneAttachment3D
+			var b_idx: int = _mixamo_skeleton.find_bone(ba.bone_name)
+			if b_idx != -1:
+				_mixamo_skeleton.force_update_all_bone_transforms()
+				xform = _mixamo_skeleton.get_bone_global_pose(b_idx) * xform
+			else:
+				xform = ba.transform * xform
+		elif curr is Node3D:
 			xform = (curr as Node3D).transform * xform
 		curr = curr.get_parent()
 	return xform * point_in_sword_pivot
@@ -411,6 +476,11 @@ func _clear_visual_rig_nodes() -> void:
 	_sword_ribbon_trail_mesh = null
 	_sword_ribbon_trail_material = null
 	_spin_disc_mesh = null
+	_charge_vfx_root = null
+	_charge_sphere_mesh = null
+	_charge_sphere_material = null
+	_charge_kinetic_lines.clear()
+	_charge_kinetic_materials.clear()
 	_slash_effect_mesh = null
 	_sparks_particles = null
 	_grass_blades_particles = null
@@ -641,10 +711,23 @@ func apply_equipment_visuals(visual_profile: Dictionary) -> void:
 		_helm_crest_mat.albedo_color = visual_profile["helm_color"]
 
 
-func _has_native_attack_anim(_state_name: String) -> bool:
-	# Estandarización 1:1: Todos los personajes jugables utilizan el sistema procedural
-	# de combo de 3 golpes y Jump Attack de espada con curvas whip y estelas de corte
-	return false
+func _has_native_attack_anim(state_name: String) -> bool:
+	if _anim_player == null:
+		return false
+	var clip := _resolve_clip_name(state_name)
+	if clip == "":
+		return false
+	if _weapon_visual_profile != null and not _weapon_visual_profile.get_clip_candidates(state_name).is_empty():
+		if CharacterVisualCore.is_combat_state(state_name) or state_name == CharacterVisualConfig.STATE_CHARGING or state_name == CharacterVisualConfig.STATE_CHARGE_READY:
+			return true
+	return (
+		clip.begins_with("Durazno_Attack_")
+		or clip == "Durazno_Jump_Attack"
+		or clip == "Durazno_Charge_Attack"
+		or clip == "Durazno_Charge_Stance"
+		or clip == "Durazno_Charge_Walk"
+		or (_is_jump_attack_landing and state_name == CharacterVisualConfig.STATE_JUMP_ATTACK and (clip == "Durazno_Land" or clip == "Annia_Land" or clip == "Land"))
+	)
 
 
 func _apply_gltf_animation(state_name: String, stepped_time: float) -> void:
@@ -713,22 +796,36 @@ func _apply_gltf_animation(state_name: String, stepped_time: float) -> void:
 			else:
 				target_speed = 1.0
 		_:
-			target_speed = 1.0
+			if clip_name == "Durazno_Charge_Walk":
+				target_speed = get_walk_animation_speed() * 0.65
+			else:
+				target_speed = 1.0
 	_anim_player.speed_scale = target_speed
 
 	var anim := _anim_player.get_animation(clip_name)
 	if anim != null and anim.length > 0.0:
 		var attack_duration: float = _get_attack_duration_sec(state_name)
 		if attack_duration > 0.0 and _has_native_attack_anim(state_name):
-			var progress: float = clampf(stepped_time / attack_duration, 0.0, 1.0)
-			_anim_player.seek(progress * anim.length, true)
-		elif state_name == CharacterVisualConfig.STATE_WALK or state_name == CharacterVisualConfig.STATE_RUN:
+			if state_name == CharacterVisualConfig.STATE_JUMP_ATTACK and _is_jump_attack_landing:
+				var land_prog: float = clampf(float(_jump_attack_landing_frame) / 8.0, 0.0, 1.0)
+				_anim_player.seek(land_prog * anim.length, true)
+			else:
+				var max_prog: float = 0.92 if state_name == CharacterVisualConfig.STATE_JUMP_ATTACK else 1.0
+				var progress: float = clampf(stepped_time / attack_duration, 0.0, max_prog)
+				_anim_player.seek(progress * anim.length, true)
+			if _visual_pivot == null or not _visual_pivot.is_inside_tree():
+				_anim_player.advance(0.0)
+		elif state_name == CharacterVisualConfig.STATE_WALK or state_name == CharacterVisualConfig.STATE_RUN or clip_name == "Durazno_Charge_Walk":
 			if _visual_pivot == null or not _visual_pivot.is_inside_tree() or Engine.is_editor_hint():
 				var seek_pos: float = fmod(stepped_time * target_speed, anim.length)
 				_anim_player.seek(seek_pos, true)
+				if _visual_pivot == null or not _visual_pivot.is_inside_tree():
+					_anim_player.advance(0.0)
 		elif state_name == CharacterVisualConfig.STATE_LANDING:
 			if _visual_pivot == null or not _visual_pivot.is_inside_tree() or Engine.is_editor_hint():
 				_anim_player.seek(clampf(stepped_time * target_speed, 0.0, anim.length), true)
+				if _visual_pivot == null or not _visual_pivot.is_inside_tree():
+					_anim_player.advance(0.0)
 
 
 func _get_attack_duration_sec(state_name: String) -> float:
@@ -760,30 +857,42 @@ func _resolve_clip_name(state_name: String) -> String:
 	if list.is_empty():
 		return ""
 
+	if _weapon_visual_profile != null:
+		var custom_candidates := _weapon_visual_profile.get_clip_candidates(state_name)
+		for custom_clip in custom_candidates:
+			if list.has(custom_clip):
+				return custom_clip
+
 	var candidates: Array[String] = []
 	match state_name:
 		CharacterVisualConfig.STATE_WALK:
 			candidates = ["Durazno_Walking", "Dwarf_Walk", "Walking_A", "walk", "Walk", "Running_A", "run", "Run"]
 		CharacterVisualConfig.STATE_RUN:
-			candidates = ["Durazno_Walking", "Dwarf_Walk", "Running_A", "Walking_A", "walk", "Walk", "run", "Run", "sprint"]
+			candidates = ["Durazno_Walking", "Durazno_Run", "Dwarf_Walk", "Running_A", "Walking_A", "walk", "Walk", "run", "Run", "sprint"]
 		CharacterVisualConfig.STATE_JUMP_FALL:
 			candidates = ["Durazno_Jump", "Annia_Jump", "Jump", "Jumping", "Jump_Idle", "jump", "fall", "Fall"]
 		CharacterVisualConfig.STATE_LANDING:
 			candidates = ["Durazno_Land", "Annia_Land", "Land", "land", "Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
 		CharacterVisualConfig.STATE_JUMP_ATTACK:
-			candidates = ["Durazno_Jump", "Annia_Jump", "Jump", "Jumping", "Jump_Idle", "jump", "fall", "Fall"]
+			if _is_jump_attack_landing:
+				candidates = ["Durazno_Land", "Annia_Land", "Land", "land", "Durazno_Jump_Attack", "Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
+			else:
+				candidates = ["Durazno_Jump_Attack", "Durazno_Jump", "Annia_Jump", "Jump", "Jumping", "Jump_Idle", "jump", "fall", "Fall"]
 		CharacterVisualConfig.STATE_CASTING_STANCE:
-			candidates = ["Spellcast_Long", "Spellcasting", "crouch", "Crouch", "Durazno_Idle", "Dwarf_Idle", "idle", "Idle", "Idle_A"]
+			candidates = ["Durazno_Casting_Stance", "Spellcast_Long", "Spellcasting", "crouch", "Crouch", "Durazno_Idle", "Dwarf_Idle", "idle", "Idle", "Idle_A"]
 		CharacterVisualConfig.STATE_CHARGING, CharacterVisualConfig.STATE_CHARGE_READY:
-			candidates = ["Block", "2H_Melee_Idle", "crouch", "Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
+			if _charge_move_speed > 0.25:
+				candidates = ["Durazno_Charge_Walk", "Durazno_Charge_Stance", "Block", "2H_Melee_Idle", "crouch", "Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
+			else:
+				candidates = ["Durazno_Charge_Stance", "Block", "2H_Melee_Idle", "crouch", "Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
 		CharacterVisualConfig.STATE_ATTACK_1:
-			candidates = ["Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
+			candidates = ["Durazno_Attack_1", "Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
 		CharacterVisualConfig.STATE_ATTACK_2:
-			candidates = ["Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
+			candidates = ["Durazno_Attack_2", "Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
 		CharacterVisualConfig.STATE_ATTACK_3:
-			candidates = ["Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
+			candidates = ["Durazno_Attack_3", "Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
 		CharacterVisualConfig.STATE_CHARGE_ATTACK:
-			candidates = ["Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
+			candidates = ["Durazno_Charge_Attack", "Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
 		_:
 			candidates = ["Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
 
@@ -956,6 +1065,10 @@ func _load_external_animations_if_present() -> void:
 					if isolated_lib.has_animation("Durazno_Jump_Raw"):
 						isolated_lib.remove_animation("Durazno_Jump_Raw")
 
+		var pack_path: String = _config.get_durazno_animations_path()
+		if pack_path != "" and ResourceLoader.exists(pack_path):
+			_load_durazno_blender_animations_pack(pack_path)
+
 		_apply_gltf_animation(CharacterVisualConfig.STATE_IDLE, 0.0)
 		return
 
@@ -1013,6 +1126,144 @@ func _is_valid_skeletal_locomotion_clip(anim: Animation) -> bool:
 		if p_str.contains("ClavatSwordPivot") or p_str.contains("MixamoRightArmDriver") or p_str.contains("SwordRibbonTrailMesh"):
 			return false
 	return true
+
+
+func _load_durazno_blender_animations_pack(pack_path: String) -> void:
+	if _anim_player == null or not ResourceLoader.exists(pack_path):
+		return
+	var packed := load(pack_path) as PackedScene
+	if packed == null:
+		return
+	var inst := packed.instantiate() as Node3D
+	if inst == null:
+		return
+	var src_ap := _find_animation_player(inst)
+	if src_ap != null:
+		var anim_root_node: Node = _anim_player.get_node_or_null(_anim_player.root_node)
+		if anim_root_node == null:
+			anim_root_node = _model_instance if _model_instance != null else _character_root
+		var target_skel: Skeleton3D = _mixamo_skeleton
+		if target_skel == null and _character_root != null:
+			target_skel = _character_root.find_child("Skeleton3D", true, false) as Skeleton3D
+		var src_skel := inst.find_child("Skeleton3D", true, false) as Skeleton3D
+		var has_hips_remap: bool = false
+		var t_hips_orig := Vector3.ZERO
+		var s_hips_orig := Vector3.ZERO
+		var uniform_pos_scale: float = 1.0
+		var flip_y_delta: bool = false
+		if target_skel != null and src_skel != null:
+			var t_hips: int = target_skel.find_bone("mixamorig_Hips")
+			if t_hips == -1:
+				t_hips = target_skel.find_bone("mixamorig:Hips")
+			var s_hips: int = src_skel.find_bone("mixamorig_Hips")
+			if s_hips == -1:
+				s_hips = src_skel.find_bone("mixamorig:Hips")
+			if t_hips != -1 and s_hips != -1:
+				t_hips_orig = target_skel.get_bone_rest(t_hips).origin
+				s_hips_orig = src_skel.get_bone_rest(s_hips).origin
+				var t_len: float = t_hips_orig.length()
+				var s_len: float = s_hips_orig.length()
+				if t_len > 0.0001 and s_len > 0.0001:
+					uniform_pos_scale = t_len / s_len
+				flip_y_delta = (t_hips_orig.y * s_hips_orig.y < 0.0)
+				has_hips_remap = true
+
+		var skel_rel_path: String = ""
+		if anim_root_node != null and target_skel != null:
+			skel_rel_path = String(anim_root_node.get_path_to(target_skel))
+
+		var loop_clips: Array[String] = [
+			"Durazno_Run",
+			"Durazno_Charge_Stance",
+			"Durazno_Casting_Stance",
+			"Durazno_Lift_Carry_Idle",
+		]
+		for anim_name_sn in src_ap.get_animation_list():
+			var raw_name := String(anim_name_sn)
+			var anim_name := raw_name.get_slice("|", raw_name.get_slice_count("|") - 1) if raw_name.contains("|") else raw_name
+			if anim_name == "RESET" or anim_name == "Durazno_Idle":
+				continue
+			var src_anim := src_ap.get_animation(anim_name_sn)
+			if src_anim == null:
+				continue
+			var loop_mode: Animation.LoopMode = Animation.LOOP_LINEAR if loop_clips.has(anim_name) else Animation.LOOP_NONE
+			_inject_cloned_animation(_anim_player, anim_name, src_anim, loop_mode)
+			if skel_rel_path != "" and _anim_player.has_animation(anim_name):
+				var injected := _anim_player.get_animation(anim_name)
+				if injected != null:
+					for t_idx in range(injected.get_track_count() - 1, -1, -1):
+						var tp := injected.track_get_path(t_idx)
+						var sub := tp.get_concatenated_subnames()
+						if sub == "":
+							injected.remove_track(t_idx)
+							continue
+						var bone_name := String(sub)
+						if target_skel.find_bone(bone_name) == -1 and target_skel.find_bone(bone_name.replace(":", "_")) != -1:
+							bone_name = bone_name.replace(":", "_")
+						injected.track_set_path(t_idx, NodePath("%s:%s" % [skel_rel_path, bone_name]))
+						if has_hips_remap and injected.track_get_type(t_idx) == Animation.TYPE_POSITION_3D and bone_name.ends_with("Hips"):
+							for k_idx in range(injected.track_get_key_count(t_idx)):
+								var raw_pos: Vector3 = injected.track_get_key_value(t_idx, k_idx) as Vector3
+								var delta_pos: Vector3 = (raw_pos - s_hips_orig) * uniform_pos_scale
+								if flip_y_delta:
+									delta_pos.y = -delta_pos.y
+								injected.track_set_key_value(t_idx, k_idx, t_hips_orig + delta_pos)
+	inst.free()
+	_build_durazno_charge_walk_clip()
+
+
+func _build_durazno_charge_walk_clip() -> void:
+	if _anim_player == null:
+		return
+	if not _anim_player.has_animation("Durazno_Charge_Stance") or not _anim_player.has_animation("Durazno_Walking"):
+		return
+	var stance_anim: Animation = _anim_player.get_animation("Durazno_Charge_Stance")
+	var walk_anim: Animation = _anim_player.get_animation("Durazno_Walking")
+	if stance_anim == null or walk_anim == null or walk_anim.length <= 0.0:
+		return
+
+	var combined := stance_anim.duplicate(true) as Animation
+	combined.length = walk_anim.length
+	combined.loop_mode = Animation.LOOP_LINEAR
+
+	var leg_suffixes: Array[String] = [
+		"LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase",
+		"RightUpLeg", "RightLeg", "RightFoot", "RightToeBase"
+	]
+	# Remove static leg tracks from Charge_Stance copy
+	for t_idx in range(combined.get_track_count() - 1, -1, -1):
+		var sub: String = String(combined.track_get_path(t_idx).get_concatenated_subnames())
+		for sfx in leg_suffixes:
+			if sub.ends_with(sfx):
+				combined.remove_track(t_idx)
+				break
+
+	# Copy walking leg tracks from Durazno_Walking
+	for w_idx in range(walk_anim.get_track_count()):
+		var sub: String = String(walk_anim.track_get_path(w_idx).get_concatenated_subnames())
+		var is_leg: bool = false
+		for sfx in leg_suffixes:
+			if sub.ends_with(sfx):
+				is_leg = true
+				break
+		if not is_leg:
+			continue
+		var new_t: int = combined.add_track(walk_anim.track_get_type(w_idx))
+		combined.track_set_path(new_t, walk_anim.track_get_path(w_idx))
+		combined.track_set_interpolation_type(new_t, walk_anim.track_get_interpolation_type(w_idx))
+		for k_idx in range(walk_anim.track_get_key_count(w_idx)):
+			combined.track_insert_key(
+				new_t,
+				walk_anim.track_get_key_time(w_idx, k_idx),
+				walk_anim.track_get_key_value(w_idx, k_idx),
+				walk_anim.track_get_key_transition(w_idx, k_idx)
+			)
+
+	var lib := _anim_player.get_animation_library("")
+	if lib != null:
+		if lib.has_animation("Durazno_Charge_Walk"):
+			lib.remove_animation("Durazno_Charge_Walk")
+		lib.add_animation("Durazno_Charge_Walk", combined)
 
 
 func _load_mixamo_file_animation(path: String, anim_name: String, loop_mode: Animation.LoopMode) -> void:
@@ -1115,17 +1366,17 @@ func _inject_native_combo_attack_animations() -> void:
 
 	var combo_defs: Array[Dictionary] = [
 		{
-			"clip": "Attack_1",
+			"clip": "Procedural_Attack_1",
 			"state": CharacterVisualConfig.STATE_ATTACK_1,
 			"profile": get_attack_pose_profile(CharacterVisualConfig.STATE_ATTACK_1)
 		},
 		{
-			"clip": "Attack_2",
+			"clip": "Procedural_Attack_2",
 			"state": CharacterVisualConfig.STATE_ATTACK_2,
 			"profile": get_attack_pose_profile(CharacterVisualConfig.STATE_ATTACK_2)
 		},
 		{
-			"clip": "Attack_3",
+			"clip": "Procedural_Attack_3",
 			"state": CharacterVisualConfig.STATE_ATTACK_3,
 			"profile": get_attack_pose_profile(CharacterVisualConfig.STATE_ATTACK_3)
 		}
@@ -1242,13 +1493,13 @@ func sync_editor_animation_player_dock_preview(show_trail: bool = true) -> void:
 		return
 
 	var cur_anim: String = active_ap.current_animation
-	if cur_anim == "Attack_1" or cur_anim == "Attack_2" or cur_anim == "Attack_3":
+	if cur_anim == "Procedural_Attack_1" or cur_anim == "Procedural_Attack_2" or cur_anim == "Procedural_Attack_3":
 		var anim_len: float = maxf(0.01, active_ap.current_animation_length)
 		var norm_t: float = clampf(active_ap.current_animation_position / anim_len, 0.0, 1.0)
 		var st_name: String = CharacterVisualConfig.STATE_ATTACK_1
-		if cur_anim == "Attack_2":
+		if cur_anim == "Procedural_Attack_2":
 			st_name = CharacterVisualConfig.STATE_ATTACK_2
-		elif cur_anim == "Attack_3":
+		elif cur_anim == "Procedural_Attack_3":
 			st_name = CharacterVisualConfig.STATE_ATTACK_3
 		preview_attack_at_normalized_time(st_name, norm_t, show_trail)
 		return
@@ -1653,6 +1904,8 @@ func _attach_equipment_sockets(target_root: Node3D) -> void:
 		return
 
 	## 2. Soporte para rig de Mixamo / FBX (Skeleton3D con mixamorig_RightHand / mixamorig_LeftHand)
+	_right_hand_bone_attachment = null
+	_left_hand_bone_attachment = null
 	var skeleton := target_root.find_child("Skeleton3D", true, false) as Skeleton3D
 	if skeleton != null:
 		# Purgar cualquier BoneAttachment3D o espada vieja residual que pudiera existir dentro del Skeleton3D
@@ -1660,6 +1913,11 @@ func _attach_equipment_sockets(target_root: Node3D) -> void:
 			if skel_child is BoneAttachment3D or String(skel_child.name).contains("HandSocket") or String(skel_child.name).contains("Sword"):
 				skeleton.remove_child(skel_child)
 				skel_child.free()
+		# Ocultar cualquier malla de arma embebida en el FBX para evitar espadas duplicadas
+		for desc in target_root.find_children("*", "MeshInstance3D", true, false):
+			var d_lower := String(desc.name).to_lower()
+			if d_lower.contains("sword") or d_lower.contains("weapon") or d_lower.contains("1c.wep"):
+				(desc as MeshInstance3D).visible = false
 
 		var r_idx := skeleton.find_bone("mixamorig_RightHand")
 		var l_idx := skeleton.find_bone("mixamorig_LeftHand")
@@ -1703,20 +1961,45 @@ func _attach_equipment_sockets(target_root: Node3D) -> void:
 			_character_root.add_child(mixamo_l_arm)
 			_left_arm_node = mixamo_l_arm
 
-			_right_hand_socket = Node3D.new()
-			_right_hand_socket.name = "RightHandSocket"
-			_right_hand_socket.position = _weapon_grip_profile.socket_local_position
-			_right_hand_socket.rotation_degrees = _weapon_grip_profile.socket_local_rotation_deg
-			mixamo_r_arm.add_child(_right_hand_socket)
+			var use_native_bone_sockets: bool = _has_native_attack_anim(CharacterVisualConfig.STATE_ATTACK_1)
+			if use_native_bone_sockets:
+				_right_hand_bone_attachment = BoneAttachment3D.new()
+				_right_hand_bone_attachment.name = "RightHandBoneAttachment"
+				_right_hand_bone_attachment.bone_name = &"mixamorig_RightHand"
+				skeleton.add_child(_right_hand_bone_attachment)
 
-			_left_hand_socket = Node3D.new()
-			_left_hand_socket.name = "LeftHandSocket"
-			_left_hand_socket.position = Vector3(0.22, -0.02, 0.08)
-			_left_hand_socket.rotation_degrees = Vector3(0.0, 0.0, 45.0)
-			mixamo_l_arm.add_child(_left_hand_socket)
+				_left_hand_bone_attachment = BoneAttachment3D.new()
+				_left_hand_bone_attachment.name = "LeftHandBoneAttachment"
+				_left_hand_bone_attachment.bone_name = &"mixamorig_LeftHand"
+				skeleton.add_child(_left_hand_bone_attachment)
+
+				_right_hand_socket = Node3D.new()
+				_right_hand_socket.name = "RightHandSocket"
+				_right_hand_socket.position = Vector3.ZERO
+				_right_hand_socket.rotation_degrees = Vector3.ZERO
+				_right_hand_bone_attachment.add_child(_right_hand_socket)
+
+				_left_hand_socket = Node3D.new()
+				_left_hand_socket.name = "LeftHandSocket"
+				_left_hand_socket.position = Vector3.ZERO
+				_left_hand_socket.rotation_degrees = Vector3.ZERO
+				_left_hand_bone_attachment.add_child(_left_hand_socket)
+			else:
+				_right_hand_socket = Node3D.new()
+				_right_hand_socket.name = "RightHandSocket"
+				_right_hand_socket.position = _weapon_grip_profile.socket_local_position
+				_right_hand_socket.rotation_degrees = _weapon_grip_profile.socket_local_rotation_deg
+				mixamo_r_arm.add_child(_right_hand_socket)
+
+				_left_hand_socket = Node3D.new()
+				_left_hand_socket.name = "LeftHandSocket"
+				_left_hand_socket.position = Vector3(0.22, -0.02, 0.08)
+				_left_hand_socket.rotation_degrees = Vector3(0.0, 0.0, 45.0)
+				mixamo_l_arm.add_child(_left_hand_socket)
 
 			_build_sword_and_shield_meshes()
-			_sync_mixamo_hand_socket_to_skeleton(false)
+			if not use_native_bone_sockets:
+				_sync_mixamo_hand_socket_to_skeleton(false)
 			return
 
 	## 3. Soporte para el rig de Kenney (arm-right / arm-left)
@@ -1787,27 +2070,66 @@ func _build_fallback_mesh() -> void:
 	_build_sword_and_shield_meshes()
 
 
+func _get_target_hand_socket() -> Node3D:
+	if _weapon_visual_profile != null and _weapon_visual_profile.attach_bone_name == String(WeaponVisualProfile.BONE_LEFT_HAND) and _left_hand_socket != null:
+		return _left_hand_socket
+	return _right_hand_socket
+
+
+func _rebuild_weapon_in_socket() -> void:
+	if _sword_pivot == null or not is_instance_valid(_sword_pivot):
+		return
+	var target_socket := _get_target_hand_socket()
+	if target_socket != null and _sword_pivot.get_parent() != target_socket:
+		if _sword_pivot.get_parent() != null:
+			_sword_pivot.get_parent().remove_child(_sword_pivot)
+		target_socket.add_child(_sword_pivot)
+	_sword_pivot.rotation = Vector3.ZERO
+	for child in _sword_pivot.get_children():
+		_sword_pivot.remove_child(child)
+		child.free()
+	_active_weapon_node = null
+	_spawn_weapon_from_profile()
+
+
+func _spawn_weapon_from_profile() -> void:
+	if _sword_pivot == null:
+		return
+	if _weapon_visual_profile == null:
+		_weapon_visual_profile = WeaponVisualProfile.create_default_sword()
+
+	var packed_weapon: PackedScene = _weapon_visual_profile.weapon_scene
+	if packed_weapon == null and ResourceLoader.exists(WeaponVisualProfile.DEFAULT_SWORD_SCENE_PATH):
+		packed_weapon = load(WeaponVisualProfile.DEFAULT_SWORD_SCENE_PATH) as PackedScene
+
+	if packed_weapon != null:
+		var weapon_inst := packed_weapon.instantiate() as Node3D
+		if weapon_inst != null:
+			weapon_inst.name = "ExecutionerPSXWeapon" if _weapon_visual_profile.weapon_id == "executioner_sword" else _weapon_visual_profile.weapon_id
+			if _right_hand_bone_attachment != null or _weapon_grip_profile == null:
+				weapon_inst.scale = _weapon_visual_profile.grip_local_scale
+				weapon_inst.position = _weapon_visual_profile.grip_local_position
+				weapon_inst.rotation_degrees = _weapon_visual_profile.grip_local_rotation_deg
+			else:
+				weapon_inst.scale = _weapon_grip_profile.weapon_local_scale
+				weapon_inst.position = _weapon_grip_profile.weapon_local_position
+				weapon_inst.rotation_degrees = _weapon_grip_profile.weapon_local_rotation_deg
+			_apply_pixel_filter_to_materials(weapon_inst)
+			_sword_pivot.add_child(weapon_inst)
+			_active_weapon_node = weapon_inst
+			_sword_blade_mesh = null
+			return
+
+	_build_fallback_procedural_sword()
+
+
 func _build_sword_and_shield_meshes() -> void:
-	if _right_hand_socket != null:
+	var target_socket := _get_target_hand_socket()
+	if target_socket != null:
 		_sword_pivot = Node3D.new()
 		_sword_pivot.name = "ClavatSwordPivot"
-		_right_hand_socket.add_child(_sword_pivot)
-
-		var psx_weapon_path := "res://assets/models/weapon/Executioner/1C.WEP.gltf"
-		if ResourceLoader.exists(psx_weapon_path):
-			var packed_weapon := load(psx_weapon_path) as PackedScene
-			if packed_weapon != null:
-				var weapon_inst := packed_weapon.instantiate() as Node3D
-				weapon_inst.name = "ExecutionerPSXWeapon"
-				weapon_inst.scale = Vector3.ONE * 0.0022
-				weapon_inst.position = Vector3(0.0, 0.04, 0.08)
-				weapon_inst.rotation_degrees = Vector3(65.0, -90.0, 0.0)
-				_apply_pixel_filter_to_materials(weapon_inst)
-				_sword_pivot.add_child(weapon_inst)
-				_sword_blade_mesh = null
-
-		if _sword_pivot.get_child_count() == 0:
-			_build_fallback_procedural_sword()
+		target_socket.add_child(_sword_pivot)
+		_spawn_weapon_from_profile()
 
 	## Escudo retirado a petición de diseño para estilo libre de espadachín
 	_shield_mesh = null
@@ -1819,6 +2141,7 @@ func _build_sword_and_shield_meshes() -> void:
 	_build_grass_particles()
 	_build_ground_impact_mesh()
 	_build_wind_gust_components()
+	_build_charge_hand_vfx()
 
 
 func _build_fallback_procedural_sword() -> void:
@@ -1863,6 +2186,73 @@ func _build_fallback_procedural_sword() -> void:
 		_sword_blade_mat.next_pass = _silhouette_material
 	_sword_blade_mesh.material_override = _sword_blade_mat
 	_sword_pivot.add_child(_sword_blade_mesh)
+
+
+func _build_charge_hand_vfx() -> void:
+	var host_socket: Node3D = _right_hand_socket if _right_hand_socket != null else _character_root
+	if host_socket == null:
+		return
+
+	if _charge_vfx_root == null:
+		_charge_vfx_root = Node3D.new()
+		_charge_vfx_root.name = "ChargeHandEnergyVFX"
+		_charge_vfx_root.visible = false
+		host_socket.add_child(_charge_vfx_root)
+
+	if _charge_sphere_mesh == null:
+		_charge_sphere_mesh = MeshInstance3D.new()
+		_charge_sphere_mesh.name = "ChargeEnergySphere"
+		var sphere := SphereMesh.new()
+		sphere.radius = 1.0
+		sphere.height = 2.0
+		sphere.radial_segments = 12
+		sphere.rings = 8
+		_charge_sphere_mesh.mesh = sphere
+		_charge_sphere_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+		_charge_sphere_material = StandardMaterial3D.new()
+		_charge_sphere_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_charge_sphere_material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		_charge_sphere_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_charge_sphere_material.albedo_color = _config.charge_vfx_color if _config != null else Color.WHITE
+		_charge_sphere_mesh.material_override = _charge_sphere_material
+		_charge_vfx_root.add_child(_charge_sphere_mesh)
+
+	var target_count: int = _config.charge_kinetic_line_count if _config != null else 12
+	_rebuild_charge_kinetic_lines(target_count)
+
+
+func _rebuild_charge_kinetic_lines(target_count: int) -> void:
+	if _charge_vfx_root == null:
+		return
+	var clamped_count: int = clampi(target_count, 0, 32)
+	if _charge_kinetic_lines.size() == clamped_count:
+		return
+
+	for old_line in _charge_kinetic_lines:
+		if is_instance_valid(old_line):
+			old_line.queue_free()
+	_charge_kinetic_lines.clear()
+	_charge_kinetic_materials.clear()
+
+	var line_box := BoxMesh.new()
+	line_box.size = Vector3(0.018, 0.018, 1.0)
+	var base_col: Color = _config.charge_vfx_color if _config != null else Color.WHITE
+
+	for i in range(clamped_count):
+		var line_mesh := MeshInstance3D.new()
+		line_mesh.name = "ChargeKineticLine_%d" % i
+		line_mesh.mesh = line_box
+		line_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var line_mat := StandardMaterial3D.new()
+		line_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		line_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		line_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		line_mat.albedo_color = base_col
+		line_mesh.material_override = line_mat
+		_charge_vfx_root.add_child(line_mesh)
+		_charge_kinetic_lines.append(line_mesh)
+		_charge_kinetic_materials.append(line_mat)
 
 
 func _apply_pixel_filter_to_materials(node: Node) -> void:
@@ -2433,6 +2823,11 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 	_character_root.rotation.y = 0.0
 	_character_root.rotation.x = 0.0
 	_character_root.rotation.z = 0.0
+	_character_root.position.x = 0.0
+	_character_root.position.z = 0.0
+
+	if _charge_vfx_root != null:
+		_charge_vfx_root.visible = false
 
 	if not has_native_anim:
 		if _sword_pivot != null:
@@ -2459,12 +2854,17 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 
 	var show_hitbox: bool = (_config != null and _config.show_debug_hitbox)
 	var trails_enabled: bool = (_config == null or _config.slash_trail_enabled)
-	var is_combat_or_recovering: bool = CharacterVisualCore.is_combat_state(state_name) or (_is_recovering and state_name == CharacterVisualConfig.STATE_IDLE and stepped_time < 0.0833)
-	_sync_mixamo_hand_socket_to_skeleton(is_combat_or_recovering)
+	var is_charging_state: bool = (state_name == CharacterVisualConfig.STATE_CHARGING or state_name == CharacterVisualConfig.STATE_CHARGE_READY)
+	var is_combat_or_recovering: bool = CharacterVisualCore.is_combat_state(state_name) or is_charging_state or (_is_recovering and state_name == CharacterVisualConfig.STATE_IDLE and stepped_time < 0.0833)
+	_sync_mixamo_hand_socket_to_skeleton(is_combat_or_recovering and not has_native_anim)
 
 	match state_name:
 		CharacterVisualConfig.STATE_IDLE:
-			if _is_recovering and stepped_time < 0.0833:
+			if has_native_anim or _right_hand_bone_attachment != null:
+				_is_recovering = false
+				if _sword_pivot != null:
+					_sword_pivot.rotation = Vector3.ZERO
+			elif _is_recovering and stepped_time < 0.0833:
 				var blend: float = clampf(stepped_time / 0.0833, 0.0, 1.0)
 				var ease_w: float = (1.0 - blend) * (1.0 - blend)
 				_character_root.rotation = _last_root_rot * ease_w
@@ -2484,14 +2884,16 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 			var prof1 := get_attack_pose_profile(state_name)
 			var pose1: Dictionary = prof1.evaluate_pose_radians(t1)
 			if not has_native_anim:
-				_character_root.rotation = pose1["torso_rad"] as Vector3
 				if _right_arm_node != null:
 					_right_arm_node.rotation = pose1["right_arm_rad"] as Vector3
-				if _left_arm_node != null:
-					_left_arm_node.rotation = pose1["left_arm_rad"] as Vector3
 				if _sword_pivot != null:
 					_sword_pivot.rotation = pose1["sword_rad"] as Vector3
+				_character_root.rotation = pose1["torso_rad"] as Vector3
+				if _left_arm_node != null:
+					_left_arm_node.rotation = pose1["left_arm_rad"] as Vector3
 				_apply_mixamo_arm_bone_overrides(pose1["right_arm_rad"] as Vector3, pose1["left_arm_rad"] as Vector3)
+			elif _sword_pivot != null:
+				_sword_pivot.rotation = Vector3.ZERO
 			if trails_enabled:
 				var alpha1: float = CombatMotionCurves.calculate_slash_alpha(t1)
 				var base_col1: Color = _config.slash_trail_color if _config != null else Color.WHITE
@@ -2511,14 +2913,16 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 			var prof2 := get_attack_pose_profile(state_name)
 			var pose2: Dictionary = prof2.evaluate_pose_radians(t2)
 			if not has_native_anim:
-				_character_root.rotation = pose2["torso_rad"] as Vector3
 				if _right_arm_node != null:
 					_right_arm_node.rotation = pose2["right_arm_rad"] as Vector3
-				if _left_arm_node != null:
-					_left_arm_node.rotation = pose2["left_arm_rad"] as Vector3
 				if _sword_pivot != null:
 					_sword_pivot.rotation = pose2["sword_rad"] as Vector3
+				_character_root.rotation = pose2["torso_rad"] as Vector3
+				if _left_arm_node != null:
+					_left_arm_node.rotation = pose2["left_arm_rad"] as Vector3
 				_apply_mixamo_arm_bone_overrides(pose2["right_arm_rad"] as Vector3, pose2["left_arm_rad"] as Vector3)
+			elif _sword_pivot != null:
+				_sword_pivot.rotation = Vector3.ZERO
 			if trails_enabled:
 				var alpha2: float = CombatMotionCurves.calculate_slash_alpha(t2)
 				var raw_col2: Color = _config.slash_trail_color if _config != null else Color.WHITE
@@ -2539,21 +2943,23 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 			var prof3 := get_attack_pose_profile(state_name)
 			var pose3: Dictionary = prof3.evaluate_pose_radians(t3)
 			if not has_native_anim:
-				var torso3: Vector3 = pose3["torso_rad"] as Vector3
-				torso3.x = clampf(torso3.x, -0.18, 0.10)
-				_character_root.rotation = torso3
 				var r_arm3: Vector3 = pose3["right_arm_rad"] as Vector3
 				r_arm3.x = clampf(r_arm3.x, -1.40, 0.22)
 				if _right_arm_node != null:
 					_right_arm_node.rotation = r_arm3
-				var l_arm3: Vector3 = pose3["left_arm_rad"] as Vector3
-				if _left_arm_node != null:
-					_left_arm_node.rotation = l_arm3
 				var sw3: Vector3 = pose3["sword_rad"] as Vector3
 				sw3.x = clampf(sw3.x, -0.10, 0.25)
 				if _sword_pivot != null:
 					_sword_pivot.rotation = sw3
+				var torso3: Vector3 = pose3["torso_rad"] as Vector3
+				torso3.x = clampf(torso3.x, -0.18, 0.10)
+				_character_root.rotation = torso3
+				var l_arm3: Vector3 = pose3["left_arm_rad"] as Vector3
+				if _left_arm_node != null:
+					_left_arm_node.rotation = l_arm3
 				_apply_mixamo_arm_bone_overrides(r_arm3, l_arm3)
+			elif _sword_pivot != null:
+				_sword_pivot.rotation = Vector3.ZERO
 			if trails_enabled:
 				var alpha3: float = CombatMotionCurves.calculate_slash_alpha(t3)
 				var raw_col3: Color = _config.slash_trail_color if _config != null else Color.WHITE
@@ -2580,45 +2986,39 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 				_slash_effect_material.albedo_color = Color(1.0, 0.68, 0.25, 0.25)
 
 		CharacterVisualConfig.STATE_JUMP_ATTACK:
-			# RN-02: Ataque aéreo con anticipación/suspensión (Hangtime) y descenso suave
+			# RN-02: Ataque aéreo con hangtime opcional (0 por defecto) y descenso
 			var dur_j: float = _get_attack_duration_sec(state_name)
 			var tj: float = clampf(stepped_time / dur_j, 0.0, 1.0)
-			var hangtime_ratio: float = 5.0 / 28.0 # ~0.18
-			if not has_native_anim:
-				if tj < hangtime_ratio:
-					# 1. Fase de Hangtime: Espada en alto sobre el hombro derecho, cuerpo suspendido
-					_character_root.rotation.x = -0.15
+			var hang_frames: int = _config.combat_config.jump_attack_hangtime_frames if (_config != null and _config.combat_config != null) else 0
+			var hangtime_ratio: float = clampf(float(hang_frames) / 28.0, 0.0, 0.5)
+			if tj < hangtime_ratio:
+				# 1. Fase de Hangtime: Espada en alto sobre el hombro derecho, cuerpo suspendido
+				if not has_native_anim:
 					if _right_arm_node != null:
-						_right_arm_node.rotation.x = -1.85
-						_right_arm_node.rotation.y = -0.25
-						_right_arm_node.rotation.z = -0.30
-					if _left_arm_node != null:
-						_left_arm_node.rotation.x = -1.65
-						_left_arm_node.rotation.y = 0.20
-						_left_arm_node.rotation.z = 0.30
+						_right_arm_node.rotation = Vector3(-1.85, -0.25, -0.30)
 					if _sword_pivot != null:
-						_sword_pivot.rotation.x = -1.60
-						_sword_pivot.rotation.y = 0.0
-						_sword_pivot.rotation.z = 0.0
-				else:
-					# 2. Fase de Descenso Parabólico: Espada apuntando al suelo y cuerpo inclinado
+						_sword_pivot.rotation = Vector3(-1.60, 0.0, 0.0)
+					_character_root.rotation.x = -0.15
+					if _left_arm_node != null:
+						_left_arm_node.rotation = Vector3(-1.65, 0.20, 0.30)
+				elif _sword_pivot != null:
+					_sword_pivot.rotation = Vector3.ZERO
+			else:
+				# 2. Fase de Descenso Parabólico: Espada apuntando al suelo y cuerpo inclinado
+				if not has_native_anim:
+					if _right_arm_node != null:
+						_right_arm_node.rotation = Vector3(-1.45, 0.0, -0.12)
+					if _sword_pivot != null:
+						_sword_pivot.rotation = Vector3(-1.55, 0.0, 0.0)
 					var dive_t: float = (tj - hangtime_ratio) / (1.0 - hangtime_ratio)
 					_character_root.rotation.x = lerpf(-0.15, 0.30, clampf(dive_t * 2.0, 0.0, 1.0))
-					if _right_arm_node != null:
-						_right_arm_node.rotation.x = -1.45
-						_right_arm_node.rotation.y = 0.0
-						_right_arm_node.rotation.z = -0.12
 					if _left_arm_node != null:
-						_left_arm_node.rotation.x = -1.45
-						_left_arm_node.rotation.y = 0.0
-						_left_arm_node.rotation.z = 0.12
-					if _sword_pivot != null:
-						_sword_pivot.rotation.x = -1.55
-						_sword_pivot.rotation.y = 0.0
-						_sword_pivot.rotation.z = 0.0
+						_left_arm_node.rotation = Vector3(-1.45, 0.0, 0.12)
+				elif _sword_pivot != null:
+					_sword_pivot.rotation = Vector3.ZERO
 
 			if trails_enabled and _slash_arc_mesh != null and _slash_arc_material != null:
-				if tj >= hangtime_ratio:
+				if not _is_jump_attack_landing and tj >= hangtime_ratio:
 					var dive_progress: float = (tj - hangtime_ratio) / (1.0 - hangtime_ratio)
 					var alpha_j: float = clampf(sin(dive_progress * PI), 0.0, 1.0) * 0.92
 					if alpha_j > 0.02:
@@ -2632,20 +3032,20 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 					else:
 						_slash_arc_mesh.visible = false
 				else:
-					# RF-03: Invisible durante la fase de anticipación/hangtime
+					# RF-03: Invisible durante la fase de anticipación/hangtime y al aterrizar
 					_slash_arc_mesh.visible = false
 
-			if _ground_impact_mesh != null and _ground_impact_mat != null and tj >= 0.70:
+			if _ground_impact_mesh != null and _ground_impact_mat != null and _is_jump_attack_landing:
 				_ground_impact_mesh.visible = true
 				_ground_impact_mesh.position = Vector3(0.0, 0.02, 0.45)
 				_ground_impact_mesh.rotation = Vector3.ZERO
-				var imp_tj: float = (tj - 0.70) / 0.30
-				var imp_scale_j: float = lerpf(0.8, 1.6, imp_tj)
+				var imp_tj: float = clampf(float(_jump_attack_landing_frame) / 8.0, 0.0, 1.0)
+				var imp_scale_j: float = lerpf(0.8, 1.75, imp_tj)
 				_ground_impact_mesh.scale = Vector3(imp_scale_j, 1.0, imp_scale_j)
 				_ground_impact_mat.albedo_color = Color(1.0, 0.90, 0.50, (1.0 - imp_tj) * 0.85)
 				if not _shake_triggered_in_current_swing:
 					_shake_triggered_in_current_swing = true
-					trigger_impact_shake(0.045, 0.06)
+					trigger_impact_shake(0.055, 0.08)
 					if detect_ground_surface_type() == "grass":
 						emit_grass_turf_gouge(Vector3(0.0, 0.02, 0.45))
 						trigger_grass_wind_gust(Vector3(0.0, 0.02, 0.45), 2.5, 0.30, 0.95)
@@ -2653,19 +3053,20 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 		CharacterVisualConfig.STATE_CHARGE_ATTACK:
 			var dur_spin: float = _get_attack_duration_sec(state_name)
 			var t_spin: float = clampf(stepped_time / dur_spin, 0.0, 1.0)
-			# Giro suave continuo a 60 Hz sin saltos discretos
-			_character_root.rotation.y = stepped_time * TAU * 4.0
 			if not has_native_anim:
+				var spin_r_arm := Vector3(-1.55, deg_to_rad(20.0), deg_to_rad(-75.0))
 				if _right_arm_node != null:
-					_right_arm_node.rotation.x = -1.55
-					_right_arm_node.rotation.y = deg_to_rad(20.0)
-					_right_arm_node.rotation.z = deg_to_rad(-75.0)
-				if _left_arm_node != null:
-					_left_arm_node.rotation.x = -1.55
-					_left_arm_node.rotation.y = deg_to_rad(-20.0)
-					_left_arm_node.rotation.z = deg_to_rad(75.0)
+					_right_arm_node.rotation = spin_r_arm
 				if _sword_pivot != null:
 					_sword_pivot.rotation = Vector3(deg_to_rad(20.0), 0.0, deg_to_rad(-85.0))
+				# Giro suave continuo a 60 Hz sin saltos discretos
+				_character_root.rotation.y = stepped_time * TAU * 4.0
+				var spin_l_arm := Vector3(-1.55, deg_to_rad(-20.0), deg_to_rad(75.0))
+				if _left_arm_node != null:
+					_left_arm_node.rotation = spin_l_arm
+				_apply_mixamo_arm_bone_overrides(spin_r_arm, spin_l_arm)
+			elif _sword_pivot != null:
+				_sword_pivot.rotation = Vector3.ZERO
 			if trails_enabled and _spin_disc_mesh != null and _spin_disc_material != null:
 				var spin_alpha: float = CombatMotionCurves.calculate_slash_alpha(t_spin)
 				if spin_alpha > 0.01:
@@ -2688,12 +3089,21 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 				_slash_effect_material.albedo_color = Color(1.0, 0.78, 0.20, 0.28)
 
 		CharacterVisualConfig.STATE_CHARGING:
+			_apply_charge_stance_and_vfx(stepped_time, false, has_native_anim)
 			if show_hitbox and _slash_effect_mesh != null and _slash_effect_material != null:
 				_slash_effect_mesh.visible = true
 				_slash_effect_mesh.position = Vector3(0.0, 0.04, 0.0)
 				var pulse: float = 0.72 + (sin(stepped_time * 8.0) * 0.08)
 				_slash_effect_mesh.scale = Vector3(pulse, 1.0, pulse)
 				_slash_effect_material.albedo_color = Color(0.55, 0.38, 1.0, 0.36)
+
+		CharacterVisualConfig.STATE_CHARGE_READY:
+			_apply_charge_stance_and_vfx(stepped_time, true, has_native_anim)
+			if show_hitbox and _slash_effect_mesh != null and _slash_effect_material != null:
+				_slash_effect_mesh.visible = true
+				_slash_effect_mesh.position = Vector3(0.0, 0.04, 0.0)
+				_slash_effect_mesh.scale = Vector3(1.10, 1.0, 1.10)
+				_slash_effect_material.albedo_color = Color(1.0, 0.92, 0.45, 0.40)
 
 	# Almacenar última pose para amortiguación inercial hacia IDLE
 	if CharacterVisualCore.is_combat_state(state_name):
@@ -2706,7 +3116,80 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 			_last_sword_rot = _sword_pivot.rotation
 
 
+func set_charge_move_speed(speed_mps: float) -> void:
+	_charge_move_speed = maxf(0.0, speed_mps)
+
+
+func get_charge_move_speed() -> float:
+	return _charge_move_speed
+
+
+func _apply_charge_stance_and_vfx(stepped_time: float, is_ready: bool, has_native_anim: bool) -> void:
+	if _character_root == null:
+		return
+
+	if not has_native_anim:
+		var back_deg: float = _config.charge_pose_arm_back_deg if _config != null else 55.0
+		var back_rad: float = deg_to_rad(back_deg)
+		var r_arm_rot := Vector3(deg_to_rad(-35.0), -back_rad, deg_to_rad(18.0))
+		var l_arm_rot := Vector3(deg_to_rad(-45.0), deg_to_rad(25.0), deg_to_rad(-15.0))
+		_character_root.rotation.y = deg_to_rad(-28.0)
+		_character_root.rotation.x = deg_to_rad(8.0)
+		if _right_arm_node != null:
+			_right_arm_node.rotation = r_arm_rot
+		if _left_arm_node != null:
+			_left_arm_node.rotation = l_arm_rot
+		if _sword_pivot != null:
+			_sword_pivot.rotation = Vector3(deg_to_rad(15.0), 0.0, deg_to_rad(-25.0))
+		_apply_mixamo_arm_bone_overrides(r_arm_rot, l_arm_rot)
+
+	if is_ready:
+		var shake_amp: float = _config.charge_ready_shake_amp if _config != null else 0.025
+		_character_root.position.x = sin(stepped_time * 42.0) * shake_amp
+		_character_root.position.z = cos(stepped_time * 37.0) * shake_amp
+
+	if _charge_vfx_root == null:
+		return
+	var vfx_enabled: bool = (_config == null or _config.charge_vfx_enabled)
+	if not vfx_enabled:
+		_charge_vfx_root.visible = false
+		return
+
+	_charge_vfx_root.visible = true
+	var base_col: Color = _config.charge_vfx_color if _config != null else Color.WHITE
+	var max_r: float = _config.charge_sphere_max_radius if _config != null else 0.22
+	var progress_val: float = 1.0 if is_ready else _charge_progress
+	var sphere_r: float = CombatMotionCurves.calculate_charge_sphere_radius(progress_val, stepped_time, max_r, is_ready)
+
+	if _charge_sphere_mesh != null:
+		_charge_sphere_mesh.scale = Vector3.ONE * sphere_r
+	if _charge_sphere_material != null:
+		var sphere_alpha: float = base_col.a * (1.0 if is_ready else lerpf(0.45, 0.95, progress_val))
+		_charge_sphere_material.albedo_color = Color(base_col.r, base_col.g, base_col.b, sphere_alpha)
+
+	var line_count: int = _config.charge_kinetic_line_count if _config != null else 12
+	_rebuild_charge_kinetic_lines(line_count)
+	var outer_r: float = _config.charge_kinetic_outer_radius if _config != null else 0.85
+	var k_speed: float = _config.charge_kinetic_speed if _config != null else 2.6
+
+	for i in range(_charge_kinetic_lines.size()):
+		var line_mesh: MeshInstance3D = _charge_kinetic_lines[i]
+		var line_mat: StandardMaterial3D = _charge_kinetic_materials[i]
+		var sample: Dictionary = CombatMotionCurves.calculate_kinetic_line_sample(i, _charge_kinetic_lines.size(), stepped_time, k_speed, outer_r)
+		var dir: Vector3 = sample["direction"] as Vector3
+		var dist: float = float(sample["distance"])
+		var l_alpha: float = float(sample["alpha"])
+		var l_len: float = float(sample["length"])
+		line_mesh.position = dir * dist
+		var up_ref: Vector3 = Vector3.UP if absf(dir.y) < 0.9 else Vector3.RIGHT
+		line_mesh.basis = Basis.looking_at(-dir, up_ref)
+		line_mesh.scale = Vector3(1.0, 1.0, l_len)
+		line_mat.albedo_color = Color(base_col.r, base_col.g, base_col.b, base_col.a * l_alpha)
+
+
 func _sync_mixamo_hand_socket_to_skeleton(in_combat_pose: bool) -> void:
+	if _right_hand_bone_attachment != null:
+		return
 	if _rig_family != WeaponGripProfile.RIG_MIXAMO or _right_arm_node == null:
 		return
 	if in_combat_pose:

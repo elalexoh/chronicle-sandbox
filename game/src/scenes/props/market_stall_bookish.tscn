@@ -1,0 +1,23 @@
+[gd_scene format=4]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/market_stall_bookish.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_table"]
+size = Vector3(2.2, 0.9, 0.9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_back"]
+size = Vector3(2.2, 2.35, 0.25)
+
+[node name="MarketStallBookish" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="TableCollision" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("BoxShape3D_table")
+
+[node name="BackCollision" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.175, -0.38)
+shape = SubResource("BoxShape3D_back")

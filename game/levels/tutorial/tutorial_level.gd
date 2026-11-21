@@ -135,6 +135,7 @@ func _ready() -> void:
 		_tutorial_director.is_north_gate_open()
 	)
 	_combat_arena_adapter.setup_targets_from_config(_layout_config)
+	_register_stage_wyvern_bosses()
 	_loot_system = LootSystemCore.new(_loot_config, _combat_arena_adapter.get_loot_feedback_port())
 	_combat_arena_adapter.set_loot_system(_loot_system)
 	var shared_combat_cfg: MeleeCombatConfig = player.get_combat_config() if player != null else MeleeCombatConfig.new()
@@ -147,6 +148,8 @@ func _ready() -> void:
 		visual_adapter = player.get_visual_adapter()
 
 	_clavat_stats = ClavatStatsCore.new(visual_adapter)
+	if player != null:
+		player.bind_stats_core(_clavat_stats)
 	_start_menu_core = StartMenuCore.new(player_input, _clavat_stats, _inventory_core, _camera_core)
 	PlayerSessionCore.apply_to_start_menu(_start_menu_core)
 
@@ -513,6 +516,7 @@ func _step_tutorial_stage_progression(player: GodotPlayerController) -> void:
 			_stage_loader.load_decor(_stage_map_reader.take_decor(new_stage_idx))
 			_combat_arena_adapter.set_tutorial_stage_state(new_stage_idx, _tutorial_director.is_north_gate_open())
 			_combat_arena_adapter.setup_targets_from_config(_layout_config)
+			_register_stage_wyvern_bosses()
 			if player != null and player.get_combat_config() != null:
 				_combat_resolver = CombatResolverCore.new(player.get_combat_config(), _combat_arena_adapter)
 
@@ -932,6 +936,20 @@ func _on_magic_spell_cast(spell_data: Dictionary, pos: Vector3, _stacked_count: 
 		var cpos: Vector3 = _chronicle_prop.global_position if _chronicle_prop.is_inside_tree() else _chronicle_prop.position
 		if pos.distance_to(cpos) <= (radius + 1.2):
 			_chronicle_prop.receive_magic_impact(elem, pos)
+
+
+func _register_stage_wyvern_bosses() -> void:
+	if _combat_arena_adapter == null or _stage_loader == null:
+		return
+	var decor_root: Node3D = _stage_loader.get_level_decor_node()
+	if decor_root == null:
+		return
+	for node in decor_root.find_children("*", "", true, false):
+		if node is GodotWyvernBoss:
+			var boss := node as GodotWyvernBoss
+			var target: CombatTargetCore = boss.get_combat_target()
+			if target != null:
+				_combat_arena_adapter.register_external_target(target, boss)
 
 
 func get_player() -> GodotPlayerController:

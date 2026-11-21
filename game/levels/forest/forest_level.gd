@@ -7,6 +7,11 @@ extends Node3D
 ## presets de colorimetría cinematográfica (Painted Valley), simulación de viento,
 ## sistema de magia elemental con Target Ring y Menú de Pausa START unificado estilo Ring of Fates.
 
+const DryGrassPatchesCoreScript := preload("res://src/core/forest/dry_grass_patches_core.gd")
+const DryGrassPatchMarkerScript := preload("res://src/adapters/props/godot_dry_grass_patch_marker.gd")
+const CloudShadowCoreScript := preload("res://src/core/environment/cloud_shadow_core.gd")
+const CloudShadowCasterScript := preload("res://src/adapters/props/godot_cloud_shadow_caster.gd")
+
 enum PresetChoice {
 	NOON = 0,
 	AFTERNOON = 1,
@@ -113,6 +118,57 @@ const PRESET_MODEL_PATHS: Dictionary = {
 	set(value):
 		flower_tint_color = value
 		_apply_active_settings()
+
+@export_group("Parches de Pasto Seco")
+@export var dry_patches_enabled: bool = true:
+	set(value):
+		dry_patches_enabled = value
+		sync_dry_grass_patches()
+
+@export var dry_ground_color: Color = Color(0.56, 0.50, 0.19, 1.0):
+	set(value):
+		dry_ground_color = value
+		sync_dry_grass_patches()
+
+@export var dry_grass_color: Color = Color(0.56, 0.50, 0.19, 1.0):
+	set(value):
+		dry_grass_color = value
+		sync_dry_grass_patches()
+
+@export_range(0.0, 16.0, 1.0) var dry_quantize_steps: float = 0.0:
+	set(value):
+		dry_quantize_steps = value
+		sync_dry_grass_patches()
+
+@export_group("Sombras de Nubes")
+@export var cloud_shadows_enabled: bool = true:
+	set(value):
+		cloud_shadows_enabled = value
+		sync_cloud_shadows()
+
+@export_range(0.0, 15.0, 0.1) var cloud_speed: float = 2.8
+
+@export var cloud_follow_wind: bool = true
+
+@export_range(-180.0, 180.0, 1.0) var cloud_direction_degrees: float = 25.0
+
+@export_range(0.0, 3.0, 0.05) var cloud_sway_amplitude: float = 0.45
+
+@export_range(0.0, 10.0, 0.1) var cloud_rotation_deg_per_sec: float = 1.2
+
+@export var preview_cloud_motion_in_editor: bool = false
+
+@export_range(8.0, 45.0, 0.5) var cloud_altitude_y: float = 18.0:
+	set(value):
+		cloud_altitude_y = value
+		sync_cloud_shadows()
+
+@export_range(15.0, 100.0, 1.0) var cloud_wrap_extent: float = 45.0
+
+@export_range(0.25, 3.0, 0.05) var cloud_global_scale: float = 1.0:
+	set(value):
+		cloud_global_scale = value
+		sync_cloud_shadows()
 
 @export_group("Viento y Clima")
 @export var wind_level: WindLevelChoice = WindLevelChoice.NORMAL:
@@ -326,7 +382,9 @@ func _sync_inspector_colors_from_preset(p_index: int) -> void:
 	oak_leaves_color = p.get("leaves_color", oak_leaves_color)
 	araguaney_leaves_color = p.get("araguaney_leaves_color", araguaney_leaves_color)
 	ground_color = p.get("ground_color", ground_color)
+	dry_ground_color = p.get("dry_ground_color", dry_ground_color)
 	grass_color = p.get("grass_color", grass_color)
+	dry_grass_color = p.get("dry_grass_color", dry_grass_color)
 	flower_tint_color = p.get("flower_color", flower_tint_color)
 	fog_color = p.get("fog_color", fog_color)
 	fog_density = float(p.get("fog_density", fog_density))
@@ -442,6 +500,9 @@ func _apply_active_settings() -> void:
 	if _grass_tall_mat != null:
 		_grass_tall_mat.set_shader_parameter("grass_color", final_grass)
 
+	sync_dry_grass_patches()
+	sync_cloud_shadows()
+
 	if _flower_mat != null:
 		_flower_mat.set_shader_parameter("tint_color", final_flower)
 
@@ -451,13 +512,10 @@ func _apply_active_settings() -> void:
 	if _leaf_araguaney_particle_mat != null:
 		_leaf_araguaney_particle_mat.albedo_color = final_ara
 
-	var p2: GPUParticles3D = get_node_or_null("SubViewportContainer/SubViewport/World/GPUParticles3D2") as GPUParticles3D
-	if p2 != null and p2.draw_pass_1 != null and p2.draw_pass_1.material is ShaderMaterial:
-		(p2.draw_pass_1.material as ShaderMaterial).set_shader_parameter("albedo", final_oak)
-
-	var p4: GPUParticles3D = get_node_or_null("SubViewportContainer/SubViewport/World/GPUParticles3D4") as GPUParticles3D
-	if p4 != null and p4.draw_pass_1 != null and p4.draw_pass_1.material is ShaderMaterial:
-		(p4.draw_pass_1.material as ShaderMaterial).set_shader_parameter("albedo", final_ara)
+	if _world != null:
+		for child in _world.get_children():
+			if child.has_method("sync_particle_color"):
+				child.call("sync_particle_color")
 
 	if _camera_adapter != null:
 		_camera_adapter.apply_preset(camera_preset, Engine.is_editor_hint())
@@ -506,6 +564,14 @@ func _setup_obstacle_collisions() -> void:
 			continue
 		var existing_body: StaticBody3D = tree_node.get_node_or_null("TreeStaticBody") as StaticBody3D
 		if existing_body != null:
+			var existing_col: CollisionShape3D = existing_body.get_node_or_null("TreeCollisionShape") as CollisionShape3D
+			if existing_col != null:
+				var existing_cyl: CylinderShape3D = existing_col.shape as CylinderShape3D
+				if existing_cyl != null:
+					existing_cyl.radius = tree_collision_radius
+					existing_cyl.height = tree_collision_height
+				existing_col.position = Vector3(0.0, tree_collision_height * 0.5, 0.0)
+				existing_col.disabled = not enable_obstacle_collisions
 			continue
 		var body := StaticBody3D.new()
 		body.name = "TreeStaticBody"
@@ -1381,6 +1447,14 @@ func _unhandled_input(event: InputEvent) -> void:
 				cycle_camera_preset(-1)
 
 
+var _cloud_elapsed_sec: float = 0.0
+
+
+func _process(delta: float) -> void:
+	if not Engine.is_editor_hint() or preview_cloud_motion_in_editor:
+		step_cloud_shadows(delta)
+
+
 func _physics_process(delta: float) -> void:
 	if _start_menu_core != null:
 		var was_open: bool = _start_menu_core.is_open()
@@ -1577,3 +1651,109 @@ func get_camera_core() -> FollowCameraCore:
 
 func get_camera() -> Camera3D:
 	return _camera
+
+
+## Recopila los marcadores de pasto seco del nivel y sincroniza los uniforms compartidos
+## entre el suelo y los materiales de pasto (tanto en editor @tool como en ejecución).
+func sync_dry_grass_patches() -> void:
+	if _ground == null:
+		_ground = get_node_or_null("SubViewportContainer/SubViewport/World/Ground") as MeshInstance3D
+	if _grass_mat == null:
+		_grass_mat = load("res://assets/materials/forest/grass.tres") as ShaderMaterial
+	if _grass_tall_mat == null:
+		_grass_tall_mat = load("res://assets/materials/forest/grassTall.tres") as ShaderMaterial
+
+	var raw_patches: Array[Dictionary] = _collect_dry_grass_patches()
+	var packed: Dictionary = DryGrassPatchesCoreScript.pack_patches(raw_patches)
+
+	if _ground != null:
+		var ground_mat := _ground.get_active_material(0) as ShaderMaterial
+		if ground_mat != null:
+			ground_mat.set_shader_parameter("dry_ground_color", dry_ground_color)
+			_apply_dry_grass_to_material(ground_mat, packed)
+
+	if _grass_mat != null:
+		_grass_mat.set_shader_parameter("dry_grass_color", dry_grass_color)
+		_apply_dry_grass_to_material(_grass_mat, packed)
+
+	if _grass_tall_mat != null:
+		_grass_tall_mat.set_shader_parameter("dry_grass_color", dry_grass_color)
+		_apply_dry_grass_to_material(_grass_tall_mat, packed)
+
+
+func _collect_dry_grass_patches() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var found: Array[Node] = find_children("*", "Node3D", true, false)
+	for node in found:
+		if node.get_script() == DryGrassPatchMarkerScript:
+			result.append(node.call("to_patch_dict"))
+	return result
+
+
+func _apply_dry_grass_to_material(mat: ShaderMaterial, packed: Dictionary) -> void:
+	mat.set_shader_parameter("u_dry_enabled", dry_patches_enabled)
+	mat.set_shader_parameter("u_dry_quantize_steps", dry_quantize_steps)
+	mat.set_shader_parameter("u_dry_patches_count", int(packed.get("count", 0)))
+	mat.set_shader_parameter("u_dry_patches", packed.get("patches", PackedVector4Array()))
+	mat.set_shader_parameter("u_dry_patch_softness", packed.get("softness", PackedFloat32Array()))
+
+
+## Sincroniza visibilidad, altura Y y escala global en todos los proyectores de sombra de nube.
+func sync_cloud_shadows() -> void:
+	var casters: Array[Node] = _collect_cloud_shadow_casters()
+	for node in casters:
+		node.call("apply_global_settings", cloud_shadows_enabled, cloud_altitude_y, cloud_global_scale)
+
+
+## Desplaza suavemente las sombras de nubes en el plano XZ usando CloudShadowCore.
+func step_cloud_shadows(delta: float) -> void:
+	if not cloud_shadows_enabled or delta <= 0.0:
+		return
+	_cloud_elapsed_sec += delta
+	var wind_dir := Vector3(1.0, 0.0, 0.4)
+	if _wind_controller != null:
+		wind_dir = _wind_controller.get_wind_direction()
+	var dir_xz: Vector2 = CloudShadowCoreScript.resolve_direction_xz(
+		cloud_follow_wind,
+		wind_dir,
+		cloud_direction_degrees
+	)
+	var casters: Array[Node] = _collect_cloud_shadow_casters()
+	var idx: int = 0
+	for node in casters:
+		var caster := node as Node3D
+		if caster == null:
+			continue
+		var mult: float = float(caster.get("speed_multiplier"))
+		var sway_vel: Vector2 = CloudShadowCoreScript.compute_sway_velocity_xz(
+			dir_xz,
+			_cloud_elapsed_sec,
+			float(idx) * 1.37,
+			cloud_sway_amplitude,
+			0.45
+		)
+		var base_vel: Vector2 = dir_xz * (cloud_speed * mult)
+		var total_vel: Vector2 = base_vel + sway_vel
+		var vel_speed: float = total_vel.length()
+		var cur_xz := Vector2(caster.position.x, caster.position.z)
+		var next_xz: Vector2 = CloudShadowCoreScript.step_position_xz(
+			cur_xz,
+			total_vel,
+			vel_speed,
+			delta,
+			cloud_wrap_extent
+		)
+		caster.position = Vector3(next_xz.x, cloud_altitude_y, next_xz.y)
+		if not is_zero_approx(cloud_rotation_deg_per_sec):
+			var rot_sign: float = 1.0 if (idx % 2 == 0) else -1.0
+			caster.rotate_y(deg_to_rad(cloud_rotation_deg_per_sec * mult * rot_sign) * delta)
+		idx += 1
+
+
+func _collect_cloud_shadow_casters() -> Array[Node]:
+	var result: Array[Node] = []
+	var found: Array[Node] = find_children("*", "Node3D", true, false)
+	for node in found:
+		if node.get_script() == CloudShadowCasterScript:
+			result.append(node)
+	return result
