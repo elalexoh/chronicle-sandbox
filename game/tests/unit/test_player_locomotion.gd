@@ -76,7 +76,7 @@ func test_button_b_jumps_from_floor_and_blocks_air_jump() -> void:
 
 	var jump_vel := _core.compute_velocity(Vector3.ZERO, true, 1.0 / 60.0)
 	assert_almost_eq(jump_vel.y, _config.jump_velocity, 0.001, "Presionar B en el suelo debe aplicar jump_velocity")
-	assert_true(_core.get_max_jump_height() > 1.0, "La altura máxima de salto debe superar 1.0m para subir los escalones")
+	assert_true(_core.get_max_jump_height() > 0.60, "La altura máxima de salto debe superar 0.60m para subir los escalones de 0.5m sin flotabilidad excesiva")
 
 	## Estando en el aire, volver a pulsar B no debe reiniciar el impulso sino aplicar gravedad
 	var air_vel := _core.compute_velocity(jump_vel, false, 0.1)

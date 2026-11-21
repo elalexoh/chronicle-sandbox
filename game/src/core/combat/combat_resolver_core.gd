@@ -69,7 +69,8 @@ func resolve_active_hitbox(
 				target.get_target_id(),
 				final_damage,
 				target.get_current_position(),
-				combat_core.is_heavy_attack()
+				combat_core.is_heavy_attack(),
+				target.get_surface_material()
 			)
 			if target.is_defeated():
 				_feedback_port.on_target_defeated(

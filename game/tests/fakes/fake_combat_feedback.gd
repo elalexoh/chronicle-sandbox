@@ -12,13 +12,15 @@ func on_hit_landed(
 	target_id: String,
 	damage: int,
 	world_position: Vector3,
-	is_heavy_hit: bool
+	is_heavy_hit: bool,
+	surface_material: String = "metal"
 ) -> void:
 	hit_events.append({
 		"target_id": target_id,
 		"damage": damage,
 		"world_position": world_position,
-		"is_heavy_hit": is_heavy_hit
+		"is_heavy_hit": is_heavy_hit,
+		"surface_material": surface_material
 	})
 
 

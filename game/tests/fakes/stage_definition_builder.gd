@@ -170,16 +170,17 @@ func build() -> StageDefinition:
 	return _def
 
 
-## Preset que reproduce los datos exactos de los 5 Stages del tutorial
-static func tutorial_stage(idx: int) -> StageDefinition:
+## Preset que reproduce los datos del Test Arena original (Spec 02) con 3 escalones
+static func legacy_arena_stage() -> StageDefinition:
 	var b := StageDefinitionBuilder.new()
 	var wall_h: float = 2.4
 	var wall_t: float = 0.50
 
-	## Suelo base común 13x11
+	b.with_id("test_arena_stage")
+	b.with_title("STAGE 1/5: MOVIMIENTO Y SALTO")
+	b.with_floor_color(Color(0.36, 0.42, 0.24, 1.0))
 	b.with_floor("stage_floor_main", Vector3(0.0, -0.25, 0.0), Vector3(13.0, 0.5, 11.0))
 
-	## Muros perimetrales comunes
 	b.with_wall("stage_west_wall", Vector3(-6.2, wall_h * 0.5, 0.0), Vector3(wall_t, wall_h, 11.0))
 	b.with_wall("stage_east_wall", Vector3(6.2, wall_h * 0.5, 0.0), Vector3(wall_t, wall_h, 11.0))
 	b.with_wall("stage_north_left_wall", Vector3(-3.9, wall_h * 0.5, -5.0), Vector3(4.6, wall_h, wall_t))
@@ -191,45 +192,92 @@ static func tutorial_stage(idx: int) -> StageDefinition:
 	b.with_south_gate(Vector3(0.0, 0.0, 5.2), 3.5, 0.55, Vector3(3.2, 2.4, 0.45))
 	b.with_spawns(Vector3(0.0, 0.0, 3.8), Vector3(0.0, 0.0, -3.2))
 
-	match idx:
-		0: ## Stage 1: Movimiento y Salto
-			b.with_id("stage_01_movement")
-			b.with_title("STAGE 1/5: MOVIMIENTO Y SALTO")
-			b.with_floor_color(Color(0.36, 0.42, 0.24, 1.0))
-			b.with_objective(
-				"Reto: Sube por la rampa de piedra o salta con [B] (Espacio / Botón A) y acércate a la Baliza Dorada.",
-				"Reto: ¡Muy bien! Acércate a la Baliza Dorada o a la Reja Norte (▲) para abrir la puerta."
-			)
-			b.with_elevation_block("step_low_05m", Vector3(2.4, 0.275, -1.6), Vector3(3.6, 0.55, 2.8))
-			b.with_elevation_block("step_mid_10m", Vector3(-2.6, 0.225, 0.8), Vector3(2.4, 0.45, 2.2))
-			b.with_elevation_block("step_high_15m", Vector3(-2.6, 0.45, -1.8), Vector3(2.4, 0.90, 2.2))
-			var zones: Array[Dictionary] = [
-				{
-					"id": "jump_advance_zone",
-					"center": Vector3(0.0, 0.0, -0.2),
-					"size_xz": Vector2(10.0, 2.8),
-					"require_jump": true
-				},
-				{
-					"id": "north_terrace_beacon",
-					"center": Vector3(0.0, 0.0, -2.6),
-					"size_xz": Vector2(10.0, 2.0),
-					"require_jump": false
-				}
-			]
-			b.with_challenge(StageChallengeConfig.TYPE_REACH_ZONE, {}, zones)
+	b.with_elevation_block("step_low_05m", Vector3(2.4, 0.275, -1.6), Vector3(3.6, 0.55, 2.8))
+	b.with_elevation_block("step_mid_10m", Vector3(-2.6, 0.225, 0.8), Vector3(2.4, 0.45, 2.2))
+	b.with_elevation_block("step_high_15m", Vector3(-2.6, 0.45, -1.8), Vector3(2.4, 0.90, 2.2))
 
-		1: ## Stage 2: Combate Cuerpo a Cuerpo
-			b.with_id("stage_02_combat")
-			b.with_title("STAGE 2/5: COMBATE CUERPO A CUERPO")
-			b.with_floor_color(Color(0.42, 0.34, 0.24, 1.0))
-			b.with_objective(
-				"Reto: Derrota a los 2 Orcos con [A] (J/Z/Botón B en Xbox) o Ataque Cargado ({done} / {total} derrotados)."
-			)
-			b.with_combat_target("dummy_immortal", "Training Dummy", 999, 0, true, Vector3(0.0, 0.0, 0.8), 0.0, false, StageDefinition.MODEL_DUMMY)
-			b.with_combat_target("goblin_left", "Orc Raider A", 50, 2, false, Vector3(-2.6, 0.0, -1.4), 999.0, false, StageDefinition.MODEL_ORC)
-			b.with_combat_target("goblin_right", "Orc Warrior B", 50, 2, false, Vector3(2.6, 0.0, -1.4), 999.0, false, StageDefinition.MODEL_ORC_LARGE)
-			b.with_challenge(StageChallengeConfig.TYPE_DEFEAT_ENEMIES, {"count": 2})
+	var zones: Array[Dictionary] = [
+		{
+			"id": "jump_advance_zone",
+			"center": Vector3(0.0, 0.0, -0.2),
+			"size_xz": Vector2(10.0, 2.8),
+			"require_jump": true
+		},
+		{
+			"id": "north_terrace_beacon",
+			"center": Vector3(0.0, 0.0, -2.6),
+			"size_xz": Vector2(10.0, 2.0),
+			"require_jump": false
+		}
+	]
+	b.with_challenge(StageChallengeConfig.TYPE_REACH_ZONE, {}, zones)
+	return b.build()
+
+
+## Preset que reproduce los datos exactos de los 5 Stages del tutorial
+static func tutorial_stage(idx: int) -> StageDefinition:
+	var b := StageDefinitionBuilder.new()
+	var wall_h: float = 2.4
+	var wall_t: float = 0.50
+
+	if idx == 0:
+		## Stage 1: Movimiento y Salto (Minimalista 4x4)
+		b.with_id("stage_01_movement")
+		b.with_title("STAGE 1/5: MOVIMIENTO Y SALTO")
+		b.with_floor_color(Color(0.36, 0.42, 0.24, 1.0))
+		b.with_objective(
+			"Reto: Muévete y salta con [B] (Espacio / Botón A) para desbloquear la Puerta Norte.",
+			"Reto: ¡Muy bien! Cruza la Puerta Norte (▲) para avanzar al siguiente Stage."
+		)
+		b.with_floor("stage_floor_main", Vector3(0.0, -0.25, 0.0), Vector3(4.0, 0.5, 4.0))
+		b.with_wall("stage_west_wall", Vector3(-1.95, wall_h * 0.5, 0.0), Vector3(wall_t, wall_h, 4.0))
+		b.with_wall("stage_east_wall", Vector3(1.95, wall_h * 0.5, 0.0), Vector3(wall_t, wall_h, 4.0))
+		b.with_wall("stage_north_left_wall", Vector3(-1.4, wall_h * 0.5, -1.95), Vector3(1.2, wall_h, wall_t))
+		b.with_wall("stage_north_right_wall", Vector3(1.4, wall_h * 0.5, -1.95), Vector3(1.2, wall_h, wall_t))
+		b.with_wall("stage_south_left_curb", Vector3(-1.4, 0.35, 1.95), Vector3(1.2, 0.70, wall_t))
+		b.with_wall("stage_south_right_curb", Vector3(1.4, 0.35, 1.95), Vector3(1.2, 0.70, wall_t))
+
+		b.with_north_gate(Vector3(0.0, 0.0, -1.9), 1.6, 0.35, Vector3(1.6, 2.4, 0.35))
+		b.with_south_gate(Vector3(0.0, 0.0, 1.9), 1.6, 0.35, Vector3(1.6, 2.4, 0.35))
+		b.with_spawns(Vector3(0.0, 0.0, 1.2), Vector3(0.0, 0.0, -1.2))
+
+		var zones: Array[Dictionary] = [
+			{
+				"id": "jump_advance_zone",
+				"center": Vector3(0.0, 0.0, 0.0),
+				"size_xz": Vector2(4.0, 4.0),
+				"require_jump": true
+			}
+		]
+		b.with_challenge(StageChallengeConfig.TYPE_REACH_ZONE, {}, zones)
+		return b.build()
+
+	if idx == 1:
+		## Stage 2: Combate Cuerpo a Cuerpo (Arena 8x8 Cyclops Pura)
+		b.with_id("stage_02_combat")
+		b.with_title("STAGE 2/5: COMBATE CUERPO A CUERPO")
+		b.with_floor_color(Color(0.42, 0.34, 0.24, 1.0))
+		b.with_objective(
+			"Reto: Derrota a los 2 Orcos con [A] (J/Z/Botón B en Xbox) o Ataque Cargado ({done} / {total} derrotados)."
+		)
+		b.with_floor("stage_floor_main", Vector3(0.0, -0.25, 0.0), Vector3(8.0, 0.5, 8.0))
+		b.with_north_gate(Vector3(0.0, 0.0, -3.9), 1.6, 0.35, Vector3(1.6, 2.4, 0.35))
+		b.with_south_gate(Vector3(0.0, 0.0, 3.9), 1.6, 0.35, Vector3(1.6, 2.4, 0.35))
+		b.with_spawns(Vector3(0.0, 0.0, 3.2), Vector3(0.0, 0.0, -3.2))
+
+		b.with_combat_target("dummy_immortal", "Training Dummy", 999, 0, true, Vector3(0.0, 0.0, 1.0), 0.0, false, StageDefinition.MODEL_DUMMY)
+		b.with_combat_target("goblin_left", "Orc Raider A", 50, 2, false, Vector3(-2.0, 0.0, -1.0), 999.0, false, StageDefinition.MODEL_ORC)
+		b.with_combat_target("goblin_right", "Orc Warrior B", 50, 2, false, Vector3(2.0, 0.0, -1.0), 999.0, false, StageDefinition.MODEL_ORC_LARGE)
+		b.with_challenge(StageChallengeConfig.TYPE_DEFEAT_ENEMIES, {"count": 2})
+		return b.build()
+
+	## Suelo base común 8x8 para stages 3 a 5 (Cyclops puro sin muros perimetrales)
+	b.with_floor("stage_floor_main", Vector3(0.0, -0.25, 0.0), Vector3(8.0, 0.5, 8.0))
+	b.with_north_gate(Vector3(0.0, 0.0, -3.9), 1.6, 0.35, Vector3(1.6, 2.4, 0.35))
+	b.with_south_gate(Vector3(0.0, 0.0, 3.9), 1.6, 0.35, Vector3(1.6, 2.4, 0.35))
+	b.with_spawns(Vector3(0.0, 0.0, 3.2), Vector3(0.0, 0.0, -3.2))
+
+	match idx:
 
 		2: ## Stage 3: Cofre del Tesoro y Botín
 			b.with_id("stage_03_loot")
@@ -239,7 +287,7 @@ static func tutorial_stage(idx: int) -> StageDefinition:
 				"Reto: Golpea el Cofre del Tesoro con [A] para abrirlo.",
 				"Reto: Acércate a los objetos que cayeron del cofre para recogerlos automáticamente."
 			)
-			b.with_combat_target("treasure_chest_center", "Treasure Chest", 15, 0, false, Vector3(0.0, 0.0, -0.6), 4.0, true, StageDefinition.MODEL_CHEST)
+			b.with_combat_target("treasure_chest_center", "Treasure Chest", 15, 0, false, Vector3(0.0, 0.0, 0.0), 4.0, true, StageDefinition.MODEL_CHEST)
 			b.with_challenge(StageChallengeConfig.TYPE_OPEN_CHEST_AND_LOOT, {"chest_id": "treasure_chest_center"})
 
 		3: ## Stage 4: Levantar, Apilar y Puzzles [X]
@@ -249,22 +297,22 @@ static func tutorial_stage(idx: int) -> StageDefinition:
 			b.with_objective(
 				"Reto: Usa [X] (I / Botón Y en Xbox) para poner un Barril en la Baldosa Derecha Y la Llave Azul en el Pedestal Izquierdo."
 			)
-			b.with_carryable("barrel_1", "Wooden Barrel A", LiftCarryConfig.KIND_BARREL, Vector3(2.6, 0.0, 1.4))
-			b.with_carryable("barrel_2", "Wooden Barrel B", LiftCarryConfig.KIND_BARREL, Vector3(4.2, 0.0, 1.4))
-			b.with_carryable("crystal_key_orb", "Crystal Key", LiftCarryConfig.KIND_CRYSTAL_KEY, Vector3(-2.6, 0.0, 1.4))
-			b.with_weight_switch(Vector3(2.8, 0.0, -1.5))
-			b.with_crystal_pedestal(Vector3(-2.8, 0.0, -1.5))
+			b.with_carryable("barrel_1", "Wooden Barrel A", LiftCarryConfig.KIND_BARREL, Vector3(2.0, 0.0, 1.2))
+			b.with_carryable("barrel_2", "Wooden Barrel B", LiftCarryConfig.KIND_BARREL, Vector3(3.0, 0.0, 1.2))
+			b.with_carryable("crystal_key_orb", "Crystal Key", LiftCarryConfig.KIND_CRYSTAL_KEY, Vector3(-2.0, 0.0, 1.2))
+			b.with_weight_switch(Vector3(2.0, 0.0, -1.0))
+			b.with_crystal_pedestal(Vector3(-2.0, 0.0, -1.0))
 			b.with_challenge(StageChallengeConfig.TYPE_SOLVE_PUZZLES, {"require_switch": true, "require_pedestal": true})
 
 		4: ## Stage 5: Altar de Magia y Spell Stacking [Y]
 			b.with_id("stage_05_magic")
 			b.with_title("STAGE 5/5: ALTAR DE MAGIA Y SPELL STACKING [Y]")
-			b.with_floor_color(Color(0.34, 0.30, 0.42, 1.0))
+			b.with_floor_color(Color(0.2, 0.35, 0.42, 1.0))
 			b.with_objective(
 				"Reto: Mantén [Y] (Shift/U / Botón X en Xbox) para mover el Target Ring y lanza un hechizo sobre el Altar Central."
 			)
-			b.with_combat_target("goblin_left", "Crystal Guardian A", 60, 2, false, Vector3(-2.8, 0.0, -1.8), 6.0, false, StageDefinition.MODEL_ORC)
-			b.with_combat_target("goblin_right", "Crystal Guardian B", 60, 2, false, Vector3(2.8, 0.0, -1.8), 6.0, false, StageDefinition.MODEL_ORC)
+			b.with_combat_target("goblin_left", "Crystal Guardian A", 60, 2, false, Vector3(-2.0, 0.0, -1.0), 6.0, false, StageDefinition.MODEL_ORC)
+			b.with_combat_target("goblin_right", "Crystal Guardian B", 60, 2, false, Vector3(2.0, 0.0, -1.0), 6.0, false, StageDefinition.MODEL_ORC)
 			b.with_magic_altar(Vector3(0.0, 0.0, 0.0))
 			b.with_challenge(StageChallengeConfig.TYPE_CAST_ON_ALTAR)
 

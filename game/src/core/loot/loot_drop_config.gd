@@ -12,13 +12,23 @@ const CATEGORY_MAGICITE: String = "MAGICITE"
 const CATEGORY_CONSUMABLE: String = "CONSUMABLE"
 const CATEGORY_MATERIAL: String = "MATERIAL"
 
-## IDs de Ítems Estándar
+## IDs de Ítems Estándar (7 Magicites Arcanos + Consumibles/Materiales)
 const ITEM_GIL: String = "gil"
-const ITEM_MAGICITE_FIRE: String = "magicite_fire"
-const ITEM_MAGICITE_BLIZZARD: String = "magicite_blizzard"
-const ITEM_MAGICITE_THUNDER: String = "magicite_thunder"
-const ITEM_MAGICITE_CURE: String = "magicite_cure"
-const ITEM_MAGICITE_CLEAR: String = "magicite_clear"
+const ITEM_MAGICITE_PYRA: String = "magicite_pyra"
+const ITEM_MAGICITE_CRIO: String = "magicite_crio"
+const ITEM_MAGICITE_FULGOR: String = "magicite_fulgor"
+const ITEM_MAGICITE_CEFIRO: String = "magicite_cefiro"
+const ITEM_MAGICITE_VITA: String = "magicite_vita"
+const ITEM_MAGICITE_GRAVITAS: String = "magicite_gravitas"
+const ITEM_MAGICITE_LUMEN: String = "magicite_lumen"
+
+## Aliases de compatibilidad retroactiva
+const ITEM_MAGICITE_FIRE: String = ITEM_MAGICITE_PYRA
+const ITEM_MAGICITE_BLIZZARD: String = ITEM_MAGICITE_CRIO
+const ITEM_MAGICITE_THUNDER: String = ITEM_MAGICITE_FULGOR
+const ITEM_MAGICITE_CURE: String = ITEM_MAGICITE_VITA
+const ITEM_MAGICITE_CLEAR: String = ITEM_MAGICITE_CEFIRO
+
 const ITEM_POTION: String = "item_potion"
 const ITEM_HI_POTION: String = "item_hi_potion"
 const ITEM_BRONZE_SHARD: String = "mat_bronze_shard"

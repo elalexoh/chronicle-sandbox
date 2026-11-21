@@ -90,3 +90,45 @@ func get_max_jump_height() -> float:
 	if _config == null or _config.gravity <= 0.0:
 		return 0.0
 	return (_config.jump_velocity * _config.jump_velocity) / (2.0 * _config.gravity)
+
+
+## Calcula de forma determinista el encogimiento de cápsula en el aire (tuck)
+## y la compensación vertical al aterrizar para evitar restauración prematura en el aire.
+func compute_dynamic_collider_step(
+	dynamic_enabled: bool,
+	configured_tuck: float,
+	capsule_height: float,
+	current_tuck: float,
+	on_floor_state: bool,
+	current_y: float,
+	ground_y: float,
+	has_ground: bool,
+	in_scene_tree: bool,
+	snap_y_on_restore: bool = true
+) -> Dictionary:
+	if not dynamic_enabled:
+		return {
+			"target_tuck": 0.0,
+			"y_compensation": 0.0,
+		}
+
+	var max_tuck: float = maxf(0.0, capsule_height - 0.5)
+	var clamped_tuck: float = clampf(configured_tuck, 0.0, max_tuck)
+
+	if not on_floor_state:
+		return {
+			"target_tuck": clamped_tuck,
+			"y_compensation": 0.0,
+		}
+
+	var y_comp: float = 0.0
+	if snap_y_on_restore and in_scene_tree and current_tuck > 0.0:
+		if has_ground and ground_y > current_y:
+			y_comp = minf(current_tuck, ground_y - current_y)
+		elif not has_ground:
+			y_comp = current_tuck
+
+	return {
+		"target_tuck": 0.0,
+		"y_compensation": y_comp,
+	}

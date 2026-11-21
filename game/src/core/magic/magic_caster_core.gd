@@ -13,6 +13,7 @@ var _selected_index: int = 0
 var _is_channeling: bool = false
 var _has_active_ring: bool = false
 var _active_ring_pos: Vector3 = Vector3.ZERO
+var _caster_position: Vector3 = Vector3.ZERO
 var _locked_rings: Array[Dictionary] = []
 var _altar_active_element: String = "NONE"
 var _altar_last_spell_name: String = "Ninguno"
@@ -53,6 +54,10 @@ func has_active_ring() -> bool:
 
 func get_active_ring_position() -> Vector3:
 	return _active_ring_pos
+
+
+func get_caster_position() -> Vector3:
+	return _caster_position
 
 
 func get_locked_rings() -> Array[Dictionary]:
@@ -97,6 +102,8 @@ func step_magic(
 ) -> void:
 	if _config == null or _input == null or delta <= 0.0:
 		return
+
+	_caster_position = player_pos
 
 	## 1. Recarga automática si el jugador pasa cerca del Altar Elemental en la Plaza Central (0, 0, 0)
 	if inventory != null and _config.elemental_altar_enabled:
@@ -155,6 +162,34 @@ func step_magic(
 	## 5. Fijar el anillo actual con [L] (Ring Lock, tecla Q / Tab / LB)
 	if _input.is_button_l_just_pressed() and _has_active_ring:
 		_try_lock_current_ring(player_pos, facing_rad, inventory, arena_config)
+
+
+func cycle_magicite(inventory: InventoryCore = null) -> void:
+	_cycle_next_magicite(inventory)
+
+
+func step_magic_system(
+	delta: float,
+	player_pos: Vector3,
+	facing_rad: float,
+	inventory: InventoryCore,
+	combat_targets: Array[CombatTargetCore] = [],
+	arena_config: ArenaLayoutConfig = null,
+	clavat_stats: ClavatStatsCore = null,
+	is_on_floor: bool = true,
+	is_busy: bool = false
+) -> void:
+	step_magic(
+		player_pos,
+		facing_rad,
+		is_on_floor,
+		is_busy,
+		inventory,
+		combat_targets,
+		delta,
+		arena_config,
+		clavat_stats
+	)
 
 
 func _cycle_next_magicite(inventory: InventoryCore) -> void:

@@ -58,6 +58,12 @@ func assert_false(actual: bool, message: String = "Se esperaba false") -> void:
 		_failures.append(message)
 
 
+func assert_null(actual: Variant, message: String = "Se esperaba valor nulo") -> void:
+	_assertions_count += 1
+	if actual != null:
+		_failures.append(message)
+
+
 func assert_not_null(actual: Variant, message: String = "Se esperaba valor no nulo") -> void:
 	_assertions_count += 1
 	if actual == null:

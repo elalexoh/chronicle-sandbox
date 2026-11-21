@@ -7,6 +7,7 @@ var _stages: Array[StageDefinition] = []
 var _evaluators: Array[StageChallengeEvaluatorCore] = []
 var _completed_stages: Array[bool] = []
 var _current_stage: int = 0
+var loop_sequence: bool = true
 
 
 func _init(stages: Array = [], starting_stage: int = 0) -> void:
@@ -101,14 +102,24 @@ func evaluate_stage_progress(
 			_completed_stages[_current_stage] = true
 
 	## 2. Evaluar cruce del portal Norte
-	if is_north_gate_open() and _current_stage < (_stages.size() - 1) and curr_def.has_north_gate:
+	if is_north_gate_open() and curr_def.has_north_gate:
 		var n_gate: Dictionary = curr_def.north_gate
 		var n_pos: Vector3 = n_gate.get("position", Vector3(0.0, 0.0, -4.8))
 		var n_gap_half: float = float(n_gate.get("gap_width", StageDefinition.DEFAULT_GATE_GAP_WIDTH)) * 0.5
 		var n_margin: float = float(n_gate.get("trigger_margin", StageDefinition.DEFAULT_NORTH_TRIGGER_MARGIN))
 
 		if player_pos.z <= (n_pos.z + n_margin) and absf(player_pos.x - n_pos.x) <= n_gap_half:
-			_current_stage += 1
+			if _current_stage < (_stages.size() - 1):
+				_current_stage += 1
+			elif loop_sequence:
+				_current_stage = 0
+			else:
+				return {
+					"changed": false,
+					"new_stage": _current_stage,
+					"spawn_position": player_pos,
+					"direction": "NONE"
+				}
 			var next_def: StageDefinition = _stages[_current_stage]
 			return {
 				"changed": true,

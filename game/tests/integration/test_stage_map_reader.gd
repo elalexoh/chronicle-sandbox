@@ -176,49 +176,63 @@ func test_parity_of_five_real_tutorial_maps() -> void:
 	var defs := reader.read_sequence(seq)
 	assert_eq(defs.size(), 5, "Deben leerse exactamente 5 definiciones de stage")
 
-	## Stage 1
+	## Stage 1 (Minimalista 4x4)
 	var s1: StageDefinition = defs[0]
 	assert_eq(s1.title, "STAGE 1/5: MOVIMIENTO Y SALTO")
 	assert_eq(s1.challenge.challenge_type, StageChallengeConfig.TYPE_REACH_ZONE)
-	assert_eq(s1.challenge.goal_zones.size(), 2)
+	assert_eq(s1.challenge.goal_zones.size(), 1)
 	assert_true(s1.challenge.goal_zones[0].get("require_jump", false))
-	assert_eq(s1.elevation_blocks.size(), 3)
-	assert_almost_eq(s1.entry_spawn.z, 3.8, 0.001)
-	assert_almost_eq(s1.return_spawn.z, -3.2, 0.001)
-	assert_almost_eq(s1.north_gate.get("position", Vector3.ZERO).z + s1.north_gate.get("trigger_margin", 0.0), -4.35, 0.001)
-	assert_almost_eq(s1.south_gate.get("position", Vector3.ZERO).z - s1.south_gate.get("trigger_margin", 0.0), 4.65, 0.001)
+	assert_eq(s1.elevation_blocks.size(), 0)
+	assert_almost_eq(s1.entry_spawn.z, 1.2, 0.001)
+	assert_almost_eq(s1.return_spawn.z, -1.2, 0.001)
+	assert_almost_eq(s1.north_gate.get("position", Vector3.ZERO).z + s1.north_gate.get("trigger_margin", 0.0), -1.55, 0.001)
+	assert_almost_eq(s1.south_gate.get("position", Vector3.ZERO).z - s1.south_gate.get("trigger_margin", 0.0), 1.55, 0.001)
 
-	## Stage 2
+	## Stage 2 (Arena 8x8 Cyclops Pura)
 	var s2: StageDefinition = defs[1]
 	assert_eq(s2.title, "STAGE 2/5: COMBATE CUERPO A CUERPO")
 	assert_eq(s2.challenge.challenge_type, StageChallengeConfig.TYPE_DEFEAT_ENEMIES)
 	assert_eq(s2.challenge.get_int_param("count", 0), 2)
+	assert_eq(s2.floors.size(), 1)
+	assert_almost_eq(s2.floors[0].size.x, 8.0, 0.001)
+	assert_almost_eq(s2.floors[0].size.z, 8.0, 0.001)
+	assert_almost_eq(s2.entry_spawn.z, 3.2, 0.001)
+	assert_almost_eq(s2.return_spawn.z, -3.2, 0.001)
 	assert_eq(s2.combat_target_spawns.size(), 3)
 	assert_true(bool(s2.combat_target_spawns[0].get("is_immortal", false)))
 	assert_eq(int(s2.combat_target_spawns[1].get("max_hp", 0)), 50)
 	assert_eq(int(s2.combat_target_spawns[2].get("max_hp", 0)), 50)
 
-	## Stage 3
+	## Stage 3 (Arena 8x8)
 	var s3: StageDefinition = defs[2]
 	assert_eq(s3.title, "STAGE 3/5: COFRE DEL TESORO Y BOTÍN")
 	assert_eq(s3.challenge.challenge_type, StageChallengeConfig.TYPE_OPEN_CHEST_AND_LOOT)
 	assert_eq(s3.challenge.params.get("chest_id", ""), "treasure_chest_center")
+	assert_eq(s3.floors.size(), 1)
+	assert_almost_eq(s3.floors[0].size.x, 8.0, 0.001)
+	assert_almost_eq(s3.floors[0].size.z, 8.0, 0.001)
 	assert_eq(s3.combat_target_spawns.size(), 1)
 	assert_eq(s3.combat_target_spawns[0].get("model_kind", ""), "CHEST")
 
-	## Stage 4
+	## Stage 4 (Arena 8x8)
 	var s4: StageDefinition = defs[3]
 	assert_eq(s4.title, "STAGE 4/5: LEVANTAR, APILAR Y PUZZLES [X]")
 	assert_eq(s4.challenge.challenge_type, StageChallengeConfig.TYPE_SOLVE_PUZZLES)
 	assert_true(s4.has_weight_switch)
 	assert_true(s4.has_crystal_pedestal)
+	assert_eq(s4.floors.size(), 1)
+	assert_almost_eq(s4.floors[0].size.x, 8.0, 0.001)
+	assert_almost_eq(s4.floors[0].size.z, 8.0, 0.001)
 	assert_eq(s4.carryable_spawns.size(), 3)
 
-	## Stage 5
+	## Stage 5 (Arena 8x8)
 	var s5: StageDefinition = defs[4]
 	assert_eq(s5.title, "STAGE 5/5: ALTAR DE MAGIA Y SPELL STACKING [Y]")
 	assert_eq(s5.challenge.challenge_type, StageChallengeConfig.TYPE_CAST_ON_ALTAR)
 	assert_true(s5.has_magic_altar)
+	assert_eq(s5.floors.size(), 1)
+	assert_almost_eq(s5.floors[0].size.x, 8.0, 0.001)
+	assert_almost_eq(s5.floors[0].size.z, 8.0, 0.001)
 	assert_eq(s5.combat_target_spawns.size(), 2)
 
 	reader.clear_decor_cache()

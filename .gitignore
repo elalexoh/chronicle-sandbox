@@ -13,6 +13,9 @@ __pycache__/
 .venv/
 venv/
 
+# Packs de assets fuente en raiz (no usados por Godot; game/assets/ si se versiona)
+/assets/
+
 # ROMs y volcados binarios
 *.nds
 *.srl

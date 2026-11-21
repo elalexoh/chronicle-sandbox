@@ -20,11 +20,7 @@ func get_marker_color() -> Color:
 
 
 func _create_helper_mesh() -> Mesh:
-	var box := BoxMesh.new()
-	box.size = Vector3(maxf(0.2, size_xz.x), maxf(0.05, thickness), maxf(0.2, size_xz.y))
-	if _editor_helper != null:
-		_editor_helper.position = Vector3(0.0, -thickness * 0.5, 0.0)
-	return box
+	return null
 
 
 func to_stage_box(marker_id: String) -> StageBox:

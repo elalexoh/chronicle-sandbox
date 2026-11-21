@@ -8,6 +8,7 @@ var _config: LootDropConfig
 var _gil_balance: int = 0
 var _magicite_counts: Dictionary = {}
 var _item_counts: Dictionary = {}
+var infinite_magicite: bool = false
 
 
 func _init(config: LootDropConfig = null) -> void:
@@ -61,6 +62,10 @@ func get_magicite_count(item_id: String) -> int:
 func consume_magicite(item_id: String, amount: int = 1) -> bool:
 	if amount <= 0 or item_id == "":
 		return false
+	if infinite_magicite:
+		if get_magicite_count(item_id) < amount:
+			_magicite_counts[item_id] = maxi(2, amount)
+		return true
 	var current_c: int = get_magicite_count(item_id)
 	if current_c < amount:
 		return false
@@ -68,19 +73,26 @@ func consume_magicite(item_id: String, amount: int = 1) -> bool:
 	return true
 
 
-func ensure_minimum_magicite_for_testing(min_per_type: int = 2) -> void:
+func ensure_minimum_magicite_for_testing(min_per_type: int = 2, make_infinite: bool = false) -> void:
+	if make_infinite:
+		infinite_magicite = true
 	var types: Array[String] = [
-		LootDropConfig.ITEM_MAGICITE_FIRE,
-		LootDropConfig.ITEM_MAGICITE_BLIZZARD,
-		LootDropConfig.ITEM_MAGICITE_THUNDER,
-		LootDropConfig.ITEM_MAGICITE_CURE,
-		LootDropConfig.ITEM_MAGICITE_CLEAR
+		LootDropConfig.ITEM_MAGICITE_PYRA,
+		LootDropConfig.ITEM_MAGICITE_CRIO,
+		LootDropConfig.ITEM_MAGICITE_FULGOR,
+		LootDropConfig.ITEM_MAGICITE_CEFIRO,
+		LootDropConfig.ITEM_MAGICITE_VITA,
+		LootDropConfig.ITEM_MAGICITE_GRAVITAS,
+		LootDropConfig.ITEM_MAGICITE_LUMEN
 	]
 	for t in types:
 		var current_c: int = get_magicite_count(t)
 		if current_c < min_per_type:
 			var needed: int = min_per_type - current_c
-			add_item(LootDropConfig.CATEGORY_MAGICITE, t, needed)
+			if infinite_magicite:
+				_magicite_counts[t] = min_per_type
+			else:
+				add_item(LootDropConfig.CATEGORY_MAGICITE, t, needed)
 
 
 func get_total_magicite_count() -> int:

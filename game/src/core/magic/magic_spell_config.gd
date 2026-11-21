@@ -6,22 +6,31 @@ extends RefCounted
 const FX32_ONE: int = 4096
 const NDS_TICK_RATE: float = 60.0
 
-## IDs de Hechizos Resueltos
-const SPELL_FIRE: String = "FIRE"
-const SPELL_FIRA: String = "FIRA"
-const SPELL_FIRAGA: String = "FIRAGA"
-const SPELL_BLIZZARD: String = "BLIZZARD"
-const SPELL_BLIZZARA: String = "BLIZZARA"
-const SPELL_BLIZZAGA: String = "BLIZZAGA"
-const SPELL_THUNDER: String = "THUNDER"
-const SPELL_THUNDARA: String = "THUNDARA"
-const SPELL_THUNDAGA: String = "THUNDAGA"
-const SPELL_CURE: String = "CURE"
-const SPELL_CURA: String = "CURA"
-const SPELL_CURAGA: String = "CURAGA"
-const SPELL_CLEAR: String = "CLEAR"
-const SPELL_GRAVITY: String = "GRAVITY"
-const SPELL_HOLY: String = "HOLY"
+## IDs de Hechizos Resueltos (7 Elementos Arcanos)
+const SPELL_PYRA: String = "PYRA"
+const SPELL_CRIO: String = "CRIO"
+const SPELL_FULGOR: String = "FULGOR"
+const SPELL_CEFIRO: String = "CEFIRO"
+const SPELL_VITA: String = "VITA"
+const SPELL_GRAVITAS: String = "GRAVITAS"
+const SPELL_LUMEN: String = "LUMEN"
+
+## Aliases de compatibilidad
+const SPELL_FIRE: String = SPELL_PYRA
+const SPELL_FIRA: String = "PYRA_II"
+const SPELL_FIRAGA: String = "PYRA_III"
+const SPELL_BLIZZARD: String = SPELL_CRIO
+const SPELL_BLIZZARA: String = "CRIO_II"
+const SPELL_BLIZZAGA: String = "CRIO_III"
+const SPELL_THUNDER: String = SPELL_FULGOR
+const SPELL_THUNDARA: String = "FULGOR_II"
+const SPELL_THUNDAGA: String = "FULGOR_III"
+const SPELL_CURE: String = SPELL_VITA
+const SPELL_CURA: String = "VITA_II"
+const SPELL_CURAGA: String = "VITA_III"
+const SPELL_CLEAR: String = SPELL_CEFIRO
+const SPELL_GRAVITY: String = SPELL_GRAVITAS
+const SPELL_HOLY: String = SPELL_LUMEN
 
 ## Parámetros de Movimiento y Apilamiento del Target Ring (60 Hz / FX32)
 var ring_spawn_forward_offset: float = 1.65
@@ -43,99 +52,118 @@ static func fx32_per_frame_to_mps(fx32_step: int) -> float:
 
 static func get_magicite_cycle_order() -> Array[String]:
 	return [
-		LootDropConfig.ITEM_MAGICITE_FIRE,
-		LootDropConfig.ITEM_MAGICITE_BLIZZARD,
-		LootDropConfig.ITEM_MAGICITE_THUNDER,
-		LootDropConfig.ITEM_MAGICITE_CURE,
-		LootDropConfig.ITEM_MAGICITE_CLEAR
+		LootDropConfig.ITEM_MAGICITE_PYRA,
+		LootDropConfig.ITEM_MAGICITE_CRIO,
+		LootDropConfig.ITEM_MAGICITE_FULGOR,
+		LootDropConfig.ITEM_MAGICITE_CEFIRO,
+		LootDropConfig.ITEM_MAGICITE_VITA,
+		LootDropConfig.ITEM_MAGICITE_GRAVITAS,
+		LootDropConfig.ITEM_MAGICITE_LUMEN
 	]
 
 
 static func get_magicite_short_name(item_id: String) -> String:
 	match item_id:
-		LootDropConfig.ITEM_MAGICITE_FIRE:
-			return "Fire"
-		LootDropConfig.ITEM_MAGICITE_BLIZZARD:
-			return "Blizzard"
-		LootDropConfig.ITEM_MAGICITE_THUNDER:
-			return "Thunder"
-		LootDropConfig.ITEM_MAGICITE_CURE:
-			return "Cure"
-		LootDropConfig.ITEM_MAGICITE_CLEAR:
-			return "Clear"
+		LootDropConfig.ITEM_MAGICITE_PYRA:
+			return "Pyra"
+		LootDropConfig.ITEM_MAGICITE_CRIO:
+			return "Crio"
+		LootDropConfig.ITEM_MAGICITE_FULGOR:
+			return "Fulgor"
+		LootDropConfig.ITEM_MAGICITE_CEFIRO:
+			return "Céfiro"
+		LootDropConfig.ITEM_MAGICITE_VITA:
+			return "Vita"
+		LootDropConfig.ITEM_MAGICITE_GRAVITAS:
+			return "Gravitas"
+		LootDropConfig.ITEM_MAGICITE_LUMEN:
+			return "Lumen"
 		_:
 			return "Magicite"
 
 
 func resolve_stacked_spell(item_ids: Array[String]) -> Dictionary:
 	if item_ids.is_empty():
-		return _make_spell_entry(SPELL_FIRE, "Fire", "FIRE", 28, 0, 1.65, 1434, 3, false)
+		return _make_spell_entry(SPELL_PYRA, "Pyra", "PYRA", 28, 0, 1.65, 1434, 3, false)
 
-	var fire_c: int = 0
-	var bliz_c: int = 0
-	var thun_c: int = 0
-	var cure_c: int = 0
-	var clear_c: int = 0
+	var pyra_c: int = 0
+	var crio_c: int = 0
+	var fulgor_c: int = 0
+	var cefiro_c: int = 0
+	var vita_c: int = 0
+	var gravitas_c: int = 0
+	var lumen_c: int = 0
 
 	for id in item_ids:
 		match id:
-			LootDropConfig.ITEM_MAGICITE_FIRE:
-				fire_c += 1
-			LootDropConfig.ITEM_MAGICITE_BLIZZARD:
-				bliz_c += 1
-			LootDropConfig.ITEM_MAGICITE_THUNDER:
-				thun_c += 1
-			LootDropConfig.ITEM_MAGICITE_CURE:
-				cure_c += 1
-			LootDropConfig.ITEM_MAGICITE_CLEAR:
-				clear_c += 1
+			LootDropConfig.ITEM_MAGICITE_PYRA:
+				pyra_c += 1
+			LootDropConfig.ITEM_MAGICITE_CRIO:
+				crio_c += 1
+			LootDropConfig.ITEM_MAGICITE_FULGOR:
+				fulgor_c += 1
+			LootDropConfig.ITEM_MAGICITE_CEFIRO:
+				cefiro_c += 1
+			LootDropConfig.ITEM_MAGICITE_VITA:
+				vita_c += 1
+			LootDropConfig.ITEM_MAGICITE_GRAVITAS:
+				gravitas_c += 1
+			LootDropConfig.ITEM_MAGICITE_LUMEN:
+				lumen_c += 1
 
 	var total: int = item_ids.size()
-	var has_attack_elem: bool = (fire_c > 0 or bliz_c > 0 or thun_c > 0)
 
-	## 1. Fusiones Mixtas Especiales (Ring of Fates):
-	##    - Ataque Elemental + Cure -> HOLY
-	if has_attack_elem and cure_c > 0:
-		return _make_spell_entry(SPELL_HOLY, "Holy", "HOLY", 85, 25, 2.85, 2458, 6, true)
+	# Hechizos arcanos directos avanzados
+	if gravitas_c > 0:
+		return _make_spell_entry(SPELL_GRAVITAS, "Gravitas", "GRAVITAS", 72, 0, 2.75, 2253, 5, true)
+	if lumen_c > 0:
+		return _make_spell_entry(SPELL_LUMEN, "Lumen", "LUMEN", 85, 25, 2.85, 2458, 6, true)
 
-	##    - Dos o más elementos ofensivos distintos (ej. Fire + Blizzard o Fire + Thunder) -> GRAVITY
-	var distinct_attack_elems: int = (1 if fire_c > 0 else 0) + (1 if bliz_c > 0 else 0) + (1 if thun_c > 0 else 0)
+	var has_attack_elem: bool = (pyra_c > 0 or crio_c > 0 or fulgor_c > 0 or cefiro_c > 0)
+
+	## 1. Fusiones Mixtas Especiales:
+	##    - Ataque Elemental + Vita -> LUMEN
+	if has_attack_elem and vita_c > 0:
+		return _make_spell_entry(SPELL_LUMEN, "Lumen", "LUMEN", 85, 25, 2.85, 2458, 6, true)
+
+	##    - Dos o más elementos ofensivos distintos -> GRAVITAS
+	var distinct_attack_elems: int = (1 if pyra_c > 0 else 0) + (1 if crio_c > 0 else 0) + (1 if fulgor_c > 0 else 0) + (1 if cefiro_c > 0 else 0)
 	if distinct_attack_elems >= 2:
-		return _make_spell_entry(SPELL_GRAVITY, "Gravity", "GRAVITY", 72, 0, 2.75, 2253, 5, true)
+		return _make_spell_entry(SPELL_GRAVITAS, "Gravitas", "GRAVITAS", 72, 0, 2.75, 2253, 5, true)
 
-	## 2. Escalamiento del mismo elemento (1x -> 2x -ra -> 3x -ga)
-	if fire_c > 0:
+	## 2. Escalamiento elemental directo
+	if pyra_c > 0:
 		if total >= 3:
-			return _make_spell_entry(SPELL_FIRAGA, "Firaga", "FIRE", 95, 0, 3.10, 2662, 6, true)
+			return _make_spell_entry(SPELL_FIRAGA, "Pyra III", "PYRA", 95, 0, 3.10, 2662, 6, true)
 		elif total == 2:
-			return _make_spell_entry(SPELL_FIRA, "Fira", "FIRE", 58, 0, 2.45, 2048, 5, true)
-		return _make_spell_entry(SPELL_FIRE, "Fire", "FIRE", 28, 0, 1.65, 1434, 3, false)
+			return _make_spell_entry(SPELL_FIRA, "Pyra II", "PYRA", 58, 0, 2.45, 2048, 5, true)
+		return _make_spell_entry(SPELL_PYRA, "Pyra", "PYRA", 28, 0, 1.65, 1434, 3, false)
 
-	if bliz_c > 0:
+	if crio_c > 0:
 		if total >= 3:
-			return _make_spell_entry(SPELL_BLIZZAGA, "Blizzaga", "BLIZZARD", 95, 0, 3.10, 2662, 6, true)
+			return _make_spell_entry(SPELL_BLIZZAGA, "Crio III", "CRIO", 95, 0, 3.10, 2662, 6, true)
 		elif total == 2:
-			return _make_spell_entry(SPELL_BLIZZARA, "Blizzara", "BLIZZARD", 58, 0, 2.45, 2048, 5, true)
-		return _make_spell_entry(SPELL_BLIZZARD, "Blizzard", "BLIZZARD", 28, 0, 1.65, 1434, 3, false)
+			return _make_spell_entry(SPELL_BLIZZARA, "Crio II", "CRIO", 58, 0, 2.45, 2048, 5, true)
+		return _make_spell_entry(SPELL_CRIO, "Crio", "CRIO", 28, 0, 1.65, 1434, 3, false)
 
-	if thun_c > 0:
+	if fulgor_c > 0:
 		if total >= 3:
-			return _make_spell_entry(SPELL_THUNDAGA, "Thundaga", "THUNDER", 98, 0, 3.10, 2662, 6, true)
+			return _make_spell_entry(SPELL_THUNDAGA, "Fulgor III", "FULGOR", 98, 0, 3.10, 2662, 6, true)
 		elif total == 2:
-			return _make_spell_entry(SPELL_THUNDARA, "Thundara", "THUNDER", 62, 0, 2.45, 2048, 5, true)
-		return _make_spell_entry(SPELL_THUNDER, "Thunder", "THUNDER", 30, 0, 1.65, 1434, 3, false)
+			return _make_spell_entry(SPELL_THUNDARA, "Fulgor II", "FULGOR", 62, 0, 2.45, 2048, 5, true)
+		return _make_spell_entry(SPELL_FULGOR, "Fulgor", "FULGOR", 30, 0, 1.65, 1434, 3, false)
 
-	if cure_c > 0:
+	if cefiro_c > 0:
+		return _make_spell_entry(SPELL_CEFIRO, "Céfiro", "CEFIRO", 26, 0, 2.20, 1850, 4, false)
+
+	if vita_c > 0:
 		if total >= 3:
-			return _make_spell_entry(SPELL_CURAGA, "Curaga", "CURE", 0, 120, 3.20, 0, 0, true)
+			return _make_spell_entry(SPELL_CURAGA, "Vita III", "VITA", 0, 120, 3.20, 0, 0, true)
 		elif total == 2:
-			return _make_spell_entry(SPELL_CURA, "Cura", "CURE", 0, 75, 2.60, 0, 0, true)
-		return _make_spell_entry(SPELL_CURE, "Cure", "CURE", 0, 35, 1.85, 0, 0, false)
+			return _make_spell_entry(SPELL_CURA, "Vita II", "VITA", 0, 75, 2.60, 0, 0, true)
+		return _make_spell_entry(SPELL_VITA, "Vita", "VITA", 0, 35, 1.85, 0, 0, false)
 
-	if clear_c > 0:
-		return _make_spell_entry(SPELL_CLEAR, "Clear", "CLEAR", 0, 20, 2.10, 0, 0, false)
-
-	return _make_spell_entry(SPELL_FIRE, "Fire", "FIRE", 28, 0, 1.65, 1434, 3, false)
+	return _make_spell_entry(SPELL_PYRA, "Pyra", "PYRA", 28, 0, 1.65, 1434, 3, false)
 
 
 func _make_spell_entry(

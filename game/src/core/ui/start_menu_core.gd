@@ -4,6 +4,9 @@ extends RefCounted
 ## Gestiona apertura/cierre con pausa, cambio entre las 4 pestañas clásicas con [L]/[R]:
 ## 0: Equipamiento | 1: Inventario / Magicite | 2: Estado (Clavat) | 3: Opciones / Debug.
 
+signal custom_option_activated(cursor_index: int)
+signal custom_option_adjusted(cursor_index: int, step_dir: int)
+
 const TAB_EQUIPMENT: int = 0
 const TAB_INVENTORY: int = 1
 const TAB_STATUS: int = 2
@@ -26,6 +29,7 @@ var _input: PlayerInputPort
 var _stats: ClavatStatsCore
 var _inventory: InventoryCore
 var _camera_core: FollowCameraCore
+var _custom_options_count: int = 0
 
 var _is_open: bool = false
 var _active_tab: int = TAB_EQUIPMENT
@@ -120,6 +124,18 @@ func is_smooth_character_turn_enabled() -> bool:
 	return _smooth_character_turn
 
 
+func set_custom_options_count(count: int) -> void:
+	_custom_options_count = maxi(0, count)
+
+
+func get_custom_options_count() -> int:
+	return _custom_options_count
+
+
+func set_last_action_message(msg: String) -> void:
+	_last_action_message = msg
+
+
 func is_camera_snap_enabled() -> bool:
 	return _allow_camera_snap
 
@@ -133,7 +149,10 @@ func get_tab_item_count(tab_index: int) -> int:
 		TAB_STATUS:
 			return 1
 		TAB_OPTIONS:
-			return OPTION_COUNT if _allow_camera_snap else (OPTION_ALLOW_CAMERA_SNAP + 1)
+			if _custom_options_count > 0:
+				return _custom_options_count
+			var base: int = OPTION_COUNT if _allow_camera_snap else (OPTION_ALLOW_CAMERA_SNAP + 1)
+			return base + _custom_options_count
 		_:
 			return 1
 
@@ -151,8 +170,8 @@ func step_menu() -> bool:
 	if not _is_open:
 		return false
 
-	## Si presiona [B] dentro del menú, cierra el menú y vuelve al juego
-	if _input.is_button_b_just_pressed():
+	## Si presiona Cancelar (B en Xbox / ESC / Tecla B), cierra el menú y vuelve al juego
+	if _input.is_menu_cancel_just_pressed():
 		_is_open = false
 		return false
 
@@ -175,8 +194,8 @@ func step_menu() -> bool:
 		elif _input.is_menu_right_just_pressed():
 			_adjust_camera_option_at_cursor(get_cursor_index(), 1)
 
-	## Confirmar / Activar elemento seleccionado con [A]
-	if _input.is_button_a_just_pressed():
+	## Confirmar / Activar elemento seleccionado con Confirmar (A en Xbox / Enter / J)
+	if _input.is_menu_confirm_just_pressed():
 		activate_current_selection()
 
 	return _is_open
@@ -226,6 +245,15 @@ func _use_consumable_at_cursor(cursor: int) -> void:
 
 
 func _toggle_option_at_cursor(cursor: int) -> void:
+	if _custom_options_count > 0:
+		custom_option_activated.emit(cursor)
+		return
+
+	var base_limit: int = OPTION_COUNT if _allow_camera_snap else (OPTION_ALLOW_CAMERA_SNAP + 1)
+	if cursor >= base_limit:
+		custom_option_activated.emit(cursor)
+		return
+
 	match cursor:
 		OPTION_DEBUG_TELEMETRY:
 			_show_debug_telemetry = not _show_debug_telemetry
@@ -260,6 +288,28 @@ func _toggle_option_at_cursor(cursor: int) -> void:
 
 
 func _adjust_camera_option_at_cursor(cursor: int, step_dir: int) -> void:
+	if _custom_options_count > 0:
+		custom_option_adjusted.emit(cursor, step_dir)
+		return
+
+	var base_limit: int = OPTION_COUNT if _allow_camera_snap else (OPTION_ALLOW_CAMERA_SNAP + 1)
+	if cursor >= base_limit:
+		custom_option_adjusted.emit(cursor, step_dir)
+		return
+
+	if cursor in [
+		OPTION_DEBUG_TELEMETRY,
+		OPTION_WORLD_LABELS,
+		OPTION_DEBUG_HITBOX,
+		OPTION_STEPPED_15FPS,
+		OPTION_FREE_360_MOVEMENT,
+		OPTION_CAMERA_RELATIVE_AXES,
+		OPTION_SMOOTH_CHARACTER_TURN,
+		OPTION_ALLOW_CAMERA_SNAP
+	]:
+		_toggle_option_at_cursor(cursor)
+		return
+
 	if _camera_core == null or not _allow_camera_snap:
 		return
 	if cursor == OPTION_CAMERA_YAW_SNAP:
@@ -274,3 +324,43 @@ func _adjust_camera_option_at_cursor(cursor: int, step_dir: int) -> void:
 			int(roundf(_camera_core.get_pitch_deg())),
 			int(roundf(_camera_core.get_yaw_deg()))
 		]
+
+
+func set_camera_core(cam_core: FollowCameraCore) -> void:
+	_camera_core = cam_core
+
+
+func get_camera_core() -> FollowCameraCore:
+	return _camera_core
+
+
+func get_camera_preset() -> FollowCameraConfig.Preset:
+	if _camera_core != null:
+		return _camera_core.get_config().preset
+	return FollowCameraConfig.Preset.DEFAULT
+
+
+func get_camera_preset_name() -> String:
+	if _camera_core != null:
+		return FollowCameraConfig.get_preset_name(_camera_core.get_config().preset)
+	return "Default (NDS)"
+
+
+func cycle_camera_preset(step_dir: int = 1) -> FollowCameraConfig.Preset:
+	var presets: Array = [
+		FollowCameraConfig.Preset.DEFAULT,
+		FollowCameraConfig.Preset.PANORAMIC,
+		FollowCameraConfig.Preset.ACTION,
+	]
+	var current_p: FollowCameraConfig.Preset = get_camera_preset()
+	var current_idx: int = presets.find(current_p)
+	if current_idx == -1:
+		current_idx = 0
+	var next_idx: int = (current_idx + step_dir) % presets.size()
+	if next_idx < 0:
+		next_idx += presets.size()
+	var next_preset: FollowCameraConfig.Preset = presets[next_idx]
+	if _camera_core != null:
+		_camera_core.apply_preset(next_preset, false)
+	_last_action_message = "Tipo de Cámara: %s" % FollowCameraConfig.get_preset_name(next_preset)
+	return next_preset

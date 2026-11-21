@@ -17,6 +17,10 @@ var menu_up_just_pressed: bool = false
 var menu_down_just_pressed: bool = false
 var menu_left_just_pressed: bool = false
 var menu_right_just_pressed: bool = false
+var menu_confirm_just_pressed: bool = false
+var menu_cancel_just_pressed: bool = false
+var camera_preset_next_just_pressed: bool = false
+var camera_preset_prev_just_pressed: bool = false
 var camera_snap_step_vector: Vector2i = Vector2i.ZERO
 
 
@@ -78,6 +82,22 @@ func is_menu_left_just_pressed() -> bool:
 
 func is_menu_right_just_pressed() -> bool:
 	return menu_right_just_pressed
+
+
+func is_menu_confirm_just_pressed() -> bool:
+	return menu_confirm_just_pressed or button_a_just_pressed
+
+
+func is_menu_cancel_just_pressed() -> bool:
+	return menu_cancel_just_pressed or button_b_just_pressed
+
+
+func is_camera_preset_next_just_pressed() -> bool:
+	return camera_preset_next_just_pressed
+
+
+func is_camera_preset_prev_just_pressed() -> bool:
+	return camera_preset_prev_just_pressed
 
 
 func get_camera_snap_step_vector() -> Vector2i:

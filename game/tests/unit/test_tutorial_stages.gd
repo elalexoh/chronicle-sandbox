@@ -20,45 +20,73 @@ func test_stage_1_movement_locks_north_gate_until_player_jumps_and_reaches_beaco
 	var targets: Array[CombatTargetCore] = []
 	assert_false(_director.is_north_gate_open(), "Inicialmente la Puerta Norte del Stage 1 está cerrada")
 
-	## Intentar caminar a z = -4.9 con la reja cerrada -> resolve_wall_collisions lo empuja fuera
-	var blocked_pos: Vector3 = _layout.resolve_wall_collisions(Vector3(0.0, 0.0, -4.75), 0.42)
-	assert_true(blocked_pos.z > -4.3, "El bloqueador de la Reja Norte cerrada impide cruzar al siguiente Stage")
+	## Intentar caminar a z = -1.55 con la reja cerrada -> resolve_wall_collisions lo empuja fuera
+	var blocked_pos: Vector3 = _layout.resolve_wall_collisions(Vector3(0.0, 0.0, -1.55), 0.42)
+	assert_true(blocked_pos.z > -1.35, "El bloqueador de la Reja Norte cerrada impide cruzar al siguiente Stage")
 
-	## El jugador salta (is_on_floor = false, y = 0.65) y llega a la baliza norte (z = -2.0)
+	## El jugador salta (is_on_floor = false, y = 0.65) en la arena 4x4
 	_director.evaluate_stage_progress(Vector3(0.0, 0.65, 0.0), false, targets)
-	_director.evaluate_stage_progress(Vector3(0.0, 0.0, -2.0), true, targets)
+	_director.evaluate_stage_progress(Vector3(0.0, 0.0, 0.0), true, targets)
 
 	assert_true(_director.is_current_stage_completed(), "El reto de Movimiento y Salto del Stage 1 queda completado")
 	assert_true(_director.is_north_gate_open(), "Al completarse el reto se abre la Puerta Norte")
 
+	## Moverse por la sala o saltar de nuevo NO debe cerrar la puerta
+	_director.evaluate_stage_progress(Vector3(1.0, 0.0, 1.0), true, targets)
+	assert_true(_director.is_north_gate_open(), "Moverse por la sala mantiene la Puerta Norte abierta")
+	_director.evaluate_stage_progress(Vector3(-1.0, 0.5, -1.0), false, targets)
+	assert_true(_director.is_north_gate_open(), "Saltar de nuevo mantiene la Puerta Norte abierta permanentemente")
+
 	_layout.set_north_gate_open(true)
-	var free_pos: Vector3 = _layout.resolve_wall_collisions(Vector3(0.0, 0.0, -4.75), 0.42)
-	assert_almost_eq(free_pos.z, -4.75, 0.01, "Con la Puerta Norte abierta el paso ya no está bloqueado")
+	var free_pos: Vector3 = _layout.resolve_wall_collisions(Vector3(0.0, 0.0, -1.55), 0.42)
+	assert_almost_eq(free_pos.z, -1.55, 0.01, "Con la Puerta Norte abierta el paso ya no está bloqueado")
+
+
+func test_stage_1_no_phantom_weight_switch_at_center() -> void:
+	## Verificar que en Stage 1 no hay interruptor fantasma en (0, 0, 0)
+	var s1: StageDefinition = _stages[0]
+	assert_false(s1.has_weight_switch, "Stage 1 no debe tener baldosa de peso configurada")
+
+	var puzzle := DungeonPuzzleCore.new(
+		s1.weight_switch_position,
+		s1.crystal_pedestal_position,
+		s1.get_north_gate_position(),
+		null,
+		s1.has_weight_switch,
+		s1.has_crystal_pedestal
+	)
+	assert_false(puzzle.has_switch(), "DungeonPuzzleCore no debe habilitar interruptor de peso si has_weight_switch es false")
+
+	## El jugador camina en (0, 0, 0)
+	var carryables: Array[CarryableEntityCore] = []
+	puzzle.evaluate_puzzles(Vector3.ZERO, carryables)
+	assert_false(puzzle.is_switch_pressed(), "Pisar el centro de la sala no debe activar ningún interruptor fantasma")
+	assert_false(puzzle.is_gate_open(), "La puerta del puzzle permanece cerrada")
 
 
 func test_crossing_unlocked_north_door_transitions_to_stage_2_and_south_door_returns() -> void:
 	var targets: Array[CombatTargetCore] = []
 
-	## Completar Stage 1 y cruzar umbral Norte (z <= -4.35)
-	_director.evaluate_stage_progress(Vector3(0.0, 0.60, -2.0), false, targets)
-	var trans_north: Dictionary = _director.evaluate_stage_progress(Vector3(0.0, 0.0, -4.5), true, targets)
+	## Completar Stage 1 y cruzar umbral Norte (z <= -1.55)
+	_director.evaluate_stage_progress(Vector3(0.0, 0.60, 0.0), false, targets)
+	var trans_north: Dictionary = _director.evaluate_stage_progress(Vector3(0.0, 0.0, -1.6), true, targets)
 
 	assert_true(bool(trans_north.get("changed", false)), "Cruzar la puerta Norte abierta dispara transición de Stage")
 	assert_eq(int(trans_north.get("new_stage", -1)), 1, "Avanza al Stage 2 (Combate, idx 1)")
 	assert_eq(
 		trans_north.get("spawn_position", Vector3.ZERO),
-		Vector3(0.0, 0.0, 3.8),
-		"En el nuevo Stage aparece en la entrada Sur (0, 0, 3.8)"
+		Vector3(0.0, 0.0, 3.2),
+		"En el nuevo Stage aparece en la entrada Sur (0, 0, 3.2)"
 	)
 
-	## Regresar por la puerta Sur (z >= 4.65) devuelve al Stage 1 ya completado
-	var trans_south: Dictionary = _director.evaluate_stage_progress(Vector3(0.0, 0.0, 4.8), true, targets)
+	## Regresar por la puerta Sur (z >= 3.55 en arena 8x8) devuelve al Stage 1 ya completado
+	var trans_south: Dictionary = _director.evaluate_stage_progress(Vector3(0.0, 0.0, 3.6), true, targets)
 	assert_true(bool(trans_south.get("changed", false)), "Cruzar el umbral Sur regresa al Stage anterior")
 	assert_eq(int(trans_south.get("new_stage", -1)), 0, "Regresa al Stage 1 (idx 0)")
 	assert_true(_director.is_north_gate_open(), "El Stage 1 conserva su puerta Norte desbloqueada al volver")
 	assert_eq(
 		trans_south.get("spawn_position", Vector3.ZERO),
-		Vector3(0.0, 0.0, -3.2),
+		Vector3(0.0, 0.0, -1.2),
 		"Al regresar al Stage 1 aparece cerca de la puerta norte"
 	)
 

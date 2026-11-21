@@ -4,8 +4,10 @@ extends RefCounted
 ## Animación cuantizada a 15 FPS (stepped), parámetros de Blob Shadow y rutas de recursos CC0.
 
 const STATE_IDLE: String = "IDLE"
+const STATE_WALK: String = "WALK"
 const STATE_RUN: String = "RUN"
 const STATE_JUMP_FALL: String = "JUMP_FALL"
+const STATE_LANDING: String = "LANDING"
 const STATE_CASTING_STANCE: String = "CASTING_STANCE"
 const STATE_ATTACK_1: String = "ATTACK_1"
 const STATE_ATTACK_2: String = "ATTACK_2"
@@ -18,8 +20,20 @@ const STATE_JUMP_ATTACK: String = "JUMP_ATTACK"
 ## Tasa de muestreo discreto de animación estilo NDS (15 FPS -> paso de ~0.0666s)
 var animation_fps: float = 15.0
 
-## Umbral mínimo de velocidad horizontal (m/s) para considerar que el personaje corre
-var run_speed_threshold: float = 0.05
+## Tiempos de mezcla (cross-fade / blend) y amortiguación física de aterrizaje (Spec 63 & Spec 92)
+var animation_blend_time: float = 0.10
+var landing_duration_sec: float = 0.24
+var landing_blend_time: float = 0.16
+var landing_clip_start_t: float = 1.10
+var landing_clip_end_t: float = 1.72
+var landing_squash_depth: float = 0.04
+var landing_recovery_speed: float = 24.0
+
+## Umbral mínimo de velocidad horizontal (m/s) para considerar caminata
+var walk_speed_threshold: float = 0.1
+
+## Umbral mínimo de velocidad horizontal (m/s) para considerar carrera a plena velocidad
+var run_speed_threshold: float = 3.5
 
 ## Altura máxima sobre el suelo (m) a la que la Blob Shadow alcanza su escala y opacidad mínimas
 var max_shadow_height: float = 3.0
@@ -38,13 +52,57 @@ var shadow_ground_offset: float = 0.015
 ## Mostrar u ocultar el indicador visual de hitbox/alcance de ataque (desactivado por defecto para ver limpia la animación)
 var show_debug_hitbox: bool = false
 
-## Modelo principal CC0 de Kenney (`kenney_character.glb`) y modelo alternativo CC0 de KayKit (`kaykit_knight.glb`)
+## Configuración de estelas visuales de espada (Slash Trail) y torbellino 360° (Spin Attack)
+var slash_trail_enabled: bool = true
+var slash_trail_color: Color = Color(1.0, 1.0, 1.0, 0.95)
+var spin_disc_radius: float = 1.8
+var spin_disc_color: Color = Color(1.0, 1.0, 1.0, 0.90)
+var trail_max_samples: int = 14
+var blade_tip_length: float = 0.72
+
+## Perfiles editables de pose de combo de 3 golpes (Spec 91) y referencia a MeleeCombatConfig
+var attack_1_pose_profile: AttackPoseProfile = null
+var attack_2_pose_profile: AttackPoseProfile = null
+var attack_3_pose_profile: AttackPoseProfile = null
+var combat_config: MeleeCombatConfig = null
+
+## Configuración de oclusión / silueta X-Ray (Spec 56)
+var silhouette_enabled: bool = false
+var silhouette_color: Color = Color(1.0, 1.0, 1.0, 1.0)
+var silhouette_occlusion_bias: float = 0.85
+var silhouette_min_height: float = 0.35
+var silhouette_shader_path: String = "res://assets/shaders/occlusion_silhouette.gdshader"
+
+## Modelo principal activo de Kenney (`kenney_character.glb`) y modelos alternativos
 var model_resource_path: String = "res://assets/models/characters/kenney_character.glb"
-var kaykit_model_resource_path: String = "res://assets/models/characters/kaykit_knight.glb"
 var kenney_model_resource_path: String = "res://assets/models/characters/kenney_character.glb"
+var annia_model_resource_path: String = "res://assets/models/characters/deeply/Annia.fbx"
+var kaykit_model_resource_path: String = "res://assets/models/characters/kaykit_knight.glb"
+var durazno_model_resource_path: String = "res://assets/models/characters/durazno/Durazno_Walking.fbx"
+var durazno_walk_animation_path: String = "res://assets/models/characters/durazno/Durazno_Walking.fbx"
+var durazno_idle_animation_path: String = "res://assets/models/characters/durazno/Durazno_Breathing_Idle.fbx"
+var durazno_jump_animation_path: String = "res://assets/models/characters/deeply/Jumping.fbx"
+## Escalas de velocidad de reproducción para caminata y carrera
+var walk_animation_speed: float = 0.85
+var run_animation_speed: float = 1.25
 var knight_texture_path: String = "res://assets/models/characters/knight_texture.png"
 var colormap_texture_path: String = "res://assets/models/characters/colormap.png"
 var retro_shader_path: String = "res://assets/shaders/retro_nds.gdshader"
+
+
+func get_durazno_idle_path() -> String:
+	if ResourceLoader.exists(durazno_idle_animation_path):
+		return durazno_idle_animation_path
+	var fallback_idle := "res://assets/models/characters/durazno/Durazno_Idle.fbx"
+	if ResourceLoader.exists(fallback_idle):
+		return fallback_idle
+	return ""
+
+
+func get_durazno_jump_path() -> String:
+	if ResourceLoader.exists(durazno_jump_animation_path):
+		return durazno_jump_animation_path
+	return ""
 
 
 func get_step_duration() -> float:

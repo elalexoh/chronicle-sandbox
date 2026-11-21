@@ -1,87 +1,302 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b00gclx05cyp2"]
 
 [ext_resource type="Script" path="res://src/adapters/stage_map/stage_map_root.gd" id="1_1kaia"]
 [ext_resource type="Script" path="res://src/adapters/stage_map/markers/floor_area_marker.gd" id="2_a2qud"]
-[ext_resource type="Script" path="res://src/adapters/stage_map/markers/wall_marker.gd" id="3_pjw4a"]
 [ext_resource type="Script" path="res://src/adapters/stage_map/markers/gate_marker.gd" id="4_myfkm"]
 [ext_resource type="Script" path="res://src/adapters/stage_map/markers/player_spawn_marker.gd" id="5_l6kfb"]
 [ext_resource type="Script" path="res://src/adapters/stage_map/markers/combat_target_marker.gd" id="6_ju7ms"]
+[ext_resource type="Script" uid="uid://u2kq7fluf2tu" path="res://addons/cyclops_level_builder/nodes/cyclops_blocks.gd" id="7_cyclops_blocks"]
+[ext_resource type="Script" uid="uid://bchix0jpv46lx" path="res://addons/cyclops_level_builder/nodes/cyclops_block.gd" id="8_cyclops_block"]
+[ext_resource type="Script" uid="uid://c5jpx1aoa7iso" path="res://addons/cyclops_level_builder/resources/data_vector_byte.gd" id="9_data_byte"]
+[ext_resource type="Script" uid="uid://dekcd1o0m0k3r" path="res://addons/cyclops_level_builder/resources/data_vector_float.gd" id="10_data_float"]
+[ext_resource type="Script" uid="uid://dfd47cc554yqi" path="res://addons/cyclops_level_builder/resources/data_vector_int.gd" id="11_data_int"]
+[ext_resource type="Script" uid="uid://dmot4k5n7k0w6" path="res://addons/cyclops_level_builder/resources/mesh_vector_data.gd" id="12_mesh_vector_data"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6jfuc"]
-albedo_color = Color(0.26, 0.28, 0.18, 1)
-texture_filter = 0
+[sub_resource type="Resource" id="Resource_byte_16_0"]
+script = ExtResource("9_data_byte")
+data = PackedByteArray("AAAAAAAAAAAAAAAA")
 
-[sub_resource type="BoxMesh" id="BoxMesh_ohkbr"]
-size = Vector3(13.2, 3.2, 11.2)
+[sub_resource type="Resource" id="Resource_byte_8_0"]
+script = ExtResource("9_data_byte")
+data = PackedByteArray("AAAAAAAA")
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3871p"]
-albedo_color = Color(0.36, 0.42, 0.24, 1)
-texture_filter = 0
+[sub_resource type="Resource" id="Resource_byte_8_1"]
+script = ExtResource("9_data_byte")
+data = PackedByteArray("AQEBAQEB")
 
-[sub_resource type="BoxMesh" id="BoxMesh_bkllw"]
-size = Vector3(3.2, 1.4, 2.6)
+[sub_resource type="Resource" id="Resource_byte_32_0"]
+script = ExtResource("9_data_byte")
+data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
 
-[sub_resource type="BoxMesh" id="BoxMesh_xjbfh"]
-size = Vector3(0.5, 2.4, 0.5)
+[sub_resource type="Resource" id="Resource_byte_11_0"]
+script = ExtResource("9_data_byte")
+data = PackedByteArray("AAAAAAAAAAA=")
 
-[sub_resource type="BoxMesh" id="BoxMesh_ujrs6"]
-size = Vector3(3.8, 0.4, 0.5)
+[sub_resource type="Resource" id="Resource_face_norm"]
+script = ExtResource("10_data_float")
+data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
+data_type = 6
+stride = 3
 
-[node name="Stage03Loot" type="Node3D" unique_id=569252501]
+[sub_resource type="Resource" id="Resource_mat_idx"]
+script = ExtResource("11_data_int")
+data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_face_idx"]
+script = ExtResource("11_data_int")
+data = PackedInt32Array(0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_vtx_idx"]
+script = ExtResource("11_data_int")
+data = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_face_vtx_norm"]
+script = ExtResource("10_data_float")
+data = PackedFloat32Array(-1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_vtx_color"]
+script = ExtResource("10_data_float")
+data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+data_type = 4
+stride = 4
+
+[sub_resource type="Resource" id="Resource_uv_floor"]
+script = ExtResource("10_data_float")
+data = PackedFloat32Array(0, -1, -8, -1, -8, 0, 0, 0, 0, 0, -8, 0, -8, -1, 0, -1, 0, -8, 0, 0, -8, 0, -8, -8, 0, 0, 0, -1, -8, -1, -8, 0, 0, 0, 0, -8, -8, -8, -8, 0, 0, -1, 0, 0, -8, 0, -8, -1)
+data_type = 5
+stride = 2
+
+[sub_resource type="Resource" id="Resource_pos_floor"]
+script = ExtResource("10_data_float")
+data = PackedFloat32Array(0, 1, 0, 0, 1, 8, 0, 0, 8, 0, 0, 0, 8, 1, 0, 8, 1, 8, 8, 0, 8, 8, 0, 0)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_vtx_norm_floor"]
+script = ExtResource("10_data_float")
+data = PackedFloat32Array(-0.06, 0.99, -0.06, -0.06, 0.99, 0.06, -0.06, -0.99, 0.06, -0.06, -0.99, -0.06, 0.06, 0.99, -0.06, 0.06, 0.99, 0.06, 0.06, -0.99, 0.06, 0.06, -0.99, -0.06)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_mvd_floor"]
+script = ExtResource("12_mesh_vector_data")
+num_vertices = 8
+num_edges = 12
+num_faces = 6
+num_face_vertices = 24
+active_vertex = -1
+active_edge = -1
+active_face = -1
+active_face_vertex = -1
+edge_vertex_indices = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 0, 7, 6, 6, 5, 5, 4, 4, 7, 0, 4, 5, 1, 6, 2, 7, 3)
+edge_face_indices = PackedInt32Array(0, 2, 0, 3, 0, 4, 0, 5, 1, 4, 1, 3, 1, 2, 1, 5, 2, 5, 2, 3, 3, 4, 4, 5)
+face_vertex_count = PackedInt32Array(4, 4, 4, 4, 4, 4)
+face_vertex_indices = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+vertex_data = {
+"normal": SubResource("Resource_vtx_norm_floor"),
+"position": SubResource("Resource_pos_floor"),
+"selected": SubResource("Resource_byte_11_0")
+}
+edge_data = {
+"selected": SubResource("Resource_byte_16_0"),
+"uv_seam": SubResource("Resource_byte_16_0")
+}
+face_data = {
+"material_index": SubResource("Resource_mat_idx"),
+"normal": SubResource("Resource_face_norm"),
+"selected": SubResource("Resource_byte_8_0"),
+"visible": SubResource("Resource_byte_8_1")
+}
+face_vertex_data = {
+"color": SubResource("Resource_vtx_color"),
+"face_index": SubResource("Resource_face_idx"),
+"normal": SubResource("Resource_face_vtx_norm"),
+"selected": SubResource("Resource_byte_32_0"),
+"uv0": SubResource("Resource_uv_floor"),
+"vertex_index": SubResource("Resource_vtx_idx")
+}
+
+[sub_resource type="Resource" id="Resource_pos_bridge"]
+script = ExtResource("10_data_float")
+data = PackedFloat32Array(0, 1, 0, 0, 1, 2, 0, 0, 2, 0, 0, 0, 2, 1, 0, 2, 1, 2, 2, 0, 2, 2, 0, 0)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_uv_bridge"]
+script = ExtResource("10_data_float")
+data = PackedFloat32Array(0, -1, -2, -1, -2, 0, 0, 0, 0, 0, -2, 0, -2, -1, 0, -1, 0, -2, 0, 0, -2, 0, -2, -2, 0, 0, 0, -1, -2, -1, -2, 0, 0, 0, 0, -2, -2, -2, -2, 0, 0, -1, 0, 0, -2, 0, -2, -1)
+data_type = 5
+stride = 2
+
+[sub_resource type="Resource" id="Resource_mvd_bridge"]
+script = ExtResource("12_mesh_vector_data")
+num_vertices = 8
+num_edges = 12
+num_faces = 6
+num_face_vertices = 24
+active_vertex = -1
+active_edge = -1
+active_face = -1
+active_face_vertex = -1
+edge_vertex_indices = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 0, 7, 6, 6, 5, 5, 4, 4, 7, 0, 4, 5, 1, 6, 2, 7, 3)
+edge_face_indices = PackedInt32Array(0, 2, 0, 3, 0, 4, 0, 5, 1, 4, 1, 3, 1, 2, 1, 5, 2, 5, 2, 3, 3, 4, 4, 5)
+face_vertex_count = PackedInt32Array(4, 4, 4, 4, 4, 4)
+face_vertex_indices = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+vertex_data = {
+"normal": SubResource("Resource_vtx_norm_floor"),
+"position": SubResource("Resource_pos_bridge"),
+"selected": SubResource("Resource_byte_11_0")
+}
+edge_data = {
+"selected": SubResource("Resource_byte_16_0"),
+"uv_seam": SubResource("Resource_byte_16_0")
+}
+face_data = {
+"material_index": SubResource("Resource_mat_idx"),
+"normal": SubResource("Resource_face_norm"),
+"selected": SubResource("Resource_byte_8_0"),
+"visible": SubResource("Resource_byte_8_1")
+}
+face_vertex_data = {
+"color": SubResource("Resource_vtx_color"),
+"face_index": SubResource("Resource_face_idx"),
+"normal": SubResource("Resource_face_vtx_norm"),
+"selected": SubResource("Resource_byte_32_0"),
+"uv0": SubResource("Resource_uv_bridge"),
+"vertex_index": SubResource("Resource_vtx_idx")
+}
+
+[sub_resource type="Resource" id="Resource_pos_door_pillar"]
+script = ExtResource("10_data_float")
+data = PackedFloat32Array(0, 3, 0, 0, 3, 1, 0, 0, 1, 0, 0, 0, 1, 3, 0, 1, 3, 1, 1, 0, 1, 1, 0, 0)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_uv_door_pillar"]
+script = ExtResource("10_data_float")
+data = PackedFloat32Array(0, -3, -1, -3, -1, 0, 0, 0, 0, 0, -1, 0, -1, -3, 0, -3, 0, -1, 0, 0, -1, 0, -1, -1, 0, 0, 0, -3, -1, -3, -1, 0, 0, 0, 0, -1, -1, -1, -1, 0, 0, -3, 0, 0, -1, 0, -1, -3)
+data_type = 5
+stride = 2
+
+[sub_resource type="Resource" id="Resource_mvd_door_pillar"]
+script = ExtResource("12_mesh_vector_data")
+num_vertices = 8
+num_edges = 12
+num_faces = 6
+num_face_vertices = 24
+active_vertex = -1
+active_edge = -1
+active_face = -1
+active_face_vertex = -1
+edge_vertex_indices = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 0, 7, 6, 6, 5, 5, 4, 4, 7, 0, 4, 5, 1, 6, 2, 7, 3)
+edge_face_indices = PackedInt32Array(0, 2, 0, 3, 0, 4, 0, 5, 1, 4, 1, 3, 1, 2, 1, 5, 2, 5, 2, 3, 3, 4, 4, 5)
+face_vertex_count = PackedInt32Array(4, 4, 4, 4, 4, 4)
+face_vertex_indices = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+vertex_data = {
+"normal": SubResource("Resource_vtx_norm_floor"),
+"position": SubResource("Resource_pos_door_pillar"),
+"selected": SubResource("Resource_byte_11_0")
+}
+edge_data = {
+"selected": SubResource("Resource_byte_16_0"),
+"uv_seam": SubResource("Resource_byte_16_0")
+}
+face_data = {
+"material_index": SubResource("Resource_mat_idx"),
+"normal": SubResource("Resource_face_norm"),
+"selected": SubResource("Resource_byte_8_0"),
+"visible": SubResource("Resource_byte_8_1")
+}
+face_vertex_data = {
+"color": SubResource("Resource_vtx_color"),
+"face_index": SubResource("Resource_face_idx"),
+"normal": SubResource("Resource_face_vtx_norm"),
+"selected": SubResource("Resource_byte_32_0"),
+"uv0": SubResource("Resource_uv_door_pillar"),
+"vertex_index": SubResource("Resource_vtx_idx")
+}
+
+[sub_resource type="Resource" id="Resource_pos_door_beam"]
+script = ExtResource("10_data_float")
+data = PackedFloat32Array(0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 4, 1, 0, 4, 1, 1, 4, 0, 1, 4, 0, 0)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_uv_door_beam"]
+script = ExtResource("10_data_float")
+data = PackedFloat32Array(0, -1, -1, -1, -1, 0, 0, 0, 0, 0, -1, 0, -1, -1, 0, -1, 0, -1, 0, 0, -4, 0, -4, -1, 0, 0, 0, -1, -4, -1, -4, 0, 0, 0, 0, -1, -4, -1, -4, 0, 0, -1, 0, 0, -4, 0, -4, -1)
+data_type = 5
+stride = 2
+
+[sub_resource type="Resource" id="Resource_mvd_door_beam"]
+script = ExtResource("12_mesh_vector_data")
+num_vertices = 8
+num_edges = 12
+num_faces = 6
+num_face_vertices = 24
+active_vertex = -1
+active_edge = -1
+active_face = -1
+active_face_vertex = -1
+edge_vertex_indices = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 0, 7, 6, 6, 5, 5, 4, 4, 7, 0, 4, 5, 1, 6, 2, 7, 3)
+edge_face_indices = PackedInt32Array(0, 2, 0, 3, 0, 4, 0, 5, 1, 4, 1, 3, 1, 2, 1, 5, 2, 5, 2, 3, 3, 4, 4, 5)
+face_vertex_count = PackedInt32Array(4, 4, 4, 4, 4, 4)
+face_vertex_indices = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+vertex_data = {
+"normal": SubResource("Resource_vtx_norm_floor"),
+"position": SubResource("Resource_pos_door_beam"),
+"selected": SubResource("Resource_byte_11_0")
+}
+edge_data = {
+"selected": SubResource("Resource_byte_16_0"),
+"uv_seam": SubResource("Resource_byte_16_0")
+}
+face_data = {
+"material_index": SubResource("Resource_mat_idx"),
+"normal": SubResource("Resource_face_norm"),
+"selected": SubResource("Resource_byte_8_0"),
+"visible": SubResource("Resource_byte_8_1")
+}
+face_vertex_data = {
+"color": SubResource("Resource_vtx_color"),
+"face_index": SubResource("Resource_face_idx"),
+"normal": SubResource("Resource_face_vtx_norm"),
+"selected": SubResource("Resource_byte_32_0"),
+"uv0": SubResource("Resource_uv_door_beam"),
+"vertex_index": SubResource("Resource_vtx_idx")
+}
+
+[node name="Stage3Loot" type="Node3D" unique_id=1226086591]
 script = ExtResource("1_1kaia")
 stage_title = "STAGE 3/5: COFRE DEL TESORO Y BOTÍN"
-objective_text = "Reto: Golpea el Cofre del Tesoro con [A] para abrirlo."
-objective_progress_text = "Reto: Acércate a los objetos que cayeron del cofre para recogerlos automáticamente."
 floor_color = Color(0.38, 0.4, 0.22, 1)
 challenge_type = "OPEN_CHEST_AND_LOOT"
 challenge_chest_id = "treasure_chest_center"
 
-[node name="stage_floor_main" type="Node3D" parent="." unique_id=301974236]
+[node name="stage_floor_main" type="Node3D" parent="." unique_id=1849040854]
 script = ExtResource("2_a2qud")
-size_xz = Vector2(13, 11)
+size_xz = Vector2(8, 8)
 
-[node name="stage_west_wall" type="Node3D" parent="." unique_id=634827570]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0, 0)
-script = ExtResource("3_pjw4a")
-size = Vector3(0.5, 2.4, 11)
-
-[node name="stage_east_wall" type="Node3D" parent="." unique_id=2135830054]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0, 0)
-script = ExtResource("3_pjw4a")
-size = Vector3(0.5, 2.4, 11)
-
-[node name="stage_north_left_wall" type="Node3D" parent="." unique_id=1539179054]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 0, -5)
-script = ExtResource("3_pjw4a")
-size = Vector3(4.6, 2.4, 0.5)
-
-[node name="stage_north_right_wall" type="Node3D" parent="." unique_id=473899218]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0, -5)
-script = ExtResource("3_pjw4a")
-size = Vector3(4.6, 2.4, 0.5)
-
-[node name="stage_south_left_curb" type="Node3D" parent="." unique_id=213932830]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 0, 5.2)
-script = ExtResource("3_pjw4a")
-size = Vector3(4.6, 0.7, 0.5)
-
-[node name="stage_south_right_curb" type="Node3D" parent="." unique_id=46715974]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 0, 5.2)
-script = ExtResource("3_pjw4a")
-size = Vector3(4.6, 0.7, 0.5)
-
-[node name="NorthGate" type="Node3D" parent="." unique_id=1234811002]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.8)
+[node name="NorthGate" type="Node3D" parent="." unique_id=1418725890]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.9)
 script = ExtResource("4_myfkm")
+gap_width = 1.6
+trigger_margin = 0.35
 
-[node name="SouthGate" type="Node3D" parent="." unique_id=934767109]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.2)
+[node name="SouthGate" type="Node3D" parent="." unique_id=2088894179]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.9)
 script = ExtResource("4_myfkm")
 side = "SOUTH"
-trigger_margin = 0.55
+gap_width = 1.6
+trigger_margin = 0.35
 
 [node name="PlayerSpawn_Entry" type="Node3D" parent="." unique_id=1694473413]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.2)
 script = ExtResource("5_l6kfb")
 
 [node name="PlayerSpawn_Return" type="Node3D" parent="." unique_id=432497167]
@@ -90,41 +305,43 @@ script = ExtResource("5_l6kfb")
 spawn_kind = "RETURN"
 
 [node name="treasure_chest_center" type="Node3D" parent="." unique_id=893387878]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 script = ExtResource("6_ju7ms")
 target_id = "treasure_chest_center"
 display_name = "Treasure Chest"
 max_hp = 15
 is_stationary = true
+knockback_multiplier = 0.0
+knockback_damping = 0.8
 respawn_seconds = 4.0
 model_kind = "CHEST"
 
 [node name="Decor" type="Node3D" parent="." unique_id=1226086593]
 
-[node name="CliffSkirt" type="Node3D" parent="Decor" unique_id=1871522190]
+[node name="CyclopsBlocks" type="Node3D" parent="Decor" unique_id=2147000001]
+script = ExtResource("7_cyclops_blocks")
 
-[node name="CliffSkirtMesh" type="MeshInstance3D" parent="Decor/CliffSkirt" unique_id=532008315]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.62, 0)
-material_override = SubResource("StandardMaterial3D_6jfuc")
-mesh = SubResource("BoxMesh_ohkbr")
+[node name="Block_Floor_Main" type="Node3D" parent="Decor/CyclopsBlocks" unique_id=2147000002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -1, -4)
+script = ExtResource("8_cyclops_block")
+mesh_vector_data = SubResource("Resource_mvd_floor")
 
-[node name="SouthBridge" type="Node3D" parent="Decor" unique_id=161459169]
+[node name="Block_South_Bridge" type="Node3D" parent="Decor/CyclopsBlocks" unique_id=2147000003]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -1, 4)
+script = ExtResource("8_cyclops_block")
+mesh_vector_data = SubResource("Resource_mvd_bridge")
 
-[node name="SouthBridgeMesh" type="MeshInstance3D" parent="Decor/SouthBridge" unique_id=2021425657]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.68, 6.2)
-material_override = SubResource("StandardMaterial3D_3871p")
-mesh = SubResource("BoxMesh_bkllw")
+[node name="Block_Door_Pillar_Left" type="Node3D" parent="Decor/CyclopsBlocks" unique_id=2147000004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -5)
+script = ExtResource("8_cyclops_block")
+mesh_vector_data = SubResource("Resource_mvd_door_pillar")
 
-[node name="NorthDoorFrame" type="Node3D" parent="Decor" unique_id=1735755929]
+[node name="Block_Door_Pillar_Right" type="Node3D" parent="Decor/CyclopsBlocks" unique_id=2147000005]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, -5)
+script = ExtResource("8_cyclops_block")
+mesh_vector_data = SubResource("Resource_mvd_door_pillar")
 
-[node name="LeftPillar" type="MeshInstance3D" parent="Decor/NorthDoorFrame" unique_id=441832732]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 1.2, -4.8)
-mesh = SubResource("BoxMesh_xjbfh")
-
-[node name="RightPillar" type="MeshInstance3D" parent="Decor/NorthDoorFrame" unique_id=531277025]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 1.2, -4.8)
-mesh = SubResource("BoxMesh_xjbfh")
-
-[node name="TopBeam" type="MeshInstance3D" parent="Decor/NorthDoorFrame" unique_id=1006934973]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -4.8)
-mesh = SubResource("BoxMesh_ujrs6")
+[node name="Block_Door_Beam_Top" type="Node3D" parent="Decor/CyclopsBlocks" unique_id=2147000006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3, -5)
+script = ExtResource("8_cyclops_block")
+mesh_vector_data = SubResource("Resource_mvd_door_beam")

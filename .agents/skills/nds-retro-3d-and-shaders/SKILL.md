@@ -30,3 +30,16 @@ Esta skill establece los lineamientos técnicos inspirados en `GodotPrompter` y 
 2. **Blob Shadow en Plataforma 3D**:
    - Proyectar siempre un disco oscuro semitransparente justo sobre el suelo (`ground_y + 0.01`) bajo el personaje.
    - A medida que el personaje gana altura en un salto (`height_above_ground = player_y - ground_y`), reducir linealmente la escala y la opacidad de la sombra hasta un mínimo legible (`min_scale`, `min_alpha`) para que el jugador sepa exactamente dónde aterrizará.
+
+## 4. Calibración de Colorimetría, Iluminación y Texturizado (Prevención de Colores Apagados)
+1. **Evitar Desaturación por Tonemapping PBR**:
+   - Godot 4 utiliza por defecto `Filmic` o `ACES` en `WorldEnvironment`, curvas diseñadas para compresión de rango dinámico fotorrealista que lavan colores saturados y tonos de piel anime/chibi.
+   - En niveles retro/NDS, priorizar `Tonemap Mode = Linear` o `None`, o activar `Adjustments` en el entorno con `saturation = 1.15 - 1.25` y `contrast = 1.05 - 1.10`.
+2. **Neutralizar el Sky Washout (Luz Ambiental)**:
+   - Los cielos fríos o azulados contaminan las sombras de los personajes desaturando tonos cálidos.
+   - Configurar `ambient_light_sky_contribution` entre `0.2` y `0.4`, o agregar un ligero tinte cálido a `ambient_light_color` para preservar los tonos de piel.
+3. **Pintura de Texturas: Sobresaturación y Hue Shifting**:
+   - Toda textura/atlas plano para modelos de personajes debe pintarse entre un +15% y +25% más saturada que el tono final deseado.
+   - Aplicar **Hue Shifting**: las áreas sombreadas no deben transicionar hacia el negro o gris neutro, sino girar en el círculo cromático hacia tonalidades púrpuras, rojizas o azuladas profundas para mantener la frescura y volumen anime.
+4. **Parámetro `saturation_boost` en Shaders**:
+   - En `retro_nds.gdshader` y shaders de personajes, exponer `uniform float saturation_boost : hint_range(0.8, 1.8) = 1.0;` para calibrar o compensar modelos y atlas rápidamente sin obligar a redibujar texturas.

@@ -42,11 +42,14 @@ Una vez respondidas las preguntas del usuario, crea o actualiza `docs/contexto_p
 ## 3. Arquitectura y Estructura de Carpetas
 - Organización de módulos, capas y responsabilidades.
 
-## 4. Estrategia de Testing y Mocks
+## 4. Matriz Canónica de Navegación Rápida (Grafo de Módulos O(1))
+- Tabla de subsistemas mapeando directamente cada módulo con su ruta canónica (Core, Adaptadores, Puertos y Tests) para acceso inmediato sin búsquedas en disco.
+
+## 5. Estrategia de Testing y Mocks
 - Framework de pruebas:
 - Convención de mocks / dobles de prueba:
 
-## 5. Historial de Especificaciones (`specs/`)
+## 6. Historial de Especificaciones (`specs/`)
 - Lista de features especificadas e implementadas (`01-...`, `02-...`).
 ```
 

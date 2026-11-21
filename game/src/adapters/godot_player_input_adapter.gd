@@ -3,8 +3,8 @@ extends PlayerInputPort
 ## Adaptador de entrada que traduce Teclado y Gamepad al esquema 1:1 de Nintendo DS (Ring of Fates):
 ## - Cruceta (D-Pad): WASD / Flechas / D-Pad de mando / Stick izquierdo
 ## - Botón B (Saltar): Espacio / X / Botón Sur del mando (A en Xbox, Cruz en PS)
-## - Botón A (Atacar): J / Z / K / Enter / Clic Izquierdo / Botón Este del mando (B en Xbox, Círculo en PS)
-## - Botón X (Levantar/Lanzar): I / Botón Norte del mando (Y en Xbox, Triángulo en PS)
+## - Botón A (Atacar): J / K / Enter / Clic Izquierdo / Botón Este del mando (B en Xbox, Círculo en PS)
+## - Botón X (Levantar/Lanzar): F / I / Clic Derecho / Botón Norte del mando (Y en Xbox, Triángulo en PS)
 ## - Botón Y (Target Ring Hold): Shift / U / Botón Oeste del mando (X en Xbox, Cuadrado en PS)
 ## - Botones L / R: Q / E / Bumpers LB / RB
 
@@ -22,6 +22,10 @@ var _prev_cam_left_down: bool = false
 var _prev_cam_right_down: bool = false
 var _prev_cam_up_down: bool = false
 var _prev_cam_down_down: bool = false
+var _prev_menu_confirm_down: bool = false
+var _prev_menu_cancel_down: bool = false
+var _prev_cam_preset_next_down: bool = false
+var _prev_cam_preset_prev_down: bool = false
 var _curr_b_just_pressed: bool = false
 var _curr_a_just_pressed: bool = false
 var _curr_x_just_pressed: bool = false
@@ -32,7 +36,38 @@ var _curr_menu_up_just_pressed: bool = false
 var _curr_menu_down_just_pressed: bool = false
 var _curr_menu_left_just_pressed: bool = false
 var _curr_menu_right_just_pressed: bool = false
+var _curr_menu_confirm_just_pressed: bool = false
+var _curr_menu_cancel_just_pressed: bool = false
+var _curr_cam_preset_next_just_pressed: bool = false
+var _curr_cam_preset_prev_just_pressed: bool = false
 var _curr_camera_snap_step: Vector2i = Vector2i.ZERO
+
+# Soporte para inyección/simulación de eventos en tests o dispositivos virtuales
+var _simulated_keys: Dictionary = {}
+var _simulated_buttons: Dictionary = {}
+var _simulated_axes: Dictionary = {}
+
+
+func set_simulated_key(key: Key, pressed: bool) -> void:
+	_simulated_keys[key] = pressed
+
+
+func set_simulated_button(button: JoyButton, pressed: bool) -> void:
+	_simulated_buttons[button] = pressed
+
+
+func set_simulated_axis(axis: JoyAxis, val: float) -> void:
+	_simulated_axes[axis] = val
+
+
+func clear_simulated_inputs() -> void:
+	_simulated_keys.clear()
+	_simulated_buttons.clear()
+	_simulated_axes.clear()
+
+
+func _is_key_down(key: Key) -> bool:
+	return _simulated_keys.get(key, false) or Input.is_physical_key_pressed(key)
 
 
 func poll_frame() -> void:
@@ -43,15 +78,52 @@ func poll_frame() -> void:
 	var r_down: bool = is_button_r_held()
 	var start_down: bool = _read_button_start_down()
 	var dpad: Vector2 = get_dpad_vector()
-	var menu_up_down: bool = (dpad.y <= -0.45)
-	var menu_down_down: bool = (dpad.y >= 0.45)
-	var menu_left_down: bool = (dpad.x <= -0.45)
-	var menu_right_down: bool = (dpad.x >= 0.45)
+	var menu_up_down: bool = (
+		dpad.y <= -0.45
+		or _is_joy_button_down(JOY_BUTTON_DPAD_UP)
+		or _is_key_down(KEY_UP)
+	)
+	var menu_down_down: bool = (
+		dpad.y >= 0.45
+		or _is_joy_button_down(JOY_BUTTON_DPAD_DOWN)
+		or _is_key_down(KEY_DOWN)
+	)
+	var menu_left_down: bool = (
+		dpad.x <= -0.45
+		or _is_joy_button_down(JOY_BUTTON_DPAD_LEFT)
+		or _is_key_down(KEY_LEFT)
+	)
+	var menu_right_down: bool = (
+		dpad.x >= 0.45
+		or _is_joy_button_down(JOY_BUTTON_DPAD_RIGHT)
+		or _is_key_down(KEY_RIGHT)
+	)
 
-	var cam_left_down: bool = Input.is_physical_key_pressed(KEY_LEFT) or Input.get_joy_axis(0, JOY_AXIS_RIGHT_X) <= -0.55
-	var cam_right_down: bool = Input.is_physical_key_pressed(KEY_RIGHT) or Input.get_joy_axis(0, JOY_AXIS_RIGHT_X) >= 0.55
-	var cam_up_down: bool = Input.is_physical_key_pressed(KEY_UP) or Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y) <= -0.55
-	var cam_down_down: bool = Input.is_physical_key_pressed(KEY_DOWN) or Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y) >= 0.55
+	var cam_preset_next_down: bool = (
+		_is_joy_button_down(JOY_BUTTON_DPAD_RIGHT)
+		or _is_key_down(KEY_C)
+	)
+	var cam_preset_prev_down: bool = (
+		_is_joy_button_down(JOY_BUTTON_DPAD_LEFT)
+		or _is_key_down(KEY_Z)
+	)
+
+	var cam_left_down: bool = _is_key_down(KEY_LEFT) or _get_joy_axis_val(JOY_AXIS_RIGHT_X) <= -0.55
+	var cam_right_down: bool = _is_key_down(KEY_RIGHT) or _get_joy_axis_val(JOY_AXIS_RIGHT_X) >= 0.55
+	var cam_up_down: bool = _is_key_down(KEY_UP) or _get_joy_axis_val(JOY_AXIS_RIGHT_Y) <= -0.55
+	var cam_down_down: bool = _is_key_down(KEY_DOWN) or _get_joy_axis_val(JOY_AXIS_RIGHT_Y) >= 0.55
+
+	var menu_confirm_down: bool = (
+		_is_key_down(KEY_ENTER)
+		or _is_key_down(KEY_KP_ENTER)
+		or _is_key_down(KEY_J)
+		or _is_joy_button_down(JOY_BUTTON_A)
+	)
+	var menu_cancel_down: bool = (
+		_is_key_down(KEY_ESCAPE)
+		or _is_key_down(KEY_B)
+		or _is_joy_button_down(JOY_BUTTON_B)
+	)
 
 	_curr_b_just_pressed = b_down and not _prev_b_down
 	_curr_a_just_pressed = a_down and not _prev_a_down
@@ -63,6 +135,10 @@ func poll_frame() -> void:
 	_curr_menu_down_just_pressed = menu_down_down and not _prev_menu_down_down
 	_curr_menu_left_just_pressed = menu_left_down and not _prev_menu_left_down
 	_curr_menu_right_just_pressed = menu_right_down and not _prev_menu_right_down
+	_curr_menu_confirm_just_pressed = menu_confirm_down and not _prev_menu_confirm_down
+	_curr_menu_cancel_just_pressed = menu_cancel_down and not _prev_menu_cancel_down
+	_curr_cam_preset_next_just_pressed = cam_preset_next_down and not _prev_cam_preset_next_down
+	_curr_cam_preset_prev_just_pressed = cam_preset_prev_down and not _prev_cam_preset_prev_down
 
 	var snap_x: int = 0
 	var snap_y: int = 0
@@ -86,32 +162,38 @@ func poll_frame() -> void:
 	_prev_menu_down_down = menu_down_down
 	_prev_menu_left_down = menu_left_down
 	_prev_menu_right_down = menu_right_down
+	_prev_menu_confirm_down = menu_confirm_down
+	_prev_menu_cancel_down = menu_cancel_down
 	_prev_cam_left_down = cam_left_down
 	_prev_cam_right_down = cam_right_down
 	_prev_cam_up_down = cam_up_down
 	_prev_cam_down_down = cam_down_down
+	_prev_cam_preset_next_down = cam_preset_next_down
+	_prev_cam_preset_prev_down = cam_preset_prev_down
 
 
 func get_dpad_vector() -> Vector2:
 	var x: float = 0.0
 	var y: float = 0.0
 
-	if Input.is_physical_key_pressed(KEY_D) or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_RIGHT):
+	# Locomoción en Teclado: WASD y flechas de cursor
+	if _is_key_down(KEY_D) or _is_key_down(KEY_RIGHT):
 		x += 1.0
-	if Input.is_physical_key_pressed(KEY_A) or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_LEFT):
+	if _is_key_down(KEY_A) or _is_key_down(KEY_LEFT):
 		x -= 1.0
-	if Input.is_physical_key_pressed(KEY_S) or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_DOWN):
+	if _is_key_down(KEY_S) or _is_key_down(KEY_DOWN):
 		y += 1.0
-	if Input.is_physical_key_pressed(KEY_W) or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_UP):
+	if _is_key_down(KEY_W) or _is_key_down(KEY_UP):
 		y -= 1.0
 
 	var digital_vec := Vector2(x, y)
 	if digital_vec.length_squared() > 0.01:
 		return digital_vec
 
+	# Locomoción en Gamepad: Exclusivamente stick analógico izquierdo
 	var stick_vec := Vector2(
-		Input.get_joy_axis(0, JOY_AXIS_LEFT_X),
-		Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
+		_get_joy_axis_val(JOY_AXIS_LEFT_X),
+		_get_joy_axis_val(JOY_AXIS_LEFT_Y)
 	)
 	return stick_vec
 
@@ -134,18 +216,18 @@ func is_button_x_just_pressed() -> bool:
 
 func is_button_y_held() -> bool:
 	return (
-		Input.is_physical_key_pressed(KEY_SHIFT)
-		or Input.is_physical_key_pressed(KEY_U)
-		or Input.is_physical_key_pressed(KEY_Y)
-		or Input.is_joy_button_pressed(0, JOY_BUTTON_X)
+		_is_key_down(KEY_SHIFT)
+		or _is_key_down(KEY_U)
+		or _is_key_down(KEY_Y)
+		or _is_joy_button_down(JOY_BUTTON_X)
 	)
 
 
 func is_button_l_held() -> bool:
 	return (
-		Input.is_physical_key_pressed(KEY_Q)
-		or Input.is_physical_key_pressed(KEY_TAB)
-		or Input.is_joy_button_pressed(0, JOY_BUTTON_LEFT_SHOULDER)
+		_is_key_down(KEY_Q)
+		or _is_key_down(KEY_TAB)
+		or _is_joy_button_down(JOY_BUTTON_LEFT_SHOULDER)
 	)
 
 
@@ -155,8 +237,8 @@ func is_button_l_just_pressed() -> bool:
 
 func is_button_r_held() -> bool:
 	return (
-		Input.is_physical_key_pressed(KEY_E)
-		or Input.is_joy_button_pressed(0, JOY_BUTTON_RIGHT_SHOULDER)
+		_is_key_down(KEY_E)
+		or _is_joy_button_down(JOY_BUTTON_RIGHT_SHOULDER)
 	)
 
 
@@ -184,42 +266,81 @@ func is_menu_right_just_pressed() -> bool:
 	return _curr_menu_right_just_pressed
 
 
+func is_menu_confirm_just_pressed() -> bool:
+	return _curr_menu_confirm_just_pressed
+
+
+func is_menu_cancel_just_pressed() -> bool:
+	return _curr_menu_cancel_just_pressed
+
+
+func is_camera_preset_next_just_pressed() -> bool:
+	return _curr_cam_preset_next_just_pressed
+
+
+func is_camera_preset_prev_just_pressed() -> bool:
+	return _curr_cam_preset_prev_just_pressed
+
+
 func get_camera_snap_step_vector() -> Vector2i:
 	return _curr_camera_snap_step
 
 
 func _read_button_start_down() -> bool:
 	return (
-		Input.is_physical_key_pressed(KEY_ESCAPE)
-		or Input.is_physical_key_pressed(KEY_P)
-		or Input.is_joy_button_pressed(0, JOY_BUTTON_START)
-		or Input.is_joy_button_pressed(0, JOY_BUTTON_BACK)
+		_is_key_down(KEY_ESCAPE)
+		or _is_key_down(KEY_P)
+		or _is_joy_button_down(JOY_BUTTON_START)
 	)
 
 
 func _read_button_b_down() -> bool:
 	return (
-		Input.is_physical_key_pressed(KEY_SPACE)
-		or Input.is_physical_key_pressed(KEY_X)
-		or Input.is_joy_button_pressed(0, JOY_BUTTON_A)
+		_is_key_down(KEY_SPACE)
+		or _is_joy_button_down(JOY_BUTTON_A)
 	)
 
 
 func _read_button_a_down() -> bool:
 	return (
-		Input.is_physical_key_pressed(KEY_J)
-		or Input.is_physical_key_pressed(KEY_Z)
-		or Input.is_physical_key_pressed(KEY_K)
-		or Input.is_physical_key_pressed(KEY_ENTER)
+		_is_key_down(KEY_J)
+		or _is_key_down(KEY_K)
+		or _is_key_down(KEY_ENTER)
 		or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
-		or Input.is_joy_button_pressed(0, JOY_BUTTON_B)
+		or _is_joy_button_down(JOY_BUTTON_B)
 	)
 
 
 func _read_button_x_down() -> bool:
 	return (
-		Input.is_physical_key_pressed(KEY_I)
-		or Input.is_physical_key_pressed(KEY_C)
+		_is_key_down(KEY_F)
+		or _is_key_down(KEY_I)
 		or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
-		or Input.is_joy_button_pressed(0, JOY_BUTTON_Y)
+		or _is_joy_button_down(JOY_BUTTON_Y)
 	)
+
+
+func _is_joy_button_down(btn: JoyButton) -> bool:
+	if _simulated_buttons.get(btn, false):
+		return true
+	var joypads := Input.get_connected_joypads()
+	if joypads.is_empty():
+		return Input.is_joy_button_pressed(0, btn)
+	for dev in joypads:
+		if Input.is_joy_button_pressed(dev, btn):
+			return true
+	return false
+
+
+func _get_joy_axis_val(axis: JoyAxis) -> float:
+	if _simulated_axes.has(axis):
+		return float(_simulated_axes[axis])
+	var joypads := Input.get_connected_joypads()
+	if joypads.is_empty():
+		return Input.get_joy_axis(0, axis)
+	var max_val: float = 0.0
+	for dev in joypads:
+		var v := Input.get_joy_axis(dev, axis)
+		if absf(v) > absf(max_val):
+			max_val = v
+	return max_val

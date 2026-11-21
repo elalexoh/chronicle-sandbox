@@ -92,6 +92,8 @@ class ArenaMagicFeedbackBridge extends MagicFeedbackPort:
 		var owner_adapter: GodotCombatArenaAdapter = _owner_ref.get_ref() as GodotCombatArenaAdapter if _owner_ref != null else null
 		if owner_adapter != null:
 			owner_adapter.handle_ring_locked(item_id, position, locked_index)
+			if owner_adapter.get_magic_visual_adapter() != null:
+				owner_adapter.get_magic_visual_adapter().on_ring_locked(item_id, position, locked_index)
 
 	func on_spell_cast(
 		spell_data: Dictionary,
@@ -101,11 +103,15 @@ class ArenaMagicFeedbackBridge extends MagicFeedbackPort:
 		var owner_adapter: GodotCombatArenaAdapter = _owner_ref.get_ref() as GodotCombatArenaAdapter if _owner_ref != null else null
 		if owner_adapter != null:
 			owner_adapter.handle_spell_cast(spell_data, position, stacked_count)
+			if owner_adapter.get_magic_visual_adapter() != null:
+				owner_adapter.get_magic_visual_adapter().on_spell_cast(spell_data, position, stacked_count)
 
 	func on_empty_magicite_feedback(selected_name: String, world_position: Vector3) -> void:
 		var owner_adapter: GodotCombatArenaAdapter = _owner_ref.get_ref() as GodotCombatArenaAdapter if _owner_ref != null else null
 		if owner_adapter != null:
 			owner_adapter.handle_empty_magicite_feedback(selected_name, world_position)
+			if owner_adapter.get_magic_visual_adapter() != null:
+				owner_adapter.get_magic_visual_adapter().on_empty_magicite_feedback(selected_name, world_position)
 
 
 class ArenaInteractionFeedbackBridge extends InteractionFeedbackPort:
@@ -149,8 +155,11 @@ var _loot_system_ref: WeakRef
 var _loot_feedback_bridge: ArenaLootFeedbackBridge
 var _magic_caster_ref: WeakRef
 var _magic_feedback_bridge: ArenaMagicFeedbackBridge
+var _magic_visual_adapter: GodotMagicVisualAdapter = null
 var _interaction_feedback_bridge: ArenaInteractionFeedbackBridge
 var _retro_shader: Shader
+var _metal_sparks: CPUParticles3D = null
+var _metal_sparks_mat: StandardMaterial3D = null
 var _targets: Array[CombatTargetCore] = []
 var _target_model_kinds: Dictionary = {}
 var _target_views: Dictionary = {}
@@ -189,6 +198,19 @@ func get_loot_feedback_port() -> LootFeedbackPort:
 
 func get_magic_feedback_port() -> MagicFeedbackPort:
 	return _magic_feedback_bridge
+
+
+func set_magic_visual_adapter(adapter: GodotMagicVisualAdapter) -> void:
+	_magic_visual_adapter = adapter
+	if _magic_views.has("active_ring"):
+		var active_data: Dictionary = _magic_views.get("active_ring", {})
+		var active_root: Node3D = active_data.get("root") as Node3D
+		if active_root != null:
+			active_root.visible = false
+
+
+func get_magic_visual_adapter() -> GodotMagicVisualAdapter:
+	return _magic_visual_adapter
 
 
 func get_interaction_feedback_port() -> InteractionFeedbackPort:
@@ -230,6 +252,10 @@ func setup_targets_from_config(layout_config: ArenaLayoutConfig) -> void:
 		var defense: int = int(info.get("defense", 0))
 		var immortal: bool = bool(info.get("is_immortal", false))
 		var stationary: bool = bool(info.get("is_stationary", false))
+		var raw_kb_mult: Variant = info.get("knockback_multiplier", 1.0)
+		var kb_mult: float = float(raw_kb_mult) if raw_kb_mult != null else 1.0
+		var raw_kb_damp: Variant = info.get("knockback_damping", -1.0)
+		var kb_damping: float = float(raw_kb_damp) if raw_kb_damp != null else -1.0
 		var spawn_pos: Vector3 = info.get("position", Vector3.ZERO)
 		var respawn_sec: float = float(info.get("respawn_seconds", 3.0))
 		_target_model_kinds[target_id] = str(info.get("model_kind", "AUTO"))
@@ -244,6 +270,8 @@ func setup_targets_from_config(layout_config: ArenaLayoutConfig) -> void:
 			respawn_sec
 		)
 		core_target.set_stationary(stationary)
+		core_target.set_knockback_multiplier(kb_mult)
+		core_target.set_knockback_damping(kb_damping)
 		_targets.append(core_target)
 		_build_target_view(core_target)
 
@@ -315,7 +343,7 @@ func _clear_dynamic_arena_children() -> void:
 		return
 	var to_remove: Array[Node] = []
 	for child in _arena_root.get_children():
-		if child.name == "ArenaFloor" or child.name == "PlayerCharacter" or child.name == "LevelGeometry" or child.name == "LevelDecor":
+		if child.name == "ArenaFloor" or child.name == "PlayerCharacter" or child.name == "LevelGeometry" or child.name == "LevelDecor" or child.name == "ArenaMetalSparks":
 			continue
 		to_remove.append(child)
 	for node in to_remove:
@@ -354,7 +382,7 @@ func sync_visuals(delta: float) -> void:
 					bm.emission = Color(1.0, 0.35, 0.25)
 
 		if anim_player != null:
-			var hit_clip: String = "die" if anim_player.has_animation("die") else ("Hit_A" if anim_player.has_animation("Hit_A") else "")
+			var hit_clip: String = "Hit_A" if anim_player.has_animation("Hit_A") else ("hit" if anim_player.has_animation("hit") else "")
 			var idle_clip: String = "idle" if anim_player.has_animation("idle") else ("Idle" if anim_player.has_animation("Idle") else "")
 			var desired_clip: String = hit_clip if (flashing and hit_clip != "") else idle_clip
 			if desired_clip != "" and anim_player.has_animation(desired_clip) and anim_player.current_animation != desired_clip:
@@ -386,7 +414,8 @@ func on_hit_landed(
 	_target_id: String,
 	damage: int,
 	world_position: Vector3,
-	is_heavy_hit: bool
+	is_heavy_hit: bool,
+	surface_material: String = "metal"
 ) -> void:
 	_spawn_floating_text(
 		str(damage) + ("!" if is_heavy_hit else ""),
@@ -394,6 +423,48 @@ func on_hit_landed(
 		Color(1.0, 0.72, 0.18, 1.0) if is_heavy_hit else Color(1.0, 0.98, 0.85, 1.0),
 		46 if is_heavy_hit else 36
 	)
+	if surface_material == "metal":
+		spawn_metal_sparks(world_position + Vector3(0.0, 0.8, 0.0))
+
+
+func spawn_metal_sparks(pos: Vector3) -> void:
+	if _metal_sparks == null:
+		_build_arena_metal_sparks()
+	if _metal_sparks != null:
+		_metal_sparks.position = pos
+		if _metal_sparks.is_inside_tree():
+			_metal_sparks.restart()
+		_metal_sparks.emitting = true
+
+
+func get_metal_sparks() -> CPUParticles3D:
+	return _metal_sparks
+
+
+func _build_arena_metal_sparks() -> void:
+	if _arena_root == null or _metal_sparks != null:
+		return
+	_metal_sparks = CPUParticles3D.new()
+	_metal_sparks.name = "ArenaMetalSparks"
+	_metal_sparks.emitting = false
+	_metal_sparks.one_shot = true
+	_metal_sparks.explosiveness = 0.95
+	_metal_sparks.lifetime = 0.20
+	_metal_sparks.amount = 16
+	var spark_mesh := BoxMesh.new()
+	spark_mesh.size = Vector3(0.04, 0.04, 0.12)
+	_metal_sparks_mat = StandardMaterial3D.new()
+	_metal_sparks_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_metal_sparks_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	_metal_sparks_mat.albedo_color = Color(1.0, 0.95, 0.45)
+	spark_mesh.material = _metal_sparks_mat
+	_metal_sparks.mesh = spark_mesh
+	_metal_sparks.direction = Vector3(0.0, 1.0, 0.0)
+	_metal_sparks.spread = 65.0
+	_metal_sparks.initial_velocity_min = 4.0
+	_metal_sparks.initial_velocity_max = 7.0
+	_metal_sparks.gravity = Vector3(0.0, -12.0, 0.0)
+	_arena_root.add_child(_metal_sparks)
 
 
 func on_target_defeated(target_id: String, world_position: Vector3) -> void:
@@ -870,8 +941,10 @@ func _setup_carryables_and_puzzles(layout_config: ArenaLayoutConfig) -> void:
 	var sw_pos: Vector3 = layout_config.get_weight_switch_position()
 	var ped_pos: Vector3 = layout_config.get_crystal_pedestal_position()
 	var gate_pos: Vector3 = layout_config.get_north_gate_position()
+	var has_sw: bool = (layout_config != null and layout_config.has_weight_switch())
+	var has_ped: bool = (layout_config != null and layout_config.has_crystal_pedestal())
 
-	_puzzle_core = DungeonPuzzleCore.new(sw_pos, ped_pos, gate_pos)
+	_puzzle_core = DungeonPuzzleCore.new(sw_pos, ped_pos, gate_pos, null, has_sw, has_ped)
 	_build_puzzle_views(layout_config)
 	_build_magic_views(layout_config)
 
@@ -1122,6 +1195,7 @@ func _build_magic_views(layout_config: ArenaLayoutConfig = null) -> void:
 
 	var orb_mat: StandardMaterial3D = null
 	var altar_label: Label3D = null
+	var chronicle_altar: GodotChronicleProp = null
 
 	var should_build_altar: bool = (layout_config == null or layout_config.has_magic_altar())
 	if should_build_altar:
@@ -1142,23 +1216,18 @@ func _build_magic_views(layout_config: ArenaLayoutConfig = null) -> void:
 		base_mesh.position = Vector3(0.0, 0.07, 0.0)
 		altar_root.add_child(base_mesh)
 
-		var orb_mesh := MeshInstance3D.new()
-		var orb_sphere := SphereMesh.new()
-		orb_sphere.radius = 0.34
-		orb_sphere.height = 0.68
-		orb_mat = StandardMaterial3D.new()
-		orb_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		orb_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		orb_mat.albedo_color = Color(0.75, 0.55, 1.0, 0.78)
-		orb_sphere.material = orb_mat
-		orb_mesh.mesh = orb_sphere
-		orb_mesh.position = Vector3(0.0, 0.65, 0.0)
-		altar_root.add_child(orb_mesh)
+		chronicle_altar = GodotChronicleProp.new()
+		chronicle_altar.name = "AltarChronicleProp"
+		chronicle_altar.hover_height = 0.95
+		chronicle_altar.hover_amplitude = 0.08
+		chronicle_altar.hover_frequency = 2.2
+		chronicle_altar.spin_speed = 1.3
+		altar_root.add_child(chronicle_altar)
 
 		altar_label = Label3D.new()
 		altar_label.name = "AltarLabel"
-		altar_label.text = "ALTAR ELEMENTAL DE MAGIA (Recarga Magicite al acercarte)\n[Mantén Y (Shift/U/Botón X) para apuntar Target Ring | L (Q/Tab) Fijar | R (E) Cambiar]"
-		altar_label.position = Vector3(0.0, 1.55, 0.0)
+		altar_label.text = "ALTAR DE LA CRÓNICA (Recarga Magicite al acercarte)\n[Mantén Y (Shift/U/Botón X) para apuntar Target Ring | L (Q) Fijar | R (E) Cambiar]"
+		altar_label.position = Vector3(0.0, 2.35, 0.0)
 		altar_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		altar_label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		altar_label.font_size = 21
@@ -1178,7 +1247,7 @@ func _build_magic_views(layout_config: ArenaLayoutConfig = null) -> void:
 	_arena_root.add_child(locked_2["root"] as Node3D)
 
 	_magic_views = {
-		"altar_orb_mat": orb_mat,
+		"altar_chronicle": chronicle_altar if should_build_altar else null,
 		"altar_label": altar_label,
 		"active_ring": active_ring_data,
 		"locked_rings": [locked_1, locked_2]
@@ -1238,20 +1307,28 @@ func _create_target_ring_node(node_name: String, radius: float) -> Dictionary:
 	}
 
 
+func get_altar_chronicle_prop() -> GodotChronicleProp:
+	if _magic_views != null:
+		return _magic_views.get("altar_chronicle") as GodotChronicleProp
+	return null
+
+
 func _resolve_element_color(element_or_id: String) -> Color:
 	var key: String = element_or_id.to_upper()
-	if key.contains("FIRE") or key == "FIRA" or key == "FIRAGA":
-		return Color(1.0, 0.36, 0.18)
-	if key.contains("BLIZZ") or key == "BLIZZARD":
-		return Color(0.28, 0.78, 1.0)
-	if key.contains("THUND") or key == "THUNDER":
-		return Color(1.0, 0.92, 0.22)
-	if key.contains("CUR") or key == "CURE":
-		return Color(0.32, 0.96, 0.48)
-	if key.contains("HOLY"):
-		return Color(1.0, 0.98, 0.72)
+	if key.contains("PYRA") or key.contains("FIRE") or key == "FIRA" or key == "FIRAGA":
+		return Color(1.0, 0.35, 0.18)
+	if key.contains("CRIO") or key.contains("BLIZZ") or key == "BLIZZARD":
+		return Color(0.28, 0.80, 1.0)
+	if key.contains("FULGOR") or key.contains("THUND") or key == "THUNDER":
+		return Color(1.0, 0.88, 0.28)
+	if key.contains("CEFIRO") or key.contains("CLEAR"):
+		return Color(0.50, 0.95, 0.72)
+	if key.contains("VITA") or key.contains("CUR") or key == "CURE":
+		return Color(0.38, 0.96, 0.52)
+	if key.contains("LUMEN") or key.contains("HOLY"):
+		return Color(1.0, 0.98, 0.65)
 	if key.contains("GRAV"):
-		return Color(0.75, 0.28, 0.98)
+		return Color(0.72, 0.35, 0.95)
 	return Color(0.78, 0.88, 1.0)
 
 
@@ -1414,7 +1491,7 @@ func handle_spell_cast(
 		44 if stacked_count >= 2 else 36
 	)
 
-	if _arena_root == null:
+	if _arena_root == null or _magic_visual_adapter != null:
 		return
 
 	var burst_root := Node3D.new()
@@ -1446,6 +1523,15 @@ func handle_spell_cast(
 
 
 func _sync_magic_views(delta: float) -> void:
+	if _magic_visual_adapter != null:
+		_magic_visual_adapter.sync_visuals(delta)
+		if _magic_views.has("active_ring"):
+			var ad: Dictionary = _magic_views.get("active_ring", {})
+			var ar: Node3D = ad.get("root") as Node3D
+			if ar != null:
+				ar.visible = false
+		return
+
 	var mc: MagicCasterCore = _get_magic_caster()
 	if mc != null and not _magic_views.is_empty():
 		var active_data: Dictionary = _magic_views.get("active_ring", {})
@@ -1502,16 +1588,17 @@ func _sync_magic_views(delta: float) -> void:
 			else:
 				lroot.visible = false
 
-		var altar_orb_mat: StandardMaterial3D = _magic_views.get("altar_orb_mat") as StandardMaterial3D
+		var altar_chronicle: GodotChronicleProp = _magic_views.get("altar_chronicle") as GodotChronicleProp
 		var altar_label: Label3D = _magic_views.get("altar_label") as Label3D
 		var altar_elem: String = mc.get_altar_active_element()
-		if altar_orb_mat != null and altar_elem != "NONE":
-			var acol: Color = _resolve_element_color(altar_elem)
-			altar_orb_mat.albedo_color = Color(acol.r, acol.g, acol.b, 0.85)
+		if altar_chronicle != null and altar_elem != "NONE":
+			if altar_chronicle.get_core() != null and altar_chronicle.get_core().current_element != altar_elem:
+				var altar_target_pos: Vector3 = altar_chronicle.global_position if altar_chronicle.is_inside_tree() else altar_chronicle.position
+				altar_chronicle.receive_magic_impact(altar_elem, altar_target_pos)
 		if altar_label != null:
 			altar_label.visible = _show_target_labels
 			altar_label.text = (
-				"ALTAR ELEMENTAL [Último Hechizo: %s]\n(Acércate para recargar Magicite | Mantén Y: Target Ring | Q: Fijar | E: Cambiar)"
+				"ALTAR DE LA CRÓNICA [Resonancia: %s]\n(Acércate para recargar Magicite | Mantén Y: Apuntar | Q: Fijar | E: Cambiar)"
 				% mc.get_altar_last_spell_name()
 			)
 

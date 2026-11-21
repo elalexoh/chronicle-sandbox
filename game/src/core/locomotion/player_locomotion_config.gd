@@ -7,13 +7,21 @@ const FX32_ONE: int = 4096 ## 0x1000 en NitroSDK equivale a 1.0 unidad
 const FX16_FULL_CIRCLE: int = 65536 ## 0x10000 equivale a 360 grados (2 * PI)
 const NDS_TICK_RATE: float = 60.0
 
-## Velocidad por frame en FX32: 0x019A (410) / 4096 * 60 Hz ≈ 6.0 m/s
-var move_step_fx32: int = 410
-var move_speed: float = 6.0
+const DEFAULT_MOVE_SPEED: float = 4.5
 
-## Impulso inicial de salto y gravedad calibrados a 60 Hz para superar escalones de 0.5m+
-var jump_velocity: float = 6.5
-var gravity: float = 18.0
+## Velocidad por frame en FX32: 0x0133 (307) / 4096 * 60 Hz ≈ 4.5 m/s (estándar HUB/Prefab)
+var move_step_fx32: int = 307
+var move_speed: float = DEFAULT_MOVE_SPEED
+
+## Estándar Métrico Cyclops (1.0 unidad = 1.0 m):
+## - target_jump_height = 1.20 m (permite superar bloques de 1.0m con 0.20m de holgura)
+## - jump_time_to_apex = 0.30 s (duración total de salto = 0.60 s)
+## Deriva automáticamente: jump_velocity = 8.0 m/s y gravity = 26.6667 m/s²
+var use_metric_jump: bool = true
+var target_jump_height: float = 1.20
+var jump_time_to_apex: float = 0.30
+var jump_velocity: float = 8.0
+var gravity: float = 26.666668
 var max_fall_speed: float = 25.0
 var dpad_deadzone: float = 0.20
 
@@ -30,7 +38,17 @@ var turn_speed_rad_per_sec: float = 18.0
 
 
 func _init() -> void:
-	move_speed = fx32_per_frame_to_mps(move_step_fx32)
+	move_speed = DEFAULT_MOVE_SPEED
+	recalculate_jump_kinematics()
+
+
+func recalculate_jump_kinematics() -> void:
+	if not use_metric_jump:
+		return
+	var safe_h: float = maxf(0.10, target_jump_height)
+	var safe_t: float = maxf(0.05, jump_time_to_apex)
+	gravity = (2.0 * safe_h) / (safe_t * safe_t)
+	jump_velocity = (2.0 * safe_h) / safe_t
 
 
 static func fx32_to_float(fx32_value: int) -> float:

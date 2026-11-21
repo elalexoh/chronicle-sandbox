@@ -102,10 +102,10 @@ func test_retro_shader_and_clavat_visual_adapter_build_safely() -> void:
 	assert_not_null(adapter, "GodotPlayerController debe inicializar GodotCharacterVisualAdapter")
 	assert_false(
 		adapter.is_using_fallback_rig(),
-		"Debe cargar el archivo .glb real de Kenney (kenney_character.glb) y no el fallback de cajas"
+		"Debe cargar el modelo 3D real y no el fallback de cajas"
 	)
-	assert_not_null(adapter.get_model_instance(), "Debe instanciar el modelo 3D real de Kenney")
-	assert_not_null(adapter.get_animation_player(), "El modelo .glb de Kenney debe tener su AnimationPlayer nativo")
+	assert_not_null(adapter.get_model_instance(), "Debe instanciar el modelo 3D real")
+	assert_not_null(adapter.get_animation_player(), "El modelo 3D debe tener su AnimationPlayer nativo")
 	assert_not_null(adapter.get_retro_shader(), "El shader retro_nds.gdshader debe cargar sin errores")
 	assert_not_null(adapter.get_right_hand_socket(), "Debe existir el socket de mano derecha (RightHandSocket)")
 	assert_not_null(adapter.get_left_hand_socket(), "Debe existir el socket de mano izquierda (LeftHandSocket)")
@@ -113,12 +113,12 @@ func test_retro_shader_and_clavat_visual_adapter_build_safely() -> void:
 	assert_eq(
 		adapter.get_right_hand_socket().name,
 		"RightHandSocket",
-		"Debe usar el RightHandSocket en el modelo Kenney Character"
+		"Debe usar el RightHandSocket"
 	)
 	assert_eq(
 		adapter.get_left_hand_socket().name,
 		"LeftHandSocket",
-		"Debe usar el LeftHandSocket en el modelo Kenney Character"
+		"Debe usar el LeftHandSocket"
 	)
 
 	controller.free()

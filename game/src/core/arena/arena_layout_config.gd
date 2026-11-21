@@ -25,7 +25,7 @@ var _north_gate_open: bool = false
 
 
 func _init() -> void:
-	apply_stage_definition(StageDefinitionBuilder.tutorial_stage(0), false)
+	apply_stage_definition(StageDefinitionBuilder.legacy_arena_stage(), false)
 
 
 func apply_stage_definition(def: StageDefinition, north_gate_open: bool = false) -> void:
@@ -90,6 +90,10 @@ func is_north_gate_open() -> bool:
 
 func get_active_definition() -> StageDefinition:
 	return _active_definition
+
+
+func has_cyclops_geometry() -> bool:
+	return _active_definition != null and _active_definition.has_cyclops_geometry
 
 
 func has_weight_switch() -> bool:

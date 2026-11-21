@@ -26,6 +26,6 @@ Por cada tarea pendiente (`[ ]`) en `specs/<NN-feature>/tasks.md`:
 ### 2. Cierre de Funcionalidad
 Al completar todas las tareas de `tasks.md`:
 1. Ejecuta el comando de compilación y la suite completa de pruebas del proyecto.
-2. Actualiza `docs/contexto_proyecto.md` registrando la feature completada y cualquier nuevo módulo o decisión arquitectónica.
+2. Actualiza `docs/contexto_proyecto.md` registrando la feature completada, incorporando cualquier nuevo subsistema a la **Matriz Canónica de Navegación Rápida** y documentando decisiones arquitectónicas clave.
 3. Cambia el estado de `specs/<NN-feature>/spec.md` a `Completado`.
 4. Entrega un resumen conciso de los cambios realizados y el resultado de las pruebas.

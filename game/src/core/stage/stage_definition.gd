@@ -20,6 +20,7 @@ var objective_text: String = ""
 var objective_progress_text: String = ""
 var completed_text: String = ""
 var floor_color: Color = Color(0.36, 0.42, 0.24, 1.0)
+var has_cyclops_geometry: bool = false
 
 var floors: Array[StageBox] = []
 var walls: Array[StageBox] = []

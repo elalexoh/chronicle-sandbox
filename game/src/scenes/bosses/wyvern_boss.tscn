@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://7upek1igq7f4"]
+
+[ext_resource type="Script" uid="uid://cnerqr1k1tm7p" path="res://src/adapters/boss/godot_wyvern_boss.gd" id="1_wyvern_boss_script"]
+
+[node name="WyvernBoss" type="Node3D" unique_id=717975939]
+script = ExtResource("1_wyvern_boss_script")
+active_animation = 2

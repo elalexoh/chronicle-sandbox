@@ -3,7 +3,7 @@ class_name WallMarker
 extends StageMarkerBase
 ## Marcador de muro físico sólido. Su posición define la base del muro.
 
-@export var size: Vector3 = Vector3(1.0, 2.4, 1.0):
+@export var size: Vector3 = Vector3(1.0, 5.5, 1.0):
 	set(val):
 		size = val
 		_refresh_editor_visual()

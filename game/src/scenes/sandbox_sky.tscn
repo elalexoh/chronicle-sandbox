@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3 uid="uid://bsandboxsky01"]
+
+[ext_resource type="Script" path="res://src/scenes/sandbox_sky.gd" id="1_sky_sb"]
+[ext_resource type="Script" path="res://src/adapters/godot_sky_adapter.gd" id="2_sky_ad"]
+
+[node name="SandboxSky" type="Node3D"]
+script = ExtResource("1_sky_sb")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+script = ExtResource("2_sky_ad")
+
+[node name="CameraPivot" type="Node3D" parent="."]
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 0, 0)
+current = true
+fov = 60.0

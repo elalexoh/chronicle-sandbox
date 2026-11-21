@@ -21,6 +21,7 @@ var _stage_loader: GodotStageLoader
 var _combat_resolver: CombatResolverCore
 var _lift_carry_core: LiftAndCarryCore
 var _magic_caster_core: MagicCasterCore
+var _magic_visual_adapter: GodotMagicVisualAdapter
 var _loot_config: LootDropConfig
 var _inventory_core: InventoryCore
 var _loot_system: LootSystemCore
@@ -29,7 +30,10 @@ var _start_menu_core: StartMenuCore
 var _tutorial_director: TutorialStageDirectorCore
 var _layout_config: ArenaLayoutConfig
 var _camera_core: FollowCameraCore
+var _chronicle_prop: GodotChronicleProp
+var _camera_adapter: GodotFollowCameraAdapter
 var _hud_accum_sec: float = 0.0
+var _input_device := InputDeviceCore.new()
 
 ## Nodos UI del HUD Limpio de Ring of Fates y del Menú Modal START
 var _rof_hud_label: Label
@@ -95,9 +99,10 @@ func _ready() -> void:
 	_combat_arena_adapter.setup_targets_from_config(_layout_config)
 	_loot_system = LootSystemCore.new(_loot_config, _combat_arena_adapter.get_loot_feedback_port())
 	_combat_arena_adapter.set_loot_system(_loot_system)
-	_combat_resolver = CombatResolverCore.new(MeleeCombatConfig.new(), _combat_arena_adapter)
 
 	var player_ctrl: GodotPlayerController = _builder_adapter.get_player_controller()
+	var shared_combat_cfg: MeleeCombatConfig = player_ctrl.get_combat_config() if player_ctrl != null else MeleeCombatConfig.new()
+	_combat_resolver = CombatResolverCore.new(shared_combat_cfg, _combat_arena_adapter)
 	var player_input: PlayerInputPort = player_ctrl.get_input_adapter() if player_ctrl != null else null
 	var visual_adapter: GodotCharacterVisualAdapter = player_ctrl.get_visual_adapter() if player_ctrl != null else null
 
@@ -120,6 +125,19 @@ func _ready() -> void:
 	)
 	_magic_caster_core.set_altar(current_def.has_magic_altar, current_def.magic_altar_position)
 	_combat_arena_adapter.set_magic_caster(_magic_caster_core)
+	_magic_visual_adapter = GodotMagicVisualAdapter.new(_arena_root, _magic_caster_core)
+	_combat_arena_adapter.set_magic_visual_adapter(_magic_visual_adapter)
+
+	if _chronicle_prop == null and _combat_arena_adapter != null:
+		_chronicle_prop = _combat_arena_adapter.get_altar_chronicle_prop()
+	if _chronicle_prop == null:
+		_chronicle_prop = GodotChronicleProp.new()
+		_chronicle_prop.name = "ChronicleProp"
+		_chronicle_prop.position = Vector3(0.0, 0.0, -3.5)
+		if _arena_root != null:
+			_arena_root.add_child(_chronicle_prop)
+		else:
+			add_child(_chronicle_prop)
 
 	## Aplicar estado limpio por defecto (sin etiquetas 3D invasivas ni telemetría)
 	_apply_debug_preferences_from_menu()
@@ -131,9 +149,23 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	_input_device.process_input_event(event)
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_F1:
 			get_tree().change_scene_to_file("res://src/scenes/boot_selector.tscn")
+		elif event.keycode == KEY_ESCAPE:
+			if _start_menu_core != null:
+				_start_menu_core.set_open(not _start_menu_core.is_open())
+				_refresh_start_menu_ui()
+	elif event is InputEventJoypadButton and event.pressed:
+		if event.button_index == JOY_BUTTON_BACK:
+			if _hud_label != null:
+				_hud_label.visible = not _hud_label.visible
+		elif event.button_index == JOY_BUTTON_START:
+			if _start_menu_core != null:
+				_start_menu_core.set_open(true)
+				_refresh_start_menu_ui()
+		_refresh_rof_hud()
 
 
 func _physics_process(delta: float) -> void:
@@ -305,17 +337,22 @@ func _refresh_rof_hud() -> void:
 			int(roundf(_camera_core.get_pitch_deg()))
 		]
 
+	var prompt_magic: String = "[RB]" if _input_device.is_gamepad() else "[E/R]"
+	var prompt_menu: String = "[Start]: Menú" if _input_device.is_gamepad() else "[ESC]: Menú"
+
 	_rof_hud_label.text = (
-		"%s — %s\nMagia [R]: %s (%d)   |   Pociones: %d   |   Guiles: %d   |   Arma: %s%s   |   [START: Menú]"
+		"%s — %s\nMagia %s: %s (%d)   |   Pociones: %d   |   Guiles: %d   |   Arma: %s%s   |   %s"
 		% [
 			stage_title,
 			stage_obj,
+			prompt_magic,
 			mag_name,
 			mag_count,
 			pot_count,
 			_inventory_core.get_gil(),
 			str(weap_info.get("display_name", "Bronze Sword")),
-			cam_info_suffix
+			cam_info_suffix,
+			prompt_menu
 		]
 	)
 
@@ -935,3 +972,106 @@ func _populate_options_tab(cursor: int) -> void:
 			_refresh_rof_hud()
 		)
 		_menu_content_vbox.add_child(btn)
+
+
+func get_chronicle_prop() -> GodotChronicleProp:
+	return _chronicle_prop
+
+
+func get_camera() -> Camera3D:
+	return _camera
+
+
+func get_camera_core() -> FollowCameraCore:
+	return _camera_core
+
+
+func get_input_device() -> InputDeviceCore:
+	return _input_device
+
+
+func get_rof_hud_label() -> Label:
+	return _rof_hud_label
+
+
+func get_debug_hud_label() -> Label:
+	return _hud_label
+
+
+func get_current_pixel_scale() -> int:
+	return 2
+
+
+func get_start_menu_core() -> StartMenuCore:
+	return _start_menu_core
+
+
+func get_magic_visual_adapter() -> GodotMagicVisualAdapter:
+	return _magic_visual_adapter
+
+
+func _build_config_options_list() -> Array[Dictionary]:
+	var glyph_name: String = GodotMagicVisualAdapter.get_visibility_mode_name(_magic_visual_adapter.get_visibility_mode()) if _magic_visual_adapter != null else "Rayos X (Encima)"
+	return [
+		{
+			"title": "Escala de Pixelado",
+			"value": "%dx" % get_current_pixel_scale(),
+			"is_action": false,
+			"disabled": false
+		},
+		{
+			"title": "Visibilidad del Glifo",
+			"value": glyph_name,
+			"is_action": false,
+			"disabled": false
+		},
+		{
+			"title": "Tipo de Cámara",
+			"value": _start_menu_core.get_camera_preset_name() if _start_menu_core != null else "NDS",
+			"is_action": false,
+			"disabled": false
+		},
+		{
+			"title": "Movimiento del Stick",
+			"value": "Libre 360°" if (_start_menu_core != null and _start_menu_core.is_free_360_movement_enabled()) else "8 Direcciones",
+			"is_action": false,
+			"disabled": false
+		},
+		{
+			"title": "Giro del Personaje",
+			"value": "Suave" if (_start_menu_core != null and _start_menu_core.is_smooth_character_turn_enabled()) else "Instantáneo",
+			"is_action": false,
+			"disabled": false
+		},
+		{
+			"title": "Animación Clásica DS",
+			"value": "15 FPS" if (_start_menu_core != null and _start_menu_core.is_stepped_15fps_enabled()) else "60 FPS",
+			"is_action": false,
+			"disabled": false
+		},
+		{
+			"title": "Área de Espada (Hitbox)",
+			"value": "Sí" if (_start_menu_core != null and _start_menu_core.is_showing_debug_hitbox()) else "No",
+			"is_action": false,
+			"disabled": false
+		},
+		{
+			"title": "Datos Técnicos (FPS)",
+			"value": "Visibles" if (_start_menu_core != null and _start_menu_core.is_showing_debug_telemetry()) else "Ocultos",
+			"is_action": false,
+			"disabled": false
+		},
+		{
+			"title": "Colorimetría (Hora del Sol)",
+			"value": "[No disponible]",
+			"is_action": false,
+			"disabled": true
+		},
+		{
+			"title": "Intensidad del Viento",
+			"value": "[No disponible]",
+			"is_action": false,
+			"disabled": true
+		}
+	]
+

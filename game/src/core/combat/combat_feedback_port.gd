@@ -9,7 +9,8 @@ func on_hit_landed(
 	_target_id: String,
 	_damage: int,
 	_world_position: Vector3,
-	_is_heavy_hit: bool
+	_is_heavy_hit: bool,
+	_surface_material: String = "metal"
 ) -> void:
 	pass
 

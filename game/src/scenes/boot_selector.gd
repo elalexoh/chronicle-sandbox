@@ -1,20 +1,47 @@
 class_name BootSelector
 extends Control
 ## Selector inicial de escena para Clone FFCC.
-## Permite al usuario elegir en el arranque entre la Mazmorra Tutorial, Sandbox Painted Valley
-## o la Escena Original Completa del Demo de Vegetación 3D Pixel Art.
+## Permite al usuario elegir en el arranque entre la Mazmorra Tutorial o el Nivel Bosque.
+## Soporta paridad completa de navegación tanto en Teclado como en Gamepad con pie adaptativo.
 
 const PATH_MAIN_SCENE: String = "res://src/scenes/main.tscn"
-const PATH_SANDBOX_SCENE: String = "res://src/scenes/sandbox_painted_valley.tscn"
-const PATH_DEMO_FOREST: String = "res://vegetation_reference/Scenes/DemoForest.tscn"
+const PATH_HUB_SCENE: String = "res://levels/hub/hub_level.tscn"
+const PATH_SANDBOX_SCENE: String = "res://levels/forest/forest_level.tscn"
+const PATH_DEMO_FOREST: String = "res://levels/forest/forest_level.tscn"
+const PATH_FOREST_LEVEL: String = "res://levels/forest/forest_level.tscn"
+const PATH_SHOWROOM_SCENE: String = "res://src/scenes/showroom/animation_showroom_level.tscn"
+const PATH_TRANSITIONS_SANDBOX: String = "res://src/scenes/sandbox_transitions.tscn"
+const PATH_SKY_SANDBOX: String = "res://src/scenes/sandbox_sky.tscn"
+const PATH_PAINTED_SKY_SANDBOX: String = "res://src/scenes/sandbox_painted_sky.tscn"
+const PATH_ANIME_SKY_2D: String = "res://src/scenes/sandbox_anime_sky_2d.tscn"
+const PATH_GHIBLI_CLOUDS_3D: String = "res://src/scenes/sandbox_ghibli_clouds_3d.tscn"
+const PATH_HUB_TOWN_LEVEL: String = "res://levels/hub_town_prototype/hub_town_prototype.tscn"
+const PATH_INICIO_LEVEL: String = PATH_HUB_TOWN_LEVEL
+const PATH_TOON_HATCHING_SANDBOX: String = "res://src/scenes/sandbox_toon_hatching.tscn"
 
+var _btn_hub: Button
 var _btn_tutorial: Button
 var _btn_sandbox: Button
 var _btn_forest: Button
+var _btn_showroom: Button
+var _btn_inicio: Button
+var _btn_toon_hatching: Button
+var _btn_transitions: Button
+var _btn_sky: Button
+var _btn_painted_sky: Button
+var _btn_anime_2d: Button
+var _btn_ghibli_3d: Button
+var _footer_lbl: Label
+var _input_device: InputDeviceCore = InputDeviceCore.new()
+var _screen_transition: GodotScreenTransitionAdapter
+var _focused_index: int = 0
+var _nav_buttons: Array[Button] = []
 
 
 func _ready() -> void:
 	_build_ui()
+	_input_device.device_changed.connect(_on_device_changed)
+	_update_footer_text()
 
 
 func _build_ui() -> void:
@@ -29,7 +56,7 @@ func _build_ui() -> void:
 	add_child(center)
 
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(680.0, 460.0)
+	card.custom_minimum_size = Vector2(680.0, 360.0)
 	var card_style := StyleBoxFlat.new()
 	card_style.bg_color = Color(0.09, 0.11, 0.15, 0.95)
 	card_style.border_color = Color(0.32, 0.38, 0.48, 1.0)
@@ -43,7 +70,7 @@ func _build_ui() -> void:
 	center.add_child(card)
 
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 12)
+	vbox.add_theme_constant_override("separation", 14)
 	card.add_child(vbox)
 
 	# Título
@@ -63,64 +90,274 @@ func _build_ui() -> void:
 
 	vbox.add_child(HSeparator.new())
 
+	# Botón 0: Plaza Central 3D (HUB Recomendado)
+	_btn_hub = Button.new()
+	_btn_hub.text = " [ H / 0 ]  🏛️  Plaza Central (HUB 3D) [Recomendado]\n        Selección de Avatar 3D en Pedestal y Portales de Viaje a Todos los Mundos"
+	_btn_hub.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_btn_hub.custom_minimum_size = Vector2(0, 60)
+	_btn_hub.focus_mode = FOCUS_ALL
+	_btn_hub.pressed.connect(_on_select_hub)
+	vbox.add_child(_btn_hub)
+
 	# Botón 1: Mazmorra Tutorial NDS
 	_btn_tutorial = Button.new()
-	_btn_tutorial.text = " [ 1 ]  ⚔️  Mazmorra Tutorial / Test Arena (Estilo Retro NDS)\n        Gameplay Action-RPG 60Hz FX32, Puzzles, Combate y Shader DS"
+	_btn_tutorial.text = " [ 1 ]  ⚔️  Mazmorra Tutorial / Test Arena (Mecánicas de Juego)\n        Gameplay Action-RPG 60Hz FX32, Puzzles, Combate y Control de Resolución"
 	_btn_tutorial.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_btn_tutorial.custom_minimum_size = Vector2(0, 60)
+	_btn_tutorial.focus_mode = FOCUS_ALL
 	_btn_tutorial.pressed.connect(_on_select_tutorial)
+	_btn_tutorial.focus_entered.connect(func() -> void: _focused_index = 0)
 	vbox.add_child(_btn_tutorial)
 
-	# Botón 2: Sandbox Painted Valley
-	_btn_sandbox = Button.new()
-	_btn_sandbox.text = " [ 2 ]  🎨  Painted Valley Sandbox\n        Integración de shaders, suelo y personaje Wanderer"
-	_btn_sandbox.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_btn_sandbox.custom_minimum_size = Vector2(0, 60)
-	_btn_sandbox.pressed.connect(_on_select_sandbox)
-	vbox.add_child(_btn_sandbox)
-
-	# Botón 3: Demo Forest Original de 3D Pixel Art Vegetation
+	# Botón 2: Nivel Bosque (Conceptos Artísticos y Shaders)
 	_btn_forest = Button.new()
-	_btn_forest.text = " [ 3 ]  🌲  Demo Forest (3D Pixel Art Vegetation Original)\n        Proyecto de referencia 1:1 completo tal cual fue construido en Godot"
+	_btn_forest.text = " [ 2 ]  🌲  Nivel Bosque (Conceptos Artísticos y Shaders)\n        Vegetación 3D, Shaders de Hojas/Troncos, MultiMesh y Pixel Art (Default 2x)"
 	_btn_forest.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_btn_forest.custom_minimum_size = Vector2(0, 60)
+	_btn_forest.focus_mode = FOCUS_ALL
 	_btn_forest.pressed.connect(_on_select_forest)
+	_btn_forest.focus_entered.connect(func() -> void: _focused_index = 1)
 	vbox.add_child(_btn_forest)
+	_btn_sandbox = _btn_forest
+
+	# Botón 3: Showroom de Animaciones y Modelos
+	_btn_showroom = Button.new()
+	_btn_showroom.text = " [ 3 ]  🔍  Showroom de Animaciones y Modelos (Inspección 3D)\n        Vista 360°, Zoom In/Out, Selector de 6 Modelos Humanoides y Control de Tiempo"
+	_btn_showroom.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_btn_showroom.custom_minimum_size = Vector2(0, 60)
+	_btn_showroom.focus_mode = FOCUS_ALL
+	_btn_showroom.pressed.connect(_on_select_showroom)
+	_btn_showroom.focus_entered.connect(func() -> void: _focused_index = 2)
+	vbox.add_child(_btn_showroom)
+
+	# Botón 4: Hub Town Prototype (Cyclops 2x2 Canvas)
+	_btn_inicio = Button.new()
+	_btn_inicio.text = " [ 4 ]  🧱  Hub Town Prototype (Cyclops 2x2 Canvas)\n        Modular 2x2 Blockout Canvas for Level Design with Clavat Player & NDS Camera"
+	_btn_inicio.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_btn_inicio.custom_minimum_size = Vector2(0, 60)
+	_btn_inicio.focus_mode = FOCUS_ALL
+	_btn_inicio.pressed.connect(_on_select_inicio)
+	_btn_inicio.focus_entered.connect(func() -> void: _focused_index = 3)
+	vbox.add_child(_btn_inicio)
+
+	# Botón 5: Sala Toon Hatching Shader (Blanco y Negro)
+	_btn_toon_hatching = Button.new()
+	_btn_toon_hatching.text = " [ 5 / T ]  🖊️  Sala Toon Hatching Shader (Blanco y Negro)\n        Cubo 3D con Cross-Hatching Triplanar: Stick Izq rota Cubo, Stick Der rota Luz"
+	_btn_toon_hatching.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_btn_toon_hatching.custom_minimum_size = Vector2(0, 60)
+	_btn_toon_hatching.focus_mode = FOCUS_ALL
+	_btn_toon_hatching.pressed.connect(_on_select_toon_hatching)
+	_btn_toon_hatching.focus_entered.connect(func() -> void: _focused_index = 4)
+	vbox.add_child(_btn_toon_hatching)
+
+	_nav_buttons = [
+		_btn_tutorial,
+		_btn_forest,
+		_btn_showroom,
+		_btn_inicio,
+		_btn_toon_hatching
+	]
+	if _btn_hub != null:
+		_btn_hub.focus_entered.connect(func() -> void: _focused_index = 5)
+		_nav_buttons.append(_btn_hub)
+
+	# Sandboxes auxiliares ocultos (preservados para compatibilidad)
+	_btn_transitions = Button.new()
+	_btn_transitions.visible = false
+	_btn_sky = Button.new()
+	_btn_sky.visible = false
+	_btn_painted_sky = Button.new()
+	_btn_painted_sky.visible = false
+	_btn_anime_2d = Button.new()
+	_btn_anime_2d.visible = false
+	_btn_ghibli_3d = Button.new()
+	_btn_ghibli_3d.visible = false
+
+	# Adaptador de transición de pantalla
+	if not Engine.is_editor_hint():
+		_screen_transition = GodotScreenTransitionAdapter.new()
+		add_child(_screen_transition)
+
+	# Configurar navegación de foco circular entre los 4 botones principales
+	if is_inside_tree():
+		_btn_tutorial.focus_neighbor_bottom = _btn_tutorial.get_path_to(_btn_forest)
+		_btn_tutorial.focus_neighbor_top = _btn_tutorial.get_path_to(_btn_inicio)
+		_btn_forest.focus_neighbor_bottom = _btn_forest.get_path_to(_btn_showroom)
+		_btn_forest.focus_neighbor_top = _btn_forest.get_path_to(_btn_tutorial)
+		_btn_showroom.focus_neighbor_bottom = _btn_showroom.get_path_to(_btn_inicio)
+		_btn_showroom.focus_neighbor_top = _btn_showroom.get_path_to(_btn_forest)
+		_btn_inicio.focus_neighbor_bottom = _btn_inicio.get_path_to(_btn_tutorial)
+		_btn_inicio.focus_neighbor_top = _btn_inicio.get_path_to(_btn_showroom)
 
 	vbox.add_child(HSeparator.new())
 
-	# Pie de ayuda
-	var footer_lbl := Label.new()
-	footer_lbl.text = "Atajos: Presiona [1], [2] o [3] en el teclado | [F1] dentro del juego para volver aquí"
-	footer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	footer_lbl.add_theme_color_override("font_color", Color(0.52, 0.55, 0.62))
-	footer_lbl.add_theme_font_size_override("font_size", 11)
-	vbox.add_child(footer_lbl)
+	# Pie de ayuda adaptativo
+	_footer_lbl = Label.new()
+	_footer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_footer_lbl.add_theme_color_override("font_color", Color(0.52, 0.55, 0.62))
+	_footer_lbl.add_theme_font_size_override("font_size", 11)
+	vbox.add_child(_footer_lbl)
 
 	if is_inside_tree() and _btn_tutorial != null:
 		_btn_tutorial.grab_focus()
 
 
+func _on_device_changed(_new_device: int) -> void:
+	_update_footer_text()
+
+
+func _update_footer_text() -> void:
+	if _footer_lbl == null:
+		return
+	_footer_lbl.text = "%s | [ESC] o [Start] dentro del juego para volver aquí" % _input_device.format_boot_shortcuts()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	_input_device.process_input_event(event)
+
+	# Teclado
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_1 or event.keycode == KEY_KP_1:
+		if event.keycode == KEY_H or event.keycode == KEY_0 or event.keycode == KEY_KP_0:
+			_on_select_hub()
+		elif event.keycode == KEY_1 or event.keycode == KEY_KP_1:
 			_on_select_tutorial()
 		elif event.keycode == KEY_2 or event.keycode == KEY_KP_2:
-			_on_select_sandbox()
-		elif event.keycode == KEY_3 or event.keycode == KEY_KP_3:
 			_on_select_forest()
+		elif event.keycode == KEY_3 or event.keycode == KEY_KP_3:
+			_on_select_showroom()
+		elif event.keycode == KEY_4 or event.keycode == KEY_KP_4:
+			_on_select_inicio()
+		elif event.keycode == KEY_5 or event.keycode == KEY_KP_5 or event.keycode == KEY_T:
+			_on_select_toon_hatching()
+		elif event.keycode == KEY_UP:
+			focus_button(_focused_index - 1)
+		elif event.keycode == KEY_DOWN:
+			focus_button(_focused_index + 1)
+		elif event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
+			confirm_focused_button()
+
+	# Gamepad
+	elif event is InputEventJoypadButton and event.pressed:
+		match event.button_index:
+			JOY_BUTTON_DPAD_UP:
+				focus_button(_focused_index - 1)
+			JOY_BUTTON_DPAD_DOWN:
+				focus_button(_focused_index + 1)
+			JOY_BUTTON_A:
+				confirm_focused_button()
+			JOY_BUTTON_START:
+				confirm_focused_button()
+
+	elif event is InputEventJoypadMotion and absf(event.axis_value) >= 0.5:
+		if event.axis == JOY_AXIS_LEFT_Y:
+			if event.axis_value < -0.5:
+				focus_button(_focused_index - 1)
+			elif event.axis_value > 0.5:
+				focus_button(_focused_index + 1)
+
+
+func focus_button(index: int) -> void:
+	if _nav_buttons.is_empty():
+		return
+	_focused_index = posmod(index, _nav_buttons.size())
+	if is_inside_tree() and _focused_index >= 0 and _focused_index < _nav_buttons.size():
+		var btn: Button = _nav_buttons[_focused_index]
+		if btn != null:
+			btn.grab_focus()
+
+
+func confirm_focused_button() -> void:
+	if _focused_index >= 0 and _focused_index < _nav_buttons.size():
+		var btn: Button = _nav_buttons[_focused_index]
+		if btn != null:
+			btn.emit_signal("pressed")
+
+
+func _on_select_inicio() -> void:
+	if _screen_transition != null:
+		_screen_transition.transition_to_scene(PATH_INICIO_LEVEL, ScreenTransitionCore.Preset.CIRCLE_IRIS)
+	else:
+		get_tree().change_scene_to_file(PATH_INICIO_LEVEL)
+
+
+func _on_select_showroom() -> void:
+	if _screen_transition != null:
+		_screen_transition.transition_to_scene(PATH_SHOWROOM_SCENE, ScreenTransitionCore.Preset.CIRCLE_IRIS)
+	else:
+		get_tree().change_scene_to_file(PATH_SHOWROOM_SCENE)
 
 
 func _on_select_tutorial() -> void:
-	get_tree().change_scene_to_file(PATH_MAIN_SCENE)
+	if _screen_transition != null:
+		_screen_transition.transition_to_scene(PATH_MAIN_SCENE, ScreenTransitionCore.Preset.FADE_BLACK)
+	else:
+		get_tree().change_scene_to_file(PATH_MAIN_SCENE)
 
 
 func _on_select_sandbox() -> void:
-	get_tree().change_scene_to_file(PATH_SANDBOX_SCENE)
+	_on_select_forest()
 
 
 func _on_select_forest() -> void:
-	get_tree().change_scene_to_file(PATH_DEMO_FOREST)
+	if _screen_transition != null:
+		_screen_transition.transition_to_scene(PATH_FOREST_LEVEL, ScreenTransitionCore.Preset.CIRCLE_IRIS)
+	else:
+		get_tree().change_scene_to_file(PATH_FOREST_LEVEL)
+
+
+func _on_select_transitions() -> void:
+	if _screen_transition != null:
+		_screen_transition.transition_to_scene(PATH_TRANSITIONS_SANDBOX, ScreenTransitionCore.Preset.DIAMOND_WIPE)
+	else:
+		get_tree().change_scene_to_file(PATH_TRANSITIONS_SANDBOX)
+
+
+func _on_select_sky() -> void:
+	if _screen_transition != null:
+		_screen_transition.transition_to_scene(PATH_SKY_SANDBOX, ScreenTransitionCore.Preset.CIRCLE_IRIS)
+	else:
+		get_tree().change_scene_to_file(PATH_SKY_SANDBOX)
+
+
+func _on_select_painted_sky() -> void:
+	if _screen_transition != null:
+		_screen_transition.transition_to_scene(PATH_PAINTED_SKY_SANDBOX, ScreenTransitionCore.Preset.CIRCLE_IRIS)
+	else:
+		get_tree().change_scene_to_file(PATH_PAINTED_SKY_SANDBOX)
+
+
+func _on_select_anime_2d() -> void:
+	if _screen_transition != null:
+		_screen_transition.transition_to_scene(PATH_ANIME_SKY_2D, ScreenTransitionCore.Preset.CIRCLE_IRIS)
+	else:
+		get_tree().change_scene_to_file(PATH_ANIME_SKY_2D)
+
+
+func _on_select_ghibli_3d() -> void:
+	if _screen_transition != null:
+		_screen_transition.transition_to_scene(PATH_GHIBLI_CLOUDS_3D, ScreenTransitionCore.Preset.CIRCLE_IRIS)
+	else:
+		get_tree().change_scene_to_file(PATH_GHIBLI_CLOUDS_3D)
+
+
+func get_anime_2d_button() -> Button:
+	return _btn_anime_2d
+
+
+func get_ghibli_3d_button() -> Button:
+	return _btn_ghibli_3d
+
+
+func get_transitions_button() -> Button:
+	return _btn_transitions
+
+
+func get_sky_button() -> Button:
+	return _btn_sky
+
+
+func get_painted_sky_button() -> Button:
+	return _btn_painted_sky
 
 
 func get_tutorial_button() -> Button:
@@ -133,3 +370,51 @@ func get_sandbox_button() -> Button:
 
 func get_forest_button() -> Button:
 	return _btn_forest
+
+
+func get_showroom_button() -> Button:
+	return _btn_showroom
+
+
+func get_inicio_button() -> Button:
+	return _btn_inicio
+
+
+func get_hub_town_button() -> Button:
+	return _btn_inicio
+
+
+func get_focused_index() -> int:
+	return _focused_index
+
+
+func get_input_device() -> InputDeviceCore:
+	return _input_device
+
+
+func get_footer_label() -> Label:
+	return _footer_lbl
+
+
+func _on_select_hub() -> void:
+	if _screen_transition != null:
+		_screen_transition.transition_to_scene(PATH_HUB_SCENE, ScreenTransitionCore.Preset.CIRCLE_IRIS)
+	else:
+		get_tree().change_scene_to_file(PATH_HUB_SCENE)
+
+
+func get_hub_button() -> Button:
+	return _btn_hub
+
+
+func _on_select_toon_hatching() -> void:
+	if _screen_transition != null:
+		_screen_transition.transition_to_scene(PATH_TOON_HATCHING_SANDBOX, ScreenTransitionCore.Preset.CIRCLE_IRIS)
+	else:
+		get_tree().change_scene_to_file(PATH_TOON_HATCHING_SANDBOX)
+
+
+func get_toon_hatching_button() -> Button:
+	return _btn_toon_hatching
+
+

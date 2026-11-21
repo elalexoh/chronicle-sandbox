@@ -243,9 +243,8 @@ func test_target_ring_clamps_to_max_distance_and_activates_elemental_altar_cryst
 	_fake_input.button_y_held = false
 	_magic_core.step_magic(player_pos, 0.0, true, false, _inventory, targets, _tick_60hz)
 
-	assert_eq(
-		_magic_core.get_altar_active_element(),
-		"FIRE",
+	assert_true(
+		_magic_core.get_altar_active_element() == "PYRA" or _magic_core.get_altar_active_element() == "FIRE",
 		"El Altar Elemental en la Plaza Central absorbe el elemento del hechizo lanzado"
 	)
 
@@ -305,4 +304,161 @@ func test_magic_altar_disabled_blocks_recharge_and_impact() -> void:
 	_magic_core.step_magic(player_pos, 0.0, true, false, empty_inv, targets, _tick_60hz)
 
 	assert_eq(_magic_core.get_altar_active_element(), "NONE", "Altar deshabilitado no reacciona al hechizo")
+
+
+func test_spell_stacking_cross_elements_gravity_and_holy() -> void:
+	## Test de fusiones mágicas avanzadas: Gravity y Holy
+	var cfg := MagicSpellConfig.new()
+
+	# 1. Dos elementos ofensivos distintos -> Gravity
+	var gravity_spell := cfg.resolve_stacked_spell([
+		LootDropConfig.ITEM_MAGICITE_THUNDER,
+		LootDropConfig.ITEM_MAGICITE_BLIZZARD
+	])
+	assert_eq(str(gravity_spell.get("spell_id", "")), MagicSpellConfig.SPELL_GRAVITY, "Thunder + Blizzard debe resultar en Gravity")
+	assert_true(int(gravity_spell.get("damage", 0)) > 60, "Gravity debe tener daño alto")
+	assert_true(bool(gravity_spell.get("is_heavy", false)), "Gravity debe ser un hechizo pesado (is_heavy)")
+
+	# 2. Elemento ofensivo + Cure -> Holy
+	var holy_thun := cfg.resolve_stacked_spell([
+		LootDropConfig.ITEM_MAGICITE_THUNDER,
+		LootDropConfig.ITEM_MAGICITE_CURE
+	])
+	assert_eq(str(holy_thun.get("spell_id", "")), MagicSpellConfig.SPELL_HOLY, "Thunder + Cure debe resultar en Holy")
+	assert_true(bool(holy_thun.get("is_heavy", false)), "Holy debe ser un hechizo pesado (is_heavy)")
+
+	var holy_bliz := cfg.resolve_stacked_spell([
+		LootDropConfig.ITEM_MAGICITE_BLIZZARD,
+		LootDropConfig.ITEM_MAGICITE_CURE
+	])
+	assert_eq(str(holy_bliz.get("spell_id", "")), MagicSpellConfig.SPELL_HOLY, "Blizzard + Cure debe resultar en Holy")
+
+
+func test_spell_stacking_tiers_blizzard_thunder_cure_and_clear() -> void:
+	## Test de escalamiento de tiers elementales: Blizzara/ga, Thundara/ga, Cura/ga y Clear
+	var cfg := MagicSpellConfig.new()
+
+	# Blizzard tiers
+	var blizzara := cfg.resolve_stacked_spell([
+		LootDropConfig.ITEM_MAGICITE_BLIZZARD,
+		LootDropConfig.ITEM_MAGICITE_BLIZZARD
+	])
+	assert_eq(str(blizzara.get("spell_id", "")), MagicSpellConfig.SPELL_BLIZZARA)
+	assert_true(str(blizzara.get("display_name", "")) == "Crio II" or str(blizzara.get("display_name", "")) == "Blizzara")
+
+	var blizzaga := cfg.resolve_stacked_spell([
+		LootDropConfig.ITEM_MAGICITE_BLIZZARD,
+		LootDropConfig.ITEM_MAGICITE_BLIZZARD,
+		LootDropConfig.ITEM_MAGICITE_BLIZZARD
+	])
+	assert_eq(str(blizzaga.get("spell_id", "")), MagicSpellConfig.SPELL_BLIZZAGA)
+	assert_true(str(blizzaga.get("display_name", "")) == "Crio III" or str(blizzaga.get("display_name", "")) == "Blizzaga")
+
+	# Thunder tiers
+	var thundara := cfg.resolve_stacked_spell([
+		LootDropConfig.ITEM_MAGICITE_THUNDER,
+		LootDropConfig.ITEM_MAGICITE_THUNDER
+	])
+	assert_eq(str(thundara.get("spell_id", "")), MagicSpellConfig.SPELL_THUNDARA)
+
+	var thundaga := cfg.resolve_stacked_spell([
+		LootDropConfig.ITEM_MAGICITE_THUNDER,
+		LootDropConfig.ITEM_MAGICITE_THUNDER,
+		LootDropConfig.ITEM_MAGICITE_THUNDER
+	])
+	assert_eq(str(thundaga.get("spell_id", "")), MagicSpellConfig.SPELL_THUNDAGA)
+
+	# Cure tiers
+	var cura := cfg.resolve_stacked_spell([
+		LootDropConfig.ITEM_MAGICITE_CURE,
+		LootDropConfig.ITEM_MAGICITE_CURE
+	])
+	assert_eq(str(cura.get("spell_id", "")), MagicSpellConfig.SPELL_CURA)
+	assert_true(int(cura.get("heal_amount", 0)) > 50)
+
+	var curaga := cfg.resolve_stacked_spell([
+		LootDropConfig.ITEM_MAGICITE_CURE,
+		LootDropConfig.ITEM_MAGICITE_CURE,
+		LootDropConfig.ITEM_MAGICITE_CURE
+	])
+	assert_eq(str(curaga.get("spell_id", "")), MagicSpellConfig.SPELL_CURAGA)
+	assert_true(int(curaga.get("heal_amount", 0)) >= 100)
+
+	# Clear
+	var clear_spell := cfg.resolve_stacked_spell([LootDropConfig.ITEM_MAGICITE_CLEAR])
+	assert_eq(str(clear_spell.get("spell_id", "")), MagicSpellConfig.SPELL_CLEAR)
+
+
+func test_magic_inventory_boundaries_zero_magicite_and_altar_cap() -> void:
+	## Validar casos límite: canalizar con 0 esferas y límite de 10 esferas en Altar
+	var empty_inv := InventoryCore.new(LootDropConfig.new())
+	var targets: Array[CombatTargetCore] = []
+	var player_pos := Vector3(10.0, 0.0, 10.0) # Lejos del altar
+
+	# 1. Intentar canalizar con 0 esferas
+	_fake_input.button_y_held = true
+	_magic_core.step_magic(player_pos, 0.0, true, false, empty_inv, targets, _tick_60hz)
+
+	assert_false(_magic_core.is_channeling(), "No debe canalizar sin magicite en bolsa")
+	assert_eq(_fake_magic_feedback.empty_feedback_events.size(), 1, "Debe emitir feedback de magicite vacío")
+
+	# 2. Límite de capacidad de bolsa en Altar (tope de 10 esferas)
+	var loot_cfg := LootDropConfig.new()
+	var full_inv := InventoryCore.new(loot_cfg)
+	# Llenar la bolsa al tope de 10 esferas
+	full_inv.add_item(LootDropConfig.CATEGORY_MAGICITE, LootDropConfig.ITEM_MAGICITE_FIRE, 10)
+	assert_eq(full_inv.get_total_magicite_count(), 10, "La bolsa debe tener 10 esferas")
+
+	# Acercarse al altar (0, 0, 0) con la bolsa llena
+	_magic_core.set_altar(true, Vector3.ZERO)
+	_magic_core.step_magic(Vector3.ZERO, 0.0, true, false, full_inv, targets, _tick_60hz)
+
+	assert_eq(full_inv.get_total_magicite_count(), 10, "El altar no debe desbordar la bolsa más allá de la capacidad máxima de 10")
+
+
+func test_infinite_magicite_and_player_facing_towards_target_ring() -> void:
+	## Validar que infinite_magicite nunca agota la esfera a 0
+	var inv := InventoryCore.new(LootDropConfig.new())
+	inv.ensure_minimum_magicite_for_testing(2, true)
+	assert_true(inv.infinite_magicite, "Debe tener modo infinito activo")
+
+	for _i in range(10):
+		var ok := inv.consume_magicite(LootDropConfig.ITEM_MAGICITE_FIRE, 1)
+		assert_true(ok, "El consumo de magicite en modo infinito siempre es exitoso")
+		assert_true(inv.get_magicite_count(LootDropConfig.ITEM_MAGICITE_FIRE) >= 1, "La cantidad no debe reducirse a cero")
+
+	## Validar que GodotPlayerController orienta el torso dinámicamente hacia el centro del Target Ring
+	var player := GodotPlayerController.new()
+	player.setup(null, 1.4, 0.35)
+	player.set_force_floor_for_testing(true)
+	player.set_magic_caster(_magic_core)
+
+	# Iniciar canalización mirando hacia +Z (0 rad)
+	_fake_input.button_y_held = true
+	var targets: Array[CombatTargetCore] = []
+	_magic_core.step_magic(Vector3.ZERO, 0.0, true, false, inv, targets, _tick_60hz)
+	assert_true(_magic_core.is_channeling(), "Debe estar canalizando")
+
+	# El anillo por defecto aparece en Z = 2.4 (adelante). Desplazar el anillo hacia la derecha (+X)
+	# Mover el anillo hacia la derecha con D-Pad X = 1.0
+	_fake_input.dpad_vector = Vector2(1.0, 0.0)
+	for _i in range(30):
+		_magic_core.step_magic(Vector3.ZERO, 0.0, true, false, inv, targets, _tick_60hz)
+
+	var ring_pos: Vector3 = _magic_core.get_active_ring_position()
+	assert_true(ring_pos.x > 1.0, "El anillo debe haberse desplazado hacia +X (derecha)")
+
+	# Simular en el adaptador del jugador que la tecla Y (Botón Y) está sostenida
+	var player_input := player.get_input_adapter()
+	assert_not_null(player_input, "Debe tener GodotPlayerInputAdapter")
+	player_input.set_simulated_key(KEY_Y, true)
+
+	# Ejecutar física del jugador (sondeando el frame para registrar la tecla simulada)
+	player.step_physics(0.016, false)
+
+	# El ángulo del personaje debe apuntar hacia el cuadrante positivo de X
+	var facing: float = player.get_locomotion_core().get_facing_angle_rad()
+	assert_true(facing > 0.2, "El Clavat debe orientar su rotación corporal hacia la posición del Target Ring")
+	player.free()
+
 

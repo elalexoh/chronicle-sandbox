@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AttackPoseProfile" format=3 uid="uid://u4qbsuk4ctmn"]
+
+[ext_resource type="Script" uid="uid://dq08pyuk4yu3v" path="res://src/core/combat/attack_pose_profile.gd" id="1_pose"]
+
+[resource]
+resource_name = "Attack3_VerticalSagittalFinisher"
+script = ExtResource("1_pose")
+impact_t = 0.42
+trail_end_t = 0.8
+anticipation_torso_rot_deg = Vector3(-6.8, 0, 0)
+anticipation_right_arm_rot_deg = Vector3(-77, 0, 0)
+anticipation_left_arm_rot_deg = Vector3(-20, 20, 11.5)
+anticipation_sword_rot_deg = Vector3(-3, 4, 45)
+impact_torso_rot_deg = Vector3(4.5, 0, 0)
+impact_right_arm_rot_deg = Vector3(8.5, 0, 0)
+impact_left_arm_rot_deg = Vector3(-38, 26, 22)
+impact_sword_rot_deg = Vector3(11.5, 4, 45)
+follow_torso_rot_deg = Vector3(5.7, 0, 0)
+follow_right_arm_rot_deg = Vector3(12.6, 0, 0)
+follow_left_arm_rot_deg = Vector3(-43, 28.6, 25.8)
+follow_sword_rot_deg = Vector3(14.3, 4, 45)

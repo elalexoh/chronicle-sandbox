@@ -22,6 +22,8 @@ var _swing_id: int = 0
 var _buffered_next_combo: bool = false
 var _a_hold_frames: int = 0
 var _air_attack_used: bool = false
+var _is_landing_recovery: bool = false
+var _landing_recovery_frame: int = 0
 var _hitstop_frames_remaining: int = 0
 var _last_hitstop_swing_id: int = -1
 
@@ -49,11 +51,8 @@ func step_combat(
 	var just_pressed_a: bool = _input.is_button_a_just_pressed()
 	var held_a: bool = _input.is_button_a_held()
 
-	if is_on_floor:
+	if is_on_floor and _state != STATE_JUMP_ATTACK:
 		_air_attack_used = false
-		if _state == STATE_JUMP_ATTACK:
-			_state = STATE_IDLE
-			_state_frame = 0
 
 	if is_holding_y_stance or is_carrying_object:
 		_a_hold_frames = 0
@@ -115,6 +114,8 @@ func is_hitbox_active() -> bool:
 		STATE_CHARGE_ATTACK:
 			return _state_frame >= _config.charge_attack_active_start and _state_frame <= _config.charge_attack_active_end
 		STATE_JUMP_ATTACK:
+			if _is_landing_recovery:
+				return _landing_recovery_frame <= 2
 			return _state_frame >= _config.jump_attack_active_start and _state_frame <= _config.jump_attack_active_end
 		_:
 			return false
@@ -126,6 +127,7 @@ func is_in_attack_lock() -> bool:
 		or _state == STATE_ATTACK_2
 		or _state == STATE_ATTACK_3
 		or _state == STATE_CHARGE_ATTACK
+		or (_state == STATE_JUMP_ATTACK and _is_landing_recovery)
 	)
 
 
@@ -156,6 +158,9 @@ func get_step_forward_velocity(facing_rad: float) -> Vector3:
 		STATE_ATTACK_3:
 			if _state_frame <= _config.attack_3_step_frames:
 				fx32_step = _config.attack_3_step_fx32
+		STATE_JUMP_ATTACK:
+			if not _is_landing_recovery and _state_frame > _config.jump_attack_hangtime_frames:
+				fx32_step = _config.jump_attack_forward_step_fx32
 		_:
 			fx32_step = 0
 
@@ -231,6 +236,17 @@ func apply_attacker_hitstop(frames: int) -> void:
 	_hitstop_frames_remaining = frames
 
 
+func reset() -> void:
+	_state = STATE_IDLE
+	_state_frame = 0
+	_buffered_next_combo = false
+	_a_hold_frames = 0
+	_air_attack_used = false
+	_is_landing_recovery = false
+	_landing_recovery_frame = 0
+	_hitstop_frames_remaining = 0
+
+
 func _step_single_tick(
 	is_on_floor: bool,
 	just_pressed_a: bool,
@@ -288,19 +304,21 @@ func _step_single_tick(
 			if held_a and not _buffered_next_combo and _a_hold_frames >= _config.charge_threshold_frames and _state_frame > _config.attack_1_active_end:
 				_state = STATE_CHARGING
 				_state_frame = 0
+			elif _buffered_next_combo and _state_frame >= _config.attack_1_combo_cancel_frame:
+				_buffered_next_combo = false
+				return _enter_attack_state(STATE_ATTACK_2, next_facing_rad, dpad_deadzone, quantize_8_dir, camera_relative, camera_yaw_rad)
 			elif _state_frame >= _config.attack_1_total_frames:
-				if _buffered_next_combo:
-					_buffered_next_combo = false
-					return _enter_attack_state(STATE_ATTACK_2, next_facing_rad, dpad_deadzone, quantize_8_dir, camera_relative, camera_yaw_rad)
+				_buffered_next_combo = false
 				_state = STATE_IDLE
 				_state_frame = 0
 
 		STATE_ATTACK_2:
 			_state_frame += 1
-			if _state_frame >= _config.attack_2_total_frames:
-				if _buffered_next_combo:
-					_buffered_next_combo = false
-					return _enter_attack_state(STATE_ATTACK_3, next_facing_rad, dpad_deadzone, quantize_8_dir, camera_relative, camera_yaw_rad)
+			if _buffered_next_combo and _state_frame >= _config.attack_2_combo_cancel_frame:
+				_buffered_next_combo = false
+				return _enter_attack_state(STATE_ATTACK_3, next_facing_rad, dpad_deadzone, quantize_8_dir, camera_relative, camera_yaw_rad)
+			elif _state_frame >= _config.attack_2_total_frames:
+				_buffered_next_combo = false
 				_state = STATE_IDLE
 				_state_frame = 0
 
@@ -318,10 +336,24 @@ func _step_single_tick(
 				_state_frame = 0
 
 		STATE_JUMP_ATTACK:
-			_state_frame += 1
-			if is_on_floor or _state_frame >= _config.jump_attack_total_frames:
-				_state = STATE_IDLE
-				_state_frame = 0
+			if not _is_landing_recovery:
+				if is_on_floor:
+					_is_landing_recovery = true
+					_landing_recovery_frame = 1
+					_air_attack_used = false
+					_swing_id += 1
+				else:
+					_state_frame += 1
+					if _state_frame >= _config.jump_attack_total_frames:
+						_state = STATE_IDLE
+						_state_frame = 0
+			else:
+				_landing_recovery_frame += 1
+				if _landing_recovery_frame >= _config.jump_attack_landing_recovery_frames:
+					_is_landing_recovery = false
+					_landing_recovery_frame = 0
+					_state = STATE_IDLE
+					_state_frame = 0
 
 	return next_facing_rad
 
@@ -338,6 +370,8 @@ func _enter_attack_state(
 	_state_frame = 1
 	_swing_id += 1
 	_buffered_next_combo = false
+	_is_landing_recovery = false
+	_landing_recovery_frame = 0
 
 	var resolved_dir: Vector2 = PlayerLocomotionConfig.resolve_direction_vector(
 		_input.get_dpad_vector(),
@@ -349,3 +383,23 @@ func _enter_attack_state(
 	if resolved_dir.length_squared() > 0.0001:
 		return atan2(resolved_dir.x, resolved_dir.y)
 	return current_facing_rad
+
+
+func is_jump_attack_hangtime() -> bool:
+	return _state == STATE_JUMP_ATTACK and not _is_landing_recovery and _state_frame <= _config.jump_attack_hangtime_frames
+
+
+func is_jump_attack_plunging() -> bool:
+	return _state == STATE_JUMP_ATTACK and not _is_landing_recovery and _state_frame > _config.jump_attack_hangtime_frames
+
+
+func is_jump_attack_landing() -> bool:
+	return _state == STATE_JUMP_ATTACK and _is_landing_recovery
+
+
+func get_landing_recovery_frame() -> int:
+	return _landing_recovery_frame
+
+
+func get_jump_attack_plunge_speed() -> float:
+	return MeleeCombatConfig.fx32_per_frame_to_mps(_config.jump_attack_plunge_speed_fx32)

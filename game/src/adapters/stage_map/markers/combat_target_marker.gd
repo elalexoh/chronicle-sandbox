@@ -9,6 +9,14 @@ extends StageMarkerBase
 @export var defense: int = 0
 @export var is_immortal: bool = false
 @export var is_stationary: bool = false
+@export_range(0.0, 3.0, 0.05) var knockback_multiplier: float = 1.0:
+	set(val):
+		knockback_multiplier = clampf(val, 0.0, 3.0)
+
+@export_range(0.10, 0.98, 0.02) var knockback_damping: float = 0.80:
+	set(val):
+		knockback_damping = clampf(val, 0.10, 0.98)
+
 @export var respawn_seconds: float = 3.0
 @export_enum("AUTO", "ORC", "ORC_LARGE", "DUMMY", "CHEST") var model_kind: String = "AUTO":
 	set(val):
@@ -16,12 +24,20 @@ extends StageMarkerBase
 		_refresh_editor_visual()
 
 
+func _ready() -> void:
+	super._ready()
+	if Engine.is_editor_hint():
+		notify_property_list_changed()
+
+
 func get_marker_color() -> Color:
 	if model_kind == "CHEST":
 		return Color(0.9, 0.7, 0.2, 0.6)
-	if is_immortal:
-		return Color(0.5, 0.5, 0.5, 0.6)
-	return Color(0.85, 0.25, 0.25, 0.6)
+	if model_kind == "DUMMY" or is_immortal:
+		return Color(0.65, 0.55, 0.45, 0.6)
+	if model_kind == "ORC_LARGE":
+		return Color(0.85, 0.2, 0.2, 0.6)
+	return Color(0.3, 0.75, 0.35, 0.6)
 
 
 func _create_helper_mesh() -> Mesh:
@@ -52,6 +68,8 @@ func to_dict() -> Dictionary:
 		"defense": defense,
 		"is_immortal": is_immortal,
 		"is_stationary": is_stationary,
+		"knockback_multiplier": knockback_multiplier,
+		"knockback_damping": knockback_damping,
 		"position": position,
 		"respawn_seconds": respawn_seconds,
 		"model_kind": model_kind,

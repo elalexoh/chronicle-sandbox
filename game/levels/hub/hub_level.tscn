@@ -1,0 +1,181 @@
+[gd_scene format=3 uid="uid://c8h0k1b2m3p4q"]
+
+[ext_resource type="Script" uid="uid://c77kdlgvv5ctq" path="res://levels/hub/hub_level.gd" id="1_hub_ctrl"]
+[ext_resource type="PackedScene" uid="uid://cmqsgx2hv2ake" path="res://src/scenes/player/player_character.tscn" id="2_player_char"]
+[ext_resource type="Script" uid="uid://u2kq7fluf2tu" path="res://addons/cyclops_level_builder/nodes/cyclops_blocks.gd" id="3_cyclops_blocks"]
+[ext_resource type="Script" uid="uid://bchix0jpv46lx" path="res://addons/cyclops_level_builder/nodes/cyclops_block.gd" id="4_cyclops_block"]
+[ext_resource type="Script" uid="uid://c5jpx1aoa7iso" path="res://addons/cyclops_level_builder/resources/data_vector_byte.gd" id="5_data_byte"]
+[ext_resource type="Script" uid="uid://dekcd1o0m0k3r" path="res://addons/cyclops_level_builder/resources/data_vector_float.gd" id="6_data_float"]
+[ext_resource type="Script" uid="uid://dfd47cc554yqi" path="res://addons/cyclops_level_builder/resources/data_vector_int.gd" id="7_data_int"]
+[ext_resource type="Script" uid="uid://dmot4k5n7k0w6" path="res://addons/cyclops_level_builder/resources/mesh_vector_data.gd" id="8_mesh_vector_data"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_hub"]
+sky_top_color = Color(0.25, 0.45, 0.75, 1)
+sky_horizon_color = Color(0.65, 0.75, 0.85, 1)
+ground_bottom_color = Color(0.15, 0.22, 0.18, 1)
+ground_horizon_color = Color(0.55, 0.65, 0.6, 1)
+
+[sub_resource type="Sky" id="Sky_hub"]
+sky_material = SubResource("ProceduralSkyMaterial_hub")
+
+[sub_resource type="Environment" id="Environment_hub"]
+background_mode = 2
+sky = SubResource("Sky_hub")
+ambient_light_source = 2
+ambient_light_color = Color(0.72, 0.76, 0.82, 1)
+ambient_light_energy = 0.9
+tonemap_mode = 2
+
+[sub_resource type="Resource" id="Resource_byte_16_0"]
+script = ExtResource("5_data_byte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_mat_idx"]
+script = ExtResource("7_data_int")
+data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_face_norm"]
+script = ExtResource("6_data_float")
+data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_byte_8_0"]
+script = ExtResource("5_data_byte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_byte_8_1"]
+script = ExtResource("5_data_byte")
+data = PackedByteArray(1, 1, 1, 1, 1, 1)
+
+[sub_resource type="Resource" id="Resource_vtx_color"]
+script = ExtResource("6_data_float")
+data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+data_type = 4
+stride = 4
+
+[sub_resource type="Resource" id="Resource_face_idx"]
+script = ExtResource("7_data_int")
+data = PackedInt32Array(0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_face_vtx_norm"]
+script = ExtResource("6_data_float")
+data = PackedFloat32Array(-1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_byte_32_0"]
+script = ExtResource("5_data_byte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_uv_hub_floor"]
+script = ExtResource("6_data_float")
+data = PackedFloat32Array(16, 0, -16, 0, -16, 1, 16, 1, 16, 1, -16, 1, -16, 0, 16, 0, 16, -16, 16, 16, -16, 16, -16, -16, 16, 1, 16, 0, -16, 0, -16, 1, 16, 16, 16, -16, -16, -16, -16, 16, 16, 0, 16, 1, -16, 1, -16, 0)
+data_type = 5
+stride = 2
+
+[sub_resource type="Resource" id="Resource_vtx_idx"]
+script = ExtResource("7_data_int")
+data = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_vtx_norm_floor"]
+script = ExtResource("6_data_float")
+data = PackedFloat32Array(-0.06, 0.99, -0.06, -0.06, 0.99, 0.06, -0.06, -0.99, 0.06, -0.06, -0.99, -0.06, 0.06, 0.99, -0.06, 0.06, 0.99, 0.06, 0.06, -0.99, 0.06, 0.06, -0.99, -0.06)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_pos_hub_floor"]
+script = ExtResource("6_data_float")
+data = PackedFloat32Array(0, 1, 0, 0, 1, 32, 0, 0, 32, 0, 0, 0, 32, 1, 0, 32, 1, 32, 32, 0, 32, 32, 0, 0)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_byte_11_0"]
+script = ExtResource("5_data_byte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_mvd_hub_floor"]
+script = ExtResource("8_mesh_vector_data")
+num_vertices = 8
+num_edges = 12
+num_faces = 6
+num_face_vertices = 24
+active_vertex = -1
+active_edge = -1
+active_face = -1
+active_face_vertex = -1
+edge_vertex_indices = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 0, 7, 6, 6, 5, 5, 4, 4, 7, 0, 4, 5, 1, 6, 2, 7, 3)
+edge_face_indices = PackedInt32Array(0, 2, 0, 3, 0, 4, 0, 5, 1, 4, 1, 3, 1, 2, 1, 5, 2, 5, 2, 3, 3, 4, 4, 5)
+face_vertex_count = PackedInt32Array(4, 4, 4, 4, 4, 4)
+face_vertex_indices = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+vertex_data = {
+"normal": SubResource("Resource_vtx_norm_floor"),
+"position": SubResource("Resource_pos_hub_floor"),
+"selected": SubResource("Resource_byte_11_0")
+}
+edge_data = {
+"selected": SubResource("Resource_byte_16_0"),
+"uv_seam": SubResource("Resource_byte_16_0")
+}
+face_data = {
+"material_index": SubResource("Resource_mat_idx"),
+"normal": SubResource("Resource_face_norm"),
+"selected": SubResource("Resource_byte_8_0"),
+"visible": SubResource("Resource_byte_8_1")
+}
+face_vertex_data = {
+"color": SubResource("Resource_vtx_color"),
+"face_index": SubResource("Resource_face_idx"),
+"normal": SubResource("Resource_face_vtx_norm"),
+"selected": SubResource("Resource_byte_32_0"),
+"uv0": SubResource("Resource_uv_hub_floor"),
+"vertex_index": SubResource("Resource_vtx_idx")
+}
+
+[node name="HubLevel" type="Node3D" unique_id=770112233]
+script = ExtResource("1_hub_ctrl")
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=770112234]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch = true
+stretch_shrink = 2
+
+[node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=770112235]
+handle_input_locally = false
+size = Vector2i(640, 360)
+render_target_update_mode = 4
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewportContainer/SubViewport" unique_id=770112236]
+environment = SubResource("Environment_hub")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="SubViewportContainer/SubViewport" unique_id=770112237]
+transform = Transform3D(0.866025, -0.383022, 0.321394, 0, 0.642788, 0.766044, -0.5, -0.663414, 0.55667, 0, 14, 0)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.5
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="SubViewportContainer/SubViewport" unique_id=770112238]
+transform = Transform3D(0.8191518, 0.40557992, -0.40557984, 0, 0.7071069, 0.707107, 0.5735763, -0.5792281, 0.57922804, -3.9746819, 7.707144, 8.676434)
+current = true
+fov = 32.0
+
+[node name="World" type="Node3D" parent="SubViewportContainer/SubViewport" unique_id=770112239]
+
+[node name="CyclopsBlocks" type="Node3D" parent="SubViewportContainer/SubViewport/World" unique_id=770112240]
+script = ExtResource("3_cyclops_blocks")
+
+[node name="Block_Floor_Hub" type="Node3D" parent="SubViewportContainer/SubViewport/World/CyclopsBlocks" unique_id=770112241]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, -1, -16)
+script = ExtResource("4_cyclops_block")
+mesh_vector_data = SubResource("Resource_mvd_hub_floor")
+
+[node name="PlayerCharacter" parent="SubViewportContainer/SubViewport/World" unique_id=770112243 instance=ExtResource("2_player_char")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 3)
+combat_enabled = false

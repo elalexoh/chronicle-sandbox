@@ -71,6 +71,32 @@ func read_stage(scene: PackedScene, is_last: bool = false, stage_idx: int = 0) -
 	var decor_node: Node = root_instance.get_node_or_null("Decor")
 	if decor_node == null:
 		decor_node = root_instance.get_node_or_null("LevelDecor")
+
+	var cyclops_root: Node = root_instance.get_node_or_null("CyclopsBlocks")
+	if cyclops_root == null:
+		cyclops_root = root_instance.find_child("CyclopsBlocks", true, false)
+
+	if cyclops_root != null:
+		def.has_cyclops_geometry = true
+		if decor_node == null:
+			decor_node = Node3D.new()
+			decor_node.name = "LevelDecor"
+			root_instance.add_child(decor_node)
+		if not cyclops_root.is_ancestor_of(decor_node) and not decor_node.is_ancestor_of(cyclops_root):
+			decor_node.add_child(cyclops_root.duplicate())
+
+	## Recolectar cualquier CyclopsBlock suelto en la raíz o fuera de Decor para que siempre se vea en el juego
+	for loose_block in root_instance.find_children("*", "CyclopsBlock", true, false):
+		def.has_cyclops_geometry = true
+		if decor_node == null:
+			decor_node = Node3D.new()
+			decor_node.name = "LevelDecor"
+			root_instance.add_child(decor_node)
+		if not decor_node.is_ancestor_of(loose_block):
+			var cloned_block := loose_block.duplicate() as Node3D
+			if cloned_block != null and loose_block is Node3D:
+				decor_node.add_child(cloned_block)
+
 	if decor_node != null and decor_node is Node3D:
 		if _decor_cache.has(stage_idx) and is_instance_valid(_decor_cache[stage_idx]):
 			var old_node: Node = _decor_cache[stage_idx]
@@ -81,6 +107,8 @@ func read_stage(scene: PackedScene, is_last: bool = false, stage_idx: int = 0) -
 	## Recorrido de marcadores
 	var all_children := root_instance.find_children("*", "", true, false)
 	for child in all_children:
+		if not def.has_cyclops_geometry and (child.get_class() == "CyclopsBlock" or child.get_class() == "CyclopsBlocks" or child.name.begins_with("Cyclops") or child.name.begins_with("Block_")):
+			def.has_cyclops_geometry = true
 		if child is FloorAreaMarker:
 			def.floors.append(child.to_stage_box(child.name))
 		elif child is WallMarker:

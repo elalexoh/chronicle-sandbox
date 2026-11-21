@@ -60,6 +60,20 @@ func clear_level() -> void:
 			child.free()
 
 
+func _is_cyclops_active() -> bool:
+	if _layout_config != null and _layout_config.has_cyclops_geometry():
+		return true
+	if _arena_root != null:
+		if _arena_root.find_child("CyclopsBlocks", true, false) != null:
+			return true
+		var p: Node = _arena_root.get_parent()
+		while p != null:
+			if p.find_child("CyclopsBlocks", true, false) != null:
+				return true
+			p = p.get_parent()
+	return false
+
+
 func build_floor(id: String, size: Vector3, position: Vector3, color: Color = Color.WHITE) -> void:
 	var geom := _get_or_create_level_geometry()
 	if geom == null:
@@ -76,13 +90,14 @@ func build_floor(id: String, size: Vector3, position: Vector3, color: Color = Co
 	collision.shape = box_shape
 	floor_body.add_child(collision)
 
-	var mesh_instance := MeshInstance3D.new()
-	mesh_instance.name = "MeshInstance3D"
-	var box_mesh := BoxMesh.new()
-	box_mesh.size = size
-	mesh_instance.mesh = box_mesh
-	mesh_instance.material_override = _create_floor_material(color)
-	floor_body.add_child(mesh_instance)
+	if not _is_cyclops_active():
+		var mesh_instance := MeshInstance3D.new()
+		mesh_instance.name = "MeshInstance3D"
+		var box_mesh := BoxMesh.new()
+		box_mesh.size = size
+		mesh_instance.mesh = box_mesh
+		mesh_instance.material_override = _create_floor_material(color)
+		floor_body.add_child(mesh_instance)
 
 	geom.add_child(floor_body)
 
@@ -103,7 +118,7 @@ func build_wall(id: String, size: Vector3, position: Vector3, is_gate_blocker: b
 	collision.shape = box_shape
 	wall_body.add_child(collision)
 
-	if not is_gate_blocker:
+	if not is_gate_blocker and not _is_cyclops_active():
 		var mesh_instance := MeshInstance3D.new()
 		mesh_instance.name = "MeshInstance3D"
 		var box_mesh := BoxMesh.new()
@@ -131,13 +146,14 @@ func build_elevation_block(id: String, size: Vector3, position: Vector3) -> void
 	collision.shape = box_shape
 	block_body.add_child(collision)
 
-	var mesh_instance := MeshInstance3D.new()
-	mesh_instance.name = "MeshInstance3D"
-	var box_mesh := BoxMesh.new()
-	box_mesh.size = size
-	mesh_instance.mesh = box_mesh
-	mesh_instance.material_override = _create_block_material(size.y)
-	block_body.add_child(mesh_instance)
+	if not _is_cyclops_active():
+		var mesh_instance := MeshInstance3D.new()
+		mesh_instance.name = "MeshInstance3D"
+		var box_mesh := BoxMesh.new()
+		box_mesh.size = size
+		mesh_instance.mesh = box_mesh
+		mesh_instance.material_override = _create_block_material(size.y)
+		block_body.add_child(mesh_instance)
 
 	geom.add_child(block_body)
 
@@ -145,6 +161,17 @@ func build_elevation_block(id: String, size: Vector3, position: Vector3) -> void
 func build_spawn_placeholder(position: Vector3, height: float, radius: float) -> void:
 	if _arena_root == null:
 		return
+
+	# Reutilizar defensivamente instancia declarativa existente en la escena para prevenir duplicados
+	var existing_player := _arena_root.find_child("PlayerCharacter", true, false) as GodotPlayerController
+	if existing_player == null and _arena_root.get_parent() != null:
+		existing_player = _arena_root.get_parent().find_child("PlayerCharacter", true, false) as GodotPlayerController
+	if existing_player != null:
+		_player_controller = existing_player
+		_player_controller.position = position
+		_player_controller.setup(_layout_config)
+		return
+
 	_player_controller = GodotPlayerController.new()
 	_player_controller.name = "PlayerCharacter"
 	_player_controller.position = position

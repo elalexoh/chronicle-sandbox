@@ -29,7 +29,7 @@ func test_ground_three_hit_combo_chains_with_input_buffering_and_step_forward() 
 	assert_true(_combat_core.is_in_attack_lock(), "Durante ATTACK_1 la caminata libre queda bloqueada")
 	assert_almost_eq(_combat_core.get_move_speed_multiplier(), 0.0, 0.0001, "Multiplicador de caminata libre = 0.0")
 	var step_vel_1: Vector3 = _combat_core.get_step_forward_velocity(facing)
-	assert_true(step_vel_1.z > 0.0, "El micro-impulso FX32 avanza hacia +Z cuando mira a 0 rad")
+	assert_eq(step_vel_1, Vector3.ZERO, "Golpe 1 debe ser completamente estático en el sitio (step_fx32 = 0)")
 
 	## Avanzar a mitad de ATTACK_1 y bufferear el segundo golpe con [A]
 	for _i in range(6):
@@ -46,6 +46,8 @@ func test_ground_three_hit_combo_chains_with_input_buffering_and_step_forward() 
 
 	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_ATTACK_2, "El buffer de [A] encadena a ATTACK_2")
 	assert_eq(_combat_core.get_swing_id(), 2, "Segundo eslabón incrementa swing_id a 2")
+	var step_vel_2: Vector3 = _combat_core.get_step_forward_velocity(facing)
+	assert_true(step_vel_2.z > 0.0, "Golpe 2 debe tener impulso frontal moderado")
 
 	## Bufferear el tercer golpe (Finisher) durante ATTACK_2
 	for _i in range(5):
@@ -60,11 +62,56 @@ func test_ground_three_hit_combo_chains_with_input_buffering_and_step_forward() 
 	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_ATTACK_3, "El buffer de [A] en ATTACK_2 encadena a ATTACK_3 (Finisher)")
 	assert_eq(_combat_core.get_swing_id(), 3, "Tercer eslabón incrementa swing_id a 3")
 	assert_true(_combat_core.is_heavy_attack(), "ATTACK_3 se marca como golpe pesado (Finisher)")
+	var step_vel_3: Vector3 = _combat_core.get_step_forward_velocity(facing)
+	assert_true(step_vel_3.z > step_vel_2.z * 2.0, "Golpe 3 debe ser un gran lunge notablemente mayor que Golpe 2")
 
 	## Completar ATTACK_3 -> vuelve a IDLE
 	for _i in range(_config.attack_3_total_frames + 2):
 		_combat_core.step_combat(true, false, facing, 0.2, _tick_60hz)
 	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_IDLE, "Al terminar ATTACK_3 regresa a IDLE")
+
+
+func test_spaced_out_attacks_reset_to_static_attack_1() -> void:
+	## Ejecutar Golpe 1 sin pulsar [A] durante la ventana de combo
+	_fake_input.button_a_just_pressed = true
+	var facing: float = _combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz)
+	_fake_input.button_a_just_pressed = false
+
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_ATTACK_1, "Inicia Golpe 1")
+
+	## Dejar expirar completamente Golpe 1 sin pulsar [A]
+	for _i in range(_config.attack_1_total_frames + 5):
+		_combat_core.step_combat(true, false, facing, 0.2, _tick_60hz)
+
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_IDLE, "Al no encadenar, resetea a IDLE")
+
+	## Nueva pulsación distanciada: DEBE volver a ser Golpe 1 estático, no Golpe 2
+	_fake_input.button_a_just_pressed = true
+	facing = _combat_core.step_combat(true, false, facing, 0.2, _tick_60hz)
+	_fake_input.button_a_just_pressed = false
+
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_ATTACK_1, "Ataque distanciado debe reiniciar en Golpe 1")
+	assert_eq(_combat_core.get_step_forward_velocity(facing), Vector3.ZERO, "El nuevo Golpe 1 debe ser estático")
+
+
+func test_early_combo_chain_cancels_recovery_when_buffered() -> void:
+	## Iniciar Golpe 1
+	_fake_input.button_a_just_pressed = true
+	var facing: float = _combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz)
+	_fake_input.button_a_just_pressed = false
+
+	## Avanzar hasta el frame activo 6 y pulsar [A]
+	for _i in range(5):
+		_combat_core.step_combat(true, false, facing, 0.2, _tick_60hz)
+	_fake_input.button_a_just_pressed = true
+	_combat_core.step_combat(true, false, facing, 0.2, _tick_60hz)
+	_fake_input.button_a_just_pressed = false
+
+	## Al llegar al cancel_frame (12), debe transicionar a ATTACK_2 sin esperar a total_frames (18)
+	while _combat_core.get_state() == MeleeCombatCore.STATE_ATTACK_1:
+		_combat_core.step_combat(true, false, facing, 0.2, _tick_60hz)
+
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_ATTACK_2, "Encadena a ATTACK_2 en el cancel window")
 
 
 func test_combo_allows_8_direction_reorientation_between_slashes() -> void:
@@ -227,3 +274,44 @@ func test_combat_arena_adapter_builds_three_targets_and_spawns_floating_damage_n
 	assert_eq(adapter.get_active_floating_number_count(), 0, "El número de daño flotante se libera tras su parábola")
 
 	arena_root.free()
+
+
+func test_editor_friendly_knockback_multiplier_and_player_exports() -> void:
+	# 1. Multiplicador individual de knockback en CombatTargetCore y CombatTargetMarker
+	var marker := CombatTargetMarker.new()
+	marker.target_id = "orc_heavy"
+	marker.knockback_multiplier = 0.25
+	marker.knockback_damping = 0.50
+	var dict := marker.to_dict()
+	assert_almost_eq(float(dict.get("knockback_multiplier", 1.0)), 0.25, 0.001, "El marcador debe exportar knockback_multiplier")
+	assert_almost_eq(float(dict.get("knockback_damping", 0.80)), 0.50, 0.001, "El marcador debe exportar knockback_damping")
+	marker.free()
+
+	var t_normal := CombatTargetCore.new("normal", "Normal", 100, 0, false, Vector3.ZERO)
+	var t_heavy := CombatTargetCore.new("heavy", "Heavy", 100, 0, false, Vector3.ZERO)
+	t_heavy.set_knockback_multiplier(0.25)
+	t_heavy.set_knockback_damping(0.50)
+
+	t_normal.apply_hit(1, 10, Vector3(0.0, 0.0, 1.0), 1200, 0, 0)
+	t_heavy.apply_hit(1, 10, Vector3(0.0, 0.0, 1.0), 1200, 0, 0)
+	assert_almost_eq(
+		t_heavy.get_knockback_velocity().z,
+		t_normal.get_knockback_velocity().z * 0.25,
+		0.001,
+		"knockback_multiplier = 0.25 debe reducir la velocidad inicial de empuje a la cuarta parte"
+	)
+
+	# 2. Propiedades @export de Knockback en GodotPlayerController
+	var player := GodotPlayerController.new()
+	player.setup(null, 1.4, 0.35)
+	player.attack_1_knockback_fx32 = 400
+	player.attack_3_knockback_fx32 = 900
+	player.knockback_damping_per_frame = 0.60
+
+	var p_cfg := player.get_combat_config()
+	assert_not_null(p_cfg, "GodotPlayerController debe exponer su MeleeCombatConfig")
+	assert_eq(p_cfg.attack_1_knockback_fx32, 400, "El @export attack_1_knockback_fx32 debe sincronizar MeleeCombatConfig")
+	assert_eq(p_cfg.attack_3_knockback_fx32, 900, "El @export attack_3_knockback_fx32 debe sincronizar MeleeCombatConfig")
+	assert_almost_eq(p_cfg.knockback_damping_per_frame, 0.60, 0.001, "El @export knockback_damping_per_frame debe sincronizar MeleeCombatConfig")
+	player.free()
+

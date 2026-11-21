@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <asset>
+    <contributor>
+      <author>Blender User</author>
+      <authoring_tool>Blender 2.72.0 commit date:2014-10-15, commit time:15:23, hash:73f5a41</authoring_tool>
+    </contributor>
+    <created>2016-02-05T23:36:55</created>
+    <modified>2016-02-05T23:36:55</modified>
+    <unit name="meter" meter="1"/>
+    <up_axis>Z_UP</up_axis>
+  </asset>
+  <library_images>
+    <image id="SWRC2A_png" name="SWRC2A_png">
+      <init_from>SWRC2A.png</init_from>
+    </image>
+  </library_images>
+  <library_effects>
+    <effect id="SWRC2A1_mat-effect">
+      <profile_COMMON>
+        <newparam sid="SWRC2A_png-surface">
+          <surface type="2D">
+            <init_from>SWRC2A_png</init_from>
+          </surface>
+        </newparam>
+        <newparam sid="SWRC2A_png-sampler">
+          <sampler2D>
+            <source>SWRC2A_png-surface</source>
+          </sampler2D>
+        </newparam>
+        <technique sid="common">
+          <phong>
+            <emission>
+              <color sid="emission">0 0 0 1</color>
+            </emission>
+            <ambient>
+              <color sid="ambient">0 0 0 1</color>
+            </ambient>
+            <diffuse>
+              <texture texture="SWRC2A_png-sampler" texcoord="mesh_0__uv0_id"/>
+            </diffuse>
+            <specular>
+              <color sid="specular">0.5 0.5 0.5 1</color>
+            </specular>
+            <index_of_refraction>
+              <float sid="index_of_refraction">1</float>
+            </index_of_refraction>
+          </phong>
+        </technique>
+      </profile_COMMON>
+    </effect>
+  </library_effects>
+  <library_materials>
+    <material id="SWRC2A1_mat-material" name="SWRC2A1_mat">
+      <instance_effect url="#SWRC2A1_mat-effect"/>
+    </material>
+  </library_materials>
+  <library_geometries>
+    <geometry id="mesh_0__017-mesh" name="mesh_0_.017">
+      <mesh>
+        <source id="mesh_0__017-mesh-positions">
+          <float_array id="mesh_0__017-mesh-positions-array" count="120">-7.62939e-6 5.60663 32.4181 -2.08954 3.61584 32.4141 -1.63017 2.63422 43.8095 -2.26057 4.10445 13.7362 -7.62939e-6 3.89758 43.8144 -7.62939e-6 6.40342 13.7403 1.63017 2.63422 43.8095 2.26057 4.10445 13.7362 2.08953 3.61584 32.4141 -1.63017 -1.67322 43.8095 -2.26057 -3.14346 13.7362 -2.08953 -2.65483 32.4141 -7.62939e-6 1.62447 52.1931 0 7.89762 -8.742461 1.63017 -1.67321 43.8095 2.08953 -2.65483 32.4141 -7.62939e-6 -5.70042 32.4181 -1.00545 0 52.1871 -7.62939e-6 -3.99136 43.8144 -7.62939e-6 -1.71826 52.1931 -2.33654 4.69207 -10.2292 2.33654 4.69207 -10.2292 1.00543 0 52.1871 0 0 53.2689 2.26057 -3.14346 13.7362 -2.33654 -3.73154 -11.3066 2.33654 -3.73154 -11.3066 -7.62939e-6 -6.4972 13.7403 0 -7.9914 -12.7932 0 4.69207 -10.2292 -2.33654 4.69207 -10.2292 0 7.89762 -8.742461 0 -3.73154 -11.3066 2.33654 4.69207 -10.2292 2.33654 -3.73154 -11.3066 -2.33654 -3.73154 -11.3066 0 -3.73154 -11.3066 0 -7.9914 -12.7932 -2.33654 -3.73154 -11.3066 2.33654 -3.73154 -11.3066</float_array>
+          <technique_common>
+            <accessor source="#mesh_0__017-mesh-positions-array" count="40" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="mesh_0__017-mesh-normals">
+          <float_array id="mesh_0__017-mesh-normals-array" count="120">0 0.9967955 0.07977539 -0.9162877 0.3979614 0.04486221 -0.8882412 0.441969 0.1250648 -0.9266335 0.3752251 0.0228278 0 0.9795526 0.2010559 0 0.9984741 0.05471968 0.8882412 0.441969 0.1250648 0.9266335 0.3752251 0.0228278 0.9162877 0.3979614 0.04486221 -0.9478133 -0.3045137 0.09414958 -0.9568468 -0.2900479 0.01702928 -0.9530625 -0.2999664 0.04040646 0 0.8281808 0.5604114 0 0.9994507 0.03222751 0.9478133 -0.3045137 0.09414958 0.9530625 -0.2999664 0.04040646 0 -0.9959411 0.08978545 -0.9065523 -0.001342773 0.4220405 0 -0.9798578 0.1996216 0 -0.8469802 0.5315714 -0.9657277 0.2593768 0.009338617 0.9657277 0.2593768 0.009338617 0.9065523 -0.001342773 0.4220405 0 0.01040679 0.999939 0.9568468 -0.2900479 0.01702928 -0.9582812 -0.2855617 0.009582757 0.9582812 -0.2855617 0.009582757 0 -0.9987487 0.04959255 0 -0.9994507 0.03271579 0 0.277047 -0.9608448 0 0.2429273 -0.9700309 0 0.4207282 -0.9071627 0 0.1268654 -0.9919126 0 0.2429273 -0.9700309 0 0.1268654 -0.9919126 0 0.1268654 -0.9919126 0 0.3294778 -0.9441511 0 0.3294778 -0.9441511 0 0.3294778 -0.9441511 0 0.3294778 -0.9441511</float_array>
+          <technique_common>
+            <accessor source="#mesh_0__017-mesh-normals-array" count="40" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="mesh_0__017-mesh-map">
+          <float_array id="mesh_0__017-mesh-map-array" count="348">0.03125 0.321476 0.296875 0.321535 0.34375 0.150421 0.03125 0.321476 0.296875 0.602006 0.296875 0.321535 0.03125 0.321476 0.34375 0.150421 0.03125 0.150346 0.03125 0.321476 0.03125 0.601945 0.296875 0.602006 0.03125 0.321476 0.03125 0.150346 0.34375 0.150421 0.03125 0.321476 0.296875 0.602006 0.03125 0.601945 0.03125 0.321476 0.34375 0.150421 0.296875 0.321535 0.03125 0.321476 0.296875 0.321535 0.296875 0.602006 0.296875 0.321535 0.640625 0.150421 0.34375 0.150421 0.296875 0.321535 0.296875 0.602006 0.703125 0.602006 0.296875 0.321535 0.703125 0.321535 0.640625 0.150421 0.296875 0.321535 0.703125 0.602006 0.703125 0.321535 0.03125 0.150346 0.25 0.0390625 0.34375 0.150421 0.03125 0.150346 0.34375 0.150421 0.25 0.0390625 0.03125 0.601945 0.296875 0.602006 0.03125 0.984375 0.03125 0.601945 0.03125 0.984375 0.296875 0.602006 0.296875 0.321535 0.34375 0.150421 0.640625 0.150421 0.296875 0.321535 0.703125 0.321535 0.296875 0.602006 0.296875 0.321535 0.640625 0.150421 0.703125 0.321535 0.640625 0.150421 0.703125 0.321535 0.96875 0.321476 0.640625 0.150421 0.5 0.0390625 0.34375 0.150421 0.640625 0.150421 0.96875 0.321476 0.96875 0.150346 0.640625 0.150421 0.75 0.0390625 0.5 0.0390625 0.640625 0.150421 0.96875 0.150346 0.75 0.0390625 0.96875 0.150346 0.96875 0.321476 0.640625 0.150421 0.96875 0.150346 0.640625 0.150421 0.75 0.0390625 0.34375 0.150421 0.5 0.0390625 0.25 0.0390625 0.703125 0.321535 0.703125 0.602006 0.96875 0.321476 0.03125 0.984375 0.296875 0.984375 0.296875 0.602006 0.03125 0.984375 0.296875 0.602006 0.296875 0.984375 0.296875 0.602006 0.296875 0.984375 0.703125 0.602006 0.34375 0.150421 0.5 0.0390625 0.640625 0.150421 0.34375 0.150421 0.25 0.0390625 0.5 0.0390625 0.640625 0.150421 0.96875 0.321476 0.703125 0.321535 0.640625 0.150421 0.5 0.0390625 0.75 0.0390625 0.5 0.0390625 0.5 0.015625 0.25 0.0390625 0.5 0.0390625 0.75 0.0390625 0.5 0.015625 0.5 0.015625 0.5 0.0390625 0.25 0.0390625 0.5 0.015625 0.75 0.0390625 0.5 0.0390625 0.296875 0.602006 0.703125 0.602006 0.296875 0.984375 0.296875 0.602006 0.703125 0.321535 0.703125 0.602006 0.703125 0.321535 0.96875 0.321476 0.703125 0.602006 0.296875 0.984375 0.703125 0.984375 0.703125 0.602006 0.296875 0.984375 0.703125 0.602006 0.703125 0.984375 0.96875 0.321476 0.703125 0.602006 0.96875 0.585938 0.96875 0.321476 0.96875 0.585938 0.703125 0.602006 0.703125 0.984375 0.96875 0.984375 0.703125 0.602006 0.96875 0.984375 0.703125 0.984375 0.703125 0.602006 0.96875 0.984375 0.703125 0.602006 0.96875 0.585938 0.96875 0.984375 0.96875 0.585938 0.703125 0.602006 0.987607 0.07071459 0.886057 0.07072007 0.987607 0.142544 0.987607 0.07071459 0.987607 0.006545305 0.886057 0.07072007 0.987607 0.07071459 0.987607 0.142544 0.886057 0.07072007 0.987607 0.07071459 0.886057 0.006545305 0.987607 0.006545305 0.987607 0.07071459 0.886057 0.07072007 0.886057 0.006545305 0.886057 0.07072007 0.987607 0.006545305 0.886057 0.006545305 0.987607 0.07073658 0.987607 0.142544 0.886057 0.07073658 0.987607 0.07073658 0.886057 0.07073658 0.987607 0.142544</float_array>
+          <technique_common>
+            <accessor source="#mesh_0__017-mesh-map-array" count="174" stride="2">
+              <param name="S" type="float"/>
+              <param name="T" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <vertices id="mesh_0__017-mesh-vertices">
+          <input semantic="POSITION" source="#mesh_0__017-mesh-positions"/>
+        </vertices>
+        <polylist material="SWRC2A1_mat-material" count="58">
+          <input semantic="VERTEX" source="#mesh_0__017-mesh-vertices" offset="0"/>
+          <input semantic="NORMAL" source="#mesh_0__017-mesh-normals" offset="1"/>
+          <input semantic="TEXCOORD" source="#mesh_0__017-mesh-map" offset="2" set="0"/>
+          <vcount>3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 </vcount>
+          <p>0 0 0 1 1 1 2 2 2 0 0 3 3 3 4 1 1 5 0 0 6 2 2 7 4 4 8 0 0 9 5 5 10 3 3 11 0 0 12 4 4 13 6 6 14 0 0 15 7 7 16 5 5 17 0 0 18 6 6 19 8 8 20 0 0 21 8 8 22 7 7 23 1 1 24 9 9 25 2 2 26 1 1 27 3 3 28 10 10 29 1 1 30 11 11 31 9 9 32 1 1 33 10 10 34 11 11 35 4 4 36 12 12 37 6 6 38 4 4 39 2 2 40 12 12 41 5 5 42 7 7 43 13 13 44 5 5 45 13 13 46 3 3 47 8 8 48 6 6 49 14 14 50 8 8 51 15 15 52 7 7 53 8 8 54 14 14 55 15 15 56 9 9 57 11 11 58 16 16 59 9 9 60 17 17 61 2 2 62 9 9 63 16 16 64 18 18 65 9 9 66 19 19 67 17 17 68 9 9 69 18 18 70 19 19 71 18 18 72 16 16 73 14 14 74 18 18 75 14 14 76 19 19 77 2 2 78 17 17 79 12 12 80 11 11 81 10 10 82 16 16 83 13 13 84 20 20 85 3 3 86 13 13 87 7 7 88 21 21 89 3 3 90 20 20 91 10 10 92 6 6 93 22 22 94 14 14 95 6 6 96 12 12 97 22 22 98 14 14 99 16 16 100 15 15 101 14 14 102 22 22 103 19 19 104 17 17 105 23 23 106 12 12 107 17 17 108 19 19 109 23 23 110 23 23 111 22 22 112 12 12 113 23 23 114 19 19 115 22 22 116 7 7 117 24 24 118 21 21 119 7 7 120 15 15 121 24 24 122 15 15 123 16 16 124 24 24 125 20 20 126 25 25 127 10 10 128 21 21 129 24 24 130 26 26 131 16 16 132 10 10 133 27 27 134 16 16 135 27 27 136 24 24 137 25 25 138 28 28 139 10 10 140 28 28 141 26 26 142 24 24 143 28 28 144 24 24 145 27 27 146 28 28 147 27 27 148 10 10 149 29 29 150 30 30 151 31 31 152 29 29 153 32 32 154 30 30 155 29 29 156 31 31 157 33 33 158 29 29 159 34 34 160 32 32 161 29 29 162 33 33 163 34 34 164 30 30 165 32 32 166 35 35 167 36 36 168 37 37 169 38 38 170 36 36 171 39 39 172 37 37 173</p>
+        </polylist>
+      </mesh>
+    </geometry>
+  </library_geometries>
+  <library_controllers>
+    <controller id="Armature_vsn_mesh_0_-skin" name="Armature">
+      <skin source="#mesh_0__017-mesh">
+        <bind_shape_matrix>0.01 0 0 0 0 -1.62921e-9 -0.01 0 0 0.01 -1.62921e-9 0 0 0 0 1</bind_shape_matrix>
+        <source id="Armature_vsn_mesh_0_-skin-joints">
+          <Name_array id="Armature_vsn_mesh_0_-skin-joints-array" count="1">SWRC2A</Name_array>
+          <technique_common>
+            <accessor source="#Armature_vsn_mesh_0_-skin-joints-array" count="1" stride="1">
+              <param name="JOINT" type="name"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="Armature_vsn_mesh_0_-skin-bind_poses">
+          <float_array id="Armature_vsn_mesh_0_-skin-bind_poses-array" count="16">100 0 0 0 0 -1.62921e-5 100 0 0 -100 -1.62921e-5 0 0 0 0 1</float_array>
+          <technique_common>
+            <accessor source="#Armature_vsn_mesh_0_-skin-bind_poses-array" count="1" stride="16">
+              <param name="TRANSFORM" type="float4x4"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="Armature_vsn_mesh_0_-skin-weights">
+          <float_array id="Armature_vsn_mesh_0_-skin-weights-array" count="40">1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1</float_array>
+          <technique_common>
+            <accessor source="#Armature_vsn_mesh_0_-skin-weights-array" count="40" stride="1">
+              <param name="WEIGHT" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <joints>
+          <input semantic="JOINT" source="#Armature_vsn_mesh_0_-skin-joints"/>
+          <input semantic="INV_BIND_MATRIX" source="#Armature_vsn_mesh_0_-skin-bind_poses"/>
+        </joints>
+        <vertex_weights count="40">
+          <input semantic="JOINT" source="#Armature_vsn_mesh_0_-skin-joints" offset="0"/>
+          <input semantic="WEIGHT" source="#Armature_vsn_mesh_0_-skin-weights" offset="1"/>
+          <vcount>1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 </vcount>
+          <v>0 0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39</v>
+        </vertex_weights>
+      </skin>
+    </controller>
+  </library_controllers>
+  <library_visual_scenes>
+    <visual_scene id="Default" name="Default">
+      <node id="Armature" name="Armature" type="NODE">
+        <matrix sid="transform">0.01 0 0 0 0 -1.62921e-9 -0.01 0 0 0.01 -1.62921e-9 0 0 0 0 1</matrix>
+        <node id="SWRC2A" name="SWRC2A" sid="SWRC2A" type="JOINT">
+          <matrix sid="transform">1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1</matrix>
+        </node>
+      </node>
+      <node id="vsn_mesh_0_" name="vsn_mesh_0_" type="NODE">
+        <translate sid="location">0 0 0</translate>
+        <rotate sid="rotationZ">0 0 1 0</rotate>
+        <rotate sid="rotationY">0 1 0 0</rotate>
+        <rotate sid="rotationX">1 0 0 0</rotate>
+        <scale sid="scale">1 1 1</scale>
+        <instance_controller url="#Armature_vsn_mesh_0_-skin">
+          <skeleton>#SWRC2A</skeleton>
+          <bind_material>
+            <technique_common>
+              <instance_material symbol="SWRC2A1_mat-material" target="#SWRC2A1_mat-material">
+                <bind_vertex_input semantic="mesh_0__uv0_id" input_semantic="TEXCOORD" input_set="0"/>
+              </instance_material>
+            </technique_common>
+          </bind_material>
+        </instance_controller>
+      </node>
+    </visual_scene>
+  </library_visual_scenes>
+  <scene>
+    <instance_visual_scene url="#Default"/>
+  </scene>
+</COLLADA>

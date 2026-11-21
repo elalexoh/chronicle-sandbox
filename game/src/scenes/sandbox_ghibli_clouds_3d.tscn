@@ -1,0 +1,51 @@
+[gd_scene load_steps=7 format=3 uid="uid://sghibliclouds3d01"]
+
+[ext_resource type="Script" path="res://src/scenes/sandbox_ghibli_clouds_3d.gd" id="1_sb_ghibli"]
+[ext_resource type="PackedScene" path="res://levels/forest/forest_level.tscn" id="2_forest"]
+[ext_resource type="Script" path="res://src/adapters/ghibli_cloud_mesh.gd" id="3_cloud_mesh"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+sky_top_color = Color(0.12, 0.42, 0.85, 1)
+sky_horizon_color = Color(0.55, 0.78, 0.95, 1)
+ground_bottom_color = Color(0.18, 0.45, 0.18, 1)
+ground_horizon_color = Color(0.55, 0.78, 0.95, 1)
+
+[sub_resource type="Sky" id="Sky_sky"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_env"]
+background_mode = 2
+sky = SubResource("Sky_sky")
+
+[node name="SandboxGhibliClouds3D" type="Node3D"]
+script = ExtResource("1_sb_ghibli")
+
+[node name="ForestLevel" parent="." instance=ExtResource("2_forest")]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_env")
+
+[node name="CloudsContainer" type="Node3D" parent="."]
+
+[node name="CloudTower" type="Node3D" parent="CloudsContainer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 38, -110)
+script = ExtResource("3_cloud_mesh")
+cluster_radius = 32.0
+
+[node name="CloudLeft" type="Node3D" parent="CloudsContainer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -95, 32, -95)
+script = ExtResource("3_cloud_mesh")
+cluster_radius = 26.0
+
+[node name="CloudRight" type="Node3D" parent="CloudsContainer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 105, 34, -90)
+script = ExtResource("3_cloud_mesh")
+cluster_radius = 28.0
+
+[node name="CameraPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+current = true
+fov = 65.0

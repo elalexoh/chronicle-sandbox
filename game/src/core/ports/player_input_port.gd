@@ -64,5 +64,21 @@ func is_menu_right_just_pressed() -> bool:
 	return false
 
 
+func is_menu_confirm_just_pressed() -> bool:
+	return false
+
+
+func is_menu_cancel_just_pressed() -> bool:
+	return false
+
+
 func get_camera_snap_step_vector() -> Vector2i:
 	return Vector2i.ZERO
+
+
+func is_camera_preset_next_just_pressed() -> bool:
+	return false
+
+
+func is_camera_preset_prev_just_pressed() -> bool:
+	return false

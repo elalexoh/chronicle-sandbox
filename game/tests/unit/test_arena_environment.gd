@@ -9,7 +9,7 @@ var _director: ArenaDirector
 
 func before_each() -> void:
 	_config = ArenaLayoutConfig.new()
-	_config.apply_stage_definition(StageDefinitionBuilder.tutorial_stage(0), false)
+	_config.apply_stage_definition(StageDefinitionBuilder.legacy_arena_stage(), false)
 	_fake_builder = FakeArenaBuilder.new()
 	_fake_clock = FakeClock.new(1000)
 	_director = ArenaDirector.new(_config, _fake_builder, _fake_clock)

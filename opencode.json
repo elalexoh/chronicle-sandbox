@@ -1,0 +1,12 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [".agents/AGENTS.md"],
+  "mcp": {
+    "servers": {
+      "blender": {
+        "type": "local",
+        "command": ["uvx", "blender-mcp"]
+      }
+    }
+  }
+}

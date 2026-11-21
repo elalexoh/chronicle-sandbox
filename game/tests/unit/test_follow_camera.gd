@@ -56,3 +56,40 @@ func test_look_target_preserves_fixed_pitch_and_yaw() -> void:
 	assert_almost_eq(view_vec_a.x, view_vec_b.x, 0.0001, "El vector de visión X debe mantenerse constante")
 	assert_almost_eq(view_vec_a.y, view_vec_b.y, 0.0001, "El ángulo de inclinación Y debe mantenerse constante")
 	assert_almost_eq(view_vec_a.z, view_vec_b.z, 0.0001, "El vector de visión Z debe mantenerse constante")
+
+
+func test_dynamic_elevation_scales_with_target_y() -> void:
+	var base_offset := _camera_core.compute_dynamic_offset(0.0)
+	var elevated_offset := _camera_core.compute_dynamic_offset(2.0)
+
+	assert_almost_eq(base_offset.y, _camera_core.offset.y, 0.001, "Offset a nivel del suelo debe coincidir con el offset base")
+	assert_true(elevated_offset.y > base_offset.y, "La elevación dinámica debe elevar la cámara al subir a pisos altos")
+	assert_almost_eq(elevated_offset.y - base_offset.y, 2.0 * _camera_core.height_lift_ratio, 0.001, "El incremento vertical debe respetar height_lift_ratio")
+
+
+func test_human_like_delay_smoothly_damps_sudden_target_displacement() -> void:
+	var cam_pos := _camera_core.snap_to_target(Vector3.ZERO)
+	var sudden_target := Vector3(10.0, 0.0, 0.0)
+
+	## Simular 3 frames cortos (a 60 Hz, delta = 0.016s)
+	var frame1 := _camera_core.step_camera(cam_pos, sudden_target, 0.016)
+	var frame2 := _camera_core.step_camera(frame1, sudden_target, 0.016)
+	var frame3 := _camera_core.step_camera(frame2, sudden_target, 0.016)
+
+	## Debe haber un retardo gradual (inercia sutil) sin teletransportarse instantáneamente
+	assert_true(frame1.x > cam_pos.x, "Frame 1 avanza hacia el target")
+	assert_true(frame2.x > frame1.x, "Frame 2 continúa el avance")
+	assert_true(frame3.x > frame2.x, "Frame 3 continúa suavemente")
+	assert_true(frame3.x < sudden_target.x + _camera_core.offset.x, "No debe hacer snap rígido inmediato en 3 frames")
+
+
+func test_camera_y_axis_filters_jump_spikes() -> void:
+	var base_cam := _camera_core.snap_to_target(Vector3.ZERO)
+	var jump_peak_target := Vector3(0.0, 1.8, 0.0) ## Salto en el aire
+
+	var cam_jump := _camera_core.step_camera(base_cam, jump_peak_target, 0.016)
+	var delta_y: float = cam_jump.y - base_cam.y
+
+	## Con smooth_speed_y = 4.8 y delta 0.016, weight_y ~ 0.074. El salto no debe sacudir la cámara bruscamente
+	assert_true(delta_y > 0.0 and delta_y < 0.35, "El seguimiento vertical en salto debe ser suave y amortiguado")
+

@@ -1,0 +1,6 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://src/adapters/props/godot_chronicle_prop.gd" id="1_chronicle_script"]
+
+[node name="ChronicleProp" type="Node3D"]
+script = ExtResource("1_chronicle_script")

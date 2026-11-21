@@ -2,6 +2,7 @@
 
 1. **Descubrimiento Inicial (`docs/contexto_proyecto.md`)**: Cada proyecto tiene su propia lógica, dominio, stack tecnológico y requerimientos. Al iniciar un proyecto nuevo (cuando no exista `docs/contexto_proyecto.md`), el agente DEBE preguntar al usuario sobre el objetivo del proyecto, las mecánicas/lógica de negocio, el stack técnico y la estrategia de pruebas antes de asumir tecnologías o escribir código.
 2. **Base de Conocimiento Viva**: Toda decisión de arquitectura, stack, convenciones y estado general del proyecto se documenta y mantiene actualizada en `docs/contexto_proyecto.md`.
+3. **Matriz Canónica y Grafo de Módulos Obligatorio (Zero-Search Architecture)**: Toda base de conocimiento `docs/contexto_proyecto.md` DEBE incluir y mantener actualizada una Matriz Canónica / Grafo de Módulos que mapee directamente cada subsistema con sus rutas exactas de Core, Adaptadores/Vistas y Tests. Queda prohibido hacer búsquedas dinámicas a ciegas en terminal (`grep`, `Select-String`, recorridos recursivos) para ubicar código ya documentado: el agente debe consultar la matriz para acceso directo $O(1)$ y actualizarla al añadir nuevas funcionalidades en SDD.
 
 # Regla: Proceso y Estructura SDD (Spec-Driven Development)
 
@@ -12,6 +13,17 @@
    - `plan.md`: Diseño técnico, arquitectura, archivos afectados y estrategia de verificación.
    - `tasks.md`: Lista secuencial de tareas atómicas con estado (`[ ]`, `[/]`, `[x]`).
 4. **Pruebas y Mocks/Fakes Obligatorios**: Todo desarrollo debe incorporar las pruebas automatizadas y dobles de prueba (mocks/stubs/fakes) correspondientes al stack tecnológico definido en `docs/contexto_proyecto.md`, sin preguntar si deben agregarse.
+
+# Regla: Comportamiento y Mecánicas Agnósticas a la Escena (Scene-Agnostic Gameplay Architecture)
+
+1. **Invariabilidad de Mecánicas entre Escenas**: El comportamiento del personaje, sus físicas (movimiento, salto determinista), combate melee, magia, canalización de Target Ring, gestión de inventario, atajos, configuraciones de teclado/ratón/gamepad y menús DEBEN ser 100% agnósticos a la escena donde se encuentre.
+2. **Prohibición de Lógica de Personaje Fragmentada**: Queda estrictamente prohibido duplicar, cablear ad-hoc o reimplementar el bucle de entrada, físicas o magia dentro de scripts individuales de escenas (`main.gd`, `forest_level.gd`, aldea o mazmorras). Toda escena debe delegar el ciclo del jugador en adaptadores y orquestadores universales compartidos para garantizar paridad 1:1 inmediata.
+
+# Regla: Prioridad de Accesibilidad para Game Design en Editor (Editor-First & Designer-Friendly Architecture)
+
+1. **Exposición Obligatoria en el Inspector (`@export`)**: Toda variable estética, parámetro de ajuste fino (tuning), color, velocidad, umbral, densidad o selección de presets DEBE exponerse como `@export` tipado en los adaptadores y controladores de nivel. El Game Designer / Level Designer que no programa debe contar con autonomía total para ajustar la experiencia sin editar código.
+2. **Organización Estructurada en el Inspector**: Agrupar parámetros relacionados mediante `@export_group`, `@export_subgroup`, `@export_range`, `@export_enum` y selectores de color descriptivos para mantener el panel de propiedades limpio, legible e intuitivo.
+3. **Modo `@tool` / Live Preview Responsivo**: Los adaptadores visuales y de nivel deben implementar modo `@tool` y setters reactivos que apliquen inmediatamente los cambios de color, material, luz y entorno directamente en el editor 3D de Godot, protegiendo los ciclos de física con `if not Engine.is_editor_hint():`.
 
 # Regla: Comandos de Terminal Legibles para Humanos (Clean CLI)
 

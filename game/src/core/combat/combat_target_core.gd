@@ -11,6 +11,9 @@ var _current_hp: int
 var _defense: int
 var _is_immortal: bool
 var _is_stationary: bool = false
+var _knockback_multiplier: float = 1.0
+var _knockback_damping: float = -1.0
+var _surface_material: String = "metal"
 var _spawn_position: Vector3
 var _current_position: Vector3
 var _respawn_seconds: float
@@ -68,12 +71,36 @@ func is_immortal() -> bool:
 	return _is_immortal
 
 
+func get_surface_material() -> String:
+	return _surface_material
+
+
+func set_surface_material(material_type: String) -> void:
+	_surface_material = material_type
+
+
 func set_stationary(stationary: bool) -> void:
 	_is_stationary = stationary
 
 
 func is_stationary() -> bool:
 	return _is_stationary
+
+
+func set_knockback_multiplier(mult: float) -> void:
+	_knockback_multiplier = maxf(0.0, mult)
+
+
+func get_knockback_multiplier() -> float:
+	return _knockback_multiplier
+
+
+func set_knockback_damping(damping: float) -> void:
+	_knockback_damping = clampf(damping, 0.0, 0.99) if damping >= 0.0 else -1.0
+
+
+func get_knockback_damping() -> float:
+	return _knockback_damping
 
 
 func is_defeated() -> bool:
@@ -139,7 +166,7 @@ func apply_hit(
 	_hitstop_frames_remaining = maxi(_hitstop_frames_remaining, hitstop_frames)
 	_flash_frames_remaining = maxi(_flash_frames_remaining, flash_frames)
 
-	var kb_speed_mps: float = 0.0 if _is_stationary else MeleeCombatConfig.fx32_per_frame_to_mps(knockback_fx32)
+	var kb_speed_mps: float = 0.0 if _is_stationary else (MeleeCombatConfig.fx32_per_frame_to_mps(knockback_fx32) * _knockback_multiplier)
 	var horiz_dir := Vector3(knockback_dir.x, 0.0, knockback_dir.z)
 	if horiz_dir.length_squared() > 0.0001:
 		horiz_dir = horiz_dir.normalized()
@@ -181,6 +208,7 @@ func step_target(
 
 	var ticks: int = maxi(1, int(roundf(delta * MeleeCombatConfig.NDS_TICK_RATE)))
 	var frame_dt: float = 1.0 / MeleeCombatConfig.NDS_TICK_RATE
+	var effective_damping: float = _knockback_damping if _knockback_damping >= 0.0 else damping_per_frame
 
 	for _tick in range(ticks):
 		if _flash_frames_remaining > 0:
@@ -192,7 +220,7 @@ func step_target(
 
 		if _knockback_velocity.length_squared() > 0.001:
 			_current_position += _knockback_velocity * frame_dt
-			_knockback_velocity *= damping_per_frame
+			_knockback_velocity *= effective_damping
 			if _knockback_velocity.length_squared() <= 0.005:
 				_knockback_velocity = Vector3.ZERO
 			if arena_config != null:

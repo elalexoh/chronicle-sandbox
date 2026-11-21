@@ -175,3 +175,77 @@ func test_character_visual_adapter_applies_equipment_meshes_safely_in_headless()
 	assert_true(helm_node != null and helm_node.visible, "El nodo 3D ClavatHelmCrestMesh se hace visible al equipar Knight Crest")
 
 	body.free()
+
+
+func test_clavat_damage_mitigation_and_hp_boundaries() -> void:
+	## Test de mitigación de daño RPG: take_damage, mínimo garantizado de 1 HP y límites
+	var stats := ClavatStatsCore.new()
+	var initial_hp: int = stats.get_current_hp() # 120
+	var def: int = stats.get_total_def() # 8 (Wooden Buckler + Base)
+
+	# 1. Daño mitigado: raw = 20 -> 20 - int(8/3) = 20 - 2 = 18
+	var expected_mitigated: int = 20 - int(def / 3)
+	var taken: int = stats.take_damage(20)
+	assert_eq(taken, expected_mitigated, "El daño debe mitigarse con la defensa / 3")
+	assert_eq(stats.get_current_hp(), initial_hp - expected_mitigated, "El HP actual debe restar el daño mitigado")
+
+	# 2. Piso mínimo innegociable de 1 HP de daño
+	# Si el daño crudo es 2 con defensa 8 (2 - 2 = 0), debe aplicar al menos 1 de daño
+	var low_dmg_taken: int = stats.take_damage(2)
+	assert_eq(low_dmg_taken, 1, "Incluso con daño bajo o defensa alta, el daño mínimo es 1 HP")
+
+	# 3. Daño masivo que supere el HP: clamp a mínimo 1 HP
+	stats.take_damage(9999)
+	assert_eq(stats.get_current_hp(), 1, "El HP no debe bajar de 1")
+
+	# 4. Curación segura: heal_hp con tope en max_hp
+	var max_hp: int = stats.get_max_hp()
+	var healed: int = stats.heal_hp(50)
+	assert_eq(healed, 50, "Debe curar exactamente 50 HP")
+	assert_eq(stats.get_current_hp(), 51)
+
+	# Sobre-curación
+	var over_heal: int = stats.heal_hp(9999)
+	assert_eq(stats.get_current_hp(), max_hp, "La curación no debe sobrepasar max_hp")
+	assert_eq(over_heal, max_hp - 51)
+
+
+func test_clavat_bonus_damage_and_armor_hp_scaling() -> void:
+	## Test de cálculo de bonificaciones de ataque/magia y escalado de vida con armaduras
+	var stats := ClavatStatsCore.new()
+
+	# Bonos iniciales con equipo base
+	assert_eq(stats.get_bonus_melee_damage(), 0, "Equipo base no otorga bono adicional sobre base")
+	assert_eq(stats.get_bonus_magic_damage(), 0, "Equipo base no otorga bono mágico adicional")
+
+	# Equipar Crimson Brand (+16 ATK, +6 MAG)
+	stats.equip_item(ClavatEquipmentCatalog.WEAPON_CRIMSON_BRAND)
+	assert_eq(stats.get_bonus_melee_damage(), 16, "Crimson Brand otorga +16 de daño melee")
+	assert_eq(stats.get_bonus_magic_damage(), 6, "Crimson Brand otorga +6 de daño mágico")
+
+	# Equipar Knight Crest / Armadura con bono de vida
+	var hp_before: int = stats.get_max_hp()
+	stats.equip_item(ClavatEquipmentCatalog.ARMOR_KNIGHT_HELM)
+	assert_true(stats.get_max_hp() >= hp_before, "Knight Crest debe mantener o incrementar max_hp")
+	assert_true(stats.get_current_hp() <= stats.get_max_hp(), "HP actual no debe exceder nuevo max_hp")
+
+
+func test_camera_preset_cycling_in_start_menu() -> void:
+	var cam_core := FollowCameraCore.new()
+	_menu.set_camera_core(cam_core)
+	assert_eq(_menu.get_camera_preset(), FollowCameraConfig.Preset.DEFAULT)
+	assert_eq(_menu.get_camera_preset_name(), "Default (NDS)")
+
+	var next_p := _menu.cycle_camera_preset(1)
+	assert_eq(next_p, FollowCameraConfig.Preset.PANORAMIC)
+	assert_eq(_menu.get_camera_preset(), FollowCameraConfig.Preset.PANORAMIC)
+	assert_eq(_menu.get_camera_preset_name(), "Panoramic")
+
+	next_p = _menu.cycle_camera_preset(1)
+	assert_eq(next_p, FollowCameraConfig.Preset.ACTION)
+	assert_eq(_menu.get_camera_preset_name(), "Action (Close)")
+
+	next_p = _menu.cycle_camera_preset(1)
+	assert_eq(next_p, FollowCameraConfig.Preset.DEFAULT)
+
+
