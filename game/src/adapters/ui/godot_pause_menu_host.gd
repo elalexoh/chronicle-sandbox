@@ -9,7 +9,6 @@ signal pause_state_changed(is_open: bool)
 
 const PANEL_WIDTH: float = 680.0
 const PANEL_HEIGHT: float = 420.0
-const PIXEL_SCALES: Array[int] = [1, 2, 3, 4]
 
 var _hud_layer: CanvasLayer
 var _start_menu_core: StartMenuCore
@@ -195,11 +194,7 @@ func _on_config_row_adjusted(index: int, step_dir: int) -> void:
 			_start_menu_core.set_last_action_message("Cámara: %s" % _start_menu_core.get_camera_preset_name())
 		"pixel_scale":
 			var cur_scale: int = PlayerSessionCore.get_active_pixel_scale()
-			var idx: int = PIXEL_SCALES.find(cur_scale)
-			if idx == -1:
-				idx = 0
-			var next_idx: int = posmod(idx + (1 if step_dir >= 0 else -1), PIXEL_SCALES.size())
-			var next_scale: int = PIXEL_SCALES[next_idx]
+			var next_scale: int = StartMenuCore.cycle_pixel_scale(cur_scale, step_dir)
 			apply_pixel_scale(next_scale)
 			_start_menu_core.set_last_action_message("Pixelado: %dx" % next_scale)
 		_:

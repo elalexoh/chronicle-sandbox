@@ -454,6 +454,17 @@ func cycle_camera_preset(step_dir: int = 1) -> FollowCameraConfig.Preset:
 	return next_preset
 
 
+const PIXEL_SCALES: Array[int] = [1, 2, 3, 4]
+
+
+static func cycle_pixel_scale(current_scale: int, step_dir: int = 1) -> int:
+	var idx: int = PIXEL_SCALES.find(current_scale)
+	if idx == -1:
+		idx = 0
+	var next_idx: int = posmod(idx + (1 if step_dir >= 0 else -1), PIXEL_SCALES.size())
+	return PIXEL_SCALES[next_idx]
+
+
 func set_party_roster(roster: PartyRosterCore) -> void:
 	_party_roster = roster
 

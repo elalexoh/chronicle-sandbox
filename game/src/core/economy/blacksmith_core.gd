@@ -309,3 +309,22 @@ func _find_recipe_index(equip_id: String) -> int:
 		if str(_recipes[i].get("equip_id", "")) == equip_id:
 			return i
 	return -1
+
+
+static func get_material_display_name(mat_id: String) -> String:
+	match mat_id:
+		LootDropConfig.ITEM_BRONZE_SHARD:
+			return "Fragmento de Bronce"
+		LootDropConfig.ITEM_CRYSTAL_ORE:
+			return "Mineral de Cristal"
+		_:
+			return mat_id.replace("_", " ").capitalize()
+
+
+static func format_materials_summary(materials: Dictionary) -> String:
+	var parts: Array[String] = []
+	for mat_id_var in materials.keys():
+		var mat_id: String = str(mat_id_var)
+		var qty: int = int(materials[mat_id_var])
+		parts.append("%dx %s" % [qty, get_material_display_name(mat_id)])
+	return ", ".join(parts)
