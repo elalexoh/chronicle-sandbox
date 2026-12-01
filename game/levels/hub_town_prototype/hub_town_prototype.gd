@@ -1,10 +1,11 @@
+@tool
 class_name HubTownPrototype
 extends Node3D
 ## 3D Prototyping Level 'HubTownPrototype' with Cyclops Level Builder (Spec 57 & Spec 70).
 ## Provides a modular 2x2 grid canvas for level design greyboxing with Cyclops,
 ## featuring the universal Clavat player controller and retro NDS isometric follow camera.
 
-const PATH_HUB_SCENE: String = "res://levels/hub/hub_level.tscn"
+const PATH_HUB_SCENE: String = PlayerSessionCore.SCENE_HUB
 
 @export_group("Player Character")
 @export var player_node: GodotPlayerController
@@ -24,17 +25,26 @@ var _screen_transition: GodotScreenTransitionAdapter
 var _hub_return_portal: ReturnCrystalPortal
 var _hud_accum_sec: float = 0.0
 
+var _bootstrap_gameplay: GodotLevelGameplayBootstrap
 var _start_menu_core: StartMenuCore
 var _start_menu_backdrop: ColorRect
 var _start_menu_panel: PanelContainer
 var _config_menu_adapter: GodotClassicConfigMenuAdapter
-var _menu_stick_nav_y: bool = false
-var _menu_stick_nav_x: bool = false
-var _pixel_scales: Array[int] = [1, 2, 3, 4, 6, 8]
-var _current_scale_index: int = 1
+var _ff_pause_menu: GodotFfPauseMenuAdapter
+var _party_orchestrator: GodotPartyOrchestrator
+var _dialogue_core: DialogueCore
+var _dialogue_ui: GodotDialogueFloatingUI
+var _inventory_core: InventoryCore
+var _shop_core: ShopCore
+var _blacksmith_core: BlacksmithCore
+var _shop_blacksmith_ui: GodotShopBlacksmithUI
+var _npcs: Array[GodotNpcInteractable] = []
+var _magic_orchestrator: GodotMagicSystemOrchestrator
 
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
 	_perf_monitor = PerformanceMonitorCore.new()
 	_input_device = InputDeviceCore.new()
 	_camera_core = FollowCameraCore.new()
@@ -42,8 +52,25 @@ func _ready() -> void:
 	_ensure_cyclops_2x2_grid()
 	_setup_player()
 	_setup_camera()
+	_setup_magic_system()
 	_setup_hud()
 	_setup_hub_return_portal()
+
+
+func _setup_magic_system() -> void:
+	var p_in: PlayerInputPort = _player.get_input_adapter() if _player != null else null
+	_magic_orchestrator = GodotMagicSystemOrchestrator.new()
+	_magic_orchestrator.name = "MagicSystemOrchestrator"
+	add_child(_magic_orchestrator)
+	_magic_orchestrator.setup(
+		self,
+		p_in,
+		_camera,
+		null,
+		true,
+		GodotMagicVisualAdapter.MagicExplosionStyle.PROTOTYPE_WHITE_AURA,
+		_player
+	)
 
 
 func _ensure_cyclops_2x2_grid() -> void:
@@ -96,7 +123,7 @@ func _ensure_cyclops_2x2_grid() -> void:
 func _create_cyclops_block(block_name: String, bounds: AABB) -> CyclopsBlock:
 	var block := CyclopsBlock.new()
 	block.name = block_name
-	block.collision_type = 0 # StaticBody3D
+	block.collision_type = 0 as Collision.Type
 	block.collision_layer = 1
 	block.collision_mask = 1
 
@@ -119,7 +146,7 @@ func _create_cyclops_block(block_name: String, bounds: AABB) -> CyclopsBlock:
 func _setup_player() -> void:
 	var spawn_pos := Vector3(-5.0, 0.5, 5.0)
 	if _player_spawn != null:
-		spawn_pos = _player_spawn.global_position
+		spawn_pos = _player_spawn.global_position if _player_spawn.is_inside_tree() else _player_spawn.position
 
 	if player_node != null:
 		_player = player_node
@@ -138,7 +165,9 @@ func _setup_player() -> void:
 		_player.position = spawn_pos
 		add_child(_player)
 
-	_player.setup(null, 1.4, 0.35)
+	if _player.get_locomotion_core() == null:
+		_player.setup()
+
 	var session_path: String = PlayerSessionCore.get_active_model_path()
 	if session_path != "":
 		_player.switch_model(session_path)
@@ -166,45 +195,93 @@ func _setup_camera() -> void:
 
 
 func _setup_hud() -> void:
-	_screen_transition = GodotScreenTransitionAdapter.new()
-	_screen_transition.name = "ScreenTransition"
-	add_child(_screen_transition)
-
-	_start_menu_core = StartMenuCore.new()
-	PlayerSessionCore.apply_to_start_menu(_start_menu_core)
-	if _camera_core != null:
-		_start_menu_core.set_camera_core(_camera_core)
-
 	var hud_layer: CanvasLayer = get_node_or_null("DebugHud") as CanvasLayer
 	if hud_layer == null:
 		hud_layer = CanvasLayer.new()
 		hud_layer.name = "DebugHud"
 		add_child(hud_layer)
 
-	_start_menu_backdrop = ColorRect.new()
-	_start_menu_backdrop.name = "StartMenuBackdrop"
-	_start_menu_backdrop.color = Color(0.0, 0.0, 0.0, 0.65)
-	_start_menu_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_start_menu_backdrop.visible = false
-	hud_layer.add_child(_start_menu_backdrop)
+	_inventory_core = InventoryCore.new()
+	_inventory_core.ensure_starter_consumables_for_testing()
 
-	_start_menu_panel = PanelContainer.new()
-	_start_menu_panel.name = "StartMenuPanel"
-	_start_menu_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_start_menu_panel.offset_left = -280.0
-	_start_menu_panel.offset_top = -180.0
-	_start_menu_panel.offset_right = 280.0
-	_start_menu_panel.offset_bottom = 180.0
-	_start_menu_panel.visible = false
-	hud_layer.add_child(_start_menu_panel)
+	_bootstrap_gameplay = GodotLevelGameplayBootstrap.new()
+	_bootstrap_gameplay.name = "LevelGameplayBootstrap"
+	add_child(_bootstrap_gameplay)
+	_bootstrap_gameplay.setup(self, _player, _camera_adapter, null, _inventory_core, hud_layer, {
+		"allow_party": true,
+		"spawn_ally_in_scene": false,
+		"allow_magic": true,
+		"magic_world_node": self,
+		"show_pixel_scale": true,
+		"show_return_option": true,
+		"return_label": "Volver al Hub",
+		"return_scene_path": PATH_HUB_SCENE,
+		"show_debug_telemetry": true,
+	})
+	_bootstrap_gameplay.leader_changed.connect(func(_id: String, new_leader: GodotPlayerController) -> void:
+		if new_leader != null:
+			_player = new_leader
+			_update_footer_label()
+	)
+	_bootstrap_gameplay.preferences_changed.connect(func() -> void:
+		if _perf_label != null and _start_menu_core != null:
+			_perf_label.visible = _start_menu_core.is_showing_debug_telemetry()
+	)
+	_bootstrap_gameplay.pause_state_changed.connect(func(_open: bool) -> void:
+		_update_footer_label()
+	)
 
-	_config_menu_adapter = GodotClassicConfigMenuAdapter.new()
-	_config_menu_adapter.name = "ClassicConfigMenuAdapter"
-	_config_menu_adapter.option_adjusted.connect(_on_config_row_adjusted)
-	_config_menu_adapter.option_activated.connect(_on_config_row_activated)
-	_start_menu_panel.add_child(_config_menu_adapter)
+	_start_menu_core = _bootstrap_gameplay.get_start_menu_core()
+	_screen_transition = _bootstrap_gameplay.get_screen_transition()
+	_party_orchestrator = _bootstrap_gameplay.get_party_orchestrator()
+	_magic_orchestrator = _bootstrap_gameplay.get_magic_orchestrator()
+	if _bootstrap_gameplay.get_pause_host() != null:
+		_start_menu_backdrop = _bootstrap_gameplay.get_pause_host().get_start_menu_backdrop()
+		_start_menu_panel = _bootstrap_gameplay.get_pause_host().get_start_menu_panel()
+		_config_menu_adapter = _bootstrap_gameplay.get_pause_host().get_config_menu_adapter()
+		_ff_pause_menu = _bootstrap_gameplay.get_pause_host().get_ff_pause_menu()
 
-	_apply_prototype_player_preferences()
+	_shop_core = ShopCore.new(_inventory_core)
+	_blacksmith_core = BlacksmithCore.new(_inventory_core, PlayerSessionCore.get_party_roster())
+	_shop_blacksmith_ui = GodotShopBlacksmithUI.new()
+	add_child(_shop_blacksmith_ui)
+	_shop_blacksmith_ui.setup(_shop_core, _blacksmith_core)
+	_shop_blacksmith_ui.session_opened.connect(func(_mode: int) -> void:
+		if _player != null:
+			_player.combat_enabled = false
+			_player.enable_auto_physics_step(false)
+			_player.velocity = Vector3.ZERO
+	)
+	_shop_blacksmith_ui.session_closed.connect(func() -> void:
+		if _player != null:
+			_player.enable_auto_physics_step(true)
+			_player.set_deferred("combat_enabled", true)
+	)
+
+	_dialogue_core = DialogueCore.new()
+	_dialogue_core.set_context_flag("main_quest_accepted", false)
+	_dialogue_ui = GodotDialogueFloatingUI.new()
+	_dialogue_ui.setup(_dialogue_core, _camera_adapter.camera_node if _camera_adapter != null else null)
+	_dialogue_ui.action_hook_triggered.connect(func(action_id: String, payload: Dictionary) -> void:
+		if action_id == "accept_quest" and _dialogue_core != null:
+			_dialogue_core.set_context_flag("main_quest_accepted", true)
+		elif _shop_blacksmith_ui != null:
+			_shop_blacksmith_ui.handle_dialogue_action(action_id, payload)
+	)
+	_dialogue_ui.dialogue_session_ended.connect(func() -> void:
+		if _shop_blacksmith_ui != null and _shop_blacksmith_ui.is_open():
+			return
+		if _player != null:
+			_player.enable_auto_physics_step(true)
+			_player.set_deferred("combat_enabled", true)
+	)
+	var dlg_hud_layer: CanvasLayer = get_node_or_null("DebugHud") as CanvasLayer
+	if dlg_hud_layer != null:
+		dlg_hud_layer.add_child(_dialogue_ui)
+	_setup_prototype_npcs()
+
+	if _bootstrap_gameplay != null:
+		_bootstrap_gameplay.apply_player_preferences(_player)
 	_update_footer_label()
 
 
@@ -224,168 +301,33 @@ func set_start_menu_open(opened: bool) -> void:
 	if _start_menu_core == null:
 		return
 	_start_menu_core.set_open(opened)
-	if _player != null:
+	if opened:
+		_start_menu_core.back_to_root()
+	if _party_orchestrator != null:
+		_party_orchestrator.set_paused(opened)
+	elif _player != null:
 		_player.enable_auto_physics_step(not opened)
 		if opened:
 			_player.velocity = Vector3.ZERO
-	_menu_stick_nav_y = false
-	_menu_stick_nav_x = false
 	_refresh_start_menu_ui()
 	_update_footer_label()
 
 
 func _refresh_start_menu_ui() -> void:
-	if _start_menu_core == null or _start_menu_backdrop == null or _start_menu_panel == null:
-		return
-	var is_open: bool = _start_menu_core.is_open()
-	_start_menu_backdrop.visible = is_open
-	_start_menu_panel.visible = is_open
-
-	if is_open and _config_menu_adapter != null:
-		_config_menu_adapter.set_active_device_is_gamepad(_input_device.is_gamepad())
-		_config_menu_adapter.set_feedback_message(_start_menu_core.get_last_action_message())
-		_config_menu_adapter.setup_options(_build_config_options_list())
-		_config_menu_adapter.set_cursor_index(_start_menu_core.get_cursor_index())
-
-
-func _build_config_options_list() -> Array[Dictionary]:
-	var cam_name: String = FollowCameraConfig.get_preset_name(_current_camera_preset)
-
-	return [
-		{
-			"title": "Escala de Pixelado",
-			"value": "%dx" % _pixel_scales[_current_scale_index],
-			"is_action": false,
-			"disabled": false
-		},
-		{
-			"title": "Colorimetría (Hora del Sol)",
-			"value": "[No disponible]",
-			"is_action": false,
-			"disabled": true
-		},
-		{
-			"title": "Intensidad del Viento",
-			"value": "[No disponible]",
-			"is_action": false,
-			"disabled": true
-		},
-		{
-			"title": "Visibilidad del Glifo",
-			"value": "[No disponible]",
-			"is_action": false,
-			"disabled": true
-		},
-		{
-			"title": "Tipo de Cámara",
-			"value": cam_name,
-			"is_action": false,
-			"disabled": false
-		},
-		{
-			"title": "Movimiento del Stick",
-			"value": "Libre 360°" if _start_menu_core.is_free_360_movement_enabled() else "8 Direcciones",
-			"is_action": false,
-			"disabled": false
-		},
-		{
-			"title": "Giro del Personaje",
-			"value": "Suave" if _start_menu_core.is_smooth_character_turn_enabled() else "Instantáneo",
-			"is_action": false,
-			"disabled": false
-		},
-		{
-			"title": "Animación Clásica DS",
-			"value": "15 FPS" if _start_menu_core.is_stepped_15fps_enabled() else "60 FPS",
-			"is_action": false,
-			"disabled": false
-		},
-		{
-			"title": "Área de Espada (Hitbox)",
-			"value": "[No aplicable]",
-			"is_action": false,
-			"disabled": true
-		},
-		{
-			"title": "Datos Técnicos (FPS)",
-			"value": "Visibles" if _start_menu_core.is_showing_debug_telemetry() else "Ocultos",
-			"is_action": false,
-			"disabled": false
-		},
-		{
-			"title": "Volver al Hub",
-			"value": "[ Regresar a la Aldea Central ]",
-			"is_action": true,
-			"disabled": false
-		}
-	]
-
-
-func _on_config_row_adjusted(idx: int, dir: int) -> void:
-	match idx:
-		0: # Pixelado
-			_current_scale_index = clampi(_current_scale_index + dir, 0, _pixel_scales.size() - 1)
-			_start_menu_core.set_last_action_message("Pixelado ajustado a: %dx" % _pixel_scales[_current_scale_index])
-		4: # Tipo de Cámara
-			cycle_camera_preset(dir)
-			_start_menu_core.set_last_action_message("Tipo de Cámara: %s" % FollowCameraConfig.get_preset_name(_current_camera_preset))
-		5: # Movimiento del Stick
-			_start_menu_core._free_360_movement = not _start_menu_core._free_360_movement
-			PlayerSessionCore.sync_from_start_menu(_start_menu_core)
-			_apply_prototype_player_preferences()
-			_start_menu_core.set_last_action_message("Caminata: %s" % ("Libre 360°" if _start_menu_core.is_free_360_movement_enabled() else "8 Direcciones"))
-		6: # Giro del Personaje
-			_start_menu_core._smooth_character_turn = not _start_menu_core._smooth_character_turn
-			PlayerSessionCore.sync_from_start_menu(_start_menu_core)
-			_apply_prototype_player_preferences()
-			_start_menu_core.set_last_action_message("Giro: %s" % ("Suave" if _start_menu_core.is_smooth_character_turn_enabled() else "Instantáneo"))
-		7: # Animación Clásica DS
-			_start_menu_core._stepped_15fps = not _start_menu_core._stepped_15fps
-			PlayerSessionCore.sync_from_start_menu(_start_menu_core)
-			_apply_prototype_player_preferences()
-			_start_menu_core.set_last_action_message("Animación: %s" % ("15 FPS (DS)" if _start_menu_core.is_stepped_15fps_enabled() else "60 FPS (Fluido)"))
-		9: # Datos Técnicos (FPS)
-			_start_menu_core._show_debug_telemetry = not _start_menu_core._show_debug_telemetry
-			PlayerSessionCore.sync_from_start_menu(_start_menu_core)
-			if _perf_label != null:
-				_perf_label.visible = _start_menu_core._show_debug_telemetry
-			_start_menu_core.set_last_action_message("Datos técnicos: %s" % ("Visibles" if _start_menu_core.is_showing_debug_telemetry() else "Ocultos"))
-		10: # Volver al Hub
-			_return_to_hub()
-
-
-func _on_config_row_activated(idx: int) -> void:
-	if idx == 10:
-		_return_to_hub()
-	else:
-		_on_config_row_adjusted(idx, 1)
-
-
-func _apply_prototype_player_preferences() -> void:
-	if _player == null or _start_menu_core == null:
-		return
-	if _player.get_visual_config() != null:
-		_player.get_visual_config().animation_fps = 15.0 if _start_menu_core.is_stepped_15fps_enabled() else 60.0
-	if _player.get_locomotion_config() != null:
-		var loco_cfg := _player.get_locomotion_config()
-		loco_cfg.quantize_8_directions = not _start_menu_core.is_free_360_movement_enabled()
-		loco_cfg.smooth_character_turn = _start_menu_core.is_smooth_character_turn_enabled()
-
-
-var _current_camera_preset: FollowCameraConfig.Preset = FollowCameraConfig.Preset.DEFAULT
+	if _bootstrap_gameplay != null and _bootstrap_gameplay.get_pause_host() != null:
+		_bootstrap_gameplay.get_pause_host().refresh()
 
 
 func _physics_process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
 	if _player != null:
+		if _magic_orchestrator != null:
+			var menu_open: bool = _start_menu_core != null and _start_menu_core.is_open()
+			_magic_orchestrator.step_for_player(_player, delta, null, null, [], menu_open)
 		if _camera_adapter != null:
 			var p_pos: Vector3 = _player.global_position if _player.is_inside_tree() else _player.position
 			_camera_adapter.step(delta, p_pos)
-		var in_port := _player.get_input_adapter()
-		if in_port != null:
-			if in_port.is_camera_preset_next_just_pressed():
-				cycle_camera_preset(1)
-			elif in_port.is_camera_preset_prev_just_pressed():
-				cycle_camera_preset(-1)
 
 	_hud_accum_sec += delta
 	if _hud_accum_sec >= 0.25:
@@ -394,93 +336,23 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Engine.is_editor_hint():
+		return
 	if _input_device != null and _input_device.process_input_event(event):
 		_update_footer_label()
 
-	# Manejo exclusivo cuando el Menú START está abierto
-	if _start_menu_core != null and _start_menu_core.is_open():
-		if event is InputEventJoypadButton and event.pressed:
-			match event.button_index:
-				JOY_BUTTON_DPAD_UP:
-					_start_menu_core.set_cursor_index(_start_menu_core.get_cursor_index() - 1)
-					_refresh_start_menu_ui()
-				JOY_BUTTON_DPAD_DOWN:
-					_start_menu_core.set_cursor_index(_start_menu_core.get_cursor_index() + 1)
-					_refresh_start_menu_ui()
-				JOY_BUTTON_DPAD_LEFT:
-					if _config_menu_adapter != null:
-						_config_menu_adapter.adjust_current_option(-1)
-					_refresh_start_menu_ui()
-				JOY_BUTTON_DPAD_RIGHT:
-					if _config_menu_adapter != null:
-						_config_menu_adapter.adjust_current_option(1)
-					_refresh_start_menu_ui()
-				JOY_BUTTON_A:
-					if _config_menu_adapter != null:
-						_config_menu_adapter.activate_current_option()
-					_refresh_start_menu_ui()
-				JOY_BUTTON_B, JOY_BUTTON_START:
-					set_start_menu_open(false)
-			return
+	if _shop_blacksmith_ui != null and _shop_blacksmith_ui.handle_input(event):
+		return
 
-		if event is InputEventJoypadMotion:
-			if event.axis == JOY_AXIS_LEFT_Y:
-				if event.axis_value >= 0.55 and not _menu_stick_nav_y:
-					_menu_stick_nav_y = true
-					_start_menu_core.set_cursor_index(_start_menu_core.get_cursor_index() + 1)
-					_refresh_start_menu_ui()
-				elif event.axis_value <= -0.55 and not _menu_stick_nav_y:
-					_menu_stick_nav_y = true
-					_start_menu_core.set_cursor_index(_start_menu_core.get_cursor_index() - 1)
-					_refresh_start_menu_ui()
-				elif absf(event.axis_value) <= 0.25:
-					_menu_stick_nav_y = false
-			elif event.axis == JOY_AXIS_LEFT_X:
-				if event.axis_value >= 0.55 and not _menu_stick_nav_x:
-					_menu_stick_nav_x = true
-					if _config_menu_adapter != null:
-						_config_menu_adapter.adjust_current_option(1)
-					_refresh_start_menu_ui()
-				elif event.axis_value <= -0.55 and not _menu_stick_nav_x:
-					_menu_stick_nav_x = true
-					if _config_menu_adapter != null:
-						_config_menu_adapter.adjust_current_option(-1)
-					_refresh_start_menu_ui()
-				elif absf(event.axis_value) <= 0.25:
-					_menu_stick_nav_x = false
-			return
+	if _dialogue_ui != null and _dialogue_ui.handle_input(event):
+		return
 
-		if event is InputEventKey and event.pressed and not event.echo:
-			match event.keycode:
-				KEY_UP, KEY_W:
-					_start_menu_core.set_cursor_index(_start_menu_core.get_cursor_index() - 1)
-					_refresh_start_menu_ui()
-				KEY_DOWN, KEY_S:
-					_start_menu_core.set_cursor_index(_start_menu_core.get_cursor_index() + 1)
-					_refresh_start_menu_ui()
-				KEY_LEFT, KEY_A:
-					if _config_menu_adapter != null:
-						_config_menu_adapter.adjust_current_option(-1)
-					_refresh_start_menu_ui()
-				KEY_RIGHT, KEY_D:
-					if _config_menu_adapter != null:
-						_config_menu_adapter.adjust_current_option(1)
-					_refresh_start_menu_ui()
-				KEY_ENTER, KEY_KP_ENTER, KEY_J, KEY_SPACE:
-					if _config_menu_adapter != null:
-						_config_menu_adapter.activate_current_option()
-					_refresh_start_menu_ui()
-				KEY_ESCAPE, KEY_B:
-					set_start_menu_open(false)
-			return
-
+	if _bootstrap_gameplay != null and _bootstrap_gameplay.handle_unhandled_input(event, _input_device):
 		return
 
 	# Gameplay Teclado
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
-			KEY_ESCAPE, KEY_P:
-				set_start_menu_open(true)
 			KEY_E, KEY_ENTER:
 				if _hub_return_portal != null and _hub_return_portal.is_player_near():
 					_return_to_hub()
@@ -492,8 +364,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Gameplay Gamepad
 	elif event is InputEventJoypadButton and event.pressed:
 		match event.button_index:
-			JOY_BUTTON_START:
-				set_start_menu_open(true)
 			JOY_BUTTON_B, JOY_BUTTON_X:
 				if _hub_return_portal != null and _hub_return_portal.is_player_near():
 					_return_to_hub()
@@ -501,6 +371,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				cycle_camera_preset(1)
 			JOY_BUTTON_DPAD_LEFT:
 				cycle_camera_preset(-1)
+
+
+var _current_camera_preset: FollowCameraConfig.Preset = FollowCameraConfig.Preset.DEFAULT
 
 
 ## Cycles sequentially through universal camera presets.
@@ -528,6 +401,132 @@ func _setup_hub_return_portal() -> void:
 	_hub_return_portal.portal_color = Color(1.0, 0.55, 0.2, 1.0)
 	_hub_return_portal.return_requested.connect(_return_to_hub)
 	add_child(_hub_return_portal)
+
+
+func get_dialogue_core() -> DialogueCore:
+	return _dialogue_core
+
+
+func get_prototype_npcs() -> Array[GodotNpcInteractable]:
+	return _npcs
+
+
+func _setup_prototype_npcs() -> void:
+	var elder := GodotNpcInteractable.new()
+	elder.name = "NpcElder"
+	elder.npc_id = "elder"
+	elder.npc_name = "ANCIANO ALDEANO"
+	elder.position = Vector3(-4.0, 0.0, 2.0)
+	elder.set_dialogue_graph([
+		{
+			"id": "greet",
+			"speaker": "ANCIANO ALDEANO",
+			"text": "Las ruinas cristalinas rugen desde que llegó el Wyvern.",
+			"choices": [
+				{"label": "¿Qué ocurre en las ruinas?", "next_id": "lore"},
+				{
+					"label": "Aceptar Misión: El Wyvern",
+					"next_id": "accepted",
+					"action_id": "accept_quest",
+					"action_payload": {"quest_id": "main_wyvern"},
+					"condition": {"flag": "main_quest_accepted", "equals": false},
+				},
+				{
+					"label": "Misión en curso (Seguir)",
+					"next_id": "in_progress",
+					"condition": {"flag": "main_quest_accepted", "equals": true},
+				},
+				{"label": "Ahora no", "next_id": ""},
+			],
+		},
+		{
+			"id": "lore",
+			"speaker": "ANCIANO ALDEANO",
+			"text": "Solo un aventurero con magia y acero podrá cruzar los sellos.",
+			"next_id": "greet",
+			"choices": [],
+		},
+		{
+			"id": "accepted",
+			"speaker": "ANCIANO ALDEANO",
+			"text": "¡Gracias! Dirígete a la mazmorra y derrota al Wyvern.",
+			"next_id": "",
+			"choices": [],
+		},
+		{
+			"id": "in_progress",
+			"speaker": "ANCIANO ALDEANO",
+			"text": "Recuerda visitar al Mercader y al Herrero antes de partir.",
+			"next_id": "",
+			"choices": [],
+		},
+	], "greet")
+	_register_prototype_npc(elder)
+
+	var merchant := GodotNpcInteractable.new()
+	merchant.name = "NpcMerchant"
+	merchant.npc_id = "merchant"
+	merchant.npc_name = "MERCADER"
+	merchant.label_color = Color(0.55, 0.95, 0.65, 1.0)
+	merchant.position = Vector3(4.0, 0.0, 2.0)
+	merchant.set_dialogue_graph([
+		{
+			"id": "greet",
+			"speaker": "MERCADER",
+			"text": "¡Pociones y suministros frescos! ¿Qué necesitas?",
+			"choices": [
+				{"label": "Abrir Tienda", "next_id": "bye", "action_id": "open_shop", "action_payload": {"shop_id": "village_shop"}},
+				{"label": "Solo estoy mirando", "next_id": ""},
+			],
+		},
+		{
+			"id": "bye",
+			"speaker": "MERCADER",
+			"text": "¡Vuelve cuando necesites más provisiones!",
+			"next_id": "",
+			"choices": [],
+		},
+	], "greet")
+	_register_prototype_npc(merchant)
+
+	var blacksmith := GodotNpcInteractable.new()
+	blacksmith.name = "NpcBlacksmith"
+	blacksmith.npc_id = "blacksmith"
+	blacksmith.npc_name = "HERRERO"
+	blacksmith.label_color = Color(1.0, 0.65, 0.40, 1.0)
+	blacksmith.position = Vector3(0.0, 0.0, -3.5)
+	blacksmith.set_dialogue_graph([
+		{
+			"id": "greet",
+			"speaker": "HERRERO",
+			"text": "¿Traes materiales para mejorar tu espada o escudo?",
+			"choices": [
+				{"label": "Forjar / Mejorar Equipo", "next_id": "bye", "action_id": "open_forge", "action_payload": {"forge_id": "village_forge"}},
+				{"label": "Salir", "next_id": ""},
+			],
+		},
+		{
+			"id": "bye",
+			"speaker": "HERRERO",
+			"text": "¡Que tu acero no se quiebre!",
+			"next_id": "",
+			"choices": [],
+		},
+	], "greet")
+	_register_prototype_npc(blacksmith)
+
+
+func _register_prototype_npc(npc: GodotNpcInteractable) -> void:
+	add_child(npc)
+	_npcs.append(npc)
+	npc.interaction_started.connect(func(target_npc: GodotNpcInteractable) -> void:
+		if _player != null:
+			_player.combat_enabled = false
+			_player.enable_auto_physics_step(false)
+			_player.velocity = Vector3.ZERO
+		if _dialogue_ui != null:
+			_dialogue_ui.start_npc_dialogue(target_npc)
+	)
 
 
 func _return_to_hub() -> void:

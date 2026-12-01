@@ -25,6 +25,8 @@ var _landing_timer: float = 0.0
 var _shadow_world_y: float = 0.0
 var _shadow_scale: float = 1.0
 var _shadow_alpha: float = 0.65
+var _combat_stance_enabled: bool = true
+var _combat_stance_initialized: bool = false
 
 
 func _init(config: CharacterVisualConfig = null, visual_port: CharacterVisualPort = null) -> void:
@@ -118,6 +120,20 @@ func reset_state() -> void:
 	_landing_timer = 0.0
 	_raw_time_accumulator = 0.0
 	_stepped_time = 0.0
+	_combat_stance_initialized = false
+
+
+func set_combat_stance_enabled(enabled: bool) -> void:
+	if _combat_stance_initialized and _combat_stance_enabled == enabled:
+		return
+	_combat_stance_enabled = enabled
+	_combat_stance_initialized = true
+	if _visual_port != null:
+		_visual_port.apply_combat_stance_mode(enabled)
+
+
+func is_combat_stance_enabled() -> bool:
+	return _combat_stance_enabled
 
 
 

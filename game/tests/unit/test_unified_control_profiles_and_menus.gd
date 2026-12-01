@@ -21,10 +21,20 @@ func test_input_adapter_key_mappings_no_collision() -> void:
 	adapter.clear_simulated_inputs()
 	adapter.poll_frame()
 
-	# 2. Probar que KEY_C activa cámara siguiente y NO activa lift
+	# 2. Probar que KEY_X activa cámara siguiente y KEY_C activa cambio de personaje (sin colisionar con lift)
+	adapter.set_simulated_key(KEY_X, true)
+	adapter.poll_frame()
+	assert_true(adapter.is_camera_preset_next_just_pressed(), "KEY_X debe activar cámara siguiente")
+	assert_false(adapter.is_button_x_just_pressed(), "KEY_X NO debe activar Lift & Carry (Button X)")
+	assert_false(adapter.is_switch_party_just_pressed(), "KEY_X NO debe activar cambio de personaje")
+
+	adapter.clear_simulated_inputs()
+	adapter.poll_frame()
+
 	adapter.set_simulated_key(KEY_C, true)
 	adapter.poll_frame()
-	assert_true(adapter.is_camera_preset_next_just_pressed(), "KEY_C debe activar cámara siguiente")
+	assert_true(adapter.is_switch_party_just_pressed(), "KEY_C debe activar cambio de personaje")
+	assert_false(adapter.is_camera_preset_next_just_pressed(), "KEY_C NO debe activar cámara siguiente")
 	assert_false(adapter.is_button_x_just_pressed(), "KEY_C NO debe activar Lift & Carry (Button X)")
 
 	adapter.clear_simulated_inputs()
@@ -132,7 +142,8 @@ func test_hub_town_prototype_start_menu_integration() -> void:
 
 	var adapter := proto.get_config_menu_adapter()
 	assert_not_null(adapter, "Debe existir adapter")
-	assert_eq(adapter.get_row_label(10), "Volver al Hub", "Fila 10 en Prototype debe ser Volver al Hub")
+	assert_true(adapter.get_row_count() > 0, "El adapter debe tener filas configuradas")
+	assert_eq(adapter.get_row_label(adapter.get_row_count() - 1), "Volver al Hub", "Última fila en Prototype debe ser Volver al Hub")
 
 	proto.free()
 

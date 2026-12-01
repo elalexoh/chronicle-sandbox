@@ -335,3 +335,25 @@ func test_puzzle_elements_disabled_cannot_be_activated() -> void:
 	assert_false(puzzle.is_pedestal_unlocked(), "Pedestal deshabilitado nunca se activa")
 	assert_false(puzzle.is_gate_open(), "La reja permanece cerrada si los elementos están ausentes")
 
+
+func test_handle_lift_missed_does_not_spawn_yellow_ring_or_floating_text() -> void:
+	var arena_root := Node3D.new()
+	var layout_cfg := ArenaLayoutConfig.new()
+	layout_cfg.apply_stage_definition(StageDefinitionBuilder.tutorial_stage(0))
+	var adapter := GodotCombatArenaAdapter.new(arena_root, layout_cfg)
+	var initial_children_count: int = arena_root.get_child_count()
+
+	adapter.handle_lift_missed(Vector3.ZERO, 0.0)
+
+	assert_eq(
+		arena_root.get_child_count(),
+		initial_children_count,
+		"handle_lift_missed no debe agregar ningún anillo ni texto flotante al escenario"
+	)
+	assert_eq(
+		arena_root.find_child("LiftReachPulse", true, false),
+		null,
+		"No debe existir el nodo LiftReachPulse tras fallar al levantar"
+	)
+	arena_root.free()
+

@@ -86,3 +86,29 @@ func test_adapter_null_target_and_zero_delta_safety() -> void:
 	_adapter.set_target_node(null)
 	var pos_no_target := _adapter.step(0.1)
 	assert_not_null(pos_no_target, "No debe fallar con target nulo")
+
+
+func test_adapter_applies_global_camera_profile() -> void:
+	var profile := GlobalCameraProfile.new()
+	profile.fov = 36.0
+	profile.distance = 12.5
+	profile.pitch_deg = 50.0
+	profile.yaw_deg = -25.0
+	profile.look_offset_y = 0.90
+	profile.auto_contextual_camera = false
+
+	_adapter.camera_profile = profile
+	_adapter.apply_preset(FollowCameraConfig.Preset.DEFAULT, true)
+
+	var core := _adapter.get_camera_core()
+	assert_almost_eq(core.fov, 36.0, 0.01)
+	assert_almost_eq(core.distance, 12.5, 0.01)
+	assert_almost_eq(core.pitch_deg, 50.0, 0.01)
+	assert_almost_eq(core.yaw_deg, -25.0, 0.01)
+	assert_almost_eq(core.look_offset.y, 0.90, 0.01)
+	assert_false(_adapter.auto_contextual_camera)
+
+	# Al modificar el perfil, la señal changed actualiza al adaptador automáticamente
+	profile.fov = 40.0
+	assert_almost_eq(core.fov, 40.0, 0.01)
+	assert_almost_eq(_camera.fov, 40.0, 0.01)

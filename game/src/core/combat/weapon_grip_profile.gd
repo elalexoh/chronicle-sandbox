@@ -49,7 +49,7 @@ const RIG_FALLBACK: String = "FALLBACK"
 	set(value):
 		blade_base_local = value
 		emit_changed()
-@export var blade_tip_local: Vector3 = Vector3(0.0, 0.30, 0.72):
+@export var blade_tip_local: Vector3 = Vector3(0.0, 0.35, 1.12):
 	set(value):
 		blade_tip_local = value
 		emit_changed()

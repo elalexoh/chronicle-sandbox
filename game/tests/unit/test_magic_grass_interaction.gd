@@ -74,9 +74,9 @@ func test_magic_rings_shader_data_with_locked_rings() -> void:
 	_magic_core.step_magic(Vector3(3.0, 0.0, 4.0), 0.0, true, false, _inventory, targets, 0.016)
 
 	# Presionar Ring Lock (Gatillo L / Botón X)
-	_fake_input.button_x_pressed = true
+	_fake_input.button_l_just_pressed = true
 	_magic_core.step_magic(Vector3(3.0, 0.0, 4.0), 0.0, true, false, _inventory, targets, 0.016)
-	_fake_input.button_x_pressed = false
+	_fake_input.button_l_just_pressed = false
 
 	# Debe haber 1 anillo fijado
 	assert_eq(_magic_core.get_locked_rings().size(), 1, "Debe haber 1 anillo fijado")

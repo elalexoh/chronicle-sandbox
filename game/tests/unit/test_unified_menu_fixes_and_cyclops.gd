@@ -84,7 +84,7 @@ func test_tutorial_level_menu_no_freeze_and_navigation() -> void:
 	ev_down.pressed = true
 	tut._unhandled_input(ev_down)
 
-	assert_eq(tut.get_start_menu_core().get_cursor_index(), 1, "Flecha Abajo debe mover el cursor a la opción 1")
+	assert_eq(tut.get_start_menu_core().get_root_cursor_index(), 1, "Flecha Abajo debe mover el cursor a la opción 1")
 
 	# 4. Cerrar menú con ESC
 	var ev_esc := InputEventKey.new()

@@ -132,3 +132,32 @@ static func _colors_differ_8bit(a: Color, b: Color) -> bool:
 		or a.b8 != b.b8
 		or a.a8 != b.a8
 	)
+
+
+static func world_to_chunk_coord(world_xz: Vector2, chunk_size: float = TerrainBrushConfig.DEFAULT_SPLAT_CHUNK_SIZE) -> Vector2i:
+	var safe_size: float = maxf(chunk_size, 1.0)
+	return Vector2i(floori(world_xz.x / safe_size), floori(world_xz.y / safe_size))
+
+
+static func chunk_coord_to_bounds(coord: Vector2i, chunk_size: float = TerrainBrushConfig.DEFAULT_SPLAT_CHUNK_SIZE) -> Rect2:
+	var safe_size: float = maxf(chunk_size, 1.0)
+	return Rect2(Vector2(float(coord.x) * safe_size, float(coord.y) * safe_size), Vector2(safe_size, safe_size))
+
+
+static func get_overlapping_chunk_coords(
+	world_xz: Vector2,
+	radius_world: float,
+	chunk_size: float = TerrainBrushConfig.DEFAULT_SPLAT_CHUNK_SIZE
+) -> Array[Vector2i]:
+	var safe_size: float = maxf(chunk_size, 1.0)
+	var safe_radius: float = maxf(radius_world, 0.0)
+	var min_c: Vector2i = world_to_chunk_coord(world_xz - Vector2(safe_radius, safe_radius), safe_size)
+	var max_c: Vector2i = world_to_chunk_coord(world_xz + Vector2(safe_radius, safe_radius), safe_size)
+	var result: Array[Vector2i] = []
+	for cy: int in range(min_c.y, max_c.y + 1):
+		for cx: int in range(min_c.x, max_c.x + 1):
+			var coord := Vector2i(cx, cy)
+			var bounds: Rect2 = chunk_coord_to_bounds(coord, safe_size)
+			if bounds.grow(safe_radius).has_point(world_xz):
+				result.append(coord)
+	return result

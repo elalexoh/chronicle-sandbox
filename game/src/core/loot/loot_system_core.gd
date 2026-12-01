@@ -137,6 +137,9 @@ func get_active_drops() -> Array[LootDropEntityCore]:
 
 
 func _build_loot_entries_for_source(source_id: String, cycle: int) -> Array[Dictionary]:
+	if EnemyBestiaryCatalog.has_archetype(source_id):
+		return EnemyBestiaryCatalog.get_loot_entries(source_id, cycle)
+
 	var magicite_pool: Array[Dictionary] = [
 		{"id": LootDropConfig.ITEM_MAGICITE_FIRE, "name": "Fire Magicite"},
 		{"id": LootDropConfig.ITEM_MAGICITE_BLIZZARD, "name": "Blizzard Magicite"},

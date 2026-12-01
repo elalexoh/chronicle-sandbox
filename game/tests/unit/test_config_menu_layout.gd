@@ -14,8 +14,10 @@ func test_config_menu_opens_directly_without_legacy_tabs() -> void:
 	else:
 		forest._ready()
 
-	# Abrir menú modal
+	# Abrir menú modal y entrar a Opciones
 	forest.set_start_menu_open(true)
+	forest.get_start_menu_core().enter_screen(StartMenuCore.Screen.OPTIONS)
+	forest._refresh_start_menu_ui()
 
 	var panel := forest.get_start_menu_panel()
 	assert_not_null(panel, "El panel de configuración debe existir")
@@ -56,6 +58,8 @@ func test_config_menu_carousel_navigation_and_cycling() -> void:
 		forest._ready()
 
 	forest.set_start_menu_open(true)
+	forest.get_start_menu_core().enter_screen(StartMenuCore.Screen.OPTIONS)
+	forest._refresh_start_menu_ui()
 	var adapter := forest.get_start_menu_panel() as GodotClassicConfigMenuAdapter
 	assert_not_null(adapter, "El adaptador debe estar disponible")
 
@@ -102,6 +106,8 @@ func test_config_menu_gamepad_navigation_in_level() -> void:
 
 	var menu_core := forest.get_start_menu_core()
 	assert_true(menu_core.is_open(), "Botón START debe abrir el menú")
+	menu_core.enter_screen(StartMenuCore.Screen.OPTIONS)
+	forest._refresh_start_menu_ui()
 	assert_eq(menu_core.get_cursor_index(), 0, "Cursor inicial debe ser fila 0")
 
 	# 2. Navegar hacia abajo con D-Pad Down
@@ -133,12 +139,15 @@ func test_config_menu_gamepad_navigation_in_level() -> void:
 	forest._unhandled_input(joy_up)
 	assert_eq(menu_core.get_cursor_index(), 0, "D-Pad Up debe devolver cursor a fila 0")
 
-	# 6. Cerrar menú con botón B de Gamepad
+	# 6. Botón B en Opciones vuelve a ROOT, y B en ROOT cierra el menú
 	var joy_b := InputEventJoypadButton.new()
 	joy_b.button_index = JOY_BUTTON_B
 	joy_b.pressed = true
 	forest._unhandled_input(joy_b)
-	assert_false(menu_core.is_open(), "Botón (B) debe cerrar el menú")
+	assert_true(menu_core.is_open(), "Primer (B) en Opciones vuelve a ROOT")
+	assert_eq(menu_core.get_current_screen(), StartMenuCore.Screen.ROOT)
+	forest._unhandled_input(joy_b)
+	assert_false(menu_core.is_open(), "Segundo (B) desde ROOT debe cerrar el menú")
 
 	if forest.get_parent() != null:
 		forest.get_parent().remove_child(forest)

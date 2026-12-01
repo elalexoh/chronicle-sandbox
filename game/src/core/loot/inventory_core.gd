@@ -55,6 +55,13 @@ func get_gil() -> int:
 	return _gil_balance
 
 
+func spend_gil(amount: int) -> bool:
+	if amount <= 0 or _gil_balance < amount:
+		return false
+	_gil_balance -= amount
+	return true
+
+
 func get_magicite_count(item_id: String) -> int:
 	return int(_magicite_counts.get(item_id, 0))
 
@@ -113,6 +120,14 @@ func get_item_count(item_id: String) -> int:
 
 
 func consume_consumable(item_id: String, amount: int = 1) -> bool:
+	return _consume_stackable_item(item_id, amount)
+
+
+func consume_material(item_id: String, amount: int = 1) -> bool:
+	return _consume_stackable_item(item_id, amount)
+
+
+func _consume_stackable_item(item_id: String, amount: int) -> bool:
 	if amount <= 0 or item_id == "":
 		return false
 	var current_c: int = get_item_count(item_id)

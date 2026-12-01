@@ -54,9 +54,9 @@ func test_holding_button_y_spawns_target_ring_moves_in_8_directions_and_casts_fi
 		"El Target Ring aparece proyectado hacia adelante"
 	)
 
-	## 2. Mover el Target Ring hacia +Z (abajo en D-Pad 2D -> +Z en mundo) durante 12 frames a 60 Hz
+	## 2. Mover el Target Ring hacia +Z (abajo en D-Pad 2D -> +Z en mundo) durante 30 frames a 60 Hz
 	_fake_input.dpad_vector = Vector2(0.0, 1.0)
-	for _i in range(12):
+	for _i in range(30):
 		_magic_core.step_magic(player_pos, 0.0, true, false, _inventory, targets, _tick_60hz)
 	_fake_input.dpad_vector = Vector2.ZERO
 

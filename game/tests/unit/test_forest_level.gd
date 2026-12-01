@@ -331,8 +331,11 @@ func test_forest_level_start_menu_modal_toggle_and_pauses_physics() -> void:
 	forest._unhandled_input(ev_start)
 
 	assert_true(menu_core.is_open(), "Al pulsar ESC o START el menú debe estar abierto")
-	assert_true(panel.visible, "El panel debe ser visible al abrir el menú")
+	assert_eq(menu_core.get_current_screen(), StartMenuCore.Screen.ROOT, "Debe abrir en ROOT")
 	assert_true(backdrop.visible, "El backdrop debe ser visible al abrir el menú")
+	menu_core.enter_screen(StartMenuCore.Screen.OPTIONS)
+	forest._refresh_start_menu_ui()
+	assert_true(panel.visible, "El panel de Config debe ser visible al entrar a Opciones")
 	assert_false(player.auto_physics_step, "La física del jugador debe pausarse mientras el menú está abierto")
 	assert_eq(player.velocity, Vector3.ZERO, "La velocidad del jugador debe resetearse a Vector3.ZERO al pausar")
 

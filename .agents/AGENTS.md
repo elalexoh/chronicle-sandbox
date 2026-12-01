@@ -49,3 +49,8 @@ Iniciamos nueva sesión de trabajo.
 3. Siguiente paso: [Siguiente paso del TODO / Comando SDD sugerido]
 4. Proceso Obligatorio SDD: Todo desarrollo debe hacerse usando obligatoriamente las herramientas y skills de SDD (planificación previa con specify, plan y tasks). NO ejecutes cambios directamente. En el primer turno, haz preguntas aclaratorias sobre los requisitos del siguiente paso antes de elaborar el plan.
 ```
+
+# Regla: Paridad Blender-Godot en Modelos y Animaciones (Model-First, No Remapeo por Código)
+
+1. **Ajustes en el Modelo, No por Programación**: Todo ajuste de escala, orientación, pivote, altura al suelo o *rest pose* de modelos 3D y animaciones DEBE hacerse directamente en el archivo fuente/Blender y exportarse limpio a Godot. Queda prohibido compensar desajustes de modelos o esqueletos mediante remapeos/parches en código GDScript, salvo que el usuario lo autorice explícitamente.
+2. **Paridad 1:1 Blender <-> Godot**: Los archivos `.fbx`/`.glb` de mallas y de animaciones deben compartir exactamente la misma *rest pose* y escala para que se comporten y se vean idénticos tanto en Blender como en Godot.

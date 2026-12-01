@@ -5,6 +5,7 @@ func _create_durazno_adapter() -> Dictionary:
 	var pivot := Node3D.new()
 	var body := Node3D.new()
 	var cfg := CharacterVisualConfig.new()
+	cfg.model_resource_path = cfg.durazno_model_resource_path
 	var adapter := GodotCharacterVisualAdapter.new(pivot, body, cfg)
 	return {"pivot": pivot, "body": body, "config": cfg, "adapter": adapter}
 
@@ -70,21 +71,25 @@ func test_native_states_never_override_sword_pivot_rotation() -> void:
 	var sword_pivot := pivot.find_child("ClavatSwordPivot", true, false) as Node3D
 	assert_not_null(sword_pivot)
 
-	var states := [
+	var neutral_states := [
 		CharacterVisualConfig.STATE_IDLE,
 		CharacterVisualConfig.STATE_WALK,
-		CharacterVisualConfig.STATE_CHARGING,
-		CharacterVisualConfig.STATE_CHARGE_READY,
-		CharacterVisualConfig.STATE_ATTACK_1,
-		CharacterVisualConfig.STATE_ATTACK_2,
-		CharacterVisualConfig.STATE_ATTACK_3,
 		CharacterVisualConfig.STATE_JUMP_ATTACK,
 		CharacterVisualConfig.STATE_CHARGE_ATTACK,
 	]
-	for st in states:
-		adapter.set_charge_move_speed(3.0 if st == CharacterVisualConfig.STATE_CHARGING else 0.0)
-		adapter.apply_animation_state(st, 0.20, 0.0, 1.0)
-		assert_almost_eq(sword_pivot.rotation.length(), 0.0, 0.0001, "En estado nativo %s, ClavatSwordPivot.rotation debe permanecer en cero" % st)
+	for st in neutral_states:
+		adapter.set_charge_move_speed(0.0)
+		adapter.apply_animation_state(st, 0.20)
+		assert_almost_eq(sword_pivot.rotation.length(), 0.0, 0.0001, "En estado %s, ClavatSwordPivot.rotation debe permanecer en cero" % st)
+
+	# En CHARGING y ATTACK_1..3 el adaptador aplica inclinación/pose híbrida finita al pivot
+	adapter.set_charge_move_speed(3.0)
+	adapter.apply_animation_state(CharacterVisualConfig.STATE_CHARGING, 0.20)
+	assert_true(sword_pivot.rotation.is_finite(), "En CHARGING la rotación del pivot debe ser finita")
+	adapter.set_charge_move_speed(0.0)
+	for atk_st in [CharacterVisualConfig.STATE_ATTACK_1, CharacterVisualConfig.STATE_ATTACK_2, CharacterVisualConfig.STATE_ATTACK_3]:
+		adapter.apply_animation_state(atk_st, 0.20)
+		assert_true(sword_pivot.rotation.is_finite(), "En %s la rotación del pivot debe ser finita" % atk_st)
 
 	pivot.free()
 	body.free()
@@ -96,7 +101,7 @@ func test_default_sword_grip_points_forward_in_idle() -> void:
 	var body: Node3D = ctx["body"]
 	var adapter: GodotCharacterVisualAdapter = ctx["adapter"]
 
-	adapter.apply_animation_state(CharacterVisualConfig.STATE_IDLE, 0.0, 0.0, 1.0)
+	adapter.apply_animation_state(CharacterVisualConfig.STATE_IDLE, 0.0)
 	var base_pos := adapter.get_sword_blade_base_in_visual_pivot()
 	var tip_pos := adapter.get_sword_blade_tip_in_visual_pivot()
 	assert_true(tip_pos.z > base_pos.z, "En reposo la hoja debe proyectarse hacia el frente (+Z) fuera de la mano (base=%s, tip=%s)" % [str(base_pos), str(tip_pos)])

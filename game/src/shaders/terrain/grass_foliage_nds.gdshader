@@ -1,0 +1,136 @@
+shader_type spatial;
+render_mode cull_disabled, specular_disabled;
+
+global uniform float wind_scale;
+global uniform float wind_speed;
+global uniform float wind_strength;
+global uniform vec3 wind_direction;
+global uniform sampler2D wind_noise : filter_linear_mipmap;
+
+uniform bool is_billboard = false;
+uniform vec4 base_color : source_color = vec4(0.18, 0.45, 0.16, 1.0);
+uniform vec4 tip_color : source_color = vec4(0.38, 0.76, 0.28, 1.0);
+uniform sampler2D grass_alpha : source_color, filter_nearest;
+uniform bool use_alpha_texture = false;
+
+uniform float grass_bend_amount = 1.0;
+uniform float sway_back : hint_range(0.0, 1.0, 0.01) = 0.65;
+uniform float distance_fade_start = 28.0;
+uniform float distance_fade_end = 36.0;
+
+// Variación orgánica por celdas Voronoi en World-Space XZ
+uniform bool voronoi_enabled = true;
+uniform float voronoi_scale = 0.22;
+uniform float voronoi_strength : hint_range(0.0, 1.0, 0.01) = 0.38;
+uniform float voronoi_smoothness : hint_range(0.0, 1.0, 0.02) = 0.65;
+uniform vec4 voronoi_tint_a : source_color = vec4(0.075, 0.56, 0.16, 1.0);
+uniform vec4 voronoi_tint_b : source_color = vec4(0.17, 0.77, 0.22, 1.0);
+uniform float voronoi_quantize_steps = 0.0;
+
+varying vec3 v_world_pos;
+varying float v_cam_dist;
+varying vec3 v_node_pos_view;
+
+vec2 _voronoi_hash22(vec2 p) {
+	p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
+	return fract(sin(p) * 43758.5453);
+}
+
+float _sample_voronoi_cell(vec2 xz) {
+	vec2 n = floor(xz);
+	vec2 f = fract(xz);
+	float min_d = 8.0;
+	vec2 best_cell = n;
+	float weight_sum = 0.0;
+	float val_sum = 0.0;
+	float falloff_k = mix(32.0, 3.2, clamp(voronoi_smoothness, 0.0, 1.0));
+	for (int j = -1; j <= 1; j++) {
+		for (int i = -1; i <= 1; i++) {
+			vec2 g = vec2(float(i), float(j));
+			vec2 o = _voronoi_hash22(n + g);
+			vec2 r = g + o - f;
+			float d = dot(r, r);
+			if (d < min_d) {
+				min_d = d;
+				best_cell = n + g;
+			}
+			float w = exp(-falloff_k * d);
+			weight_sum += w;
+			val_sum += w * _voronoi_hash22(n + g).x;
+		}
+	}
+	float val = (voronoi_smoothness > 0.01 && weight_sum > 0.0001)
+		? (val_sum / weight_sum)
+		: _voronoi_hash22(best_cell).x;
+	if (voronoi_quantize_steps >= 2.0) {
+		val = floor(val * voronoi_quantize_steps + 0.5) / voronoi_quantize_steps;
+	}
+	return clamp(val, 0.0, 1.0);
+}
+
+void vertex() {
+	v_node_pos_view = NODE_POSITION_VIEW;
+	vec4 world_pos = MODEL_MATRIX * vec4(VERTEX, 1.0);
+	float tip_mask = 1.0 - UV.y;
+
+	// Viento global NDS
+	vec2 wind_uv = (world_pos.xz * max(wind_scale, 0.001)) - (TIME * wind_speed * wind_direction.xz);
+	float w_noise = textureLod(wind_noise, wind_uv, 1.0).r;
+	w_noise = w_noise * (1.0 + sway_back) - sway_back;
+	vec3 wind_offset = wind_direction * (w_noise * wind_strength * grass_bend_amount * tip_mask);
+
+	if (is_billboard) {
+		MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
+			vec4(normalize(cross(vec3(0.0, 1.0, 0.0), MAIN_CAM_INV_VIEW_MATRIX[2].xyz)), 0.0),
+			vec4(0.0, 1.0, 0.0, 0.0),
+			vec4(normalize(cross(MAIN_CAM_INV_VIEW_MATRIX[0].xyz, vec3(0.0, 1.0, 0.0))), 0.0),
+			MODEL_MATRIX[3]
+		);
+		MODELVIEW_MATRIX = MODELVIEW_MATRIX * mat4(
+			vec4(length(MODEL_MATRIX[0].xyz), 0.0, 0.0, 0.0),
+			vec4(0.0, length(MODEL_MATRIX[1].xyz), 0.0, 0.0),
+			vec4(0.0, 0.0, length(MODEL_MATRIX[2].xyz), 0.0),
+			vec4(0.0, 0.0, 0.0, 1.0)
+		);
+		MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+	}
+
+	VERTEX += wind_offset;
+	NORMAL = vec3(0.0, 1.0, 0.0);
+	MODELVIEW_NORMAL_MATRIX = mat3(VIEW_MATRIX);
+	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_cam_dist = distance(CAMERA_POSITION_WORLD, v_world_pos);
+}
+
+void fragment() {
+	float tip_mask = clamp(1.0 - UV.y, 0.0, 1.0);
+	float blade_alpha = 1.0;
+	if (use_alpha_texture) {
+		blade_alpha = texture(grass_alpha, UV).r;
+	} else {
+		// Silueta procedural estilizada de 3 briznas NDS
+		float x_rep = abs(fract(UV.x * 3.0) * 2.0 - 1.0);
+		float taper = mix(0.85, 0.08, tip_mask);
+		blade_alpha = step(x_rep, taper);
+	}
+
+	float dist_fade = 1.0 - smoothstep(distance_fade_start, max(distance_fade_end, distance_fade_start + 0.1), v_cam_dist);
+
+	vec3 grass_albedo = mix(base_color.rgb, tip_color.rgb, tip_mask);
+	if (voronoi_enabled && voronoi_strength > 0.001) {
+		float v_cell = _sample_voronoi_cell(v_world_pos.xz * max(voronoi_scale, 0.005));
+		vec3 v_tint = mix(voronoi_tint_a.rgb, voronoi_tint_b.rgb, v_cell);
+		grass_albedo = mix(grass_albedo, v_tint, voronoi_strength);
+	}
+
+	ALBEDO = grass_albedo;
+	ALPHA = blade_alpha * dist_fade;
+	ALPHA_SCISSOR_THRESHOLD = 0.75;
+	SPECULAR = 0.0;
+	ROUGHNESS = 1.0;
+}
+
+void light() {
+	float light = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	DIFFUSE_LIGHT += light * (LIGHT_COLOR / PI) * ATTENUATION;
+}

@@ -27,6 +27,8 @@ var _inventory_core: InventoryCore
 var _loot_system: LootSystemCore
 var _clavat_stats: ClavatStatsCore
 var _start_menu_core: StartMenuCore
+var _ff_pause_menu: GodotFfPauseMenuAdapter
+var _party_orchestrator: GodotPartyOrchestrator
 var _tutorial_director: TutorialStageDirectorCore
 var _layout_config: ArenaLayoutConfig
 var _camera_core: FollowCameraCore
@@ -53,6 +55,8 @@ var _menu_footer_label: Label
 
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
 	_clock_adapter = GodotClockAdapter.new()
 	_bootstrap = GameBootstrap.new(_clock_adapter)
 	_bootstrap.initialize()
@@ -106,8 +110,11 @@ func _ready() -> void:
 	var player_input: PlayerInputPort = player_ctrl.get_input_adapter() if player_ctrl != null else null
 	var visual_adapter: GodotCharacterVisualAdapter = player_ctrl.get_visual_adapter() if player_ctrl != null else null
 
-	_clavat_stats = ClavatStatsCore.new(visual_adapter)
+	var roster: PartyRosterCore = PlayerSessionCore.get_party_roster()
+	_clavat_stats = roster.get_active_stats()
+	_clavat_stats.set_visual_port(visual_adapter)
 	_start_menu_core = StartMenuCore.new(player_input, _clavat_stats, _inventory_core, _camera_core)
+	_start_menu_core.set_party_roster(roster)
 
 	_lift_carry_core = LiftAndCarryCore.new(
 		LiftCarryConfig.new(),
@@ -145,6 +152,11 @@ func _ready() -> void:
 
 	if not Engine.is_editor_hint():
 		_build_rof_clean_hud_and_start_menu()
+		player_ctrl = _builder_adapter.get_player_controller()
+		_party_orchestrator = GodotPartyOrchestrator.new()
+		_party_orchestrator.name = "PartyOrchestrator"
+		add_child(_party_orchestrator)
+		_party_orchestrator.setup(player_ctrl, player_ctrl.get_parent() if player_ctrl != null else _arena_root, _camera_adapter, _combat_arena_adapter, PlayerSessionCore.get_party_roster())
 		_refresh_rof_hud()
 
 
@@ -173,8 +185,6 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var player: GodotPlayerController = _builder_adapter.get_player_controller() if _builder_adapter != null else null
-	if player != null and player.get_input_adapter() != null:
-		player.get_input_adapter().poll_frame()
 
 	## Evaluar apertura/cierre y navegación del Menú Principal START
 	if _start_menu_core != null:
@@ -665,7 +675,8 @@ func _build_rof_clean_hud_and_start_menu() -> void:
 		"⚔ Equipo",
 		"🎒 Bolsa",
 		"🛡 Héroe",
-		"⚙ Ajustes"
+		"⚙ Ajustes",
+		"🌿 Habilidades"
 	]
 	_tab_buttons.clear()
 	for i in range(tab_titles.size()):
@@ -698,6 +709,13 @@ func _build_rof_clean_hud_and_start_menu() -> void:
 	main_vbox.add_child(_menu_footer_label)
 
 	_hud_layer.add_child(_start_menu_panel)
+	_ff_pause_menu = GodotFfPauseMenuAdapter.new()
+	_ff_pause_menu.setup(_start_menu_core, null, PlayerSessionCore.get_party_roster(), _inventory_core)
+	_ff_pause_menu.state_changed.connect(func() -> void:
+		_refresh_start_menu_ui()
+		_refresh_rof_hud()
+	)
+	_hud_layer.add_child(_ff_pause_menu)
 	_refresh_start_menu_ui()
 
 
@@ -706,9 +724,12 @@ func _refresh_start_menu_ui() -> void:
 		return
 
 	var open_state: bool = _start_menu_core.is_open()
-	_start_menu_backdrop.visible = open_state
-	_start_menu_panel.visible = open_state
-	if not open_state:
+	var in_options: bool = open_state and _start_menu_core.get_current_screen() == StartMenuCore.Screen.OPTIONS
+	_start_menu_backdrop.visible = in_options
+	_start_menu_panel.visible = in_options
+	if _ff_pause_menu != null:
+		_ff_pause_menu.refresh()
+	if not in_options:
 		return
 
 	var active_tab: int = _start_menu_core.get_active_tab()
@@ -730,6 +751,8 @@ func _refresh_start_menu_ui() -> void:
 			_populate_status_tab()
 		StartMenuCore.TAB_OPTIONS:
 			_populate_options_tab(cursor)
+		StartMenuCore.TAB_SKILLS:
+			_populate_skills_tab(cursor)
 
 	if _menu_footer_label != null:
 		_menu_footer_label.text = "%s\n[Arriba/Abajo: Elegir  |  A: Confirmar  |  L / R: Cambiar Pestaña  |  B o START: Cerrar]" % _start_menu_core.get_last_action_message()
@@ -843,16 +866,29 @@ func _populate_inventory_tab(cursor: int) -> void:
 
 
 func _populate_status_tab() -> void:
-	if _clavat_stats == null:
+	var roster: PartyRosterCore = _start_menu_core.get_party_roster() if _start_menu_core != null else null
+	var stats: ClavatStatsCore = roster.get_member_stats(_start_menu_core.get_selected_character_id()) if (roster != null and _start_menu_core != null) else _clavat_stats
+	if stats == null:
 		return
 
-	var weap_info: Dictionary = ClavatEquipmentCatalog.get_item_data(_clavat_stats.get_equipped_weapon_id())
-	var shld_info: Dictionary = ClavatEquipmentCatalog.get_item_data(_clavat_stats.get_equipped_shield_id())
-	var arm_info: Dictionary = ClavatEquipmentCatalog.get_item_data(_clavat_stats.get_equipped_armor_id())
+	var switch_btn := Button.new()
+	switch_btn.focus_mode = Control.FOCUS_NONE
+	switch_btn.text = "◀  Personaje: %s (Pulsa ◀/▶ o clic para cambiar)  ▶" % stats.get_role_name()
+	switch_btn.modulate = Color(0.75, 0.92, 1.0, 1.0)
+	switch_btn.pressed.connect(func() -> void:
+		if _start_menu_core != null:
+			_start_menu_core.cycle_selected_character()
+			_refresh_start_menu_ui()
+	)
+	_menu_content_vbox.add_child(switch_btn)
+
+	var weap_info: Dictionary = ClavatEquipmentCatalog.get_item_data(stats.get_equipped_weapon_id())
+	var shld_info: Dictionary = ClavatEquipmentCatalog.get_item_data(stats.get_equipped_shield_id())
+	var arm_info: Dictionary = ClavatEquipmentCatalog.get_item_data(stats.get_equipped_armor_id())
 
 	var status_lbl := Label.new()
 	status_lbl.text = (
-		"Héroe Clavat  —  Nivel %d\n\n"
+		"%s  —  Nivel %d  (XP: %d / %d)  |  SP Árbol: %d\n\n"
 		+ "• Vida (VIT):          %d / %d\n"
 		+ "• Espíritu (PH):       %d / %d\n"
 		+ "• Ataque:              %d\n"
@@ -863,19 +899,83 @@ func _populate_status_tab() -> void:
 		+ "  • Escudo:   %s\n"
 		+ "  • Casco:    %s"
 	) % [
-		_clavat_stats.get_level(),
-		_clavat_stats.get_current_hp(),
-		_clavat_stats.get_max_hp(),
-		_clavat_stats.get_current_sp(),
-		_clavat_stats.get_max_sp(),
-		_clavat_stats.get_total_atk(),
-		_clavat_stats.get_total_def(),
-		_clavat_stats.get_total_mag(),
+		stats.get_role_name(),
+		stats.get_level(),
+		stats.get_xp(),
+		stats.get_xp_for_next_level(),
+		stats.get_available_skill_points(),
+		stats.get_current_hp(),
+		stats.get_max_hp(),
+		stats.get_current_sp(),
+		stats.get_max_sp(),
+		stats.get_total_atk(),
+		stats.get_total_def(),
+		stats.get_total_mag(),
 		str(weap_info.get("display_name", "")),
 		str(shld_info.get("display_name", "")),
 		str(arm_info.get("display_name", ""))
 	]
 	_menu_content_vbox.add_child(status_lbl)
+
+
+func _populate_skills_tab(cursor: int) -> void:
+	if _start_menu_core == null:
+		return
+	var roster: PartyRosterCore = _start_menu_core.get_party_roster()
+	var stats: ClavatStatsCore = roster.get_member_stats(_start_menu_core.get_selected_character_id()) if roster != null else _clavat_stats
+	if stats == null:
+		return
+
+	var header_btn := Button.new()
+	header_btn.focus_mode = Control.FOCUS_NONE
+	header_btn.text = "◀  %s (Nv.%d | XP: %d/%d | SP: %d)  ▶" % [
+		stats.get_role_name(),
+		stats.get_level(),
+		stats.get_xp(),
+		stats.get_xp_for_next_level(),
+		stats.get_available_skill_points()
+	]
+	header_btn.modulate = Color(0.75, 0.92, 1.0, 1.0)
+	header_btn.pressed.connect(func() -> void:
+		_start_menu_core.cycle_selected_character()
+		_refresh_start_menu_ui()
+	)
+	_menu_content_vbox.add_child(header_btn)
+
+	var items: Array[Dictionary] = _start_menu_core.get_skill_tree_view_items()
+	for i in range(items.size()):
+		var item: Dictionary = items[i]
+		var unlocked: bool = bool(item.get("unlocked", false))
+		var can_unlock: bool = bool(item.get("can_unlock", false))
+		var prefix: String = "▶ " if i == cursor else "   "
+		var tag: String = "✓ Desbloqueado" if unlocked else ("✦ Disponible (%d SP)" % int(item.get("cost_sp", 1)) if can_unlock else "🔒 Bloqueado")
+
+		var btn := Button.new()
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.text = "%s[%s T%d] %s  —  %s  (%s)" % [
+			prefix,
+			str(item.get("branch", "")),
+			int(item.get("tier", 1)),
+			str(item.get("title", "")),
+			str(item.get("description", "")),
+			tag
+		]
+		if unlocked:
+			btn.modulate = Color(0.55, 1.0, 0.65, 1.0) if i != cursor else Color(0.80, 1.0, 0.72, 1.0)
+		elif can_unlock:
+			btn.modulate = Color(1.0, 0.92, 0.42, 1.0) if i == cursor else Color.WHITE
+		else:
+			btn.modulate = Color(0.60, 0.62, 0.68, 0.85) if i != cursor else Color(0.85, 0.85, 0.90, 1.0)
+
+		var idx: int = i
+		btn.pressed.connect(func() -> void:
+			_start_menu_core.set_cursor_index(idx)
+			_start_menu_core.activate_current_selection()
+			_refresh_start_menu_ui()
+			_refresh_rof_hud()
+		)
+		_menu_content_vbox.add_child(btn)
 
 
 func _populate_options_tab(cursor: int) -> void:

@@ -34,6 +34,10 @@ func _init(
 	_cycle_order = MagicSpellConfig.get_magicite_cycle_order()
 
 
+func set_input_port(input_port: PlayerInputPort) -> void:
+	_input = input_port
+
+
 func get_selected_magicite_id() -> String:
 	if _cycle_order.is_empty():
 		return LootDropConfig.ITEM_MAGICITE_FIRE

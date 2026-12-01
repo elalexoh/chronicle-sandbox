@@ -98,3 +98,29 @@ func test_terrain_splat_surface_adapter_headless() -> void:
 	var dock := TerrainSplatBrushDock.new()
 	assert_not_null(dock, "TerrainSplatBrushDock debe instanciarse sin errores")
 	dock.free()
+
+
+func test_chunk_coord_mapping_and_multi_chunk_stroke() -> void:
+	var c0: Vector2i = TerrainBrushCore.world_to_chunk_coord(Vector2(1.0, 1.0), 32.0)
+	assert_eq(c0, Vector2i(0, 0), "Punto (1,1) pertenece al chunk (0,0)")
+
+	var c_neg: Vector2i = TerrainBrushCore.world_to_chunk_coord(Vector2(-1.0, -1.0), 32.0)
+	assert_eq(c_neg, Vector2i(-1, -1), "Punto (-1,-1) pertenece al chunk (-1,-1)")
+
+	var overlap: Array[Vector2i] = TerrainBrushCore.get_overlapping_chunk_coords(Vector2(0.0, 0.0), 3.0, 32.0)
+	assert_eq(overlap.size(), 4, "Borde en origen (0,0) con radio 3m solapa 4 chunks")
+
+	var mgr := TerrainSplatManager.new()
+	mgr.chunk_size_m = 32.0
+	mgr.chunk_resolution = 64
+	mgr.grid_origin_chunk = Vector2i(-1, -1)
+	mgr.grid_size = Vector2i(2, 2)
+	mgr.ensure_master_material()
+
+	var mod_chunks: Array[Vector2i] = mgr.paint_stroke_segment(
+		Vector2(-1.0, 0.0), Vector2(1.0, 0.0), TerrainBrushConfig.BrushType.SAND_SHORE, 2.5, 1.0, 0.8
+	)
+	assert_true(mod_chunks.size() >= 2, "Trazo cruzando x=0 debe modificar múltiples chunks")
+	assert_true(mgr.get_chunk_image(Vector2i(0, 0)).get_pixel(1, 0).a > 0.5, "Chunk (0,0) pintado en canal A")
+	assert_true(mgr.get_chunk_image(Vector2i(-1, 0)).get_pixel(62, 0).a > 0.5, "Chunk (-1,0) pintado en canal A")
+	mgr.free()

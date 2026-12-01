@@ -25,21 +25,6 @@ const HUMANOID_MODELS: Array[Dictionary] = [
 		"desc": "Esqueleto Mixamo con animaciones horneadas de espada y postura"
 	},
 	{
-		"name": "KayKit Knight (Caballero)",
-		"path": "res://assets/models/characters/kaykit_knight.glb",
-		"desc": "Adventurers Pack CC0 con sockets handslot_r y handslot_l"
-	},
-	{
-		"name": "KayKit Skeleton Warrior",
-		"path": "res://assets/models/characters/kaykit_skeleton_warrior.glb",
-		"desc": "Esqueleto Guerrero con sockets estándar y rig de combate"
-	},
-	{
-		"name": "KayKit Skeleton Minion",
-		"path": "res://assets/models/characters/kaykit_skeleton_minion.glb",
-		"desc": "Minion Esqueleto ligero para pruebas de escala"
-	},
-	{
 		"name": "Kenney Orc (Orco)",
 		"path": "res://assets/models/characters/kenney_orc.glb",
 		"desc": "Orco Low-Poly con brazos riggeados"
@@ -198,6 +183,7 @@ var _btn_reset_cam: Button = null
 var _btn_walk: Button = null
 var _btn_toggle_move: Button = null
 var _btn_back: Button = null
+var _magic_orchestrator: GodotMagicSystemOrchestrator = null
 
 
 func _ready() -> void:
@@ -220,6 +206,7 @@ func _ready() -> void:
 
 	# En modo de juego (Runtime)
 	Engine.time_scale = 1.0
+	_setup_magic_system()
 	_setup_ui()
 	_apply_model(_current_model_index)
 	_update_model_display()
@@ -686,8 +673,28 @@ func _process(delta: float) -> void:
 		return
 	if preview_enabled and preview_autoplay and preview_attack > 0:
 		preview_time = fmod(preview_time + (delta * preview_speed), 1.0)
+	if _magic_orchestrator != null and _player != null:
+		var menu_open: bool = _start_menu_core != null and _start_menu_core.is_open()
+		_magic_orchestrator.step_for_player(_player, delta, null, null, [], menu_open)
 	_handle_gamepad_camera_input(delta)
 	_update_camera_transform()
+
+
+func _setup_magic_system() -> void:
+	if _player == null:
+		return
+	_magic_orchestrator = GodotMagicSystemOrchestrator.new()
+	_magic_orchestrator.name = "MagicSystemOrchestrator"
+	add_child(_magic_orchestrator)
+	_magic_orchestrator.setup(
+		self,
+		_player.get_input_adapter(),
+		_camera,
+		null,
+		true,
+		GodotMagicVisualAdapter.MagicExplosionStyle.PROTOTYPE_WHITE_AURA,
+		_player
+	)
 
 
 func _sync_editor_animation_player_dock_preview() -> void:

@@ -162,10 +162,15 @@ var _metal_sparks: CPUParticles3D = null
 var _metal_sparks_mat: StandardMaterial3D = null
 var _targets: Array[CombatTargetCore] = []
 var _target_model_kinds: Dictionary = {}
+var _target_tints: Dictionary = {}
+var _target_archetypes: Dictionary = {}
+var _bestiary_ai: Dictionary = {}
 var _target_views: Dictionary = {}
 var _drop_views: Dictionary = {}
 var _carryables: Array[CarryableEntityCore] = []
 var _carryable_views: Dictionary = {}
+var _pushable_boxes: Array[PushableBoxCore] = []
+var _pushable_box_views: Dictionary = {}
 var _puzzle_core: DungeonPuzzleCore
 var _puzzle_views: Dictionary = {}
 var _magic_views: Dictionary = {}
@@ -237,8 +242,13 @@ func setup_targets_from_config(layout_config: ArenaLayoutConfig) -> void:
 	_clear_dynamic_arena_children()
 	_targets.clear()
 	_target_model_kinds.clear()
+	_target_tints.clear()
+	_target_archetypes.clear()
+	_bestiary_ai.clear()
 	_target_views.clear()
 	_drop_views.clear()
+	_pushable_boxes.clear()
+	_pushable_box_views.clear()
 	_floating_numbers.clear()
 
 	if layout_config == null:
@@ -247,6 +257,13 @@ func setup_targets_from_config(layout_config: ArenaLayoutConfig) -> void:
 	var spawns: Array[Dictionary] = layout_config.get_combat_target_spawns()
 	for info in spawns:
 		var target_id: String = str(info.get("id", "target"))
+		var archetype_id: String = str(info.get("archetype_id", ""))
+		if not archetype_id.is_empty() and EnemyBestiaryCatalog.has_archetype(archetype_id):
+			var spawn_pos_arch: Vector3 = info.get("position", Vector3.ZERO)
+			var respawn_sec_arch: float = float(info.get("respawn_seconds", 3.0))
+			spawn_bestiary_enemy(archetype_id, target_id, spawn_pos_arch, respawn_sec_arch)
+			continue
+
 		var display_name: String = str(info.get("display_name", target_id))
 		var max_hp: int = int(info.get("max_hp", 60))
 		var defense: int = int(info.get("defense", 0))
@@ -282,11 +299,95 @@ func get_targets() -> Array[CombatTargetCore]:
 	return _targets
 
 
+func spawn_bestiary_enemy(
+	archetype_id: String,
+	target_id: String,
+	spawn_pos: Vector3,
+	respawn_seconds: float = 3.0
+) -> Dictionary:
+	var data: Dictionary = EnemyBestiaryCatalog.get_archetype_data(archetype_id)
+	var core_target: CombatTargetCore = EnemyBestiaryCatalog.create_combat_target(
+		archetype_id,
+		target_id,
+		spawn_pos,
+		respawn_seconds
+	)
+	var ai_core: EnemyAICore = EnemyBestiaryCatalog.create_ai_core(archetype_id, spawn_pos)
+	_target_archetypes[target_id] = str(data.get("archetype_id", archetype_id))
+	_target_model_kinds[target_id] = str(data.get("model_kind", "ORC"))
+	_target_tints[target_id] = data.get("tint_color", Color.WHITE)
+	_bestiary_ai[target_id] = ai_core
+	_targets.append(core_target)
+	_build_target_view(core_target)
+	return {
+		"target": core_target,
+		"ai": ai_core,
+	}
+
+
+func get_bestiary_ai(target_id: String) -> EnemyAICore:
+	return _bestiary_ai.get(target_id) as EnemyAICore
+
+
+func step_bestiary_ai(delta: float, player_pos: Vector3, player_alive: bool) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	for target in _targets:
+		if target == null:
+			continue
+		var tid: String = target.get_target_id()
+		var ai_core: EnemyAICore = _bestiary_ai.get(tid) as EnemyAICore
+		if ai_core == null:
+			continue
+		if not target.is_defeated():
+			ai_core.set_current_position(target.get_current_position())
+		var tick_res: Dictionary = ai_core.tick(delta, player_pos, player_alive, not target.is_defeated())
+		if not target.is_defeated():
+			target.set_current_position(ai_core.get_current_position())
+		if bool(tick_res.get("spawn_projectile", false)):
+			events.append({
+				"target_id": tid,
+				"archetype_id": _target_archetypes.get(tid, ""),
+				"tick": tick_res,
+			})
+	return events
+
+
+func register_pushable_box(box: PushableBoxCore) -> void:
+	if box == null or _pushable_boxes.has(box):
+		return
+	_pushable_boxes.append(box)
+	if _arena_root != null and not _pushable_box_views.has(box.get_box_id()):
+		var box_view := GodotPushableBox.new()
+		box_view.name = "PushableBox_" + box.get_box_id()
+		box_view.bind_core(box)
+		_arena_root.add_child(box_view)
+		_pushable_box_views[box.get_box_id()] = box_view
+
+
+func get_pushable_boxes() -> Array[PushableBoxCore]:
+	return _pushable_boxes
+
+
+func step_pushable_boxes(
+	player_pos: Vector3,
+	player_move_dir: Vector3,
+	delta: float,
+	arena_config: ArenaLayoutConfig = null
+) -> bool:
+	var any_moved: bool = false
+	for box in _pushable_boxes:
+		if box != null and box.try_push(player_pos, player_move_dir, delta, arena_config, _pushable_boxes):
+			any_moved = true
+	if _puzzle_core != null:
+		_puzzle_core.evaluate_puzzles(player_pos, _carryables, _interaction_feedback_bridge, _pushable_boxes)
+	return any_moved
+
+
 func get_living_target_positions() -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for t in _targets:
-		if t != null and t.is_alive():
-			out.append(t.position)
+		if t != null and not t.is_defeated():
+			out.append(t.get_current_position())
 	return out
 
 
@@ -389,12 +490,15 @@ func _clear_dynamic_arena_children() -> void:
 		return
 	var to_remove: Array[Node] = []
 	for child in _arena_root.get_children():
-		if child.name == "ArenaFloor" or child.name == "PlayerCharacter" or child.name == "LevelGeometry" or child.name == "LevelDecor" or child.name == "ArenaMetalSparks":
+		if child.name == "ArenaFloor" or child.name == "PlayerCharacter" or child.name == "ElCruzadoCharacter" or child.name == "LevelGeometry" or child.name == "LevelDecor" or child.name == "ArenaMetalSparks":
 			continue
 		to_remove.append(child)
 	for node in to_remove:
 		_arena_root.remove_child(node)
-		node.free()
+		if node.is_inside_tree() or _arena_root.is_inside_tree():
+			node.queue_free()
+		else:
+			node.free()
 
 
 func is_showing_target_labels() -> bool:
@@ -415,12 +519,16 @@ func sync_visuals(delta: float) -> void:
 		if root_node != null:
 			root_node.position = target.get_current_position()
 			root_node.visible = not target.is_defeated()
+			var ai_core: EnemyAICore = _bestiary_ai.get(target_id) as EnemyAICore
+			if ai_core != null:
+				root_node.rotation.y = ai_core.get_facing_rad()
 
+		var base_tint: Color = view_data.get("base_tint", Color.WHITE)
 		var flashing: bool = target.is_flashing()
 		for mat_obj in materials:
 			if mat_obj is ShaderMaterial:
 				var sm := mat_obj as ShaderMaterial
-				sm.set_shader_parameter("albedo_color", Color(2.4, 0.75, 0.75, 1.0) if flashing else Color.WHITE)
+				sm.set_shader_parameter("albedo_color", Color(2.4, 0.75, 0.75, 1.0) if flashing else base_tint)
 			elif mat_obj is StandardMaterial3D:
 				var bm := mat_obj as StandardMaterial3D
 				bm.emission_enabled = flashing
@@ -517,6 +625,12 @@ func on_target_defeated(target_id: String, world_position: Vector3) -> void:
 	var ls: LootSystemCore = _get_loot_system()
 	if ls != null:
 		ls.spawn_loot_burst_for_source(target_id, world_position, 0.0)
+	for target in _targets:
+		if target != null and target.get_target_id() == target_id:
+			var xp: int = target.consume_xp_reward()
+			if xp > 0:
+				PlayerSessionCore.get_party_roster().grant_party_xp(xp)
+			break
 
 
 func on_target_respawned(_target_id: String, _world_position: Vector3) -> void:
@@ -665,14 +779,23 @@ func _build_target_view(target: CombatTargetCore) -> void:
 			glb_path = PATH_KENNEY_ORC_GLB
 			tex_path = PATH_KENNEY_TEX
 			model_scale = Vector3(1.22, 1.22, 1.22)
+		"SKELETON_WARRIOR":
+			glb_path = PATH_SKELETON_WARRIOR_GLB
+			tex_path = PATH_SKELETON_TEX
+			model_scale = Vector3(1.12, 1.12, 1.12)
+		"SKELETON_MINION":
+			glb_path = PATH_SKELETON_MINION_GLB
+			tex_path = PATH_SKELETON_TEX
+			model_scale = Vector3(1.08, 1.08, 1.08)
 		"ORC", _:
 			glb_path = PATH_KENNEY_ORC_GLB
 			tex_path = PATH_KENNEY_TEX
 			model_scale = Vector3(1.15, 1.15, 1.15)
 
+	var base_tint: Color = _target_tints.get(target_id, Color.WHITE)
 	var collected_materials: Array = []
 	var anim_player: AnimationPlayer = null
-	var glb_inst: Node3D = _try_instantiate_glb(glb_path, tex_path, Color.WHITE, collected_materials)
+	var glb_inst: Node3D = _try_instantiate_glb(glb_path, tex_path, base_tint, collected_materials)
 
 	if glb_inst != null:
 		glb_inst.name = "KenneyTargetModel"
@@ -730,7 +853,8 @@ func _build_target_view(target: CombatTargetCore) -> void:
 		"root": root,
 		"materials": collected_materials,
 		"anim_player": anim_player,
-		"label": label
+		"label": label,
+		"base_tint": base_tint
 	}
 
 
@@ -1232,6 +1356,11 @@ func _sync_carryable_and_puzzle_views() -> void:
 			gate_label.text = "PUERTA NORTE [%s]" % ("ABIERTA ▲ CRUZA AQUÍ" if effective_gate_open_lbl else "CERRADA (Completa el Reto)")
 			gate_label.modulate = Color(0.45, 1.0, 0.55) if effective_gate_open_lbl else Color(1.0, 0.65, 0.55)
 
+	for box_key in _pushable_box_views.keys():
+		var box_view: GodotPushableBox = _pushable_box_views.get(box_key) as GodotPushableBox
+		if box_view != null and is_instance_valid(box_view):
+			box_view.sync_from_core()
+
 
 func _build_magic_views(layout_config: ArenaLayoutConfig = null) -> void:
 	_magic_views.clear()
@@ -1239,7 +1368,6 @@ func _build_magic_views(layout_config: ArenaLayoutConfig = null) -> void:
 	if _arena_root == null:
 		return
 
-	var orb_mat: StandardMaterial3D = null
 	var altar_label: Label3D = null
 	var chronicle_altar: GodotChronicleProp = null
 
@@ -1406,44 +1534,9 @@ func handle_entity_lifted(entity_id: String, display_name: String) -> void:
 	)
 
 
-func handle_lift_missed(world_position: Vector3, facing_rad: float) -> void:
-	var reach_pos: Vector3 = world_position + Vector3(sin(facing_rad) * 1.15, 0.0, cos(facing_rad) * 1.15)
-	_spawn_floating_text(
-		"[Levantar: Manos vacías]\n(Acércate a un Barril, Llave o Enemigo | Para Magia mantén Botón X / Shift / U)",
-		reach_pos + Vector3(0.0, 1.35, 0.0),
-		Color(0.95, 0.85, 0.45, 1.0),
-		28
-	)
-
-	if _arena_root == null:
-		return
-
-	var pulse_root := Node3D.new()
-	pulse_root.name = "LiftReachPulse"
-	pulse_root.position = reach_pos
-
-	var ring_mesh := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.85
-	cyl.bottom_radius = 0.85
-	cyl.height = 0.04
-	cyl.radial_segments = 16
-	var mat := StandardMaterial3D.new()
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(0.98, 0.85, 0.32, 0.58)
-	cyl.material = mat
-	ring_mesh.mesh = cyl
-	ring_mesh.position = Vector3(0.0, 0.04, 0.0)
-	pulse_root.add_child(ring_mesh)
-	_arena_root.add_child(pulse_root)
-
-	_spell_bursts.append({
-		"node": pulse_root,
-		"mat": mat,
-		"elapsed": 0.0,
-		"duration": 0.32
-	})
+func handle_lift_missed(_world_position: Vector3, _facing_rad: float) -> void:
+	## Agarrar objetos no debe mostrar feedback visual de anillo o texto cuando no hay objeto cerca.
+	pass
 
 
 func handle_entity_stacked(_entity_id: String, _base_entity_id: String, stack_level: int) -> void:

@@ -5,6 +5,17 @@ extends Node3D
 ## Encapsula Camera3D y delega la cinemática e inercia orgánica en FollowCameraCore.
 ## Soporta selección reactiva de presets en el Inspector (@tool / Live Preview) y en tiempo de ejecución.
 
+const DEFAULT_GLOBAL_PROFILE_PATH: String = "res://assets/resources/camera/global_camera_profile.tres"
+
+@export var camera_profile: GlobalCameraProfile = null:
+	set(value):
+		if camera_profile != null and camera_profile.changed.is_connected(_on_camera_profile_changed):
+			camera_profile.changed.disconnect(_on_camera_profile_changed)
+		camera_profile = value
+		if camera_profile != null and not camera_profile.changed.is_connected(_on_camera_profile_changed):
+			camera_profile.changed.connect(_on_camera_profile_changed)
+		_apply_active_preset(true)
+
 @export var camera_node: Camera3D:
 	set(value):
 		camera_node = value
@@ -77,13 +88,15 @@ var _current_target_pos: Vector3 = Vector3.ZERO
 
 func _init() -> void:
 	_core = FollowCameraCore.new()
+	_ensure_profile()
 	_apply_active_preset(true)
 
 
 func _ready() -> void:
+	_ensure_profile()
 	_ensure_camera()
 	_apply_active_preset(true)
-	if target_node != null and is_inside_tree():
+	if target_node != null and is_inside_tree() and target_node.is_inside_tree():
 		snap_to_target(target_node.global_position)
 
 
@@ -94,7 +107,7 @@ func setup(p_target: Node3D = null, p_camera: Camera3D = null) -> void:
 		camera_node = p_camera
 	_ensure_camera()
 	_apply_active_preset(true)
-	if target_node != null and is_inside_tree():
+	if target_node != null and is_inside_tree() and target_node.is_inside_tree():
 		snap_to_target(target_node.global_position)
 
 
@@ -235,6 +248,19 @@ func _sync_camera_settings() -> void:
 		camera_node.fov = _core.fov
 
 
+func _ensure_profile() -> void:
+	if camera_profile != null:
+		return
+	if ResourceLoader.exists(DEFAULT_GLOBAL_PROFILE_PATH):
+		var loaded := ResourceLoader.load(DEFAULT_GLOBAL_PROFILE_PATH) as GlobalCameraProfile
+		if loaded != null:
+			camera_profile = loaded
+
+
+func _on_camera_profile_changed() -> void:
+	_apply_active_preset(true)
+
+
 func _apply_active_preset(immediate: bool = false) -> void:
 	if _core == null:
 		_core = FollowCameraCore.new()
@@ -246,6 +272,11 @@ func _apply_active_preset(immediate: bool = false) -> void:
 		cfg.smooth_speed_xz = custom_smooth_speed_xz
 		cfg.smooth_speed_y = custom_smooth_speed_y
 		cfg.height_lift_ratio = custom_height_lift_ratio
+	elif preset == FollowCameraConfig.Preset.DEFAULT and camera_profile != null:
+		cfg = camera_profile.to_follow_camera_config()
+		auto_contextual_camera = camera_profile.auto_contextual_camera
+		npc_focus_height_offset = camera_profile.npc_focus_height_offset
+		npc_focus_player_blend = camera_profile.npc_focus_player_blend
 	else:
 		cfg = FollowCameraConfig.for_preset(preset)
 

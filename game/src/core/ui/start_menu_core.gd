@@ -11,7 +11,26 @@ const TAB_EQUIPMENT: int = 0
 const TAB_INVENTORY: int = 1
 const TAB_STATUS: int = 2
 const TAB_OPTIONS: int = 3
-const TAB_COUNT: int = 4
+const TAB_SKILLS: int = 4
+const TAB_COUNT: int = 5
+
+enum Screen {
+	ROOT,
+	EQUIPMENT,
+	INVENTORY,
+	SKILLS,
+	STATUS,
+	OPTIONS,
+}
+
+const ROOT_MENU_ITEMS: Array[String] = [
+	"Equipo",
+	"Bolsa",
+	"Habilidades",
+	"Estado",
+	"Opciones",
+	"Cerrar",
+]
 
 const OPTION_DEBUG_TELEMETRY: int = 0
 const OPTION_WORLD_LABELS: int = 1
@@ -29,11 +48,16 @@ var _input: PlayerInputPort
 var _stats: ClavatStatsCore
 var _inventory: InventoryCore
 var _camera_core: FollowCameraCore
+var _party_roster: PartyRosterCore = null
+var _selected_character_id: String = ProgressionCore.ROLE_DURAZNO
 var _custom_options_count: int = 0
 
 var _is_open: bool = false
 var _active_tab: int = TAB_EQUIPMENT
-var _cursor_by_tab: Array[int] = [0, 0, 0, 0]
+var _cursor_by_tab: Array[int] = [0, 0, 0, 0, 0]
+var _hierarchical_mode: bool = false
+var _current_screen: Screen = Screen.ROOT
+var _root_cursor: int = 0
 var _last_action_message: String = "Usa Arriba/Abajo para elegir y pulsa [A] para confirmar."
 
 ## Por defecto el HUD durante el juego está 100% limpio (sin telemetría ni letreros invasivos)
@@ -100,28 +124,56 @@ func is_showing_debug_telemetry() -> bool:
 	return _show_debug_telemetry
 
 
+func set_show_debug_telemetry(enabled: bool) -> void:
+	_show_debug_telemetry = enabled
+
+
 func is_showing_world_labels() -> bool:
 	return _show_world_labels
+
+
+func set_show_world_labels(enabled: bool) -> void:
+	_show_world_labels = enabled
 
 
 func is_showing_debug_hitbox() -> bool:
 	return _show_debug_hitbox
 
 
+func set_show_debug_hitbox(enabled: bool) -> void:
+	_show_debug_hitbox = enabled
+
+
 func is_stepped_15fps_enabled() -> bool:
 	return _stepped_15fps
+
+
+func set_stepped_15fps(enabled: bool) -> void:
+	_stepped_15fps = enabled
 
 
 func is_free_360_movement_enabled() -> bool:
 	return _free_360_movement
 
 
+func set_free_360_movement(enabled: bool) -> void:
+	_free_360_movement = enabled
+
+
 func is_camera_relative_axes_enabled() -> bool:
 	return _camera_relative_axes
 
 
+func set_camera_relative_axes(enabled: bool) -> void:
+	_camera_relative_axes = enabled
+
+
 func is_smooth_character_turn_enabled() -> bool:
 	return _smooth_character_turn
+
+
+func set_smooth_character_turn(enabled: bool) -> void:
+	_smooth_character_turn = enabled
 
 
 func set_custom_options_count(count: int) -> void:
@@ -153,6 +205,11 @@ func get_tab_item_count(tab_index: int) -> int:
 				return _custom_options_count
 			var base: int = OPTION_COUNT if _allow_camera_snap else (OPTION_ALLOW_CAMERA_SNAP + 1)
 			return base + _custom_options_count
+		TAB_SKILLS:
+			var inspected: ClavatStatsCore = _get_inspected_stats()
+			if inspected == null or inspected.get_skill_tree() == null:
+				return 0
+			return inspected.get_skill_tree().get_all_nodes().size()
 		_:
 			return 1
 
@@ -164,11 +221,18 @@ func step_menu() -> bool:
 	if _input.is_button_start_just_pressed():
 		_is_open = not _is_open
 		if _is_open:
-			_last_action_message = "Menú START abierto (Juego en Pausa). Usa L/R (Q/E) para cambiar de pestaña."
+			if _hierarchical_mode:
+				_current_screen = Screen.ROOT
+				_last_action_message = "Menú Principal (Pausa). Elige una sección con [A/Enter] o [B/Esc] para cerrar."
+			else:
+				_last_action_message = "Menú START abierto (Juego en Pausa). Usa L/R (Q/E) para cambiar de pestaña."
 		return _is_open
 
 	if not _is_open:
 		return false
+
+	if _hierarchical_mode:
+		return _step_hierarchical_menu()
 
 	## Si presiona Cancelar (B en Xbox / ESC / Tecla B), cierra el menú y vuelve al juego
 	if _input.is_menu_cancel_just_pressed():
@@ -193,6 +257,9 @@ func step_menu() -> bool:
 			_adjust_camera_option_at_cursor(get_cursor_index(), -1)
 		elif _input.is_menu_right_just_pressed():
 			_adjust_camera_option_at_cursor(get_cursor_index(), 1)
+	elif _active_tab == TAB_SKILLS or _active_tab == TAB_STATUS or _active_tab == TAB_EQUIPMENT or _active_tab == TAB_INVENTORY:
+		if _input.is_menu_left_just_pressed() or _input.is_menu_right_just_pressed():
+			cycle_selected_character()
 
 	## Confirmar / Activar elemento seleccionado con Confirmar (A en Xbox / Enter / J)
 	if _input.is_menu_confirm_just_pressed():
@@ -206,24 +273,44 @@ func activate_current_selection() -> void:
 	match _active_tab:
 		TAB_EQUIPMENT:
 			var ids: Array[String] = ClavatEquipmentCatalog.get_all_equipment_ids()
-			if cursor >= 0 and cursor < ids.size() and _stats != null:
+			var target_stats: ClavatStatsCore = _get_inspected_stats()
+			if cursor >= 0 and cursor < ids.size() and target_stats != null:
 				var eid: String = ids[cursor]
 				var info: Dictionary = ClavatEquipmentCatalog.get_item_data(eid)
-				_stats.equip_item(eid)
-				_last_action_message = "¡Equipado: %s! (%s)" % [
+				target_stats.equip_item(eid)
+				_last_action_message = "¡Equipado (%s): %s! (%s)" % [
+					target_stats.get_role_name(),
 					str(info.get("display_name", eid)),
 					str(info.get("description", ""))
 				]
 		TAB_INVENTORY:
 			_use_consumable_at_cursor(cursor)
 		TAB_STATUS:
-			_last_action_message = "Tribu Clavat: Equilibrado en Espada, Escudo y Magia."
+			var inspected: ClavatStatsCore = _get_inspected_stats()
+			if inspected != null:
+				_last_action_message = "%s Nv.%d | XP: %d/%d | SP: %d | HP: %d/%d | ATK:%d DEF:%d MAG:%d" % [
+					inspected.get_role_name(),
+					inspected.get_level(),
+					inspected.get_xp(),
+					inspected.get_xp_for_next_level(),
+					inspected.get_available_skill_points(),
+					inspected.get_current_hp(),
+					inspected.get_max_hp(),
+					inspected.get_total_atk(),
+					inspected.get_total_def(),
+					inspected.get_total_mag()
+				]
+			else:
+				_last_action_message = "Tribu Clavat: Equilibrado en Espada, Escudo y Magia."
 		TAB_OPTIONS:
 			_toggle_option_at_cursor(cursor)
+		TAB_SKILLS:
+			_unlock_skill_at_cursor(cursor)
 
 
 func _use_consumable_at_cursor(cursor: int) -> void:
-	if _inventory == null or _stats == null:
+	var target_stats: ClavatStatsCore = _get_inspected_stats()
+	if _inventory == null or target_stats == null:
 		return
 
 	var item_id: String = LootDropConfig.ITEM_POTION if cursor == 0 else LootDropConfig.ITEM_HI_POTION
@@ -235,12 +322,13 @@ func _use_consumable_at_cursor(cursor: int) -> void:
 		return
 
 	_inventory.consume_consumable(item_id, 1)
-	var restored: int = _stats.heal_hp(heal_value)
-	_last_action_message = "¡Usaste %s! (+%d HP restaurados -> %d/%d HP)" % [
+	var restored: int = target_stats.heal_hp(heal_value)
+	_last_action_message = "¡Usaste %s en %s! (+%d HP -> %d/%d HP)" % [
 		item_name,
+		target_stats.get_role_name(),
 		restored,
-		_stats.get_current_hp(),
-		_stats.get_max_hp()
+		target_stats.get_current_hp(),
+		target_stats.get_max_hp()
 	]
 
 
@@ -364,3 +452,177 @@ func cycle_camera_preset(step_dir: int = 1) -> FollowCameraConfig.Preset:
 		_camera_core.apply_preset(next_preset, false)
 	_last_action_message = "Tipo de Cámara: %s" % FollowCameraConfig.get_preset_name(next_preset)
 	return next_preset
+
+
+func set_party_roster(roster: PartyRosterCore) -> void:
+	_party_roster = roster
+
+
+func get_party_roster() -> PartyRosterCore:
+	return _party_roster
+
+
+func get_selected_character_id() -> String:
+	return _selected_character_id
+
+
+func set_selected_character_id(character_id: String) -> void:
+	_selected_character_id = character_id if character_id in PartyRosterCore.MEMBER_IDS else ProgressionCore.ROLE_DURAZNO
+	set_cursor_index(0, TAB_SKILLS)
+
+
+func cycle_selected_character() -> String:
+	if _selected_character_id == ProgressionCore.ROLE_DURAZNO:
+		set_selected_character_id(ProgressionCore.ROLE_CRUZADO)
+	else:
+		set_selected_character_id(ProgressionCore.ROLE_DURAZNO)
+	var inspected: ClavatStatsCore = _get_inspected_stats()
+	var char_name: String = inspected.get_role_name() if inspected != null else _selected_character_id
+	_last_action_message = "Personaje seleccionado: %s" % char_name
+	return _selected_character_id
+
+
+func _get_inspected_stats() -> ClavatStatsCore:
+	if _party_roster != null:
+		var member: ClavatStatsCore = _party_roster.get_member_stats(_selected_character_id)
+		if member != null:
+			return member
+	return _stats
+
+
+func _unlock_skill_at_cursor(cursor: int) -> void:
+	var inspected: ClavatStatsCore = _get_inspected_stats()
+	if inspected == null or inspected.get_skill_tree() == null:
+		return
+	var nodes: Array[Dictionary] = inspected.get_skill_tree().get_all_nodes()
+	if cursor < 0 or cursor >= nodes.size():
+		return
+	var node: Dictionary = nodes[cursor]
+	var node_id: String = str(node.get("id", ""))
+	var result: Dictionary = inspected.unlock_skill_node(node_id)
+	if bool(result.get("ok", false)):
+		_last_action_message = "¡Habilidad desbloqueada (%s): %s!" % [
+			inspected.get_role_name(),
+			str(node.get("title", node_id))
+		]
+	else:
+		_last_action_message = "No se pudo desbloquear %s: %s" % [
+			str(node.get("title", node_id)),
+			str(result.get("reason", "Error"))
+		]
+
+
+func get_skill_tree_view_items() -> Array[Dictionary]:
+	var inspected: ClavatStatsCore = _get_inspected_stats()
+	if inspected == null or inspected.get_skill_tree() == null:
+		return []
+	var tree: SkillTreeCore = inspected.get_skill_tree()
+	var sp: int = inspected.get_available_skill_points()
+	var items: Array[Dictionary] = []
+	for node in tree.get_all_nodes():
+		var nid: String = str(node.get("id", ""))
+		var unlocked: bool = tree.is_node_unlocked(nid)
+		var check: Dictionary = tree.can_unlock(nid, sp)
+		var entry: Dictionary = node.duplicate(true)
+		entry["unlocked"] = unlocked
+		entry["can_unlock"] = bool(check.get("ok", false))
+		items.append(entry)
+	return items
+
+
+func set_hierarchical_mode(enabled: bool) -> void:
+	_hierarchical_mode = enabled
+	if enabled:
+		_current_screen = Screen.ROOT
+
+
+func is_hierarchical_mode() -> bool:
+	return _hierarchical_mode
+
+
+func get_current_screen() -> Screen:
+	return _current_screen
+
+
+func get_root_cursor_index() -> int:
+	return _root_cursor
+
+
+func set_root_cursor_index(idx: int) -> void:
+	_root_cursor = posmod(idx, ROOT_MENU_ITEMS.size())
+
+
+func back_to_root() -> void:
+	_current_screen = Screen.ROOT
+	_last_action_message = "Menú Principal (Pausa)."
+
+
+func enter_screen(screen: Screen) -> void:
+	_current_screen = screen
+	match screen:
+		Screen.EQUIPMENT:
+			_active_tab = TAB_EQUIPMENT
+		Screen.INVENTORY:
+			_active_tab = TAB_INVENTORY
+		Screen.SKILLS:
+			_active_tab = TAB_SKILLS
+		Screen.STATUS:
+			_active_tab = TAB_STATUS
+		Screen.OPTIONS:
+			_active_tab = TAB_OPTIONS
+		_:
+			pass
+
+
+func activate_root_item(idx: int) -> void:
+	set_root_cursor_index(idx)
+	match _root_cursor:
+		0:
+			enter_screen(Screen.EQUIPMENT)
+		1:
+			enter_screen(Screen.INVENTORY)
+		2:
+			enter_screen(Screen.SKILLS)
+		3:
+			enter_screen(Screen.STATUS)
+		4:
+			enter_screen(Screen.OPTIONS)
+		5:
+			_is_open = false
+
+
+func _step_hierarchical_menu() -> bool:
+	if _input.is_menu_cancel_just_pressed():
+		if _current_screen == Screen.ROOT:
+			_is_open = false
+			return false
+		back_to_root()
+		return true
+
+	if _current_screen == Screen.ROOT:
+		if _input.is_menu_down_just_pressed():
+			set_root_cursor_index(_root_cursor + 1)
+		elif _input.is_menu_up_just_pressed():
+			set_root_cursor_index(_root_cursor - 1)
+		if _input.is_menu_confirm_just_pressed():
+			activate_root_item(_root_cursor)
+		return _is_open
+
+	if _input.is_menu_down_just_pressed():
+		set_cursor_index(get_cursor_index() + 1)
+	elif _input.is_menu_up_just_pressed():
+		set_cursor_index(get_cursor_index() - 1)
+
+	if _active_tab == TAB_OPTIONS:
+		if _input.is_menu_left_just_pressed():
+			_adjust_camera_option_at_cursor(get_cursor_index(), -1)
+		elif _input.is_menu_right_just_pressed():
+			_adjust_camera_option_at_cursor(get_cursor_index(), 1)
+	elif _active_tab == TAB_SKILLS or _active_tab == TAB_STATUS or _active_tab == TAB_EQUIPMENT or _active_tab == TAB_INVENTORY:
+		if _input.is_menu_left_just_pressed() or _input.is_menu_right_just_pressed():
+			cycle_selected_character()
+
+	if _input.is_menu_confirm_just_pressed():
+		activate_current_selection()
+
+	return _is_open

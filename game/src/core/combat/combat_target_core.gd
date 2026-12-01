@@ -27,6 +27,8 @@ var _total_damage_taken: int = 0
 var _last_hit_swing_id: int = -1
 var _incoming_damage_multiplier: float = 1.0
 var _heavy_hit_pending: bool = false
+var _xp_reward: int = 0
+var _xp_claimed: bool = false
 
 
 func _init(
@@ -34,19 +36,24 @@ func _init(
 	display_name: String,
 	max_hp: int,
 	defense: int,
-	is_immortal: bool,
+	immortal: bool,
 	spawn_position: Vector3,
-	respawn_seconds: float = 3.0
+	respawn_seconds: float = 3.0,
+	xp_reward: int = -1
 ) -> void:
 	_target_id = target_id
 	_display_name = display_name
 	_max_hp = maxi(1, max_hp)
 	_current_hp = _max_hp
 	_defense = maxi(0, defense)
-	_is_immortal = is_immortal
+	_is_immortal = immortal
 	_spawn_position = spawn_position
 	_current_position = spawn_position
 	_respawn_seconds = maxf(0.0, respawn_seconds)
+	if xp_reward >= 0:
+		_xp_reward = xp_reward
+	else:
+		_xp_reward = 0 if is_immortal else 25
 
 
 func get_target_id() -> String:
@@ -107,6 +114,21 @@ func get_knockback_damping() -> float:
 
 func is_defeated() -> bool:
 	return _defeated
+
+
+func set_xp_reward(amount: int) -> void:
+	_xp_reward = maxi(0, amount)
+
+
+func get_xp_reward() -> int:
+	return _xp_reward
+
+
+func consume_xp_reward() -> int:
+	if not _defeated or _xp_claimed or _xp_reward <= 0:
+		return 0
+	_xp_claimed = true
+	return _xp_reward
 
 
 func get_spawn_position() -> Vector3:
@@ -219,6 +241,7 @@ func step_target(
 			_respawn_timer_sec = maxf(0.0, _respawn_timer_sec - delta)
 			if _respawn_timer_sec <= 0.0:
 				_defeated = false
+				_xp_claimed = false
 				_current_hp = _max_hp
 				_current_position = _spawn_position
 				_knockback_velocity = Vector3.ZERO
@@ -252,6 +275,7 @@ func step_target(
 
 func force_respawn() -> void:
 	_defeated = false
+	_xp_claimed = false
 	_current_hp = _max_hp
 	_current_position = _spawn_position
 	_knockback_velocity = Vector3.ZERO

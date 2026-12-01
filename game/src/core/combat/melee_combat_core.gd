@@ -14,6 +14,11 @@ const STATE_CHARGE_READY: String = "CHARGE_READY"
 const STATE_CHARGE_ATTACK: String = "CHARGE_ATTACK"
 const STATE_JUMP_ATTACK: String = "JUMP_ATTACK"
 
+const PHASE_STANDBY: String = "STANDBY"
+const PHASE_LEAD_IN: String = "LEAD_IN"
+const PHASE_ATTACK: String = "ATTACK"
+const PHASE_FOLLOW_THROUGH: String = "FOLLOW_THROUGH"
+
 var _config: MeleeCombatConfig
 var _input: PlayerInputPort
 var _state: String = STATE_IDLE
@@ -26,6 +31,8 @@ var _is_landing_recovery: bool = false
 var _landing_recovery_frame: int = 0
 var _hitstop_frames_remaining: int = 0
 var _last_hitstop_swing_id: int = -1
+var _jump_buffer_frames_remaining: int = 0
+var _jump_cancel_ready: bool = false
 
 
 func _init(config: MeleeCombatConfig = null, input_port: PlayerInputPort = null) -> void:
@@ -65,6 +72,8 @@ func step_combat(
 	## Capturar input buffer incluso durante hitstop
 	if (_state == STATE_ATTACK_1 or _state == STATE_ATTACK_2) and just_pressed_a and _state_frame > 1:
 		_buffered_next_combo = true
+	if (_state == STATE_ATTACK_1 or _state == STATE_ATTACK_2 or _state == STATE_ATTACK_3) and _input.is_button_b_just_pressed():
+		notify_jump_pressed_during_combat()
 
 	var total_ticks: int = maxi(1, int(roundf(delta * MeleeCombatConfig.NDS_TICK_RATE)))
 	for _tick in range(total_ticks):
@@ -101,6 +110,44 @@ func get_swing_id() -> int:
 
 func get_hitstop_frames_remaining() -> int:
 	return _hitstop_frames_remaining
+
+
+func get_attack_phase() -> String:
+	match _state:
+		STATE_ATTACK_1:
+			if _state_frame < _config.attack_1_active_start:
+				return PHASE_LEAD_IN
+			elif _state_frame <= _config.attack_1_active_end:
+				return PHASE_ATTACK
+			return PHASE_FOLLOW_THROUGH
+		STATE_ATTACK_2:
+			if _state_frame < _config.attack_2_active_start:
+				return PHASE_LEAD_IN
+			elif _state_frame <= _config.attack_2_active_end:
+				return PHASE_ATTACK
+			return PHASE_FOLLOW_THROUGH
+		STATE_ATTACK_3:
+			if _state_frame < _config.attack_3_active_start:
+				return PHASE_LEAD_IN
+			elif _state_frame <= _config.attack_3_active_end:
+				return PHASE_ATTACK
+			return PHASE_FOLLOW_THROUGH
+		STATE_CHARGE_ATTACK:
+			if _state_frame < _config.charge_attack_active_start:
+				return PHASE_LEAD_IN
+			elif _state_frame <= _config.charge_attack_active_end:
+				return PHASE_ATTACK
+			return PHASE_FOLLOW_THROUGH
+		STATE_JUMP_ATTACK:
+			if _is_landing_recovery:
+				return PHASE_FOLLOW_THROUGH
+			if _state_frame < _config.jump_attack_active_start:
+				return PHASE_LEAD_IN
+			elif _state_frame <= _config.jump_attack_active_end:
+				return PHASE_ATTACK
+			return PHASE_FOLLOW_THROUGH
+		_:
+			return PHASE_STANDBY
 
 
 func is_hitbox_active() -> bool:
@@ -283,6 +330,37 @@ func reset() -> void:
 	_is_landing_recovery = false
 	_landing_recovery_frame = 0
 	_hitstop_frames_remaining = 0
+	_jump_buffer_frames_remaining = 0
+	_jump_cancel_ready = false
+
+
+func notify_jump_pressed_during_combat() -> void:
+	_jump_buffer_frames_remaining = maxi(1, _config.jump_buffer_frames)
+
+
+func consume_jump_cancel_request() -> bool:
+	var ready: bool = _jump_cancel_ready
+	_jump_cancel_ready = false
+	return ready
+
+
+func _try_cancel_follow_through(faf_frame: int, dpad_deadzone: float) -> bool:
+	if _state_frame < faf_frame:
+		return false
+	if _jump_buffer_frames_remaining > 0:
+		_buffered_next_combo = false
+		_jump_buffer_frames_remaining = 0
+		_jump_cancel_ready = true
+		_state = STATE_IDLE
+		_state_frame = 0
+		return true
+	var move_vec: Vector2 = _input.get_dpad_vector() if _input != null else Vector2.ZERO
+	if move_vec.length() > dpad_deadzone:
+		_buffered_next_combo = false
+		_state = STATE_IDLE
+		_state_frame = 0
+		return true
+	return false
 
 
 func _step_single_tick(
@@ -296,6 +374,9 @@ func _step_single_tick(
 	camera_yaw_rad: float = 0.0
 ) -> float:
 	var next_facing_rad: float = current_facing_rad
+
+	if _jump_buffer_frames_remaining > 0:
+		_jump_buffer_frames_remaining -= 1
 
 	if is_on_floor and held_a:
 		_a_hold_frames += 1
@@ -345,6 +426,8 @@ func _step_single_tick(
 			elif _buffered_next_combo and _state_frame >= _config.attack_1_combo_cancel_frame:
 				_buffered_next_combo = false
 				return _enter_attack_state(STATE_ATTACK_2, next_facing_rad, dpad_deadzone, quantize_8_dir, camera_relative, camera_yaw_rad)
+			elif _try_cancel_follow_through(_config.attack_1_faf_frame, dpad_deadzone):
+				return next_facing_rad
 			elif _state_frame >= _config.attack_1_total_frames:
 				_buffered_next_combo = false
 				_state = STATE_IDLE
@@ -355,6 +438,8 @@ func _step_single_tick(
 			if _buffered_next_combo and _state_frame >= _config.attack_2_combo_cancel_frame:
 				_buffered_next_combo = false
 				return _enter_attack_state(STATE_ATTACK_3, next_facing_rad, dpad_deadzone, quantize_8_dir, camera_relative, camera_yaw_rad)
+			elif _try_cancel_follow_through(_config.attack_2_faf_frame, dpad_deadzone):
+				return next_facing_rad
 			elif _state_frame >= _config.attack_2_total_frames:
 				_buffered_next_combo = false
 				_state = STATE_IDLE
@@ -362,7 +447,11 @@ func _step_single_tick(
 
 		STATE_ATTACK_3:
 			_state_frame += 1
-			if _state_frame >= _config.attack_3_total_frames:
+			if _state_frame >= _config.attack_3_faf_frame and just_pressed_a:
+				return _enter_attack_state(STATE_ATTACK_1, next_facing_rad, dpad_deadzone, quantize_8_dir, camera_relative, camera_yaw_rad)
+			elif _try_cancel_follow_through(mini(_config.attack_3_faf_frame, _config.attack_3_jump_cancel_frame), dpad_deadzone):
+				return next_facing_rad
+			elif _state_frame >= _config.attack_3_total_frames:
 				_buffered_next_combo = false
 				_state = STATE_IDLE
 				_state_frame = 0

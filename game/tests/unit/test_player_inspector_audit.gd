@@ -137,3 +137,21 @@ func test_player_visual_slash_shadow_preset_and_collider_exports() -> void:
 	assert_almost_eq(v_cfg.min_shadow_alpha, 0.12, 0.001)
 
 	player.free()
+
+
+func test_durazno_model_scale_default_and_live_propagation() -> void:
+	var player := GodotPlayerController.new()
+	player.setup(null)
+
+	assert_almost_eq(player.durazno_model_scale, 0.68, 0.001, "Escala por defecto de Durazno debe ser 0.68")
+	var v_cfg := player.get_visual_config()
+	assert_almost_eq(v_cfg.durazno_model_scale, 0.68, 0.001, "CharacterVisualConfig debe recibir 0.68")
+
+	var model_node := player.get_visual_adapter().get_model_instance()
+	assert_not_null(model_node, "Debe instanciarse DuraznoCharacter")
+	assert_almost_eq(model_node.scale.x, 0.68, 0.001, "El nodo 3D debe iniciar con escala 0.68")
+
+	player.durazno_model_scale = 0.74
+	assert_almost_eq(model_node.scale.y, 0.74, 0.001, "Cambiar durazno_model_scale debe actualizar el modelo en vivo")
+
+	player.free()

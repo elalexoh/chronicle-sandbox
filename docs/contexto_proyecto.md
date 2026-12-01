@@ -3,12 +3,12 @@
 ## 1. Propósito Educativo y Meta del Proyecto (Target Goal)
 - **Objetivo Principal**: Recreación educativa de las mecánicas y estética de *Final Fantasy Crystal Chronicles* de Nintendo DS (*Ring of Fates* / *Echoes of Time*) construida en **Godot Engine 4.x** siguiendo estándares de ingeniería de un **equipo pequeño de desarrollo** bajo metodología **SDD (Spec-Driven Development)**.
 - **Política de Recursos (100% Legal / Sin ROMs)**: Se utilizan exclusivamente **assets propios y Open Source (CC0)** inspirados en la estética *Low-Poly Chibi* de Nintendo DS. No se depende de extracción de ROMs comerciales.
-- **Meta de Alcance (Vertical Slice Jugable)**:
-  1. **1 Aldea / Hub Tranquilo**: Con NPCs, tienda y sistema de forja/equipamiento.
-  2. **1 Mazmorra de Ruinas/Cristal**: Con puzzles de interruptores de peso, pedestales mágicos, transporte de llaves de cristal (*Lift & Carry*), cofres y 2-3 arquetipos de monstruos.
-  3. **1 Jefe Gigante**: Combate de cierre con múltiples partes/puntos débiles y mecánicas que exijan usar combate físico, *Lift & Carry* y *Spell Stacking*.
-  4. **Party System (1 Jugador + Aliados IA)**: Grupo con cambio de líder en tiempo real (`L/R`) y compañeros controlados por IA capaces de cooperar en combate y apilar hechizos.
-  5. **Tribu Inicial y Extensibilidad**: El Vertical Slice se cierra primero con la tribu **Clavat** (equilibrada en espada y magia), dejando la arquitectura desacoplada lista para **Yuke, Selkie y Lilty**.
+- **Meta de Alcance (Vertical Slice / PoC Jugable — Ver [auditoria_vertical_slice.md](file:///e:/www/Deeply/clone-ffcc/docs/auditoria_vertical_slice.md))**:
+  1. **1 Aldea / Hub Tranquilo**: Con NPCs con diálogo completo (elecciones e integración), tienda de consumibles, forja/equipamiento y dadores de misiones.
+  2. **1 Mazmorra de Ruinas/Cristal**: Con puzzles de interruptores/sensores de peso (incluyendo **mover/empujar cajas**), pedestales mágicos, transporte de llaves de cristal (*Lift & Carry*), cofres y 2-3 arquetipos de monstruos.
+  3. **1 Jefe Final (Wyvern)**: Combate de cierre del PoC con fases, telegrafía, *Stagger* y barra de vida FFCC, conectado al cierre de la misión principal.
+  4. **Party System Dual (`Durazno` + `El Cruzado`)**: Grupo de 2 personajes jugables con cambio de líder en tiempo real; el personaje secundario queda controlado por IA cooperativa (combate y *Spell Stacking*).
+  5. **Progresión, Misiones y Diálogo**: Ganancia de XP por enemigos y misiones, subida de niveles y árbol de habilidades (pasivas/estadísticas extensibles a nuevas mecánicas), 1 misión principal lineal + misiones secundarias con Diario, y diálogo completo con elecciones.
 
 ---
 
@@ -79,8 +79,9 @@
   - **Flujo SDD**: `sdd-init`, `sdd-specify`, `sdd-plan`, `sdd-tasks`, `sdd-implement`.
   - **Ingeniería y Dominio Godot 4 / NDS**:
     - `godot-headless-and-gdscript`: Tipado estático GDScript 2.0, aislamiento `RefCounted` vs `Node3D` y ejecución headless segura.
-    - `nds-retro-3d-and-shaders`: Estética 3D Nintendo DS (`vertex_lighting`, `filter_nearest`, modelos CC0 KayKit/Quaternius, animación stepped a 15 FPS y *Blob Shadows*).
-    - `action-rpg-combat-and-physics`: Físicas `FX32` a 60 Hz, máquina de estados de combate cuerpo a cuerpo, *Hitbox/Hurtbox*, *hitstop*, *knockback* y drops físicos en el suelo.
+    - `nds-retro-3d-and-shaders`: Estética 3D Nintendo DS (`vertex_lighting`, `filter_nearest`, modelos CC0 KayKit/Quaternius, animación stepped a 15 FPS, movimiento secundario y *Blob Shadows*).
+    - `action-rpg-combat-and-physics`: Físicas `FX32` a 60 Hz, input buffering/coyote time, máquina de estados de combate cuerpo a cuerpo (`WINDUP`/`ACTIVE`/`RECOVERY`), *Hitbox/Hurtbox*, *hitstop* con micro-shake, *knockback* y drops físicos en el suelo.
+    - `game-feel-and-juice`: Patrones de Game Feel, "Juice" y Animación 3D en Godot 4.x (`Tween` seguro, *hit flash* por shader, *squash & stretch*, cámara con trauma, arcos de tajo, variación de pitch y *ghost health bar*).
     - `godot-code-review`: Compuerta de auditoría automática antes de cerrar cada tarea en `sdd-implement`.
 - **Scripts Clean CLI**:
   - `.\status.cmd`: Estado del repositorio y entorno.
@@ -112,20 +113,22 @@ clone-ffcc/
 
 ```mermaid
 flowchart TB
-    subgraph SCENE["Capa de Escenas y Motor (game/src/scenes/ & assets/)"]
-        TA["TestArenaScene / Niveles (.tscn)"]
+    subgraph SCENE["Capa de Escenas y Motor (game/src/scenes/ & levels/ & assets/)"]
+        BOOT["BootSelector (boot_selector.tscn)"]
+        HUB["CentralHubLevel (hub_level.tscn)"]
+        LVL["Niveles Jugables: TutorialLevel, ForestLevel, HubTownPrototype, PocSandbox"]
         SH["Shader Retro NDS (retro_nds.gdshader)"]
         MD["Assets CC0 KayKit & Quaternius (.glb / Nearest)"]
     end
 
     subgraph ADAPTERS["Capa de Adaptadores Godot 4 (game/src/adapters/)"]
+        LGB["GodotLevelGameplayBootstrap & GodotPauseMenuHost"]
         GPC["GodotPlayerController (CharacterBody3D)"]
         GIA["GodotPlayerInputAdapter (Input Polling)"]
         GCV["GodotCharacterVisualAdapter (Node3D + Sword/Shield + BlobShadow)"]
-        GCA_ARENA["GodotCombatArenaAdapter (Targets 3D + Floating Damage Numbers)"]
-        GAB["GodotArenaBuilderAdapter (StaticBody3D + Camera3D)"]
+        GCA_ARENA["GodotCombatArenaAdapter (Targets + Bestiary + PushBoxes + Drops)"]
+        GPO["GodotPartyOrchestrator & GodotMagicSystemOrchestrator"]
         SMR["GodotStageMapReader & GodotStageLoader"]
-        SMM["StageMapRoot & Markers (FloorArea, Wall, ElevationBlock, Gate, Spawns, Targets, Carryables, Puzzles, Altar)"]
         GCA["GodotClockAdapter"]
     end
 
@@ -205,25 +208,27 @@ Esta matriz mapea directamente cada subsistema con sus archivos exactos para nav
 | **Combate Melee (Combo/Spin/Air)** | `combat/melee_combat_core.gd`<br>`combat/melee_combat_config.gd` | `godot_character_visual_adapter.gd`<br>`godot_player_controller.gd` | `test_melee_combat.gd` |
 | **Resolución de Impacto y Daño** | `combat/combat_resolver_core.gd`<br>`combat/combat_target_core.gd` | `godot_combat_arena_adapter.gd` (Dummies/Goblins) | `test_melee_combat.gd` |
 | **Drops Físicos e Inventario** | `loot/inventory_core.gd`<br>`loot/loot_system_core.gd`<br>`loot/loot_drop_config.gd` | `godot_combat_arena_adapter.gd` (Cofres/Drops 3D) | `test_loot_and_inventory.gd` |
-| **Lift & Carry (Levantar/Lanzar)** | `lift_carry/lift_and_carry_core.gd`<br>`lift_carry/carryable_entity_core.gd` | `godot_combat_arena_adapter.gd` (Barriles/Llaves) | `test_lift_and_carry.gd` |
-| **Puzzles de Mazmorra** | `lift_carry/dungeon_puzzle_core.gd` | `godot_combat_arena_adapter.gd` (Interruptor/Pedestal) | `test_lift_and_carry.gd` |
-| **Magia, Target Ring y Stacking** | `magic/magic_caster_core.gd`<br>`magic/magic_spell_config.gd` | `godot_magic_visual_adapter.gd`<br>`src/adapters/vfx/retro_vfx_sprite_3d.gd` | `test_magic_target_ring.gd`<br>`test_magic_visual_adapter.gd`<br>`test_retro_vfx_sprite_3d.gd` |
-| **Estadísticas Clavat y Equipo 3D** | `rpg/clavat_stats_core.gd`<br>`rpg/clavat_equipment_catalog.gd` | `godot_character_visual_adapter.gd` (HandSockets) | `test_clavat_equipment.gd`<br>`test_start_menu_and_equipment.gd` |
-| **Menú START Modal (4 Pestañas)** | `ui/start_menu_core.gd` | `levels/forest/forest_level.gd`<br>`src/scenes/main.gd` | `test_forest_level.gd`<br>`test_clavat_equipment.gd`<br>`test_start_menu_and_equipment.gd` |
+| **Lift & Carry (Levantar/Lanzar)** | `interaction/lift_and_carry_core.gd`<br>`interaction/carryable_entity_core.gd` | `godot_combat_arena_adapter.gd` (Barriles/Llaves) | `test_lift_and_carry.gd` |
+| **Puzzles de Mazmorra** | `interaction/dungeon_puzzle_core.gd` | `godot_combat_arena_adapter.gd` (Interruptor/Pedestal) | `test_lift_and_carry.gd` |
+| **Magia, Target Ring y Stacking** | `magic/magic_caster_core.gd`<br>`magic/magic_spell_config.gd` | `adapters/magic/godot_magic_system_orchestrator.gd`<br>`godot_magic_visual_adapter.gd`<br>`src/adapters/vfx/retro_vfx_sprite_3d.gd` | `test_magic_target_ring.gd`<br>`test_magic_visual_adapter.gd`<br>`test_retro_vfx_sprite_3d.gd`<br>`test_universal_magic_orchestrator.gd` |
+| **Sistema de Diálogo Completo e Interacción NPC** | `dialogue/dialogue_core.gd` | `adapters/npc/godot_npc_interactable.gd`<br>`adapters/ui/godot_dialogue_floating_ui.gd`<br>`levels/hub_town_prototype/hub_town_prototype.gd` | `test_dialogue_core_and_npcs.gd` |
+| **Party Dual (`Durazno` + `El Cruzado`) y Aliado IA** | `party/party_controller_core.gd`<br>`party/ally_ai_core.gd` | `adapters/party/godot_party_orchestrator.gd`<br>`godot_player_controller.gd`<br>`godot_player_input_adapter.gd` | `test_dual_party_and_ally_ai.gd` |
+| **Estadísticas Multi-Personaje, XP y Árbol de Habilidades** | `rpg/clavat_stats_core.gd`<br>`rpg/clavat_equipment_catalog.gd`<br>`rpg/progression_core.gd`<br>`rpg/skill_tree_core.gd`<br>`rpg/party_roster_core.gd` | `godot_character_visual_adapter.gd` (`HandSockets`, `set_character_tint`)<br>`godot_combat_arena_adapter.gd` (XP al derrotar) | `test_clavat_equipment.gd`<br>`test_start_menu_and_equipment.gd`<br>`test_multi_character_progression.gd` |
+| **Menú de Pausa Jerárquico FF ("Menús que abren menús")** | `ui/start_menu_core.gd` | `adapters/ui/godot_ff_pause_menu_adapter.gd`<br>`levels/tutorial/tutorial_level.gd`<br>`levels/forest/forest_level.gd`<br>`levels/hub/hub_level.gd`<br>`levels/hub_town_prototype/hub_town_prototype.gd`<br>`src/scenes/main.gd` | `test_ff_hierarchical_pause_menu.gd`<br>`test_forest_level.gd`<br>`test_clavat_equipment.gd`<br>`test_start_menu_and_equipment.gd`<br>`test_multi_character_progression.gd` |
 | **Menú Clásico de Configuración (JRPG Table)** | `ui/start_menu_core.gd` | `adapters/ui/godot_classic_config_menu_adapter.gd`<br>`levels/hub/hub_level.gd`<br>`levels/hub_town_prototype/hub_town_prototype.gd`<br>`levels/tutorial/tutorial_level.gd`<br>`levels/forest/forest_level.gd`<br>`src/scenes/showroom/animation_showroom_level.gd` | `test_classic_config_menu_adapter.gd`<br>`test_config_menu_layout.gd`<br>`test_forest_level.gd`<br>`test_unified_control_profiles_and_menus.gd`<br>`test_showroom_universal_parity.gd` |
 | **Cámara Dinámica Isométrica y Presets** | `camera/follow_camera_core.gd`<br>`camera/follow_camera_config.gd`<br>`camera/contextual_camera_core.gd` | `adapters/camera/godot_follow_camera_adapter.gd`<br>`adapters/npc/godot_npc_interactable.gd`<br>`src/scenes/main.gd`<br>`levels/forest/forest_level.gd`<br>`levels/hub_town_prototype/hub_town_prototype.gd`<br>`levels/hub/hub_level.gd` | `test_follow_camera.gd`<br>`test_follow_camera_config.gd`<br>`test_follow_camera_adapter.gd`<br>`test_contextual_camera.gd`<br>`test_forest_level.gd`<br>`test_hub_town_prototype.gd` |
 | **Atajos D-Pad de Cámara y Entrada Universal** | `ports/player_input_port.gd`<br>`input/input_device_core.gd` | `godot_player_input_adapter.gd`<br>`levels/forest/forest_level.gd`<br>`levels/hub_town_prototype/hub_town_prototype.gd`<br>`levels/hub/hub_level.gd`<br>`src/scenes/showroom/animation_showroom_level.gd`<br>`src/scenes/main.gd` | `test_dpad_camera_shortcuts.gd`<br>`test_forest_level.gd`<br>`test_unified_control_profiles_and_menus.gd`<br>`test_showroom_universal_parity.gd` |
 | **Minimapa NDS Desacoplado** | `ui/minimap_core.gd` | `src/scenes/main.gd` (`MinimapHolder`) | `test_minimap_core.gd` |
-| **Mapas Editables y Markers** | `stage/stage_box.gd`<br>`stage/stage_geometry_math.gd`<br>`stage/stage_challenge_evaluator_core.gd` | `stage_map/stage_map_root.gd`<br>`stage_map/godot_stage_map_reader.gd`<br>`stage_map/godot_stage_loader.gd` | `test_stage_domain.gd`<br>`test_stage_challenge.gd`<br>`tests/integration/test_stage_map_reader.gd` |
-| **Director de Stages Tutorial** | `stage/tutorial_stage_director_core.gd` | `levels/tutorial/stage_01_movement.tscn` a `stage_05_magic.tscn` | `test_editable_stage_maps.gd` |
+| **Mapas Editables y Markers** | `stage/stage_box.gd`<br>`stage/stage_geometry_math.gd`<br>`stage/stage_challenge_evaluator_core.gd` | `stage_map/stage_map_root.gd`<br>`stage_map/godot_stage_map_reader.gd`<br>`stage_map/godot_stage_loader.gd` | `test_stage_definition.gd`<br>`test_stage_challenges.gd`<br>`tests/integration/test_stage_map_reader.gd` |
+| **Director de Stages Tutorial** | `stage/stage_definition.gd` | `levels/tutorial/stage_01_movement.tscn` a `stage_05_magic.tscn` | `test_editable_stage_maps.gd` |
 | **Ambiente Bosque, Colorimetría y Pasto Seco** | `forest/forest_colorimetry_core.gd`<br>`forest/dry_grass_patches_core.gd` | `levels/forest/forest_level.gd` (Inspector / Presets)<br>`adapters/props/godot_dry_grass_patch_marker.gd`<br>`src/shaders/forest/dry_grass_common.gdshaderinc`<br>`src/shaders/forest/ground_shader.gdshader`<br>`src/shaders/forest/grass_billboard.gdshader` | `test_forest_colorimetry.gd`<br>`test_dry_grass_patches.gd`<br>`test_forest_level.gd` |
-| **Pincel Splatmap de Terreno (Editor-Only)** | `terrain/terrain_brush_core.gd`<br>`terrain/terrain_brush_config.gd` | `adapters/terrain/godot_terrain_splat_surface.gd` (`@tool`)<br>`addons/terrain_splat_brush/` (`EditorPlugin` + Dock)<br>`src/shaders/forest/terrain_splat_common.gdshaderinc`<br>`src/shaders/forest/ground_shader.gdshader`<br>`src/shaders/forest/grass_billboard.gdshader` | `test_terrain_brush_core.gd` |
+| **Pincel Splatmap de Terreno (Editor-Only)** | `terrain/terrain_brush_core.gd`<br>`terrain/terrain_brush_config.gd`<br>`terrain/foliage_brush_core.gd` | `adapters/terrain/godot_terrain_splat_surface.gd` (`@tool`)<br>`adapters/terrain/terrain_splat_manager.gd` (`@tool`)<br>`adapters/terrain/terrain_foliage_manager.gd` (`@tool`)<br>`adapters/terrain/foliage_chunk_data.gd`<br>`addons/terrain_splat_brush/` (`EditorPlugin` + Dock)<br>`src/shaders/terrain/cyclops_terrain_splat.gdshader`<br>`src/shaders/terrain/grass_foliage_nds.gdshader`<br>`src/shaders/forest/terrain_splat_common.gdshaderinc`<br>`src/shaders/forest/ground_shader.gdshader`<br>`src/shaders/forest/grass_billboard.gdshader` | `test_terrain_brush_core.gd`<br>`test_foliage_brush_core.gd` |
 | **Control de Viento Global** | `environment/wind_controller_core.gd` | `levels/forest/forest_level.gd` (Shader Global) | `test_wind_controller.gd` |
 | **Sombras de Nubes en Bosque** | `environment/cloud_shadow_core.gd` | `adapters/props/godot_cloud_shadow_caster.gd`<br>`levels/forest/forest_level.gd` / `.tscn` | `test_cloud_shadows.gd` |
 | **Telemetría de Rendimiento** | `metrics/performance_monitor_core.gd` | `levels/forest/forest_level.gd`<br>`src/scenes/main.gd` | `test_performance_monitor.gd` |
 | **Dispositivos Input, Mando y Atajos** | `input/input_device_core.gd`<br>`ports/player_input_port.gd` | `godot_player_input_adapter.gd` | `test_input_device_core.gd`<br>`test_player_input_adapter.gd` |
-| **Pipeline Visual NDS y Sombra** | `visual/character_visual_core.gd`<br>`visual/character_visual_config.gd` | `godot_character_visual_adapter.gd` (15 FPS / Blob) | `test_character_visual.gd` |
-| **Estelas de Espada, Chispas Retro y Combate** | `combat_motion_curves.gd`<br>`combat/melee_combat_core.gd`<br>`combat/melee_combat_config.gd`<br>`combat/attack_pose_profile.gd`<br>`combat/weapon_grip_profile.gd`<br>`combat/weapon_visual_profile.gd`<br>`combat/sword_trail_buffer_core.gd`<br>`visual/character_visual_core.gd`<br>`visual/character_visual_config.gd` | `godot_character_visual_adapter.gd` (`BoneAttachment3D` dual)<br>`SwordRibbonTrailMesh`<br>`RetroSparksParticles`<br>`GrassBladesParticles`<br>`GrassTurfParticles`<br>`GrassSwirlParticles`<br>`GroundImpactShockwaveMesh`<br>`WindGustRingMesh`<br>`assets/resources/combat/attack_1_pose.tres`<br>`attack_2_pose.tres`<br>`attack_3_pose.tres` | `test_combo_attack_pose_and_trail_sync.gd`<br>`test_modular_weapon_attachment.gd`<br>`test_sword_slash_trail.gd`<br>`test_combat_animation_sync.gd`<br>`test_combat_cadence_and_psx_weapon.gd`<br>`test_combat_polish_and_aerial_slam.gd`<br>`test_combat_balance_and_hangtime.gd`<br>`test_surface_impact_reactions.gd`<br>`test_jump_attack_arc_and_flat_impacts.gd`<br>`test_jump_attack_landing_feedback.gd`<br>`test_jump_attack_slash_arc.gd`<br>`test_attack_3_vertical_chop_alignment.gd`<br>`test_grass_wind_gust_effects.gd`<br>`test_charge_attack_hitbox_guard.gd`<br>`test_charge_attack_animation_and_vfx.gd` |
+| **Pipeline Visual NDS y Sombra** | `character_visual_core.gd`<br>`character_visual_config.gd` | `godot_character_visual_adapter.gd` (15 FPS / Blob) | `test_character_visual.gd` |
+| **Estelas de Espada, Chispas Retro y Combate** | `combat_motion_curves.gd`<br>`combat/melee_combat_core.gd`<br>`combat/melee_combat_config.gd`<br>`combat/attack_pose_profile.gd`<br>`combat/weapon_grip_profile.gd`<br>`combat/weapon_visual_profile.gd`<br>`combat/sword_trail_buffer_core.gd`<br>`visual/character_visual_core.gd`<br>`visual/character_visual_config.gd` | `godot_character_visual_adapter.gd` (`BoneAttachment3D` dual)<br>`SwordRibbonTrailMesh`<br>`RetroSparksParticles`<br>`GrassBladesParticles`<br>`GrassTurfParticles`<br>`GrassSwirlParticles`<br>`GroundImpactShockwaveMesh`<br>`WindGustRingMesh`<br>`assets/resources/combat/attack_1_pose.tres`<br>`attack_2_pose.tres`<br>`attack_3_pose.tres` | `test_combo_attack_pose_and_trail_sync.gd`<br>`test_modular_weapon_attachment.gd`<br>`test_sword_slash_trail.gd`<br>`test_combat_animation_sync.gd`<br>`test_combat_cadence_and_psx_weapon.gd`<br>`test_combat_polish_and_aerial_slam.gd`<br>`test_combat_balance_and_hangtime.gd`<br>`test_surface_impact_reactions.gd`<br>`test_jump_attack_arc_and_flat_impacts.gd`<br>`test_jump_attack_landing_feedback.gd`<br>`test_jump_attack_slash_arc.gd`<br>`test_attack_3_vertical_chop_alignment.gd`<br>`test_grass_wind_gust_effects.gd`<br>`test_charge_attack_hitbox_guard.gd`<br>`test_charge_attack_animation_and_vfx.gd`<br>`test_durazno_combat_juice_and_animations.gd`<br>`test_friendly_vs_combat_stance.gd`<br>`test_sword_first_combat_kinematics.gd`<br>`test_character_space_arm_arc.gd` |
 | **Showroom de Animaciones y Modelos** | `camera/orbit_inspection_camera_core.gd` (`CameraMode`, `cycle_mode`) | `scenes/showroom/animation_showroom_level.gd` / `.tscn` (`@tool` / Editor-First / Previsualizador de Combo / Modos `LT/RT` / `show_hud`) | `test_orbit_inspection_camera.gd`<br>`test_animation_showroom.gd`<br>`test_combat_animation_sync.gd`<br>`test_showroom_universal_parity.gd`<br>`test_combo_attack_pose_and_trail_sync.gd` |
 | **Transiciones Modulares de Pantalla** | `transition/screen_transition_core.gd` | `godot_screen_transition_adapter.gd`<br>`src/scenes/sandbox_transitions.gd` / `.tscn` | `test_screen_transition.gd` |
 | **UI Responsive y Viewport Scaling** | - | `project.godot` (`display/window/stretch`)<br>`adapters/ui/hud_viewport_host_helper.gd`<br>`src/scenes/sandbox_transitions.gd`<br>`levels/forest/forest_level.gd`<br>`src/scenes/main.gd` | `test_responsive_ui.gd`<br>`test_hud_pixel_scale_independence.gd` |
@@ -236,7 +241,7 @@ Esta matriz mapea directamente cada subsistema con sus archivos exactos para nav
 | **Oclusión 3D, Magia, Impact Frame y Explosión** | `magic/magic_spell_config.gd` | `src/adapters/godot_magic_visual_adapter.gd`<br>`src/shaders/forest/grass_billboard.gdshader`<br>`src/shaders/forest/ground_shader.gdshader`<br>`levels/forest/forest_level.gd` | `test_anime_impact_frame.gd`<br>`test_volumetric_spell_burst.gd`<br>`test_crisp_hud_spell_label.gd`<br>`test_magic_grass_interaction.gd` |
 | **Selector de Arranque** | - | `src/scenes/boot_selector.gd` / `.tscn` | `test_boot_selector.gd` |
 | **Prototipado Cyclops (Hub Town Prototype)** | - | `levels/hub_town_prototype/hub_town_prototype.gd`<br>`levels/hub_town_prototype/hub_town_prototype.tscn` | `test_hub_town_prototype.gd` |
-| **Animación Caminar, Reposo y Salto Durazno (Mixamo FBX)** | `character_visual_config.gd` (`STATE_WALK`/`STATE_RUN`/`STATE_IDLE`/`STATE_JUMP_FALL`)<br>`character_visual_core.gd` (Diferenciación Walk vs Run y Reset de Estado) | `godot_character_visual_adapter.gd` (`Durazno_Walking.fbx` / `Durazno_Breathing_Idle.fbx` / `Jumping.fbx` / `durazno_animations.fbx`)<br>`scenes/showroom/animation_showroom_level.gd` (Controles desacoplados)<br>`godot_player_controller.gd` (Sincronización de modelo y velocidad) | `test_durazno_full_animation_lifecycle.gd`<br>`test_durazno_walking_animation.gd`<br>`test_durazno_blender_animations_import.gd`<br>`test_animation_showroom.gd` |
+| **Animación Caminar, Reposo y Salto Durazno (Mixamo FBX)** | `character_visual_config.gd` (`STATE_WALK`/`STATE_RUN`/`STATE_IDLE`/`STATE_JUMP_FALL`)<br>`character_visual_core.gd` (Diferenciación Walk vs Run y Reset de Estado)<br>`visual/skeleton_track_remap_core.gd` (Remapeo `Skeleton3D` y huesos `:`/`_`) | `godot_character_visual_adapter.gd` (`Durazno_Walking.fbx` / `Durazno_Breathing_Idle.fbx` / `Jumping.fbx` / `durazno_animations.fbx`)<br>`scenes/showroom/animation_showroom_level.gd` (Controles desacoplados)<br>`godot_player_controller.gd` (Sincronización de modelo y velocidad) | `test_durazno_full_animation_lifecycle.gd`<br>`test_durazno_walking_animation.gd`<br>`test_durazno_blender_animations_import.gd`<br>`test_durazno_skeleton_track_remapping.gd`<br>`test_animation_showroom.gd` |
 | **Transiciones Suaves, Aterrizaje Cancelable y Corte Aéreo** | `character_visual_config.gd` (`STATE_LANDING`/`landing_duration_sec`/`landing_blend_time`/`animation_blend_time`/`landing_squash_depth`/`landing_recovery_speed`)<br>`character_visual_core.gd` (`JUMP_FALL -> LANDING -> IDLE` cancelable) | `godot_character_visual_adapter.gd` (`Durazno_Land`/`Annia_Land`/`Land`, cross-fade diferenciado, micro-amortiguación vertical)<br>`godot_player_controller.gd` (Exports en Inspector y detección de aterrizaje)<br>`animation_showroom_level.gd`<br>`levels/forest/forest_level.gd` | `test_durazno_transitions_and_landing.gd`<br>`test_durazno_full_animation_lifecycle.gd` |
 | **Sincronización de Collider de Salto y Aterrizaje** | `locomotion/player_locomotion_core.gd` (`compute_dynamic_collider_step`) | `godot_player_controller.gd` (`_update_dynamic_jump_collider`, `snap_y_on_tuck_restore`, `preview_jump_collider_in_editor`)<br>`godot_character_visual_adapter.gd` (`_ground_animation_hips_to_idle_feet`)<br>`src/scenes/player/player_character.tscn` | `test_jump_collider_and_landing_sync.gd`<br>`test_metric_jump_and_collider_sync.gd` |
 | **HUB Central 3D y Selección de Modelos en Pedestal** | `player/player_session_core.gd` | `levels/hub/hub_level.gd`<br>`levels/hub/hub_level.tscn`<br>`src/scenes/boot_selector.gd` | `test_central_hub_level.gd`<br>`test_player_session_core.gd`<br>`test_boot_selector.gd` |
@@ -255,6 +260,12 @@ Esta matriz mapea directamente cada subsistema con sus archivos exactos para nav
 | **Assets de Edificios y Árboles (Pipeline Blender MCP)** | - (assets estáticos, sin lógica) | `assets/models/buildings/house_a/house_a.glb`<br>`assets/models/buildings/components/door_arched.glb`<br>`assets/models/buildings/components/window_rect.glb`<br>`assets/models/forest/olive_tree_a/olive_tree_a.glb`<br>`assets/models/forest/cypress_a/cypress_a.glb` | Validación manual + revisión visual asistida (`specs/75-reference-buildings-asset-pipeline/`) |
 | **Prefabs Reutilizables de Árboles del Bosque** | - | `adapters/props/godot_tree_prop.gd`<br>`src/scenes/props/oak_tree.tscn`<br>`src/scenes/props/broad_tree.tscn`<br>`src/scenes/props/gnarled_tree.tscn` / `_b.tscn` / `_c.tscn`<br>`src/scenes/props/sakura_tree.tscn`<br>`src/scenes/props/tree_leaf_particles.tscn` | `test_forest_level.gd` |
 | **Planificación y Sincronización GitHub (SDD)** | `docs/roadmap/hito_00a_*.md` a `hito_06_*.md` (9 hitos) | `tools/github_sync.ps1`<br>`sync-tasks.cmd` | `tools/tests/test_github_sync.ps1` (`FakeGhExecutor`) |
+| **Sistema de Misiones y Diario** | `quest/quest_journal_core.gd` | `adapters/ui/godot_quest_journal_hud.gd` | `test_quest_journal.gd` |
+| **Tienda y Forja (Economía)** | `economy/shop_core.gd`<br>`economy/blacksmith_core.gd` | `adapters/ui/godot_shop_blacksmith_ui.gd`<br>`levels/hub_town_prototype/hub_town_prototype.gd` | `test_shop_and_blacksmith.gd` |
+| **Bestiario de Mazmorra y Cajas Empujables** | `enemy/enemy_bestiary_catalog.gd`<br>`interaction/pushable_box_core.gd`<br>`interaction/dungeon_puzzle_core.gd` | `adapters/interaction/godot_pushable_box.gd`<br>`adapters/godot_combat_arena_adapter.gd` | `test_bestiary_and_push_boxes.gd` |
+| **Orquestador Universal de Nivel** | `player/player_session_core.gd`<br>`ui/start_menu_core.gd` | `adapters/level/godot_level_gameplay_bootstrap.gd`<br>`adapters/ui/godot_pause_menu_host.gd` | `test_universal_level_bootstrap.gd` |
+| **Sandbox PoC Cyclops (Escena Unificada)** | - | `levels/poc_sandbox/poc_sandbox.gd`<br>`levels/poc_sandbox/poc_sandbox.tscn`<br>`src/scenes/boot_selector.gd` | `test_poc_sandbox.gd`<br>`test_poc_gameplay_parity.gd` |
+| **Shader Painterly con Normal Map (Durazno)** | `character_visual_config.gd` | `godot_character_visual_adapter.gd` (`@export_group("Shader Painterly (Durazno)")`)<br>`assets/shaders/painterly_character.gdshader`<br>`assets/models/characters/durazno/tex_painterly_brush_normal.png` | `test_durazno_painterly_shader.gd` |
 
 ---
 
@@ -875,24 +886,19 @@ Esta matriz mapea directamente cada subsistema con sus archivos exactos para nav
 4. **Decoración Libre**: Todo nodo colocado bajo el hijo `Decor` (marcos de puerta, faldones de roca, antorchas) se transfiere automáticamente a `LevelDecor` con shader retro NDS.
 5. **Secuencia**: Agrega la escena al recurso `res://levels/tutorial/tutorial_dungeon.tres`.
 
-### Roadmap Planificado (Hacia el Vertical Slice)
-- `30-retro-vfx-impacts-and-magic`: **Biblioteca de Efectos Visuales e Impactos Retro (`VFX`)**:
-  - Pipeline de importación y optimización de flipbooks/spritesheets (`assets/VFX/`): chispas (`Sparks`), proyectiles (`Fireball1`, `EnergyBall`), impactos melee (`Effect_SmallHit`, `Effect_BigHit`, `Effect_BloodImpact`), aura de carga (`Effect_Charged`) y efectos de loot (`Effect_PuffAndStars`).
-  - Sustitución e integración en el combate melee (combos 1-2-3 y spin attack), hechizos de `MagicCasterCore` y cofres del Test Arena.
-  - Escena sandbox de galería VFX para disparo y ajuste interactivo de cada efecto mediante teclado y gamepad.
-- `30-character-archetypes-import`: **Arquetipos de Personajes y Modelos Adicionales (`characters`)**:
-  - Importación y adaptación al pipeline visual retro NDS (`retro_nds.gdshader` con `filter_nearest`) de `Child` (aldeano/clavat base) y `Vivi` (arquetipo Mago Negro / aliado Yuke).
-  - Configuración de esqueletos, sockets de manos y compatibilidad con `CharacterVisualCore` (animación stepped a 15 FPS y sombras blob).
-  - Escena showroom para inspección 3D de poses, escalas y fidelidad visual comparativa con el Clavat Knight.
-- `31-party-system-and-ally-ai`: **Sistema de Party y Compañeros IA**:
-  - Orquestación de grupo (1 Jugador + Aliados IA con alternancia de líder en caliente `[L]`/`[R]` usando a Clavat y Vivi).
-  - Navegación en formación, combate coordinado, transporte colaborativo y *Spell Stacking* cooperativo con los nuevos proyectiles y efectos VFX.
-- `32-dungeon-bestiary-and-enemies`: **Bestiario y Monstruos de Mazmorra**:
-  - Arquetipos de monstruos (Goblin Melee, Goblin Mago, Esqueleto con Escudo) con máquina de estados desacoplada (`EnemyAICore`).
-- `33-peaceful-village-and-commerce`: **Aldea / Hub Tranquilo y Comercio**:
-  - Escena de la Aldea con NPCs (`DialogueCore`), Tienda de consumibles y Forja de armamento (`ShopCore` / `BlacksmithCore`).
-- `34-crystal-dungeon-and-giant-boss`: **Mazmorra de Ruinas y Jefe Gigante**:
-  - Nivel completo de mazmorra con puzzles de Llave de Cristal y combate de cierre contra el Golem Gigante con hitboxes segmentadas.
+### Roadmap Planificado (Hacia el Vertical Slice / PoC — Ruta Crítica en [auditoria_vertical_slice.md](file:///e:/www/Deeply/clone-ffcc/docs/auditoria_vertical_slice.md))
+- **P0 — Multi-Personaje, Progresión (`XP` + Árbol de Habilidades) y Party Dual (`Durazno` + `El Cruzado`)**:
+  - Desacoplar estadísticas/equipo por personaje (`Durazno` y `El Cruzado`), añadir ganancia de XP (enemigos y misiones), subida de niveles y árbol de habilidades (pasivas/stats extensibles a modificaciones de mecánicas).
+  - Orquestación de grupo dual (`PartyControllerCore` + `AllyAICore`) con cambio de líder en tiempo real y compañero IA cooperativo en combate y *Spell Stacking*.
+- **P1 — Diálogo Completo, Misiones/Diario y Comercio en Aldea**:
+  - Sistema de diálogo (`DialogueCore`) con elecciones del jugador e integración con tienda/forja y misiones.
+  - Sistema de misiones y diario (`QuestJournalCore`): 1 misión principal lineal + misiones secundarias.
+  - Tienda de consumibles y forja de armamento (`ShopCore` / `BlacksmithCore`).
+- **P2 — Bestiario y Flujo Jugable del PoC (`Aldea → Mazmorra → Wyvern`)**:
+  - Bestiario de mazmorra (`EnemyAICore` con 2–3 arquetipos, drops y XP).
+  - Ensamblado completo de la Aldea Tranquila y Mazmorra de Ruinas/Cristal conectando la misión principal hasta el combate contra el **Wyvern**.
+- **P3 — Pulido de PoC (Audio y VFX Retro)**:
+  - Audio mínimo (`SFX` y `BGM` según `hito_06_audio_sfx_bgm.md`) y biblioteca de flipbooks VFX (`30-retro-vfx-impacts-and-magic`).
 
 ---
 
@@ -904,3 +910,33 @@ Esta matriz mapea directamente cada subsistema con sus archivos exactos para nav
   1. **Chunking para *Frustum Culling***: Dividir `MultiMeshGrass` (`10,000` instancias en un solo bloque) en 4–9 sectores/parches más pequeños para que Godot descarte bloques completos fuera de cámara.
   2. **Pase de Sombras (`cast_shadow`)**: Verificar/desactivar `cast_shadow` en `MultiMeshGrass` para evitar re-evaluar las `10,000` transformaciones de vértice en el pase de sombras de `DirectionalLight3D`.
   3. **Overdraw por *Alpha Scissor***: En ángulos rasantes con mucha densidad superpuesta, `ALPHA_SCISSOR_THRESHOLD` reduce el beneficio de *Early-Z*; considerar menor densidad lejana o LOD por distancia si se amplía el bosque.
+
+---
+
+### Estabilización de Runner Headless (`121-headless-test-runner-and-error-cleanup` — Completado)
+- **`game/tests/run_tests.gd` & `test.cmd`**: Validación estricta de compilación (`script.can_instantiate()`) y suites no vacías (`suite_tests_run > 0`), log temporal único (`%RANDOM%`), visibilidad completa de fugas `ObjectDB`/`RID` y código de salida `1` ante `Parse Error` o `SCRIPT ERROR`.
+- **Corrección de Errores Ocultos**: Eliminados `Parse Error` en `main.gd` (`player_ctrl` sombreado) y `test_modular_weapon_attachment.gd`, corregidos `SCRIPT ERROR` en tests de salto/magia/superficie/`poc_sandbox`, preservación de inercia horizontal durante *hangtime* en `GodotPlayerController` y guardas `is_inside_tree()` en adaptadores/niveles (`513/513` tests pasando, `0` fallidos, `0` `Parse Error`, `0` `SCRIPT ERROR`).
+
+### Orquestador Universal de Nivel (`122-universal-level-gameplay-orchestrator` — Completado)
+- **`GodotPauseMenuHost` & `GodotLevelGameplayBootstrap`**: Orquestadores compartidos en `game/src/adapters/ui/godot_pause_menu_host.gd` y `game/src/adapters/level/godot_level_gameplay_bootstrap.gd` (panel uniforme `680×420`, `PartyRosterCore`, `rebind_active_player` automático al cambiar líder, pixelado real sobre `SubViewportContainer`/`Viewport`, transiciones y `_unhandled_input()`).
+- **SSOT, Encapsulación y `@tool` seguro**: Setters públicos en `StartMenuCore`, constantes `SCENE_*` en `PlayerSessionCore`, `@tool` + guardas `Engine.is_editor_hint()` en niveles y `GodotChronicleProp`, limpieza de modelos retirados en `forest_level.gd` y `animation_showroom_level.gd`, y corrección de `boot_selector.gd` (Tutorial → `tutorial_level.tscn`, foco completo). Verificado con `test_universal_level_bootstrap.gd` (`517/517` pasando).
+
+### Cierre de Brechas PoC y Matriz Canónica (`123-poc-gameplay-parity-and-canonical-docs` — Completado)
+- **Correcciones `Core`**: `StartMenuCore` equipa y usa consumibles sobre `_get_inspected_stats()` (`PartyRosterCore`), `ClavatStatsCore.get_bonus_melee_damage()` / `get_bonus_magic_damage()` preservan el crecimiento ATK/MAG por nivel, `PushableBoxCore` acumula desplazamiento continuo para `grid_snap_size > 0` y `LiftAndCarryCore` propaga `pushable_boxes` a `evaluate_puzzles()`.
+- **Integración Real `poc_sandbox` & UIs**: Conectados `GodotPushableBox` (Zona 2), arquetipos de `EnemyBestiaryCatalog` + misión `side_goblins` (Zona 3 + `quest_giver`), eliminado conflicto `D-Pad Left/Right`, inventario dinámico en `GodotFfPauseMenuAdapter`, nombres dinámicos en `GodotShopBlacksmithUI` y prompt `[E / B]` en `GodotNpcInteractable`. Matriz Canónica $O(1)$ y diagrama Mermaid corregidos (`521/521` pasando).
+
+### Mejora de Animaciones de Combate y Game Feel de Durazno (`126-durazno-combat-animation-and-juice` — Completado)
+- **Core (`MeleeCombatCore` / `MeleeCombatConfig`)**: Cancelación de *recovery* en `ATTACK_3` mediante salto `[B]` (`attack_3_jump_cancel_frame = 29`) con *jump buffer* determinista (`jump_buffer_frames = 6`) vía `notify_jump_pressed_during_combat()` y `consume_jump_cancel_request()`.
+- **Rig Mixamo, Juice y Shader (`GodotCharacterVisualAdapter`, `GodotPlayerController`, `retro_nds.gdshader`)**: Override de brazos y `SwordRibbonTrailMesh` en `STATE_JUMP_ATTACK`, recuperación inercial suave (`_is_recovering`) compatible con `BoneAttachment3D`, torsión de columna (`Spine`/`Spine1`), *squash & stretch* en ataques (`trigger_combat_squash()`), micro-shake lateral durante `is_hitstopped`, `damage_flash` en `retro_nds.gdshader`, shake unificado con `follow_camera` y hooks `@export` de SFX con variación de pitch (`0.92 - 1.08`). Verificado con `test_durazno_combat_juice_and_animations.gd` (`537/537` pasando).
+
+### Postura Pacífica vs Stance de Combate Alerta (`127-friendly-vs-combat-stance` — Completado)
+- **Core y Puerto (`CharacterVisualCore`, `CharacterVisualPort`, `FakeCharacterVisual`)**: Añadido `set_combat_stance_enabled(enabled: bool)` / `apply_combat_stance_mode(enabled: bool)` propagado desde `combat_enabled` de `GodotPlayerController`.
+- **Visibilidad y Stance Alerta (`GodotCharacterVisualAdapter`, `GodotPlayerController`)**: En entornos amigables (`combat_enabled = false`, ej. HUB y Aldea), oculta espada y escudo en mano conservando el equipo en `ClavatStatsCore` y deja `Durazno_Idle`/`Durazno_Walking` relajados. En entornos hostiles (`combat_enabled = true`, ej. Tutorial, Bosque, PoC), muestra arma/escudo, prioriza clips `Durazno_Combat_*` si existen y aplica *stance* de combate alerta procedural (guardia de brazos, inclinación de columna, respiración alerta y guardia de brazo en marcha) editable en `@export_group("Combat Stance (Hostile)")`. Verificado con `test_friendly_vs_combat_stance.gd` (`541/541` pasando).
+
+### Cinemática Sword-First y Escala de Espada (`128-sword-first-combat-kinematics-and-scale` — Completado)
+- **Escala Heroica (`executioner_sword_profile.tres`, `CharacterVisualConfig`, `WeaponGripProfile`)**: `grip_local_scale` aumentado a `0.0036` (~60% más grande) y `blade_tip_length` / `blade_tip_local` ajustados a `1.12 m` usando escala real del arma para la estela `SwordRibbonTrailMesh`.
+- **Cinemática Sword-First (`CombatMotionCurves.evaluate_sword_target_basis` & `GodotCharacterVisualAdapter`)**: Planos horizontales puros (`ATTACK_1`/`2`, `CHARGE_ATTACK`) y verticales sagitales puros (`ATTACK_3`, `JUMP_ATTACK`) en espacio del personaje; cadena `Spine` -> `RightArm` -> `RightForeArm` (codo) y compensación exacta de `_sword_pivot` sobre `mixamorig_RightHand` (`_align_sword_pivot_to_character_basis`). Verificado con `test_sword_first_combat_kinematics.gd` (`544/544` pasando).
+
+### Arco Completo de Brazo en Espacio del Personaje (`129-character-space-arm-arc-kinematics` — Completado)
+- **Bloqueo de Sobrescritura (`_apply_gltf_animation`)**: Fija la pose base de `Durazno_Idle` en `t=0` y pausa `AnimationPlayer` durante ataques terrestres procedurales para que `_process()` no sobrescriba los huesos del brazo/columna.
+- **Aim Analítico de Brazo (`CombatMotionCurves.evaluate_arm_target_direction` / `evaluate_torso_target_euler` & `_aim_mixamo_right_arm_in_character_space`)**: Orienta `mixamorig_RightArm` en espacio de `CharacterRoot` mediante cuaternión de arco mínimo para barrer `150°` horizontales en `ATTACK_1/2` y el arco vertical completo de arriba hacia abajo en `ATTACK_3`. Verificado con `test_character_space_arm_arc.gd` (`546/546` pasando).

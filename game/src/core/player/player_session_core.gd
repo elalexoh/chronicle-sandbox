@@ -5,13 +5,22 @@ extends RefCounted
 ## preferida y el preset de cámara favorito para que cualquier nivel al que se viaje
 ## los aplique automáticamente sin requerir pantallas previas de configuración.
 
-const DEFAULT_MODEL_PATH: String = "res://assets/models/characters/durazno/Durazno_Walking.fbx"
+const DEFAULT_MODEL_PATH: String = "res://assets/models/characters/durazno/durazno_lowpoly.fbx"
+
+const SCENE_BOOT_SELECTOR: String = "res://src/scenes/boot_selector.tscn"
+const SCENE_HUB: String = "res://levels/hub/hub_level.tscn"
+const SCENE_TUTORIAL_DUNGEON: String = "res://levels/tutorial/tutorial_level.tscn"
+const SCENE_FOREST: String = "res://levels/forest/forest_level.tscn"
+const SCENE_HUB_TOWN_PROTOTYPE: String = "res://levels/hub_town_prototype/hub_town_prototype.tscn"
+const SCENE_POC_SANDBOX: String = "res://levels/poc_sandbox/poc_sandbox.tscn"
+const SCENE_SHOWROOM: String = "res://src/scenes/showroom/animation_showroom_level.tscn"
+const SCENE_MAIN: String = "res://src/scenes/main.tscn"
 
 const MODEL_CATALOG: Array[Dictionary] = [
 	{
 		"id": "durazno",
 		"name": "Durazno",
-		"path": "res://assets/models/characters/durazno/Durazno_Walking.fbx",
+		"path": "res://assets/models/characters/durazno/durazno_lowpoly.fbx",
 		"description": "Personaje Chibi Clavat con set de animaciones fluidas."
 	},
 	{
@@ -34,10 +43,28 @@ const MODEL_CATALOG: Array[Dictionary] = [
 	}
 ]
 
+const POC_CHARACTER_PROFILES: Dictionary = {
+	ProgressionCore.ROLE_DURAZNO: {
+		"id": ProgressionCore.ROLE_DURAZNO,
+		"name": "Durazno",
+		"model_path": DEFAULT_MODEL_PATH,
+		"tint_color": Color(1.0, 1.0, 1.0, 1.0),
+		"is_provisional_tint": false,
+	},
+	ProgressionCore.ROLE_CRUZADO: {
+		"id": ProgressionCore.ROLE_CRUZADO,
+		"name": "El Cruzado",
+		"model_path": DEFAULT_MODEL_PATH,
+		"tint_color": Color(0.72, 0.82, 1.0, 1.0),
+		"is_provisional_tint": true,
+	},
+}
+
 static var _active_model_index: int = 0
 static var _active_model_path: String = DEFAULT_MODEL_PATH
 static var _active_pixel_scale: int = 2
 static var _active_camera_preset: int = FollowCameraConfig.Preset.DEFAULT
+static var _party_roster: PartyRosterCore = null
 
 ## Preferencias globales del Menú START compartidas entre mapas
 static var _free_360_movement: bool = true
@@ -170,12 +197,12 @@ static func set_show_debug_telemetry(enabled: bool) -> void:
 static func apply_to_start_menu(menu: StartMenuCore) -> void:
 	if menu == null:
 		return
-	menu._free_360_movement = _free_360_movement
-	menu._camera_relative_axes = _camera_relative_axes
-	menu._smooth_character_turn = _smooth_character_turn
-	menu._stepped_15fps = _stepped_15fps
-	menu._show_debug_hitbox = _show_debug_hitbox
-	menu._show_debug_telemetry = _show_debug_telemetry
+	menu.set_free_360_movement(_free_360_movement)
+	menu.set_camera_relative_axes(_camera_relative_axes)
+	menu.set_smooth_character_turn(_smooth_character_turn)
+	menu.set_stepped_15fps(_stepped_15fps)
+	menu.set_show_debug_hitbox(_show_debug_hitbox)
+	menu.set_show_debug_telemetry(_show_debug_telemetry)
 
 
 ## Persiste en la sesión global las preferencias actuales de una instancia de StartMenuCore.
@@ -190,6 +217,17 @@ static func sync_from_start_menu(menu: StartMenuCore) -> void:
 	_show_debug_telemetry = menu.is_showing_debug_telemetry()
 
 
+static func get_poc_character_profile(character_id: String) -> Dictionary:
+	var key: String = character_id if POC_CHARACTER_PROFILES.has(character_id) else ProgressionCore.ROLE_DURAZNO
+	return (POC_CHARACTER_PROFILES[key] as Dictionary).duplicate()
+
+
+static func get_party_roster() -> PartyRosterCore:
+	if _party_roster == null:
+		_party_roster = PartyRosterCore.new()
+	return _party_roster
+
+
 static func reset_to_defaults() -> void:
 	_active_model_index = 0
 	_active_model_path = DEFAULT_MODEL_PATH
@@ -202,3 +240,4 @@ static func reset_to_defaults() -> void:
 	_glyph_visibility_mode = 3
 	_show_debug_hitbox = false
 	_show_debug_telemetry = false
+	_party_roster = null

@@ -14,6 +14,8 @@ var last_shadow_alpha: float = 0.0
 var shadow_call_count: int = 0
 var last_equipment_profile: Dictionary = {}
 var equipment_call_count: int = 0
+var last_combat_stance_enabled: bool = true
+var combat_stance_call_count: int = 0
 
 
 func apply_animation_state(state_name: String, stepped_time: float) -> void:
@@ -33,3 +35,8 @@ func apply_blob_shadow(world_y: float, scale_factor: float, alpha: float) -> voi
 func apply_equipment_visuals(visual_profile: Dictionary) -> void:
 	last_equipment_profile = visual_profile.duplicate(true)
 	equipment_call_count += 1
+
+
+func apply_combat_stance_mode(enabled: bool) -> void:
+	last_combat_stance_enabled = enabled
+	combat_stance_call_count += 1

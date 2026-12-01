@@ -8,7 +8,7 @@ const BYTES_PER_MB: float = 1024.0 * 1024.0
 
 ## Toma una muestra de las métricas reales del motor en el momento actual.
 func sample_metrics() -> Dictionary:
-	var fps: int = Engine.get_frames_per_second()
+	var fps: int = int(Engine.get_frames_per_second())
 	var frame_time_ms: float = Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 	var ram_bytes: int = int(OS.get_static_memory_usage())
 	var vram_bytes: int = int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))

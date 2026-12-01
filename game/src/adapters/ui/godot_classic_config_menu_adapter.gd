@@ -8,6 +8,7 @@ extends PanelContainer
 
 signal option_adjusted(index: int, step_dir: int)
 signal option_activated(index: int)
+@warning_ignore("unused_signal")
 signal menu_close_requested()
 
 const COLOR_BG_PANEL := Color(0.10, 0.12, 0.16, 0.96)

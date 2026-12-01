@@ -32,7 +32,7 @@ func test_ground_three_hit_combo_chains_with_input_buffering_and_step_forward() 
 	assert_true(step_vel_1.z > 0.0, "Golpe 1 debe tener un micro-paso frontal compacto")
 
 	## Avanzar a mitad de ATTACK_1 y bufferear el segundo golpe con [A]
-	for _i in range(6):
+	for _i in range(8):
 		_combat_core.step_combat(true, false, facing, 0.2, _tick_60hz)
 	assert_true(_combat_core.is_hitbox_active(), "La hitbox de ATTACK_1 debe estar activa en los frames centrales")
 

@@ -35,6 +35,9 @@ var walk_speed_threshold: float = 0.1
 ## Umbral mínimo de velocidad horizontal (m/s) para considerar carrera a plena velocidad
 var run_speed_threshold: float = 3.5
 
+## Activar Blob Shadow proyectada en el suelo (desactivada por defecto si el entorno usa sombras reales)
+var blob_shadow_enabled: bool = false
+
 ## Altura máxima sobre el suelo (m) a la que la Blob Shadow alcanza su escala y opacidad mínimas
 var max_shadow_height: float = 3.0
 
@@ -58,7 +61,7 @@ var slash_trail_color: Color = Color(1.0, 1.0, 1.0, 0.95)
 var spin_disc_radius: float = 1.8
 var spin_disc_color: Color = Color(1.0, 1.0, 1.0, 0.90)
 var trail_max_samples: int = 14
-var blade_tip_length: float = 0.72
+var blade_tip_length: float = 1.12
 
 ## Configuración de animación y feedback visual de Ataque Cargado (Spec 101)
 var charge_vfx_enabled: bool = true
@@ -88,7 +91,8 @@ var model_resource_path: String = "res://assets/models/characters/kenney_charact
 var kenney_model_resource_path: String = "res://assets/models/characters/kenney_character.glb"
 var annia_model_resource_path: String = "res://assets/models/characters/deeply/Annia.fbx"
 var kaykit_model_resource_path: String = "res://assets/models/characters/kaykit_knight.glb"
-var durazno_model_resource_path: String = "res://assets/models/characters/durazno/Durazno_Walking.fbx"
+var durazno_model_resource_path: String = "res://assets/models/characters/durazno/durazno_lowpoly.fbx"
+var durazno_model_scale: float = 0.68
 var durazno_walk_animation_path: String = "res://assets/models/characters/durazno/Durazno_Walking.fbx"
 var durazno_idle_animation_path: String = "res://assets/models/characters/durazno/Durazno_Breathing_Idle.fbx"
 var durazno_jump_animation_path: String = "res://assets/models/characters/deeply/Jumping.fbx"

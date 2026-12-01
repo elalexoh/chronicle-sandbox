@@ -84,6 +84,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
 	if _core == null:
 		_core = ChronicleCore.new(hover_height, hover_amplitude, hover_frequency, spin_speed)
 
