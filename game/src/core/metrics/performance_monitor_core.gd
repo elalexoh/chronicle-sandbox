@@ -6,21 +6,27 @@ extends RefCounted
 
 const BYTES_PER_MB: float = 1024.0 * 1024.0
 
-## Toma una muestra de las métricas reales del motor en el momento actual.
-func sample_metrics() -> Dictionary:
-	var fps: int = int(Engine.get_frames_per_second())
-	var frame_time_ms: float = Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
-	var ram_bytes: int = int(OS.get_static_memory_usage())
-	var vram_bytes: int = int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))
+var _provider: MetricsProviderPort = null
 
-	return {
-		"fps": fps,
-		"frame_time_ms": maxf(frame_time_ms, 0.0),
-		"ram_mb": bytes_to_mb(ram_bytes),
-		"vram_mb": bytes_to_mb(vram_bytes),
-		"ram_bytes": ram_bytes,
-		"vram_bytes": vram_bytes
-	}
+
+func _init(provider: MetricsProviderPort = null) -> void:
+	_provider = provider
+
+
+func set_provider(provider: MetricsProviderPort) -> void:
+	_provider = provider
+
+
+## Toma una muestra de las métricas mediante el puerto inyectado.
+func sample_metrics() -> Dictionary:
+	if _provider == null:
+		return sample_with_values(0, 0.0, 0, 0)
+	return sample_with_values(
+		_provider.get_fps(),
+		_provider.get_frame_time_ms(),
+		_provider.get_ram_bytes(),
+		_provider.get_vram_bytes()
+	)
 
 ## Permite muestrear métricas inyectadas manualmente (útil para pruebas unitarias deterministas).
 func sample_with_values(p_fps: int, p_frame_time_ms: float, p_ram_bytes: int, p_vram_bytes: int) -> Dictionary:

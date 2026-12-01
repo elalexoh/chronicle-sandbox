@@ -74,7 +74,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 
-	_perf_monitor = PerformanceMonitorCore.new()
+	_perf_monitor = PerformanceMonitorCore.new(GodotMetricsProviderAdapter.new())
 	_input_device = InputDeviceCore.new()
 
 	_arena_root = get_node_or_null("ArenaActors") as Node3D

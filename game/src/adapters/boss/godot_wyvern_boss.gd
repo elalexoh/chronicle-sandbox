@@ -224,23 +224,15 @@ func _step_ai_runtime(delta: float, current_pos: Vector3) -> void:
 	if bool(ai_result.get("spawn_projectile", false)):
 		_spawn_fire_projectile(ai_result)
 
-	if bool(ai_result.get("hitbox_active", false)) and player_node != null and player_alive:
-		var hitbox_center: Vector3 = ai_result.get("hitbox_center", current_pos)
-		var hitbox_radius: float = float(ai_result.get("hitbox_radius", 1.5))
-		var horiz_dist: float = Vector2(player_pos.x - hitbox_center.x, player_pos.z - hitbox_center.z).length()
-		var vert_diff: float = absf(player_pos.y - current_pos.y)
-		if horiz_dist <= (hitbox_radius + 0.45) and vert_diff <= 2.2:
-			if player_node.has_method("receive_enemy_hit"):
-				var kb_dir: Vector3 = Vector3(player_pos.x - current_pos.x, 0.0, player_pos.z - current_pos.z)
-				if kb_dir.length_squared() <= 0.001:
-					kb_dir = _boss_core.get_ai_core().get_forward_direction()
-				player_node.receive_enemy_hit(
-					int(ai_result.get("attack_damage", attack_damage)),
-					kb_dir,
-					float(ai_result.get("knockback_speed", 6.0)),
-					int(ai_result.get("attack_swing_id", -1)),
-					0.8
-				)
+	var melee_hit: Dictionary = _boss_core.evaluate_melee_hit(ai_result, current_pos, player_pos, player_alive, attack_damage)
+	if bool(melee_hit.get("hit", false)) and player_node != null and player_node.has_method("receive_enemy_hit"):
+		player_node.receive_enemy_hit(
+			int(melee_hit.get("damage", attack_damage)),
+			melee_hit.get("knockback_dir", Vector3.BACK),
+			float(melee_hit.get("knockback_speed", 6.0)),
+			int(melee_hit.get("swing_id", -1)),
+			float(melee_hit.get("invuln_sec", 0.8))
+		)
 
 
 func _sync_animation_for_ai_state(ai_state: int) -> void:

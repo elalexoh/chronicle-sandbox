@@ -224,18 +224,11 @@ func _render_inventory_screen() -> void:
 	summary.text = "Guiles: %d Gil" % gil_count
 	_left_vbox.add_child(summary)
 
-	var entries: Array[Dictionary] = []
-	var catalog_items: Array[Dictionary] = [
-		{"id": LootDropConfig.ITEM_POTION, "name": "Potion (+45 HP)", "usable": true},
-		{"id": LootDropConfig.ITEM_HI_POTION, "name": "Hi-Potion (+100 HP)", "usable": true},
-		{"id": LootDropConfig.ITEM_BRONZE_SHARD, "name": "Fragmento de Bronce", "usable": false},
-		{"id": LootDropConfig.ITEM_CRYSTAL_ORE, "name": "Mineral de Cristal", "usable": false},
-	]
-	for item_def in catalog_items:
-		var item_id: String = str(item_def["id"])
-		var count: int = _inventory_core.get_item_count(item_id) if _inventory_core != null else 0
-		if count > 0 or bool(item_def["usable"]):
-			entries.append({"name": str(item_def["name"]), "count": count, "usable": bool(item_def["usable"])})
+	var entries: Array[Dictionary] = _inventory_core.get_ui_inventory_entries() if _inventory_core != null else []
+	if _inventory_core == null:
+		for item_def in InventoryCore.get_ui_item_catalog():
+			if bool(item_def["usable"]):
+				entries.append({"name": str(item_def["name"]), "count": 0, "usable": true})
 
 	if entries.is_empty():
 		var empty_lbl := Label.new()

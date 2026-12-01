@@ -47,11 +47,7 @@ var _editor_anim_is_jump_preview: bool = false
 var lock_horizontal_movement: bool = false
 var auto_physics_step: bool = false
 var _stats_core: ClavatStatsCore = null
-var _invuln_timer_sec: float = 0.0
-var _stun_timer_sec: float = 0.0
-var _last_enemy_swing_id: int = -1
-var _knockback_velocity: Vector3 = Vector3.ZERO
-var _pending_knockback_up: float = 0.0
+var _damage_receiver: PlayerDamageReceiverCore = PlayerDamageReceiverCore.new()
 var _player_hp_hud: GodotPlayerHealthHud = null
 var _player_debug_label: Label3D = null
 
@@ -806,13 +802,13 @@ func _sync_player_debug_label() -> void:
 	if not show_debug_status:
 		_player_debug_label.visible = false
 		return
-	if _stun_timer_sec > 0.0:
+	if _damage_receiver.stun_timer_sec > 0.0:
 		_player_debug_label.visible = true
-		_player_debug_label.text = "STUN %.2fs" % _stun_timer_sec
+		_player_debug_label.text = "STUN %.2fs" % _damage_receiver.stun_timer_sec
 		_player_debug_label.modulate = Color(1.0, 0.28, 0.22, 1.0)
-	elif _invuln_timer_sec > 0.0:
+	elif _damage_receiver.invuln_timer_sec > 0.0:
 		_player_debug_label.visible = true
-		_player_debug_label.text = "I-FRAMES %.2fs" % _invuln_timer_sec
+		_player_debug_label.text = "I-FRAMES %.2fs" % _damage_receiver.invuln_timer_sec
 		_player_debug_label.modulate = Color(1.0, 0.85, 0.25, 1.0)
 	else:
 		_player_debug_label.visible = false
@@ -863,19 +859,23 @@ func get_stats_core() -> ClavatStatsCore:
 
 
 func is_invulnerable() -> bool:
-	return _invuln_timer_sec > 0.0
+	return _damage_receiver.is_invulnerable()
 
 
 func get_invuln_timer_sec() -> float:
-	return _invuln_timer_sec
+	return _damage_receiver.invuln_timer_sec
 
 
 func is_player_stunned() -> bool:
-	return _stun_timer_sec > 0.0
+	return _damage_receiver.is_stunned()
 
 
 func get_stun_timer_sec() -> float:
-	return _stun_timer_sec
+	return _damage_receiver.stun_timer_sec
+
+
+func set_has_active_party(active: bool) -> void:
+	_damage_receiver.has_active_party = active
 
 
 func is_player_alive() -> bool:
@@ -890,32 +890,18 @@ func receive_enemy_hit(
 	invuln_sec: float = 0.8,
 	stun_sec: float = 0.22
 ) -> int:
-	if raw_damage <= 0 or is_invulnerable():
-		return 0
-	if swing_id >= 0 and swing_id == _last_enemy_swing_id:
-		return 0
 	var stats: ClavatStatsCore = get_stats_core()
-	if not stats.is_alive():
+	var res: Dictionary = _damage_receiver.receive_hit(
+		stats, raw_damage, knockback_dir, knockback_speed, swing_id, invuln_sec, stun_sec
+	)
+	if not bool(res.get("applied", false)):
 		return 0
 
-	var dealt: int = stats.take_damage(raw_damage, true)
-	_invuln_timer_sec = maxf(0.0, invuln_sec)
-	_stun_timer_sec = maxf(_stun_timer_sec, maxf(0.0, stun_sec))
-	if swing_id >= 0:
-		_last_enemy_swing_id = swing_id
-
-	var dir_xz := Vector3(knockback_dir.x, 0.0, knockback_dir.z)
-	var kb_dir: Vector3 = dir_xz.normalized() if dir_xz.length_squared() > 0.001 else Vector3.BACK
-	_knockback_velocity = kb_dir * maxf(0.0, knockback_speed)
-	if knockback_speed >= 8.0:
-		_pending_knockback_up = 3.2
-
-	player_hit.emit(dealt, stats.get_current_hp(), stats.get_max_hp())
+	var dealt: int = int(res.get("dealt", 0))
+	player_hit.emit(dealt, int(res.get("current_hp", 0)), int(res.get("max_hp", 1)))
 	_trigger_camera_shake(0.22, 0.24)
-	if not stats.is_alive():
+	if bool(res.get("defeated", false)):
 		player_defeated.emit()
-		stats.reset_full_hp()
-		_knockback_velocity = Vector3.ZERO
 	_sync_player_hp_hud()
 	_sync_player_debug_label()
 	return dealt
@@ -1289,21 +1275,19 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 
 	var raw_input_speed: float = Vector2(velocity.x, velocity.z).length()
 
-	if _invuln_timer_sec > 0.0:
-		_invuln_timer_sec = maxf(0.0, _invuln_timer_sec - delta)
-	if _stun_timer_sec > 0.0:
-		_stun_timer_sec = maxf(0.0, _stun_timer_sec - delta)
+	var dmg_step: Dictionary = _damage_receiver.step(delta)
+	if bool(dmg_step.get("stunned", false)):
 		velocity.x = 0.0
 		velocity.z = 0.0
 	_sync_player_hp_hud()
 	_sync_player_debug_label()
-	if _knockback_velocity.length_squared() > 0.001:
-		velocity.x += _knockback_velocity.x
-		velocity.z += _knockback_velocity.z
-		_knockback_velocity = _knockback_velocity.move_toward(Vector3.ZERO, 12.0 * delta)
-	if _pending_knockback_up > 0.0:
-		velocity.y = maxf(velocity.y, _pending_knockback_up)
-		_pending_knockback_up = 0.0
+	var kb_vel: Vector3 = dmg_step.get("knockback_velocity", Vector3.ZERO)
+	if kb_vel.length_squared() > 0.001:
+		velocity.x += kb_vel.x
+		velocity.z += kb_vel.z
+	var kb_up: float = float(dmg_step.get("up_impulse", 0.0))
+	if kb_up > 0.0:
+		velocity.y = maxf(velocity.y, kb_up)
 
 	if lock_horizontal_movement:
 		velocity.x = 0.0

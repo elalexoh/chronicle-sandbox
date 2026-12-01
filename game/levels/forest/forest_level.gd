@@ -292,7 +292,7 @@ var _current_scale_index: int = 1 ## Índice 1 = 2x (por defecto solicitado)
 var _colorimetry_core := ForestColorimetryCore.new()
 var _current_preset_index: int = 0 ## 0 = Noon, 1 = Afternoon, 2 = Golden Hour, 3 = Sunset
 var _wind_controller := WindControllerCore.new()
-var _perf_monitor := PerformanceMonitorCore.new()
+var _perf_monitor := PerformanceMonitorCore.new(GodotMetricsProviderAdapter.new())
 var _input_device := InputDeviceCore.new()
 var _is_hud_detailed: bool = false
 var _perf_timer: float = 0.0

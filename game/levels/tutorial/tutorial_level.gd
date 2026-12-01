@@ -45,7 +45,7 @@ var _camera_adapter: GodotFollowCameraAdapter
 var _camera_core: FollowCameraCore
 var _minimap_core: MinimapCore
 var _hud_accum_sec: float = 0.0
-var _perf_monitor := PerformanceMonitorCore.new()
+var _perf_monitor := PerformanceMonitorCore.new(GodotMetricsProviderAdapter.new())
 var _input_device := InputDeviceCore.new()
 var _screen_transition: GodotScreenTransitionAdapter
 var _hub_return_portal: ReturnCrystalPortal

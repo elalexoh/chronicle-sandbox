@@ -45,7 +45,7 @@ var _magic_orchestrator: GodotMagicSystemOrchestrator
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
-	_perf_monitor = PerformanceMonitorCore.new()
+	_perf_monitor = PerformanceMonitorCore.new(GodotMetricsProviderAdapter.new())
 	_input_device = InputDeviceCore.new()
 	_camera_core = FollowCameraCore.new()
 

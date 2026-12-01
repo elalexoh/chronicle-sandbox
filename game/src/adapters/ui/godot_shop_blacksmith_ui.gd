@@ -389,17 +389,7 @@ func _refresh_ui() -> void:
 
 
 func _format_materials(materials: Dictionary) -> String:
-	var parts: Array[String] = []
-	for mat_id_var in materials.keys():
-		var mat_id: String = str(mat_id_var)
-		var qty: int = int(materials[mat_id_var])
-		var short_name: String = mat_id.replace("_", " ").capitalize()
-		if mat_id == LootDropConfig.ITEM_BRONZE_SHARD:
-			short_name = "Fragmento de Bronce"
-		elif mat_id == LootDropConfig.ITEM_CRYSTAL_ORE:
-			short_name = "Mineral de Cristal"
-		parts.append("%dx %s" % [qty, short_name])
-	return ", ".join(parts)
+	return BlacksmithCore.format_materials_summary(materials)
 
 
 func _format_member_name(member_id: String) -> String:

@@ -201,3 +201,27 @@ func _build_loot_entries_for_source(source_id: String, cycle: int) -> Array[Dict
 		},
 		second_item
 	]
+
+
+func spawn_boss_loot_burst(world_pos: Vector3, gil_amount: int, magicite_count: int) -> void:
+	if gil_amount > 0:
+		spawn_drop(
+			LootDropConfig.CATEGORY_GIL,
+			LootDropConfig.ITEM_GIL,
+			"Gil",
+			gil_amount,
+			world_pos,
+			0.0,
+			world_pos.y
+		)
+	for i in range(maxi(0, magicite_count)):
+		var angle_rad: float = TAU * float(i + 1) / float(maxi(1, magicite_count + 1))
+		spawn_drop(
+			LootDropConfig.CATEGORY_MAGICITE,
+			LootDropConfig.ITEM_MAGICITE_FIRE,
+			"Fire Magicite",
+			1,
+			world_pos,
+			angle_rad,
+			world_pos.y
+		)
