@@ -54,3 +54,12 @@ Iniciamos nueva sesión de trabajo.
 
 1. **Ajustes en el Modelo, No por Programación**: Todo ajuste de escala, orientación, pivote, altura al suelo o *rest pose* de modelos 3D y animaciones DEBE hacerse directamente en el archivo fuente/Blender y exportarse limpio a Godot. Queda prohibido compensar desajustes de modelos o esqueletos mediante remapeos/parches en código GDScript, salvo que el usuario lo autorice explícitamente.
 2. **Paridad 1:1 Blender <-> Godot**: Los archivos `.fbx`/`.glb` de mallas y de animaciones deben compartir exactamente la misma *rest pose* y escala para que se comporten y se vean idénticos tanto en Blender como en Godot.
+
+# Regla: Flujo Gitflow Workflow Integrado con SDD
+
+1. **Ramas Permanentes Protegidas**: `main` (hitos estables/releases) y `development` (integración continua). Queda prohibido implementar funcionalidades directamente sobre `main` o `development`.
+2. **1 Rama `feature/<NN-feature>` por Spec SDD**: Al iniciar una nueva especificación (`sdd-specify`), crear y trabajar en `feature/<NN-feature>` desde `development` ejecutando `.\gitflow.cmd feature start <NN-feature>`.
+3. **Cierre con Compuerta de Pruebas (`--no-ff`)**: Al finalizar `sdd-implement` (con todos los cambios commiteados), cerrar la rama ejecutando `.\gitflow.cmd feature finish <NN-feature>`. El script ejecuta `.\test.cmd`, realiza `git merge --no-ff` a `development` y elimina la rama local.
+4. **Releases y Hotfixes**:
+   - Estabilización de hito: `.\gitflow.cmd release start <version>` y `.\gitflow.cmd release finish <version>` (merge `--no-ff` a `main` + tag `v<version>` + back-merge a `development`).
+   - Corrección urgente en `main`: `.\gitflow.cmd hotfix start <slug>` y `.\gitflow.cmd hotfix finish <slug>` (merge `--no-ff` a `main` + back-merge a `development`).

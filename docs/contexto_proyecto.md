@@ -86,11 +86,13 @@
 - **Scripts Clean CLI**:
   - `.\status.cmd`: Estado del repositorio y entorno.
   - `.\test.cmd`: Ejecución rápida y limpia de toda la suite de pruebas unitarias.
+  - `.\gitflow.cmd`: Orquestador Gitflow Workflow sin dependencias externas (`status`, `feature|release|hotfix start|finish`) con compuerta automática de `.\test.cmd` y merge `--no-ff`.
   - `.\sync-tasks.cmd`: Consulta y sincronización de Hitos, Features y Tareas Atómicas con GitHub Issues/Milestones (`-Status`, `-DryRun`, `-Sync`).
-- **Flujo de Versionado (Gitflow + Conventional Commits)**:
-  - `main`: Rama estable exclusiva para hitos completados / releases (`release/hito-X`).
+- **Flujo de Versionado (Gitflow + SDD + Conventional Commits)**:
+  - `main`: Rama estable exclusiva para hitos completados / releases (`.\gitflow.cmd release finish <version>` crea tag `v<version>` y hace back-merge a `development`).
   - `development`: Rama de integración continua; todo merge exige `.\test.cmd` en verde.
-  - `feature/<Hito-ID-slug>` / `fix/<slug>`: Ramas cortas desde `development` por cada Spec o tarea, con commits tipo `feat(scope): descripción (#issue)`.
+  - `feature/<NN-feature>`: 1 rama por Spec SDD creada desde `development` (`.\gitflow.cmd feature start <NN-feature>`) y cerrada con `.\gitflow.cmd feature finish <NN-feature>` (`--no-ff`).
+  - `hotfix/<slug>`: Ramas urgentes desde `main` (`.\gitflow.cmd hotfix start|finish <slug>`) con merge a `main` y back-merge a `development`.
 
 ```text
 clone-ffcc/
