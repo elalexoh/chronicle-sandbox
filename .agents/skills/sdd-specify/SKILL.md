@@ -14,6 +14,7 @@ Esta skill transforma una idea o requerimiento del usuario en una especificació
 1. **Verificar Contexto**: Asegúrate de haber leído `docs/contexto_proyecto.md`. Si no existe, ejecuta primero `sdd-init`.
 2. **Preguntas Aclaratorias Primero**: En el primer turno de una nueva feature, identifica ambigüedades, casos borde o decisiones de diseño y pregunta al usuario antes de cerrar la especificación.
 3. **Nomenclatura Automática (Sin Preguntar Nombre de Carpeta)**: Calcula automáticamente el siguiente número incremental de dos dígitos en `specs/` (ej. `specs/01-nombre-kebab`, `specs/02-otro-feature`).
+4. **Rama Gitflow (`feature/<NN-feature>`)**: Tras definir `<NN-feature>` y antes de pasar a implementación, asegúrate de estar en la rama `feature/<NN-feature>` creada desde `development` con `.\gitflow.cmd feature start <NN-feature>`.
 
 ## Procedimiento Paso a Paso
 
