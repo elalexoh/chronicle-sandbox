@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://xri2y25wf13l"
-path="res://.godot/imported/durazno_lowpoly_tex_doll_hair.png-c8f8f4a94c506e60f541a02dd71c2eff.ctex"
+path.s3tc="res://.godot/imported/durazno_lowpoly_tex_doll_hair.png-c8f8f4a94c506e60f541a02dd71c2eff.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e28260c3000555ac0400bae5b9fbea88"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/characters/durazno/durazno_lowpoly_tex_doll_hair.png"
-dest_files=["res://.godot/imported/durazno_lowpoly_tex_doll_hair.png-c8f8f4a94c506e60f541a02dd71c2eff.ctex"]
+dest_files=["res://.godot/imported/durazno_lowpoly_tex_doll_hair.png-c8f8f4a94c506e60f541a02dd71c2eff.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

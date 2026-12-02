@@ -1223,7 +1223,7 @@ func _load_external_animations_if_present() -> void:
 			if _anim_player.has_animation("Durazno_Jump_Full"):
 				var raw_jump := _anim_player.get_animation("Durazno_Jump_Full")
 				if raw_jump != null:
-					var trimmed_jump := _trim_animation(raw_jump, 0.54, 1.10, Animation.LOOP_NONE)
+					var trimmed_jump := _trim_animation(raw_jump, 0.50, 1.10, Animation.LOOP_NONE)
 					_ground_animation_hips_to_idle_feet(trimmed_jump, native_idle, false)
 					_inject_cloned_animation(_anim_player, "Durazno_Jump", trimmed_jump, Animation.LOOP_NONE)
 					_inject_cloned_animation(_anim_player, "Jump", trimmed_jump, Animation.LOOP_NONE)
