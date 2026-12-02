@@ -16,6 +16,10 @@ var _last_push_dir: Vector3 = Vector3.ZERO
 var _is_moving: bool = false
 var _blocked_last_step: bool = false
 var _is_snapped_to_switch: bool = false
+var _vertical_velocity: float = 0.0
+var _is_falling: bool = false
+var gravity_mps2: float = 20.0
+var max_fall_speed_mps: float = 16.0
 
 
 func _init(
@@ -79,12 +83,22 @@ func is_snapped_to_switch() -> bool:
 	return _is_snapped_to_switch
 
 
+func is_falling() -> bool:
+	return _is_falling
+
+
+func get_vertical_velocity() -> float:
+	return _vertical_velocity
+
+
 func reset_to_spawn() -> void:
 	_position = _spawn_position
 	_last_push_dir = Vector3.ZERO
 	_is_moving = false
 	_blocked_last_step = false
 	_is_snapped_to_switch = false
+	_vertical_velocity = 0.0
+	_is_falling = false
 
 
 static func quantize_direction_4way(dir_xz: Vector2) -> Vector2:
@@ -177,7 +191,7 @@ func move_along_axis(
 
 	for _tick in range(ticks):
 		var step_pos: Vector3 = candidate_pos + (dir_3d * speed_mps * dt)
-		step_pos.y = _ground_y
+		step_pos.y = candidate_pos.y
 
 		if arena_config != null:
 			var resolved: Vector3 = arena_config.resolve_wall_collisions(step_pos, _half_extent)
@@ -253,6 +267,36 @@ func step_switch_snap(
 
 	_is_snapped_to_switch = false
 	return {"snapping": false, "snapped_now": false, "switch_pos": Vector3.ZERO}
+
+
+func step_gravity(delta: float, support_ground_y: float = 0.0) -> Dictionary:
+	if delta <= 0.0:
+		return {"falling": _is_falling, "landed_now": false}
+
+	if _position.y <= support_ground_y + 0.005:
+		var was_falling: bool = _is_falling
+		_position.y = support_ground_y
+		_vertical_velocity = 0.0
+		_is_falling = false
+		return {"falling": false, "landed_now": was_falling}
+
+	_is_falling = true
+	_is_snapped_to_switch = false
+	var ticks: int = maxi(1, int(roundf(delta * LiftCarryConfig.NDS_TICK_RATE)))
+	var dt: float = 1.0 / LiftCarryConfig.NDS_TICK_RATE
+	var landed_now: bool = false
+
+	for _tick in range(ticks):
+		_vertical_velocity = maxf(_vertical_velocity - gravity_mps2 * dt, -max_fall_speed_mps)
+		_position.y += _vertical_velocity * dt
+		if _position.y <= support_ground_y:
+			_position.y = support_ground_y
+			_vertical_velocity = 0.0
+			_is_falling = false
+			landed_now = true
+			break
+
+	return {"falling": _is_falling, "landed_now": landed_now}
 
 
 func _player_blocked_behind(

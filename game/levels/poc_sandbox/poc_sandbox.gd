@@ -118,6 +118,18 @@ func _ensure_cyclops_2x2_grid() -> void:
 		"Block_SE": AABB(Vector3(0.0, -depth_y, 0.0), Vector3(half_w, depth_y, half_w)),
 	}
 
+	var puzzle_blocks: Dictionary = {
+		"PuzzleHighPlatform_2m": AABB(Vector3(13.0, 0.0, -15.5), Vector3(4.0, 2.0, 4.0)),
+		"PuzzleStep_05m": AABB(Vector3(13.8, 0.0, -9.5), Vector3(2.4, 0.5, 1.0)),
+		"PuzzleStep_10m": AABB(Vector3(13.8, 0.0, -10.5), Vector3(2.4, 1.0, 1.0)),
+		"PuzzleStep_15m": AABB(Vector3(13.8, 0.0, -11.5), Vector3(2.4, 1.5, 1.0)),
+	}
+	for p_name: String in puzzle_blocks:
+		if not _cyclops_root.has_node(p_name):
+			var p_bounds: AABB = puzzle_blocks[p_name]
+			var p_block := _create_cyclops_block(p_name, p_bounds)
+			_cyclops_root.add_child(p_block)
+
 	for block_name: String in quadrants:
 		if not _cyclops_root.has_node(block_name):
 			var bounds: AABB = quadrants[block_name]
@@ -245,12 +257,16 @@ func _setup_stage_and_combat() -> void:
 	_inventory_core.ensure_starter_consumables_for_testing()
 
 	_combat_arena_adapter = GodotCombatArenaAdapter.new(_arena_root, null)
+	_combat_arena_adapter.set_cyclops_puzzle_visuals(true)
 	_combat_arena_adapter.setup_targets_from_config(_layout_config)
 
 	var push_spot: Node3D = get_node_or_null("Zone2_Puzzles/PushBoxSpot") as Node3D
 	if push_spot != null:
 		var push_box := PushableBoxCore.new("poc_push_box_1", "Caja de Piedra", push_spot.position, 0.55)
 		_combat_arena_adapter.register_pushable_box(push_box)
+
+	var high_push_box := PushableBoxCore.new("poc_push_box_high", "Caja Elevada (2m)", Vector3(15.0, 2.0, -13.5), 0.55)
+	_combat_arena_adapter.register_pushable_box(high_push_box)
 
 	_combat_arena_adapter.spawn_bestiary_enemy(EnemyBestiaryCatalog.ARCHETYPE_GOBLIN_MELEE, "poc_goblin_melee", Vector3(-10.0, 0.0, 10.0), 6.0)
 	_combat_arena_adapter.spawn_bestiary_enemy(EnemyBestiaryCatalog.ARCHETYPE_GOBLIN_MAGE, "poc_goblin_mage", Vector3(-13.5, 0.0, 11.5), 6.0)

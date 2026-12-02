@@ -27,6 +27,10 @@ const GROUP_PUSHABLE_BOXES: String = "pushable_boxes"
 	set(value):
 		show_label = value
 		_refresh_visuals()
+@export var use_cyclops_visual: bool = false:
+	set(value):
+		use_cyclops_visual = value
+		_rebuild_box_geometry()
 
 @export_group("Game Feel & VFX")
 @export var dust_particles_enabled: bool = true
@@ -35,6 +39,8 @@ const GROUP_PUSHABLE_BOXES: String = "pushable_boxes"
 
 var _core: PushableBoxCore = null
 var _mesh_inst: MeshInstance3D = null
+var _cyclops_block: Node3D = null
+var _box_body: StaticBody3D = null
 var _collision_shape: CollisionShape3D = null
 var _label: Label3D = null
 var _material: StandardMaterial3D = null
@@ -131,6 +137,43 @@ func trigger_snap_feedback() -> void:
 	_refresh_visuals()
 
 
+func trigger_land_feedback() -> void:
+	_bump_timer_sec = 0.14
+	_bump_dir = Vector3.DOWN
+	if _dust_particles != null and dust_particles_enabled:
+		_dust_particles.emitting = true
+
+
+func query_support_ground_y() -> float:
+	if not is_inside_tree():
+		return 0.0
+	var world_3d: World3D = get_world_3d()
+	if world_3d == null:
+		return 0.0
+	var space: PhysicsDirectSpaceState3D = world_3d.direct_space_state
+	if space == null:
+		return 0.0
+	var pos: Vector3 = global_position
+	var from_pt := Vector3(pos.x, pos.y + 0.30, pos.z)
+	var to_pt := Vector3(pos.x, pos.y - 25.0, pos.z)
+	var query := PhysicsRayQueryParameters3D.create(from_pt, to_pt)
+	query.collision_mask = 1
+	var exclude: Array[RID] = []
+	if _box_body != null and is_instance_valid(_box_body):
+		exclude.append(_box_body.get_rid())
+	var tree: SceneTree = get_tree()
+	if tree != null:
+		for p in tree.get_nodes_in_group("player"):
+			if p is CollisionObject3D:
+				exclude.append((p as CollisionObject3D).get_rid())
+	query.exclude = exclude
+	var hit: Dictionary = space.intersect_ray(query)
+	if not hit.is_empty():
+		var hit_pos: Vector3 = hit.get("position", Vector3.ZERO) as Vector3
+		return hit_pos.y
+	return 0.0
+
+
 func set_push_collision_disabled(disabled: bool) -> void:
 	if _collision_shape != null:
 		_collision_shape.disabled = disabled
@@ -144,17 +187,17 @@ func _ensure_nodes() -> void:
 			_mesh_inst.name = "BoxMesh"
 			add_child(_mesh_inst)
 
-	var body := get_node_or_null("BoxBody") as StaticBody3D
-	if body == null:
-		body = StaticBody3D.new()
-		body.name = "BoxBody"
-		add_child(body)
+	_box_body = get_node_or_null("BoxBody") as StaticBody3D
+	if _box_body == null:
+		_box_body = StaticBody3D.new()
+		_box_body.name = "BoxBody"
+		add_child(_box_body)
 	if _collision_shape == null:
-		_collision_shape = body.get_node_or_null("BoxShape") as CollisionShape3D
+		_collision_shape = _box_body.get_node_or_null("BoxShape") as CollisionShape3D
 		if _collision_shape == null:
 			_collision_shape = CollisionShape3D.new()
 			_collision_shape.name = "BoxShape"
-			body.add_child(_collision_shape)
+			_box_body.add_child(_collision_shape)
 
 	if _dust_particles == null:
 		_dust_particles = get_node_or_null("DustParticles") as CPUParticles3D
@@ -209,6 +252,27 @@ func _rebuild_box_geometry() -> void:
 	box_mesh.material = _material
 	_mesh_inst.mesh = box_mesh
 	_mesh_inst.position = Vector3(0.0, box_height * 0.5, 0.0)
+	_mesh_inst.visible = not use_cyclops_visual
+
+	if use_cyclops_visual:
+		if _cyclops_block != null and is_instance_valid(_cyclops_block):
+			_cyclops_block.queue_free()
+		var c_block := CyclopsBlock.new()
+		c_block.name = "BoxCyclopsBlock"
+		c_block.collision_layer = 0
+		c_block.collision_mask = 0
+		c_block.materials = [_material]
+		var bounds := AABB(Vector3(-half_extent, 0.0, -half_extent), Vector3(size_xz, box_height, size_xz))
+		var vol := ConvexVolume.new()
+		vol.init_block(bounds, Transform2D.IDENTITY, 0)
+		vol.translate(-bounds.position)
+		c_block.mesh_vector_data = vol.to_mesh_vector_data()
+		c_block.position = bounds.position
+		add_child(c_block)
+		_cyclops_block = c_block
+	elif _cyclops_block != null and is_instance_valid(_cyclops_block):
+		_cyclops_block.queue_free()
+		_cyclops_block = null
 
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(size_xz, box_height, size_xz)
