@@ -1021,10 +1021,18 @@ func set_carrying_state(carrying: bool, speed_mult: float = 0.80) -> void:
 
 
 func transform_dpad_to_world_xz(dpad: Vector2) -> Vector2:
-	if dpad.length_squared() <= 0.0001:
+	var mag: float = dpad.length()
+	if mag <= 0.0001:
 		return Vector2.ZERO
-	if _locomotion_config != null and _locomotion_config.camera_relative_axes:
-		return dpad.rotated(-_locomotion_config.camera_yaw_offset_rad)
+	if _locomotion_config != null:
+		var world_dir: Vector2 = PlayerLocomotionConfig.resolve_direction_vector(
+			dpad,
+			0.01,
+			false,
+			_locomotion_config.camera_relative_axes,
+			_locomotion_config.camera_yaw_offset_rad
+		)
+		return world_dir * minf(mag, 1.0)
 	return dpad
 
 
