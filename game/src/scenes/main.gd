@@ -52,6 +52,7 @@ var _start_menu_panel: PanelContainer
 var _tab_buttons: Array[Button] = []
 var _menu_content_vbox: VBoxContainer
 var _menu_footer_label: Label
+var _bootstrap_gameplay: GodotLevelGameplayBootstrap
 
 
 func _ready() -> void:
@@ -113,8 +114,6 @@ func _ready() -> void:
 	var roster: PartyRosterCore = PlayerSessionCore.get_party_roster()
 	_clavat_stats = roster.get_active_stats()
 	_clavat_stats.set_visual_port(visual_adapter)
-	_start_menu_core = StartMenuCore.new(player_input, _clavat_stats, _inventory_core, _camera_core)
-	_start_menu_core.set_party_roster(roster)
 
 	_lift_carry_core = LiftAndCarryCore.new(
 		LiftCarryConfig.new(),
@@ -146,37 +145,63 @@ func _ready() -> void:
 		else:
 			add_child(_chronicle_prop)
 
+	if _camera_adapter == null:
+		_camera_adapter = GodotFollowCameraAdapter.new()
+		_camera_adapter.name = "FollowCameraAdapter"
+		add_child(_camera_adapter)
+		if player_ctrl != null and _camera != null:
+			_camera_adapter.setup(player_ctrl, _camera)
+
+	_bootstrap_gameplay = GodotLevelGameplayBootstrap.new()
+	_bootstrap_gameplay.name = "LevelGameplayBootstrap"
+	add_child(_bootstrap_gameplay)
+	_bootstrap_gameplay.setup(self, player_ctrl, _camera_adapter, _combat_arena_adapter, _inventory_core, _hud_layer, {
+		"allow_party": true,
+		"spawn_ally_in_scene": true,
+		"allow_magic": false,
+		"show_pixel_scale": false,
+		"show_debug_hitbox": true,
+		"show_debug_telemetry": true,
+		"show_return_option": true,
+		"return_label": "Salir al Selector",
+		"return_scene_path": "res://src/scenes/boot_selector.tscn",
+	})
+	_bootstrap_gameplay.preferences_changed.connect(func() -> void:
+		_apply_debug_preferences_from_menu()
+		_refresh_rof_hud()
+	)
+	_bootstrap_gameplay.pause_state_changed.connect(func(open_now: bool) -> void:
+		if _party_orchestrator != null:
+			_party_orchestrator.set_paused(open_now)
+		_refresh_rof_hud()
+	)
+
+	_start_menu_core = _bootstrap_gameplay.get_start_menu_core()
+	_party_orchestrator = _bootstrap_gameplay.get_party_orchestrator()
+	if _bootstrap_gameplay.get_pause_host() != null:
+		_start_menu_backdrop = _bootstrap_gameplay.get_pause_host().get_start_menu_backdrop()
+		_start_menu_panel = _bootstrap_gameplay.get_pause_host().get_start_menu_panel()
+
 	## Aplicar estado limpio por defecto (sin etiquetas 3D invasivas ni telemetría)
 	_apply_debug_preferences_from_menu()
 	_combat_arena_adapter.sync_visuals(0.0)
 
 	if not Engine.is_editor_hint():
 		_build_rof_clean_hud_and_start_menu()
-		player_ctrl = _builder_adapter.get_player_controller()
-		_party_orchestrator = GodotPartyOrchestrator.new()
-		_party_orchestrator.name = "PartyOrchestrator"
-		add_child(_party_orchestrator)
-		_party_orchestrator.setup(player_ctrl, player_ctrl.get_parent() if player_ctrl != null else _arena_root, _camera_adapter, _combat_arena_adapter, PlayerSessionCore.get_party_roster())
 		_refresh_rof_hud()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Engine.is_editor_hint():
+		return
 	_input_device.process_input_event(event)
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_F1:
-			get_tree().change_scene_to_file("res://src/scenes/boot_selector.tscn")
-		elif event.keycode == KEY_ESCAPE:
-			if _start_menu_core != null:
-				_start_menu_core.set_open(not _start_menu_core.is_open())
-				_refresh_start_menu_ui()
-	elif event is InputEventJoypadButton and event.pressed:
+	if _bootstrap_gameplay != null and _bootstrap_gameplay.handle_unhandled_input(event, _input_device):
+		_refresh_rof_hud()
+		return
+	if event is InputEventJoypadButton and event.pressed:
 		if event.button_index == JOY_BUTTON_BACK:
 			if _hud_label != null:
 				_hud_label.visible = not _hud_label.visible
-		elif event.button_index == JOY_BUTTON_START:
-			if _start_menu_core != null:
-				_start_menu_core.set_open(true)
-				_refresh_start_menu_ui()
 		_refresh_rof_hud()
 
 

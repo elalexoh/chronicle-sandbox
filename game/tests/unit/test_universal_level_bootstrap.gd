@@ -98,3 +98,32 @@ func test_boot_selector_routes_tutorial_to_canonical_level_and_nav_covers_all() 
 	assert_eq(selector._nav_buttons.size(), 7, "Debe incluir los 7 botones principales en _nav_buttons")
 	assert_eq(BootSelector.PATH_TUTORIAL_SCENE, PlayerSessionCore.SCENE_TUTORIAL_DUNGEON, "Tutorial debe apuntar a tutorial_level.tscn")
 	selector.free()
+
+
+func test_level_bootstrap_handles_camera_shortcuts_and_pause_p() -> void:
+	PlayerSessionCore.reset_to_defaults()
+	var world := Node3D.new()
+	var hud := CanvasLayer.new()
+	var player := GodotPlayerController.new()
+	world.add_child(player)
+	var cam := GodotFollowCameraAdapter.new()
+	var bootstrap := GodotLevelGameplayBootstrap.new()
+	world.add_child(bootstrap)
+	bootstrap.setup(world, player, cam, null, InventoryCore.new(), hud, {"allow_party": false})
+
+	var key_c := InputEventKey.new()
+	key_c.keycode = KEY_C
+	key_c.pressed = true
+	assert_true(bootstrap.handle_unhandled_input(key_c), "KEY_C debe ciclar cámara en Bootstrap")
+	assert_eq(int(bootstrap.get_start_menu_core().get_camera_preset()), int(FollowCameraConfig.Preset.PANORAMIC), "Debe avanzar a PANORAMIC")
+
+	var key_p := InputEventKey.new()
+	key_p.keycode = KEY_P
+	key_p.pressed = true
+	assert_true(bootstrap.handle_unhandled_input(key_p), "KEY_P debe abrir el menú de pausa")
+	assert_true(bootstrap.is_pause_menu_open(), "El menú debe quedar abierto")
+
+	world.free()
+	hud.free()
+	cam.free()
+	PlayerSessionCore.reset_to_defaults()

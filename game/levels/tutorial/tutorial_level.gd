@@ -71,6 +71,7 @@ var _start_menu_panel: PanelContainer
 var _config_menu_adapter: GodotClassicConfigMenuAdapter
 var _ff_pause_menu: GodotFfPauseMenuAdapter
 var _party_orchestrator: GodotPartyOrchestrator
+var _bootstrap_gameplay: GodotLevelGameplayBootstrap
 
 
 func _ready() -> void:
@@ -158,9 +159,6 @@ func _ready() -> void:
 	_clavat_stats.set_visual_port(visual_adapter)
 	if player != null:
 		player.bind_stats_core(_clavat_stats)
-	_start_menu_core = StartMenuCore.new(player_input, _clavat_stats, _inventory_core, _camera_core)
-	_start_menu_core.set_party_roster(roster)
-	PlayerSessionCore.apply_to_start_menu(_start_menu_core)
 
 	_lift_carry_core = LiftAndCarryCore.new(
 		LiftCarryConfig.new(),
@@ -170,49 +168,66 @@ func _ready() -> void:
 	)
 	_combat_arena_adapter.register_carryables_into(_lift_carry_core)
 
-	_magic_orchestrator = GodotMagicSystemOrchestrator.new()
-	_magic_orchestrator.name = "MagicSystemOrchestrator"
-	add_child(_magic_orchestrator)
-	_magic_orchestrator.setup(
-		_arena_root,
-		player_input,
-		_camera,
-		_combat_arena_adapter,
-		true,
-		GodotMagicVisualAdapter.MagicExplosionStyle.PROTOTYPE_WHITE_AURA,
-		_player
-	)
-	_magic_caster_core = _magic_orchestrator.get_magic_caster_core()
-	_magic_visual_adapter = _magic_orchestrator.get_magic_visual_adapter()
-	if _magic_caster_core != null:
-		_magic_caster_core.set_altar(current_def.has_magic_altar, current_def.magic_altar_position)
-	if _magic_visual_adapter != null:
-		_magic_visual_adapter.spell_cast_occurred.connect(_on_magic_spell_cast)
-
 	_build_rof_clean_hud_and_start_menu()
 
-	_party_orchestrator = GodotPartyOrchestrator.new()
-	_party_orchestrator.name = "PartyOrchestrator"
-	add_child(_party_orchestrator)
-	_party_orchestrator.setup(_player, _player.get_parent() if _player != null else _arena_root, _camera_adapter, _combat_arena_adapter, PlayerSessionCore.get_party_roster())
-	_party_orchestrator.leader_changed.connect(func(_id: String, new_leader: GodotPlayerController) -> void:
+	_bootstrap_gameplay = GodotLevelGameplayBootstrap.new()
+	_bootstrap_gameplay.name = "LevelGameplayBootstrap"
+	add_child(_bootstrap_gameplay)
+	_bootstrap_gameplay.setup(self, _player, _camera_adapter, _combat_arena_adapter, _inventory_core, _hud_layer, {
+		"allow_party": true,
+		"spawn_ally_in_scene": true,
+		"allow_magic": true,
+		"magic_world_node": _arena_root,
+		"magic_visual_style": GodotMagicVisualAdapter.MagicExplosionStyle.PROTOTYPE_WHITE_AURA,
+		"subviewport_container": _subviewport_container,
+		"show_pixel_scale": true,
+		"show_debug_hitbox": true,
+		"show_debug_telemetry": true,
+		"show_return_option": true,
+		"return_label": "Volver al Hub",
+		"return_scene_path": PATH_HUB_SCENE,
+	})
+	_bootstrap_gameplay.leader_changed.connect(func(_id: String, new_leader: GodotPlayerController) -> void:
 		if new_leader != null:
 			_player = new_leader
-			if _magic_orchestrator != null:
-				_magic_orchestrator.rebind_active_player(new_leader)
 			_apply_debug_preferences_from_menu()
 			_refresh_rof_hud()
 	)
+	_bootstrap_gameplay.preferences_changed.connect(func() -> void:
+		_apply_debug_preferences_from_menu()
+		_refresh_rof_hud()
+	)
+	_bootstrap_gameplay.pause_state_changed.connect(func(open_now: bool) -> void:
+		if _party_orchestrator != null:
+			_party_orchestrator.set_paused(open_now)
+		elif _player != null:
+			_player.enable_auto_physics_step(not open_now)
+		_refresh_rof_hud()
+	)
+
+	_start_menu_core = _bootstrap_gameplay.get_start_menu_core()
+	_party_orchestrator = _bootstrap_gameplay.get_party_orchestrator()
+	_magic_orchestrator = _bootstrap_gameplay.get_magic_orchestrator()
+	_screen_transition = _bootstrap_gameplay.get_screen_transition()
+	if _bootstrap_gameplay.get_pause_host() != null:
+		_start_menu_backdrop = _bootstrap_gameplay.get_pause_host().get_start_menu_backdrop()
+		_start_menu_panel = _bootstrap_gameplay.get_pause_host().get_start_menu_panel()
+		_config_menu_adapter = _bootstrap_gameplay.get_pause_host().get_config_menu_adapter()
+		_ff_pause_menu = _bootstrap_gameplay.get_pause_host().get_ff_pause_menu()
+
+	if _magic_orchestrator != null:
+		_magic_caster_core = _magic_orchestrator.get_magic_caster_core()
+		_magic_visual_adapter = _magic_orchestrator.get_magic_visual_adapter()
+		if _magic_caster_core != null:
+			_magic_caster_core.set_altar(current_def.has_magic_altar, current_def.magic_altar_position)
+		if _magic_visual_adapter != null:
+			_magic_visual_adapter.spell_cast_occurred.connect(_on_magic_spell_cast)
 
 	_bootstrap.initialize()
 
 	_apply_debug_preferences_from_menu()
 	_refresh_rof_hud()
 	_combat_arena_adapter.sync_visuals(0.0)
-
-	_screen_transition = GodotScreenTransitionAdapter.new()
-	_screen_transition.name = "ScreenTransition"
-	add_child(_screen_transition)
 
 	_setup_hub_return_portal()
 
@@ -262,13 +277,11 @@ func set_pixel_scale_index(idx: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Engine.is_editor_hint():
+		return
 	_input_device.process_input_event(event)
 
-	# 1. Manejo exclusivo cuando el Menú START está abierto
-	if _start_menu_core != null and _start_menu_core.is_open():
-		if _ff_pause_menu != null and _ff_pause_menu.handle_input(event):
-			return
-
+	if _bootstrap_gameplay != null and _bootstrap_gameplay.handle_unhandled_input(event, _input_device):
 		return
 
 	# 2. Entrada Normal de Gameplay
@@ -276,31 +289,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.keycode:
 			KEY_E, KEY_ENTER:
 				_handle_interaction()
-			KEY_ESCAPE, KEY_F1:
-				set_start_menu_open(true)
 			KEY_TAB:
 				if _hud_label != null:
 					_hud_label.visible = not _hud_label.visible
-			KEY_1:
-				set_pixel_scale_index(0)
-			KEY_2:
-				set_pixel_scale_index(1)
-			KEY_3:
-				set_pixel_scale_index(2)
-			KEY_4:
-				set_pixel_scale_index(3)
-			KEY_5:
-				set_pixel_scale_index(4)
-			KEY_6:
-				set_pixel_scale_index(5)
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
+				set_pixel_scale_index(event.keycode - KEY_1)
 			KEY_MINUS:
 				set_pixel_scale_index(_current_scale_index - 1)
 			KEY_EQUAL:
 				set_pixel_scale_index(_current_scale_index + 1)
-			KEY_C:
-				cycle_camera_preset(1)
-			KEY_Z:
-				cycle_camera_preset(-1)
 
 	elif event is InputEventJoypadButton and event.pressed:
 		match event.button_index:
@@ -309,12 +306,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			JOY_BUTTON_BACK:
 				if _hud_label != null:
 					_hud_label.visible = not _hud_label.visible
-			JOY_BUTTON_START:
-				set_start_menu_open(true)
-			JOY_BUTTON_DPAD_RIGHT:
-				cycle_camera_preset(1)
-			JOY_BUTTON_DPAD_LEFT:
-				cycle_camera_preset(-1)
 
 
 func _physics_process(delta: float) -> void:
@@ -576,62 +567,6 @@ func _build_rof_clean_hud_and_start_menu() -> void:
 	_rof_hud_label.offset_bottom = 36.0
 	_hud_layer.add_child(_rof_hud_label)
 
-	_start_menu_backdrop = ColorRect.new()
-	_start_menu_backdrop.name = "StartMenuBackdrop"
-	_start_menu_backdrop.color = Color(0.0, 0.0, 0.0, 0.65)
-	_start_menu_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_start_menu_backdrop.visible = false
-	_hud_layer.add_child(_start_menu_backdrop)
-
-	_start_menu_panel = PanelContainer.new()
-	_start_menu_panel.name = "StartMenuPanel"
-	_start_menu_panel.anchor_left = 0.5
-	_start_menu_panel.anchor_top = 0.5
-	_start_menu_panel.anchor_right = 0.5
-	_start_menu_panel.anchor_bottom = 0.5
-	_start_menu_panel.offset_left = -340.0
-	_start_menu_panel.offset_top = -210.0
-	_start_menu_panel.offset_right = 340.0
-	_start_menu_panel.offset_bottom = 210.0
-	_start_menu_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_start_menu_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_start_menu_panel.custom_minimum_size = Vector2(680.0, 420.0)
-	_start_menu_panel.visible = false
-	_hud_layer.add_child(_start_menu_panel)
-
-	_config_menu_adapter = GodotClassicConfigMenuAdapter.new()
-	_config_menu_adapter.name = "ClassicConfigMenuAdapter"
-	_config_menu_adapter.anchor_left = 0.5
-	_config_menu_adapter.anchor_top = 0.5
-	_config_menu_adapter.anchor_right = 0.5
-	_config_menu_adapter.anchor_bottom = 0.5
-	_config_menu_adapter.offset_left = -340.0
-	_config_menu_adapter.offset_top = -210.0
-	_config_menu_adapter.offset_right = 340.0
-	_config_menu_adapter.offset_bottom = 210.0
-	_config_menu_adapter.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_config_menu_adapter.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_config_menu_adapter.custom_minimum_size = Vector2(680.0, 420.0)
-	_config_menu_adapter.option_adjusted.connect(_on_config_row_adjusted)
-	_config_menu_adapter.option_activated.connect(_on_config_row_activated)
-	_config_menu_adapter.menu_close_requested.connect(func() -> void:
-		if _start_menu_core != null:
-			_start_menu_core.back_to_root()
-			_refresh_start_menu_ui()
-	)
-	_start_menu_panel.add_child(_config_menu_adapter)
-
-	_ff_pause_menu = GodotFfPauseMenuAdapter.new()
-	_ff_pause_menu.setup(_start_menu_core, _config_menu_adapter, PlayerSessionCore.get_party_roster(), _inventory_core)
-	_ff_pause_menu.state_changed.connect(func() -> void:
-		if _player != null:
-			_player.enable_auto_physics_step(not is_start_menu_open())
-		_apply_debug_preferences_from_menu()
-		_refresh_start_menu_ui()
-		_refresh_rof_hud()
-	)
-	_hud_layer.add_child(_ff_pause_menu)
-
 
 func _refresh_start_menu_ui() -> void:
 	if _start_menu_core == null:
@@ -828,22 +763,11 @@ func is_start_menu_open() -> bool:
 
 
 func set_start_menu_open(opened: bool) -> void:
-	if _start_menu_core == null:
-		return
-	_start_menu_core.set_open(opened)
-	if opened:
-		_start_menu_core.back_to_root()
-		_start_menu_core.set_custom_options_count(11)
-	if _party_orchestrator != null:
-		_party_orchestrator.set_paused(opened)
-	elif _player != null:
-		_player.enable_auto_physics_step(not opened)
-		if opened:
-			_player.velocity = Vector3.ZERO
-	_menu_stick_nav_y = false
-	_menu_stick_nav_x = false
+	if _bootstrap_gameplay != null and _bootstrap_gameplay.get_pause_host() != null:
+		_bootstrap_gameplay.get_pause_host().set_open(opened)
+	elif _start_menu_core != null:
+		_start_menu_core.set_open(opened)
 	_apply_debug_preferences_from_menu()
-	_refresh_start_menu_ui()
 	_refresh_rof_hud()
 
 
