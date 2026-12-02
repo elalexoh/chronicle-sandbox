@@ -75,6 +75,10 @@ func is_moving() -> bool:
 	return _is_moving
 
 
+func clear_moving() -> void:
+	_is_moving = false
+
+
 func was_blocked_last_step() -> bool:
 	return _blocked_last_step
 
