@@ -28,6 +28,14 @@ var _player_input: PlayerInputPort
 var _camera: Camera3D
 var _combat_arena: GodotCombatArenaAdapter
 var _fallback_inventory: InventoryCore
+var _context_suppressed: bool = false
+
+
+func set_context_suppressed(suppressed: bool) -> void:
+	_context_suppressed = suppressed
+	if _context_suppressed and _magic_caster_core != null and not _magic_caster_core.is_channeling():
+		if _magic_visual_adapter != null:
+			_magic_visual_adapter.hide_ring()
 
 
 func setup(
@@ -95,7 +103,7 @@ func step_for_player(
 	is_blocked: bool = false,
 	is_carrying: bool = false
 ) -> void:
-	if not magic_enabled or _magic_caster_core == null or player == null:
+	if not magic_enabled or _context_suppressed or _magic_caster_core == null or player == null:
 		return
 
 	var eff_inv: InventoryCore = inventory

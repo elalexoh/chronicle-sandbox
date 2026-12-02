@@ -10,6 +10,7 @@ signal boxes_reset()
 var _owner_level: Node = null
 var _player: GodotPlayerController = null
 var _arena_config: ArenaLayoutConfig = null
+var _magic_orchestrator: GodotMagicSystemOrchestrator = null
 var _interaction_core: PushBoxInteractionCore = PushBoxInteractionCore.new()
 var _box_views: Array[GodotPushableBox] = []
 var _switch_positions: Array[Vector3] = []
@@ -19,11 +20,13 @@ var _last_active_box_view: GodotPushableBox = null
 func setup(
 	owner_level: Node,
 	player: GodotPlayerController,
-	arena_config: ArenaLayoutConfig = null
+	arena_config: ArenaLayoutConfig = null,
+	magic_orchestrator: GodotMagicSystemOrchestrator = null
 ) -> void:
 	_owner_level = owner_level
 	_player = player
 	_arena_config = arena_config
+	_magic_orchestrator = magic_orchestrator
 	refresh_scene_elements()
 
 
@@ -77,10 +80,25 @@ func _physics_process(delta: float) -> void:
 	var input_adapter: GodotPlayerInputAdapter = _player.get_input_adapter()
 	var dpad: Vector2 = input_adapter.get_dpad_vector() if input_adapter != null else Vector2.ZERO
 	var move_dir_xz: Vector2 = _player.transform_dpad_to_world_xz(dpad) if _player.has_method("transform_dpad_to_world_xz") else dpad
-	var grab_pressed: bool = input_adapter.is_button_x_held() if input_adapter != null else false
+	var grab_pressed: bool = (input_adapter.is_button_x_held() or input_adapter.is_button_y_held()) if input_adapter != null else false
 	var is_grounded: bool = _player.is_on_floor()
 	var is_busy: bool = _player.is_busy_for_push_box() if _player.has_method("is_busy_for_push_box") else false
 	var player_pos: Vector3 = _player.global_position if _player.is_inside_tree() else _player.position
+
+	var any_near: bool = false
+	for view in _box_views:
+		if view == null or not is_instance_valid(view):
+			continue
+		var core_near: PushableBoxCore = view.get_core()
+		if core_near != null and is_grounded and not is_busy:
+			if core_near.detect_contact_face(player_pos, _interaction_core.grab_surface_margin) != Vector3.ZERO:
+				any_near = true
+				break
+
+	if _player.has_method("set_push_box_near"):
+		_player.set_push_box_near(any_near)
+	if _magic_orchestrator != null:
+		_magic_orchestrator.set_context_suppressed(any_near)
 
 	var res: Dictionary = _interaction_core.step(
 		player_pos,
@@ -116,14 +134,17 @@ func _physics_process(delta: float) -> void:
 		if _player.has_method("clear_push_box_coupling"):
 			_player.clear_push_box_coupling()
 
-	## Snap magnético a WeightSwitchMarker cuando la caja no está siendo empujada/jalada activamente
+	## Snap magnético a WeightSwitchMarker y actualización de prompt contextual por proximidad
 	for view in _box_views:
 		if view == null or not is_instance_valid(view):
 			continue
 		var core: PushableBoxCore = view.get_core()
 		if core == null:
 			continue
-		if core != active_core or (state != PushBoxInteractionCore.STATE_PUSHING and state != PushBoxInteractionCore.STATE_PULLING):
+		var is_this_active: bool = (core == active_core and (state == PushBoxInteractionCore.STATE_PUSHING or state == PushBoxInteractionCore.STATE_PULLING))
+		var is_this_near: bool = is_grounded and not is_busy and (core.detect_contact_face(player_pos, _interaction_core.grab_surface_margin) != Vector3.ZERO)
+		view.set_player_in_range(is_this_near, is_this_active)
+		if not is_this_active:
 			if not _switch_positions.is_empty():
 				var snap_res: Dictionary = core.step_switch_snap(_switch_positions, view.switch_snap_radius, delta)
 				if bool(snap_res.get("snapped_now", false)):
@@ -137,8 +158,13 @@ func _release_active_box() -> void:
 	if _last_active_box_view != null and is_instance_valid(_last_active_box_view):
 		_last_active_box_view.set_push_collision_disabled(false)
 	_last_active_box_view = null
-	if _player != null and is_instance_valid(_player) and _player.has_method("clear_push_box_coupling"):
-		_player.clear_push_box_coupling()
+	if _player != null and is_instance_valid(_player):
+		if _player.has_method("clear_push_box_coupling"):
+			_player.clear_push_box_coupling()
+		if _player.has_method("set_push_box_near"):
+			_player.set_push_box_near(false)
+	if _magic_orchestrator != null:
+		_magic_orchestrator.set_context_suppressed(false)
 
 
 func _scan_node_recursive(node: Node) -> void:

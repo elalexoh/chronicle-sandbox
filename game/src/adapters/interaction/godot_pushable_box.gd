@@ -42,6 +42,16 @@ var _dust_particles: CPUParticles3D = null
 var _bump_timer_sec: float = 0.0
 var _bump_dir: Vector3 = Vector3.ZERO
 var _snap_flash_timer_sec: float = 0.0
+var _player_in_range: bool = false
+var _player_interacting: bool = false
+
+
+func set_player_in_range(in_range: bool, interacting: bool = false) -> void:
+	if _player_in_range == in_range and _player_interacting == interacting:
+		return
+	_player_in_range = in_range
+	_player_interacting = interacting
+	_refresh_visuals()
 
 
 func _ready() -> void:
@@ -179,9 +189,10 @@ func _ensure_nodes() -> void:
 			_label = Label3D.new()
 			_label.name = "BoxLabel"
 			_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			_label.no_depth_test = true
 			_label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-			_label.font_size = 20
-			_label.outline_size = 5
+			_label.font_size = 22
+			_label.outline_size = 6
 			add_child(_label)
 
 
@@ -221,6 +232,15 @@ func _refresh_visuals() -> void:
 		else:
 			_material.albedo_color = box_color
 	if _label != null:
-		_label.visible = show_label
-		_label.text = "%s\n[Empujar / Mantén X: Jalar]" % display_name
-		_label.modulate = Color(0.95, 0.85, 0.55, 1.0)
+		if Engine.is_editor_hint():
+			_label.visible = show_label
+			_label.text = display_name
+			_label.modulate = Color(0.95, 0.85, 0.55, 1.0)
+		else:
+			_label.visible = show_label and (_player_in_range or _player_interacting)
+			if _player_interacting:
+				_label.text = "%s\n[Moviendo]" % display_name
+				_label.modulate = Color(0.55, 1.0, 0.65, 1.0)
+			else:
+				_label.text = "%s\n[Y / F] Agarrar / Jalar" % display_name
+				_label.modulate = Color(1.0, 0.95, 0.55, 1.0)

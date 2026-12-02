@@ -114,7 +114,7 @@ func setup(
 	_push_box_orchestrator.name = "PushBoxOrchestrator"
 	add_child(_push_box_orchestrator)
 	var box_arena_cfg: ArenaLayoutConfig = cfg.get("arena_config", null) as ArenaLayoutConfig
-	_push_box_orchestrator.setup(_owner_level, _player, box_arena_cfg)
+	_push_box_orchestrator.setup(_owner_level, _player, box_arena_cfg, _magic_orchestrator)
 
 	apply_player_preferences(_player)
 

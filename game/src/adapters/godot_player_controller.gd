@@ -37,6 +37,7 @@ var _visual_core: CharacterVisualCore
 var _is_carrying_object: bool = false
 var _carry_speed_multiplier: float = 1.0
 var _push_box_active: bool = false
+var _push_box_near: bool = false
 var _push_box_state: String = ""
 var _push_box_aligned_pos: Vector3 = Vector3.ZERO
 var _push_box_facing_dir: Vector3 = Vector3.ZERO
@@ -1032,9 +1033,13 @@ func is_busy_for_push_box() -> bool:
 		return true
 	if _combat_core != null and _combat_core.get_state() != MeleeCombatCore.STATE_IDLE:
 		return true
-	if _input_adapter != null and _input_adapter.is_button_y_held():
+	if _magic_caster_core != null and _magic_caster_core.is_channeling():
 		return true
 	return false
+
+
+func set_push_box_near(near: bool) -> void:
+	_push_box_near = near
 
 
 func apply_push_box_coupling(push_state: String, aligned_pos: Vector3, facing_dir: Vector3) -> void:
@@ -1267,7 +1272,8 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 		_sync_camera_yaw_from_viewport()
 
 	var on_floor_before := is_on_floor() or _force_floor_for_testing or simulate_walk_in_place
-	var holding_y := on_floor_before and _input_adapter.is_button_y_held() and combat_enabled
+	var suppress_magic_for_box: bool = _push_box_near or _push_box_active
+	var holding_y := on_floor_before and _input_adapter.is_button_y_held() and combat_enabled and not suppress_magic_for_box
 	var next_facing_rad: float = _locomotion_core.get_facing_angle_rad()
 	if combat_enabled and _combat_core != null:
 		next_facing_rad = _combat_core.step_combat(
@@ -1442,10 +1448,11 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 		var override_visual_state: String = _combat_core.get_state()
 		if _push_box_active:
 			override_visual_state = CharacterVisualConfig.STATE_PULL if _push_box_state == PushBoxInteractionCore.STATE_PULLING else CharacterVisualConfig.STATE_PUSH
+		var is_casting_visual: bool = _locomotion_core.is_target_ring_stance() and not (_push_box_near or _push_box_active)
 		_visual_core.update_visuals(
 			on_floor_visual,
 			horiz_speed,
-			_locomotion_core.is_target_ring_stance(),
+			is_casting_visual,
 			current_y,
 			ground_y,
 			delta,
