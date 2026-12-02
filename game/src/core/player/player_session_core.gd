@@ -5,7 +5,7 @@ extends RefCounted
 ## preferida y el preset de cámara favorito para que cualquier nivel al que se viaje
 ## los aplique automáticamente sin requerir pantallas previas de configuración.
 
-const DEFAULT_MODEL_PATH: String = "res://assets/models/characters/durazno/durazno_lowpoly.fbx"
+const DEFAULT_MODEL_PATH: String = "res://assets/models/characters/durazno/durazno_lowpoly.glb"
 
 const SCENE_BOOT_SELECTOR: String = "res://src/scenes/boot_selector.tscn"
 const SCENE_HUB: String = "res://levels/hub/hub_level.tscn"
@@ -20,7 +20,7 @@ const MODEL_CATALOG: Array[Dictionary] = [
 	{
 		"id": "durazno",
 		"name": "Durazno",
-		"path": "res://assets/models/characters/durazno/durazno_lowpoly.fbx",
+		"path": "res://assets/models/characters/durazno/durazno_lowpoly.glb",
 		"description": "Personaje Chibi Clavat con set de animaciones fluidas."
 	},
 	{
