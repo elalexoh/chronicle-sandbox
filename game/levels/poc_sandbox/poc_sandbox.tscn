@@ -13,7 +13,7 @@
 [ext_resource type="Script" uid="uid://dwni40asioj08" path="res://src/adapters/stage_map/markers/magic_altar_marker.gd" id="11_altar_marker"]
 [ext_resource type="PackedScene" path="res://src/scenes/props/medieval_village_cluster.tscn" id="11_cy3dd"]
 [ext_resource type="PackedScene" uid="uid://7upek1igq7f4" path="res://src/scenes/bosses/wyvern_boss.tscn" id="13_wyvern_boss"]
-[ext_resource type="Script" uid="uid://dxeucig6aasqm" path="res://src/adapters/level/return_crystal_portal.gd" id="14_return_portal"]
+[ext_resource type="PackedScene" path="res://src/scenes/props/return_crystal_portal.tscn" id="14_return_portal"]
 [ext_resource type="Script" uid="uid://ir0gxdyi5edy" path="res://src/adapters/interaction/godot_pushable_box.gd" id="15_push_box"]
 [ext_resource type="Material" path="res://assets/materials/cyclops_grid_custom.tres" id="16_cyclops_mat"]
 [ext_resource type="Script" path="res://src/adapters/npc/godot_npc_interactable.gd" id="17_npc"]
@@ -259,9 +259,8 @@ shape = SubResource("BoxShape3D_step_15m")
 [node name="WyvernBoss" parent="Zone4_Boss" unique_id=1502965873 instance=ExtResource("13_wyvern_boss")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 11)
 
-[node name="ReturnCrystalPortal" type="Node3D" parent="Zone4_Boss" unique_id=2083014993]
+[node name="ReturnCrystalPortal" parent="Zone4_Boss" unique_id=2083014993 instance=ExtResource("14_return_portal")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 16.5)
-script = ExtResource("14_return_portal")
 portal_color = Color(0.35, 0.85, 1, 1)
 
 [node name="ZoneLabels" type="Node3D" parent="." unique_id=1334293488]

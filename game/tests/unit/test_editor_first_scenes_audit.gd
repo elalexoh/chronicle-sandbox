@@ -63,3 +63,87 @@ func test_all_playable_levels_are_strictly_editor_first() -> void:
 		0,
 		"Se encontraron elementos no Editor-First instanciados en código:\n  - " + "\n  - ".join(all_violations)
 	)
+
+
+
+func test_return_crystal_portals_use_explicit_tscn_prefab() -> void:
+	var portal_scenes: PackedStringArray = [
+		"res://levels/forest/forest_level.tscn",
+		"res://levels/hub_town_prototype/hub_town_prototype.tscn",
+		"res://levels/poc_sandbox/poc_sandbox.tscn",
+		"res://levels/tutorial/tutorial_level.tscn",
+	]
+	for scene_path: String in portal_scenes:
+		var content: String = FileAccess.get_file_as_string(scene_path)
+		assert_true(
+			content.contains("res://src/scenes/props/return_crystal_portal.tscn"),
+			"%s debe instanciar el prefab explícito return_crystal_portal.tscn" % scene_path
+		)
+		assert_false(
+			content.contains("return_crystal_portal.gd"),
+			"%s no debe instanciar return_crystal_portal.gd como nodo script-only" % scene_path
+		)
+
+
+func test_tutorial_stages_exist_and_avoid_bare_portal_scripts() -> void:
+	var tutorial_stages: PackedStringArray = [
+		"res://levels/tutorial/stage_01_movement.tscn",
+		"res://levels/tutorial/stage_02_combat.tscn",
+		"res://levels/tutorial/stage_03_loot.tscn",
+		"res://levels/tutorial/stage_04_puzzles.tscn",
+		"res://levels/tutorial/stage_05_magic.tscn",
+	]
+	for stage_path: String in tutorial_stages:
+		assert_true(FileAccess.file_exists(stage_path), "Debe existir %s" % stage_path)
+		var content: String = FileAccess.get_file_as_string(stage_path)
+		assert_false(
+			content.contains("return_crystal_portal.gd"),
+			"%s no debe usar return_crystal_portal.gd sin prefab .tscn" % stage_path
+		)
+
+
+func test_all_interactive_markers_provide_real_3d_editor_previews() -> void:
+	var combat := CombatTargetMarker.new()
+	var orc_preview: Node3D = combat._create_editor_preview_node()
+	assert_not_null(orc_preview, "CombatTargetMarker debe generar preview 3D real por defecto")
+	if orc_preview != null:
+		orc_preview.free()
+
+	combat.archetype_id = "SHIELD_SKELETON"
+	var skel_preview: Node3D = combat._create_editor_preview_node()
+	assert_not_null(skel_preview, "CombatTargetMarker SHIELD_SKELETON debe generar preview 3D real")
+	if skel_preview != null:
+		skel_preview.free()
+
+	combat.archetype_id = "NONE"
+	combat.model_kind = "DUMMY"
+	var dummy_preview: Node3D = combat._create_editor_preview_node()
+	assert_not_null(dummy_preview, "CombatTargetMarker DUMMY debe generar preview 3D real")
+	if dummy_preview != null:
+		dummy_preview.free()
+	combat.free()
+
+	var carry_barrel := CarryableMarker.new()
+	var barrel_preview: Node3D = carry_barrel._create_editor_preview_node()
+	assert_not_null(barrel_preview, "CarryableMarker BARREL debe generar preview 3D real")
+	if barrel_preview != null:
+		barrel_preview.free()
+	carry_barrel.kind = "CRYSTAL_KEY"
+	var key_preview: Node3D = carry_barrel._create_editor_preview_node()
+	assert_not_null(key_preview, "CarryableMarker CRYSTAL_KEY debe generar preview 3D real")
+	if key_preview != null:
+		key_preview.free()
+	carry_barrel.free()
+
+	var markers: Array[StageMarkerBase] = [
+		WeightSwitchMarker.new(),
+		CrystalPedestalMarker.new(),
+		MagicAltarMarker.new(),
+		GateMarker.new(),
+	]
+	for marker: StageMarkerBase in markers:
+		var preview: Node3D = marker._create_editor_preview_node()
+		assert_not_null(preview, "%s debe generar preview 3D real en editor" % marker.get_class())
+		if preview != null:
+			preview.free()
+		marker.free()

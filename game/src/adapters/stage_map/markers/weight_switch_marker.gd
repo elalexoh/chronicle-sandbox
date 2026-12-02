@@ -8,6 +8,10 @@ func get_marker_color() -> Color:
 	return Color(0.4, 0.45, 0.85, 0.6)
 
 
+func _create_editor_preview_node() -> Node3D:
+	return instantiate_preview_scene("res://assets/models/kenney_dungeon/trap.glb")
+
+
 func _create_helper_mesh() -> Mesh:
 	var cylinder := CylinderMesh.new()
 	cylinder.top_radius = 0.65

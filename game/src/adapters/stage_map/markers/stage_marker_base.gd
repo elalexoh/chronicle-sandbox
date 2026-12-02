@@ -7,7 +7,7 @@ extends Node3D
 ## En tiempo de ejecución (runtime), los helpers se limpian y el Core opera de forma puramente lógica.
 
 const PREVIEW_NODE_NAME: String = "__EditorPreview"
-var _editor_helper: MeshInstance3D = null
+var _editor_helper: Node3D = null
 
 
 func _ready() -> void:
@@ -26,24 +26,34 @@ func _refresh_editor_visual() -> void:
 		_cleanup_editor_helpers()
 		return
 
-	if _editor_helper == null or not is_instance_valid(_editor_helper):
-		_editor_helper = get_node_or_null(PREVIEW_NODE_NAME) as MeshInstance3D
-		if _editor_helper == null:
-			_editor_helper = MeshInstance3D.new()
-			_editor_helper.name = PREVIEW_NODE_NAME
-			add_child(_editor_helper)
+	var existing: Node = get_node_or_null(PREVIEW_NODE_NAME)
+	if existing != null and is_instance_valid(existing):
+		remove_child(existing)
+		existing.queue_free()
+	_editor_helper = null
+
+	var preview_node: Node3D = _create_editor_preview_node()
+	if preview_node != null:
+		preview_node.name = PREVIEW_NODE_NAME
+		add_child(preview_node)
+		_editor_helper = preview_node
+		return
 
 	var mesh: Mesh = _create_helper_mesh()
 	if mesh == null:
 		_cleanup_editor_helpers()
 		return
 
-	_editor_helper.mesh = mesh
+	var helper_mesh := MeshInstance3D.new()
+	helper_mesh.name = PREVIEW_NODE_NAME
+	helper_mesh.mesh = mesh
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = get_marker_color()
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_editor_helper.material_override = mat
+	helper_mesh.material_override = mat
+	add_child(helper_mesh)
+	_editor_helper = helper_mesh
 
 
 func _cleanup_editor_helpers() -> void:
@@ -62,3 +72,21 @@ func _cleanup_editor_helpers() -> void:
 
 func _create_helper_mesh() -> Mesh:
 	return null
+
+
+func _create_editor_preview_node() -> Node3D:
+	return null
+
+
+static func instantiate_preview_scene(scene_path: String, scale_vec: Vector3 = Vector3.ONE, offset: Vector3 = Vector3.ZERO) -> Node3D:
+	if not ResourceLoader.exists(scene_path):
+		return null
+	var packed: PackedScene = load(scene_path) as PackedScene
+	if packed == null:
+		return null
+	var instance: Node3D = packed.instantiate() as Node3D
+	if instance == null:
+		return null
+	instance.scale = scale_vec
+	instance.position = offset
+	return instance
