@@ -7,6 +7,7 @@ var _stages: Array[StageDefinition] = []
 var _evaluators: Array[StageChallengeEvaluatorCore] = []
 var _completed_stages: Array[bool] = []
 var _current_stage: int = 0
+var _gate_rearm_pending: bool = false
 var loop_sequence: bool = true
 
 
@@ -101,49 +102,53 @@ func evaluate_stage_progress(
 		if ok:
 			_completed_stages[_current_stage] = true
 
-	## 2. Evaluar cruce del portal Norte
-	if is_north_gate_open() and curr_def.has_north_gate:
-		var n_gate: Dictionary = curr_def.north_gate
-		var n_pos: Vector3 = n_gate.get("position", Vector3(0.0, 0.0, -4.8))
-		var n_gap_half: float = float(n_gate.get("gap_width", StageDefinition.DEFAULT_GATE_GAP_WIDTH)) * 0.5
-		var n_margin: float = float(n_gate.get("trigger_margin", StageDefinition.DEFAULT_NORTH_TRIGGER_MARGIN))
+	var inside_north: bool = is_north_gate_open() and curr_def.has_north_gate and _is_inside_north_gate(player_pos, curr_def)
+	var inside_south: bool = can_return_south() and curr_def.has_south_gate and _is_inside_south_gate(player_pos, curr_def)
 
-		if player_pos.z <= (n_pos.z + n_margin) and absf(player_pos.x - n_pos.x) <= n_gap_half:
-			if _current_stage < (_stages.size() - 1):
-				_current_stage += 1
-			elif loop_sequence:
-				_current_stage = 0
-			else:
-				return {
-					"changed": false,
-					"new_stage": _current_stage,
-					"spawn_position": player_pos,
-					"direction": "NONE"
-				}
-			var next_def: StageDefinition = _stages[_current_stage]
+	if _gate_rearm_pending:
+		if not inside_north and not inside_south:
+			_gate_rearm_pending = false
+		else:
 			return {
-				"changed": true,
+				"changed": false,
 				"new_stage": _current_stage,
-				"spawn_position": next_def.get_entry_spawn(),
-				"direction": "NORTH"
+				"spawn_position": player_pos,
+				"direction": "NONE"
 			}
+
+	## 2. Evaluar cruce del portal Norte
+	if inside_north:
+		if _current_stage < (_stages.size() - 1):
+			_current_stage += 1
+		elif loop_sequence:
+			_current_stage = 0
+		else:
+			return {
+				"changed": false,
+				"new_stage": _current_stage,
+				"spawn_position": player_pos,
+				"direction": "NONE"
+			}
+		_gate_rearm_pending = true
+		var next_def: StageDefinition = _stages[_current_stage]
+		return {
+			"changed": true,
+			"new_stage": _current_stage,
+			"spawn_position": next_def.get_entry_spawn(),
+			"direction": "NORTH"
+		}
 
 	## 3. Evaluar cruce del portal Sur
-	if can_return_south() and curr_def.has_south_gate:
-		var s_gate: Dictionary = curr_def.south_gate
-		var s_pos: Vector3 = s_gate.get("position", Vector3(0.0, 0.0, 5.2))
-		var s_gap_half: float = float(s_gate.get("gap_width", StageDefinition.DEFAULT_GATE_GAP_WIDTH)) * 0.5
-		var s_margin: float = float(s_gate.get("trigger_margin", StageDefinition.DEFAULT_SOUTH_TRIGGER_MARGIN))
-
-		if player_pos.z >= (s_pos.z - s_margin) and absf(player_pos.x - s_pos.x) <= s_gap_half:
-			_current_stage -= 1
-			var prev_def: StageDefinition = _stages[_current_stage]
-			return {
-				"changed": true,
-				"new_stage": _current_stage,
-				"spawn_position": prev_def.get_return_spawn(),
-				"direction": "SOUTH"
-			}
+	if inside_south:
+		_current_stage -= 1
+		_gate_rearm_pending = true
+		var prev_def: StageDefinition = _stages[_current_stage]
+		return {
+			"changed": true,
+			"new_stage": _current_stage,
+			"spawn_position": prev_def.get_return_spawn(),
+			"direction": "SOUTH"
+		}
 
 	return {
 		"changed": false,
@@ -151,6 +156,22 @@ func evaluate_stage_progress(
 		"spawn_position": player_pos,
 		"direction": "NONE"
 	}
+
+
+func _is_inside_north_gate(player_pos: Vector3, curr_def: StageDefinition) -> bool:
+	var n_gate: Dictionary = curr_def.north_gate
+	var n_pos: Vector3 = n_gate.get("position", Vector3(0.0, 0.0, -4.8))
+	var n_gap_half: float = float(n_gate.get("gap_width", StageDefinition.DEFAULT_GATE_GAP_WIDTH)) * 0.5
+	var n_margin: float = float(n_gate.get("trigger_margin", StageDefinition.DEFAULT_NORTH_TRIGGER_MARGIN))
+	return player_pos.z <= (n_pos.z + n_margin) and absf(player_pos.x - n_pos.x) <= n_gap_half
+
+
+func _is_inside_south_gate(player_pos: Vector3, curr_def: StageDefinition) -> bool:
+	var s_gate: Dictionary = curr_def.south_gate
+	var s_pos: Vector3 = s_gate.get("position", Vector3(0.0, 0.0, 5.2))
+	var s_gap_half: float = float(s_gate.get("gap_width", StageDefinition.DEFAULT_GATE_GAP_WIDTH)) * 0.5
+	var s_margin: float = float(s_gate.get("trigger_margin", StageDefinition.DEFAULT_SOUTH_TRIGGER_MARGIN))
+	return player_pos.z >= (s_pos.z - s_margin) and absf(player_pos.x - s_pos.x) <= s_gap_half
 
 
 func _populate_default_stages() -> void:

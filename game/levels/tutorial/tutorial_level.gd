@@ -50,6 +50,7 @@ var _input_device := InputDeviceCore.new()
 var _screen_transition: GodotScreenTransitionAdapter
 var _hub_return_portal: ReturnCrystalPortal
 var _is_near_crystal_altar: bool = false
+var _is_stage_transitioning: bool = false
 var _menu_stick_nav_y: bool = false
 var _menu_stick_nav_x: bool = false
 
@@ -424,6 +425,8 @@ func cycle_camera_preset(dir: int = 1) -> FollowCameraConfig.Preset:
 func _step_tutorial_stage_progression(player: GodotPlayerController) -> void:
 	if _tutorial_director == null or _combat_arena_adapter == null or _layout_config == null or player == null:
 		return
+	if _is_stage_transitioning:
+		return
 
 	var p_pos: Vector3 = player.global_position if player.is_inside_tree() else player.position
 	var is_on_floor: bool = player.is_on_floor() if player.is_inside_tree() else true
@@ -445,6 +448,9 @@ func _step_tutorial_stage_progression(player: GodotPlayerController) -> void:
 		_combat_arena_adapter.set_tutorial_stage_state(_tutorial_director.get_current_stage(), gate_is_open)
 
 	if bool(transition.get("changed", false)):
+		_is_stage_transitioning = true
+		player.cancel_active_actions_for_ui_pause()
+		player.enable_auto_physics_step(false)
 		var new_stage_idx: int = int(transition.get("new_stage", 0))
 		var new_def: StageDefinition = _tutorial_director.get_current_definition()
 		var new_spawn: Vector3 = transition.get("spawn_position", new_def.get_entry_spawn())
@@ -474,6 +480,7 @@ func _step_tutorial_stage_progression(player: GodotPlayerController) -> void:
 
 			player.position = new_spawn
 			player.cancel_active_actions_for_ui_pause()
+			_is_stage_transitioning = false
 			player.enable_auto_physics_step(true)
 			if _camera_adapter != null:
 				_camera_adapter.snap_to_target(new_spawn)
