@@ -173,7 +173,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_E or event.keycode == KEY_J or event.keycode == KEY_ENTER:
 			triggered = true
 	elif event is InputEventJoypadButton and event.pressed:
-		if event.button_index == JOY_BUTTON_B:
+		if event.button_index == UiControlProfileCore.JOY_CONFIRM:
 			triggered = true
 	if triggered:
 		interact()
