@@ -56,6 +56,13 @@ func has_active_ring() -> bool:
 	return _is_channeling and _has_active_ring
 
 
+func cancel_channeling() -> void:
+	_is_channeling = false
+	_has_active_ring = false
+	_locked_rings.clear()
+	_empty_feedback_emitted_for_hold = false
+
+
 func get_active_ring_position() -> Vector3:
 	return _active_ring_pos
 

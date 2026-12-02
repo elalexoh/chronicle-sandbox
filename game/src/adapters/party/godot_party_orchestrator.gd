@@ -99,8 +99,12 @@ func set_ally_enabled(enabled: bool) -> void:
 func set_paused(paused: bool) -> void:
 	_paused = paused
 	if _durazno != null:
+		if paused:
+			_durazno.cancel_active_actions_for_ui_pause()
 		_durazno.enable_auto_physics_step(not paused)
 	if _cruzado != null:
+		if paused:
+			_cruzado.cancel_active_actions_for_ui_pause()
 		_cruzado.enable_auto_physics_step(_ally_enabled and not paused)
 
 
@@ -142,8 +146,12 @@ func _physics_process(delta: float) -> void:
 	step_party(delta)
 
 
+func is_paused() -> bool:
+	return _paused
+
+
 func step_party(delta: float) -> void:
-	if not _ally_enabled or _cruzado == null:
+	if _paused or not _ally_enabled or _cruzado == null:
 		return
 	var leader_node: GodotPlayerController = get_active_leader_node()
 	var ally_node: GodotPlayerController = get_ally_node()

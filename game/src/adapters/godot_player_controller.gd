@@ -981,6 +981,16 @@ func enable_auto_physics_step(enabled: bool = true) -> void:
 			_visual_core.update_visuals(true, 0.0, false, position.y, 0.0, 0.0)
 
 
+func cancel_active_actions_for_ui_pause() -> void:
+	velocity = Vector3.ZERO
+	if _combat_core != null:
+		_combat_core.reset()
+	if _magic_caster_core != null:
+		_magic_caster_core.cancel_channeling()
+	if _visual_core != null:
+		_visual_core.update_visuals(true, 0.0, false, position.y, 0.0, 0.0)
+
+
 func _process(_delta: float) -> void:
 	if Engine.is_editor_hint():
 		sync_editor_animation_preview()

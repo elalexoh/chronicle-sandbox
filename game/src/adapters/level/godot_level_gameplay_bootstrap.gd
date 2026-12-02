@@ -23,6 +23,7 @@ var _push_box_orchestrator: GodotPushBoxOrchestrator
 var _screen_transition: GodotScreenTransitionAdapter
 var _return_scene_path: String = PlayerSessionCore.SCENE_HUB
 var _allow_camera_shortcuts: bool = true
+var _ui_block_sources: Dictionary = {}
 
 
 func setup(
@@ -69,8 +70,10 @@ func setup(
 			transition_to(_return_scene_path)
 	)
 	_pause_host.pause_state_changed.connect(func(open_now: bool) -> void:
-		if _player != null:
-			_player.enable_auto_physics_step(not open_now)
+		if open_now:
+			acquire_ui_block(&"pause_menu")
+		else:
+			release_ui_block(&"pause_menu")
 		pause_state_changed.emit(open_now)
 	)
 
@@ -127,7 +130,82 @@ func _on_party_leader_changed(new_id: String, new_leader: GodotPlayerController)
 		if _push_box_orchestrator != null:
 			_push_box_orchestrator.rebind_active_player(new_leader)
 		apply_player_preferences(new_leader)
+		if is_ui_blocked():
+			new_leader.cancel_active_actions_for_ui_pause()
+			new_leader.enable_auto_physics_step(false)
+			var input_adapter: GodotPlayerInputAdapter = new_leader.get_input_adapter()
+			if input_adapter != null:
+				for source_id: StringName in _ui_block_sources:
+					input_adapter.acquire_input_block(source_id)
 	leader_changed.emit(new_id, new_leader)
+
+
+func acquire_ui_block(source_id: StringName = &"default") -> void:
+	var was_blocked: bool = is_ui_blocked()
+	_ui_block_sources[source_id] = true
+	if _player != null and _player.get_input_adapter() != null:
+		_player.get_input_adapter().acquire_input_block(source_id)
+	if not was_blocked:
+		if _player != null:
+			_player.cancel_active_actions_for_ui_pause()
+			_player.enable_auto_physics_step(false)
+		if _party_orchestrator != null:
+			_party_orchestrator.set_paused(true)
+		if _magic_orchestrator != null:
+			_magic_orchestrator.set_input_paused(true)
+
+
+func release_ui_block(source_id: StringName = &"default") -> void:
+	if not _ui_block_sources.has(source_id):
+		return
+	_ui_block_sources.erase(source_id)
+	if _player != null and _player.get_input_adapter() != null:
+		_player.get_input_adapter().release_input_block(source_id)
+	if not is_ui_blocked():
+		if _player != null:
+			_player.enable_auto_physics_step(true)
+		if _party_orchestrator != null:
+			_party_orchestrator.set_paused(false)
+		if _magic_orchestrator != null:
+			_magic_orchestrator.set_input_paused(false)
+
+
+func is_ui_blocked() -> bool:
+	return not _ui_block_sources.is_empty()
+
+
+func register_dialogue_ui(dialogue_ui: GodotDialogueFloatingUI) -> void:
+	if dialogue_ui == null:
+		return
+	var on_started: Callable = func() -> void: acquire_ui_block(&"dialogue")
+	var on_ended: Callable = func() -> void: release_ui_block(&"dialogue")
+	if not dialogue_ui.dialogue_session_started.is_connected(on_started):
+		dialogue_ui.dialogue_session_started.connect(on_started)
+	if not dialogue_ui.dialogue_session_ended.is_connected(on_ended):
+		dialogue_ui.dialogue_session_ended.connect(on_ended)
+
+
+func register_shop_ui(shop_ui: GodotShopBlacksmithUI) -> void:
+	if shop_ui == null:
+		return
+	var on_opened: Callable = func(_mode: int) -> void: acquire_ui_block(&"shop_blacksmith")
+	var on_closed: Callable = func() -> void: release_ui_block(&"shop_blacksmith")
+	if not shop_ui.session_opened.is_connected(on_opened):
+		shop_ui.session_opened.connect(on_opened)
+	if not shop_ui.session_closed.is_connected(on_closed):
+		shop_ui.session_closed.connect(on_closed)
+
+
+func register_quest_journal_hud(journal_hud: GodotQuestJournalHud) -> void:
+	if journal_hud == null:
+		return
+	var on_toggled: Callable = func(is_open: bool) -> void:
+		if is_open:
+			acquire_ui_block(&"quest_journal")
+		else:
+			release_ui_block(&"quest_journal")
+	if not journal_hud.journal_toggled.is_connected(on_toggled):
+		journal_hud.journal_toggled.connect(on_toggled)
 
 
 func get_push_box_orchestrator() -> GodotPushBoxOrchestrator:
@@ -188,6 +266,9 @@ func handle_unhandled_input(event: InputEvent, input_device: InputDeviceCore = n
 	if _pause_host != null and _pause_host.is_open():
 		if _pause_host.handle_input(event):
 			return true
+		return false
+
+	if is_ui_blocked():
 		return false
 
 	if _allow_camera_shortcuts and _camera_adapter != null:

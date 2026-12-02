@@ -229,15 +229,14 @@ func _setup_hud() -> void:
 	_shop_blacksmith_ui = GodotShopBlacksmithUI.new()
 	add_child(_shop_blacksmith_ui)
 	_shop_blacksmith_ui.setup(_shop_core, _blacksmith_core)
+	if _bootstrap_gameplay != null:
+		_bootstrap_gameplay.register_shop_ui(_shop_blacksmith_ui)
 	_shop_blacksmith_ui.session_opened.connect(func(_mode: int) -> void:
 		if _player != null:
 			_player.combat_enabled = false
-			_player.enable_auto_physics_step(false)
-			_player.velocity = Vector3.ZERO
 	)
 	_shop_blacksmith_ui.session_closed.connect(func() -> void:
-		if _player != null:
-			_player.enable_auto_physics_step(true)
+		if _player != null and (_bootstrap_gameplay == null or not _bootstrap_gameplay.is_ui_blocked()):
 			_player.set_deferred("combat_enabled", true)
 	)
 
@@ -245,6 +244,8 @@ func _setup_hud() -> void:
 	_dialogue_core.set_context_flag("main_quest_accepted", false)
 	_dialogue_ui = GodotDialogueFloatingUI.new()
 	_dialogue_ui.setup(_dialogue_core, _camera_adapter.camera_node if _camera_adapter != null else null)
+	if _bootstrap_gameplay != null:
+		_bootstrap_gameplay.register_dialogue_ui(_dialogue_ui)
 	_dialogue_ui.action_hook_triggered.connect(func(action_id: String, payload: Dictionary) -> void:
 		if action_id == "accept_quest" and _dialogue_core != null:
 			_dialogue_core.set_context_flag("main_quest_accepted", true)
@@ -254,8 +255,7 @@ func _setup_hud() -> void:
 	_dialogue_ui.dialogue_session_ended.connect(func() -> void:
 		if _shop_blacksmith_ui != null and _shop_blacksmith_ui.is_open():
 			return
-		if _player != null:
-			_player.enable_auto_physics_step(true)
+		if _player != null and (_bootstrap_gameplay == null or not _bootstrap_gameplay.is_ui_blocked()):
 			_player.set_deferred("combat_enabled", true)
 	)
 	var dlg_hud_layer: CanvasLayer = get_node_or_null("DebugHud") as CanvasLayer
