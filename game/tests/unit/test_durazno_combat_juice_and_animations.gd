@@ -134,3 +134,17 @@ func test_retro_nds_shader_exposes_damage_flash_uniform() -> void:
 	mat.shader = shader
 	mat.set_shader_parameter("damage_flash", 0.75)
 	assert_almost_eq(float(mat.get_shader_parameter("damage_flash")), 0.75, 0.001, "damage_flash debe poder ajustarse en ShaderMaterial")
+
+
+func test_player_controller_jump_cancel_uses_metric_jump_velocity_without_error() -> void:
+	var ctrl_src: String = FileAccess.get_file_as_string("res://src/adapters/godot_player_controller.gd")
+	assert_false(
+		ctrl_src.contains("jump_velocity_fx32"),
+		"GodotPlayerController no debe referenciar la propiedad obsoleta jump_velocity_fx32"
+	)
+	var ctrl := GodotPlayerController.new()
+	ctrl._ready()
+	ctrl._combat_core.notify_jump_pressed_during_combat()
+	ctrl.step_physics(0.016, true)
+	assert_true(ctrl._locomotion_config.jump_velocity > 0.0, "jump_velocity métrico debe ser positivo")
+	ctrl.free()

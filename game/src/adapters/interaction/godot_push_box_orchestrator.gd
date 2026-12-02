@@ -159,6 +159,8 @@ func _physics_process(delta: float) -> void:
 		if bool(grav_res.get("landed_now", false)):
 			view.trigger_land_feedback()
 		var is_this_active: bool = (core == active_core and (state == PushBoxInteractionCore.STATE_PUSHING or state == PushBoxInteractionCore.STATE_PULLING))
+		if not is_this_active:
+			core.clear_moving()
 		var is_this_near: bool = is_grounded and not is_busy and not core.is_falling() and (core.detect_contact_face(player_pos, _interaction_core.grab_surface_margin) != Vector3.ZERO)
 		view.set_player_in_range(is_this_near, is_this_active)
 		if not is_this_active and not core.is_falling():

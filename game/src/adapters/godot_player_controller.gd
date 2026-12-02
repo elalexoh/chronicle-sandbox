@@ -1342,7 +1342,7 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 		in_attack_lock or holding_y
 	)
 	if jump_cancelled and on_floor_before and _locomotion_config != null:
-		velocity.y = PlayerLocomotionConfig.fx32_per_frame_to_mps(_locomotion_config.jump_velocity_fx32)
+		velocity.y = _locomotion_config.jump_velocity
 
 	if _combat_core != null:
 		if _combat_core.is_jump_attack_hangtime():

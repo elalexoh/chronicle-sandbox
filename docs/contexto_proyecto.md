@@ -954,3 +954,8 @@ Esta matriz mapea directamente cada subsistema con sus archivos exactos para nav
 - **Prefab Explícito `ReturnCrystalPortal`**: Creado [return_crystal_portal.tscn](file:///e:/www/Deeply/clone-ffcc/game/src/scenes/props/return_crystal_portal.tscn) (`ArchMesh`, `CrystalMesh`, `PortalLabel`, `TriggerArea`, `TriggerShape`) e instanciado en `forest_level.tscn`, `hub_town_prototype.tscn`, `poc_sandbox.tscn` y `tutorial_level.tscn`.
 - **Previews 3D Reales en Markers `@tool`**: `StageMarkerBase` expone `_create_editor_preview_node()` y `instantiate_preview_scene()` (visible en editor bajo `__EditorPreview`, limpiado en runtime) e implementado con modelos `.glb` / `.tscn` reales en `CombatTargetMarker`, `CarryableMarker`, `WeightSwitchMarker`, `CrystalPedestalMarker`, `MagicAltarMarker` y `GateMarker`.
 - **Auditoría Ampliada**: `test_editor_first_scenes_audit.gd` verifica portales `.tscn`, `stage_01..05` y previews 3D reales en los 6 markers interactivos (`578/578` tests pasando).
+
+
+### Corrección de Polvo Continuo en Caja Empujable y `jump_velocity` (`143-fix-box-dust-and-jump-cancel` — Completado)
+- **Polvo de Caja Empujable**: `PushableBoxCore.clear_moving()` limpia `_is_moving` desde `GodotPushBoxOrchestrator` cuando la caja no está siendo empujada/jalada activamente, y `GodotPushableBox` usa `_land_dust_timer_sec` (`0.25s`) para apagar `DustParticles` automáticamente tras aterrizar.
+- **`GodotPlayerController.step_physics()`**: Reemplazado `_locomotion_config.jump_velocity_fx32` por `_locomotion_config.jump_velocity` en el *jump-cancel* de `ATTACK_3` (`580/580` tests pasando).

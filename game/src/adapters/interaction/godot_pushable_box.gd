@@ -48,6 +48,7 @@ var _dust_particles: CPUParticles3D = null
 var _bump_timer_sec: float = 0.0
 var _bump_dir: Vector3 = Vector3.ZERO
 var _snap_flash_timer_sec: float = 0.0
+var _land_dust_timer_sec: float = 0.0
 var _player_in_range: bool = false
 var _player_interacting: bool = false
 
@@ -93,6 +94,12 @@ func _process(delta: float) -> void:
 		_snap_flash_timer_sec = maxf(0.0, _snap_flash_timer_sec - delta)
 		_refresh_visuals()
 
+	if _land_dust_timer_sec > 0.0:
+		_land_dust_timer_sec = maxf(0.0, _land_dust_timer_sec - delta)
+		if _dust_particles != null:
+			var is_moving_now: bool = _core != null and _core.is_moving()
+			_dust_particles.emitting = dust_particles_enabled and (is_moving_now or _land_dust_timer_sec > 0.0)
+
 
 func bind_core(core: PushableBoxCore) -> void:
 	_core = core
@@ -123,7 +130,7 @@ func sync_from_core() -> void:
 		return
 	position = _core.get_position()
 	if _dust_particles != null:
-		_dust_particles.emitting = dust_particles_enabled and _core.is_moving()
+		_dust_particles.emitting = dust_particles_enabled and (_core.is_moving() or _land_dust_timer_sec > 0.0)
 
 
 func trigger_bump_feedback(dir: Vector3) -> void:
@@ -140,6 +147,7 @@ func trigger_snap_feedback() -> void:
 func trigger_land_feedback() -> void:
 	_bump_timer_sec = 0.14
 	_bump_dir = Vector3.DOWN
+	_land_dust_timer_sec = 0.25
 	if _dust_particles != null and dust_particles_enabled:
 		_dust_particles.emitting = true
 

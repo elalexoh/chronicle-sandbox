@@ -218,3 +218,25 @@ func test_arena_adapter_spawns_bestiary_with_tint_and_steps_pushable_boxes() -> 
 	assert_true(box_node.position.x > 0.0, "Vista GodotPushableBox sincronizada con el core")
 
 	arena_root.free()
+
+
+func test_pushable_box_stops_emitting_dust_when_cleared_and_after_landing() -> void:
+	var box_view := GodotPushableBox.new()
+	var core := PushableBoxCore.new("dust_box", "Caja Polvo", Vector3.ZERO)
+	box_view.bind_core(core)
+
+	core.move_along_axis(Vector3.RIGHT, 0.1)
+	box_view.sync_from_core()
+	assert_true(core.is_moving(), "La caja debe marcarse en movimiento al desplazarse")
+	assert_true(box_view._dust_particles.emitting, "Debe emitir polvo mientras se mueve")
+
+	core.clear_moving()
+	box_view.sync_from_core()
+	assert_false(core.is_moving(), "clear_moving() debe limpiar el estado de movimiento")
+	assert_false(box_view._dust_particles.emitting, "El polvo debe apagarse al detenerse")
+
+	box_view.trigger_land_feedback()
+	assert_true(box_view._dust_particles.emitting, "Al aterrizar debe emitir polvo brevemente")
+	box_view._process(0.30)
+	assert_false(box_view._dust_particles.emitting, "El polvo de aterrizaje debe apagarse tras expirar el temporizador")
+	box_view.free()
