@@ -52,25 +52,8 @@ func _ready() -> void:
 	_ensure_cyclops_2x2_grid()
 	_setup_player()
 	_setup_camera()
-	_setup_magic_system()
 	_setup_hud()
 	_setup_hub_return_portal()
-
-
-func _setup_magic_system() -> void:
-	var p_in: PlayerInputPort = _player.get_input_adapter() if _player != null else null
-	_magic_orchestrator = GodotMagicSystemOrchestrator.new()
-	_magic_orchestrator.name = "MagicSystemOrchestrator"
-	add_child(_magic_orchestrator)
-	_magic_orchestrator.setup(
-		self,
-		p_in,
-		_camera,
-		null,
-		true,
-		GodotMagicVisualAdapter.MagicExplosionStyle.PROTOTYPE_WHITE_AURA,
-		_player
-	)
 
 
 func _ensure_cyclops_2x2_grid() -> void:
@@ -356,10 +339,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_E, KEY_ENTER:
 				if _hub_return_portal != null and _hub_return_portal.is_player_near():
 					_return_to_hub()
-			KEY_C:
-				cycle_camera_preset(1)
-			KEY_Z:
-				cycle_camera_preset(-1)
 
 	# Gameplay Gamepad
 	elif event is InputEventJoypadButton and event.pressed:
@@ -367,31 +346,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			JOY_BUTTON_B, JOY_BUTTON_X:
 				if _hub_return_portal != null and _hub_return_portal.is_player_near():
 					_return_to_hub()
-			JOY_BUTTON_DPAD_RIGHT:
-				cycle_camera_preset(1)
-			JOY_BUTTON_DPAD_LEFT:
-				cycle_camera_preset(-1)
 
 
-var _current_camera_preset: FollowCameraConfig.Preset = FollowCameraConfig.Preset.DEFAULT
-
-
-## Cycles sequentially through universal camera presets.
+## Cycles sequentially through universal camera presets via Bootstrap.
 func cycle_camera_preset(dir: int = 1) -> FollowCameraConfig.Preset:
-	var presets: Array[FollowCameraConfig.Preset] = [
-		FollowCameraConfig.Preset.DEFAULT,
-		FollowCameraConfig.Preset.PANORAMIC,
-		FollowCameraConfig.Preset.ACTION,
-		FollowCameraConfig.Preset.CUSTOM,
-	]
-	var cur_idx := presets.find(_current_camera_preset)
-	if cur_idx == -1:
-		cur_idx = 0
-	var next_idx := (cur_idx + dir + presets.size()) % presets.size()
-	_current_camera_preset = presets[next_idx]
-	if _camera_adapter != null:
-		_camera_adapter.apply_preset(_current_camera_preset, false)
-	return _current_camera_preset
+	if _bootstrap_gameplay != null:
+		_bootstrap_gameplay.cycle_camera_preset(dir)
+		return _bootstrap_gameplay.get_start_menu_core().get_camera_preset()
+	return FollowCameraConfig.Preset.DEFAULT
 
 
 func _setup_hub_return_portal() -> void:

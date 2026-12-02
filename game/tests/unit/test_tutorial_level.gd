@@ -3,6 +3,7 @@ extends GutTestLite
 ## Pruebas para la escena canónica y controlador TutorialLevel (levels/tutorial/tutorial_level.tscn).
 
 func test_tutorial_level_scene_loads_and_instantiates() -> void:
+	PlayerSessionCore.reset_to_defaults()
 	var scene := load("res://levels/tutorial/tutorial_level.tscn") as PackedScene
 	assert_not_null(scene, "La escena tutorial_level.tscn debe existir y ser válida")
 

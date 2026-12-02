@@ -36,3 +36,19 @@ func test_portal_proximity_detection() -> void:
 
 	dummy_body.free()
 	portal.free()
+
+
+func test_portal_editable_properties_update_visuals_live() -> void:
+	var portal := ReturnCrystalPortal.new()
+	portal._ready()
+	portal.target_scene_path = "res://levels/forest/forest_level.tscn"
+	portal.label_text = "BOSQUE PROFUNDO"
+	portal.portal_color = Color(0.2, 1.0, 0.4, 1.0)
+	portal.trigger_radius = 3.5
+
+	var label := portal.get_node_or_null("PortalLabel") as Label3D
+	assert_eq(label.text, "BOSQUE PROFUNDO", "label_text debe actualizar PortalLabel en vivo")
+	assert_eq(portal.target_scene_path, "res://levels/forest/forest_level.tscn", "target_scene_path debe ser editable")
+	assert_eq(portal.trigger_radius, 3.5, "trigger_radius debe ser editable")
+
+	portal.free()

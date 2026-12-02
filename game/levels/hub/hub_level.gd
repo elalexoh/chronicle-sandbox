@@ -59,9 +59,7 @@ var _ff_pause_menu: GodotFfPauseMenuAdapter
 var _party_orchestrator: GodotPartyOrchestrator
 var _dialogue_core: DialogueCore
 var _dialogue_ui: GodotDialogueFloatingUI
-var _magic_orchestrator: GodotMagicSystemOrchestrator
-var _menu_stick_nav_y: bool = false
-var _menu_stick_nav_x: bool = false
+var _bootstrap_gameplay: GodotLevelGameplayBootstrap
 
 
 func _ready() -> void:
@@ -73,13 +71,7 @@ func _ready() -> void:
 	_setup_npc()
 	_setup_portals()
 	_setup_player()
-	_magic_orchestrator = GodotMagicSystemOrchestrator.new()
-	_magic_orchestrator.name = "MagicSystemOrchestrator"
-	add_child(_magic_orchestrator)
-	_magic_orchestrator.setup(_world, _player.get_input_adapter() if _player != null else null, _camera, null, false, GodotMagicVisualAdapter.MagicExplosionStyle.PROTOTYPE_WHITE_AURA, _player)
 	_setup_hud()
-	PlayerSessionCore.apply_to_start_menu(_start_menu_core)
-	_apply_hub_player_preferences()
 	set_pixel_scale(PlayerSessionCore.get_active_pixel_scale())
 
 
@@ -541,10 +533,10 @@ func _setup_hud() -> void:
 
 	add_child(_hud_layer)
 
-	var bootstrap_gameplay := GodotLevelGameplayBootstrap.new()
-	bootstrap_gameplay.name = "LevelGameplayBootstrap"
-	add_child(bootstrap_gameplay)
-	bootstrap_gameplay.setup(self, _player, _camera_adapter, null, null, _hud_layer, {
+	_bootstrap_gameplay = GodotLevelGameplayBootstrap.new()
+	_bootstrap_gameplay.name = "LevelGameplayBootstrap"
+	add_child(_bootstrap_gameplay)
+	_bootstrap_gameplay.setup(self, _player, _camera_adapter, null, null, _hud_layer, {
 		"allow_party": true,
 		"spawn_ally_in_scene": true,
 		"allow_magic": false,
@@ -555,28 +547,30 @@ func _setup_hud() -> void:
 		"return_scene_path": PATH_BOOT_SELECTOR,
 		"show_debug_telemetry": true,
 	})
-	bootstrap_gameplay.leader_changed.connect(func(_id: String, new_leader: GodotPlayerController) -> void:
+	_bootstrap_gameplay.leader_changed.connect(func(_id: String, new_leader: GodotPlayerController) -> void:
 		if new_leader != null:
 			_player = new_leader
-			if _magic_orchestrator != null:
-				_magic_orchestrator.rebind_active_player(new_leader)
 			_refresh_hud_text()
 	)
-	bootstrap_gameplay.preferences_changed.connect(func() -> void:
+	_bootstrap_gameplay.preferences_changed.connect(func() -> void:
 		_refresh_hud_text()
 	)
-	bootstrap_gameplay.pause_state_changed.connect(func(_open: bool) -> void:
+	_bootstrap_gameplay.pause_state_changed.connect(func(open_now: bool) -> void:
+		if _party_orchestrator != null:
+			_party_orchestrator.set_paused(open_now)
+		elif _player != null:
+			_player.enable_auto_physics_step(not open_now)
 		_refresh_hud_text()
 	)
 
-	_start_menu_core = bootstrap_gameplay.get_start_menu_core()
-	_party_orchestrator = bootstrap_gameplay.get_party_orchestrator()
-	_screen_transition = bootstrap_gameplay.get_screen_transition()
-	if bootstrap_gameplay.get_pause_host() != null:
-		_start_menu_backdrop = bootstrap_gameplay.get_pause_host().get_start_menu_backdrop()
-		_start_menu_panel = bootstrap_gameplay.get_pause_host().get_start_menu_panel()
-		_config_menu_adapter = bootstrap_gameplay.get_pause_host().get_config_menu_adapter()
-		_ff_pause_menu = bootstrap_gameplay.get_pause_host().get_ff_pause_menu()
+	_start_menu_core = _bootstrap_gameplay.get_start_menu_core()
+	_party_orchestrator = _bootstrap_gameplay.get_party_orchestrator()
+	_screen_transition = _bootstrap_gameplay.get_screen_transition()
+	if _bootstrap_gameplay.get_pause_host() != null:
+		_start_menu_backdrop = _bootstrap_gameplay.get_pause_host().get_start_menu_backdrop()
+		_start_menu_panel = _bootstrap_gameplay.get_pause_host().get_start_menu_panel()
+		_config_menu_adapter = _bootstrap_gameplay.get_pause_host().get_config_menu_adapter()
+		_ff_pause_menu = _bootstrap_gameplay.get_pause_host().get_ff_pause_menu()
 
 	_refresh_hud_text()
 
@@ -594,21 +588,10 @@ func is_start_menu_open() -> bool:
 
 
 func set_start_menu_open(opened: bool) -> void:
-	if _start_menu_core == null:
-		return
-	_start_menu_core.set_open(opened)
-	if opened:
-		_start_menu_core.back_to_root()
-		_start_menu_core.set_custom_options_count(11)
-	if _party_orchestrator != null:
-		_party_orchestrator.set_paused(opened)
-	elif _player != null:
-		_player.enable_auto_physics_step(not opened)
-		if opened:
-			_player.velocity = Vector3.ZERO
-	_menu_stick_nav_y = false
-	_menu_stick_nav_x = false
-	_refresh_start_menu_ui()
+	if _bootstrap_gameplay != null and _bootstrap_gameplay.get_pause_host() != null:
+		_bootstrap_gameplay.get_pause_host().set_open(opened)
+	elif _start_menu_core != null:
+		_start_menu_core.set_open(opened)
 	_refresh_hud_text()
 
 
@@ -769,21 +752,8 @@ func _physics_process(delta: float) -> void:
 
 
 func cycle_camera_preset(dir: int) -> void:
-	var presets: Array[FollowCameraConfig.Preset] = [
-		FollowCameraConfig.Preset.DEFAULT,
-		FollowCameraConfig.Preset.PANORAMIC,
-		FollowCameraConfig.Preset.ACTION,
-		FollowCameraConfig.Preset.CUSTOM,
-	]
-	var current_preset: FollowCameraConfig.Preset = _camera_adapter.preset if _camera_adapter != null else FollowCameraConfig.Preset.DEFAULT
-	var curr_idx: int = presets.find(current_preset)
-	if curr_idx == -1:
-		curr_idx = 0
-	var next_idx: int = posmod(curr_idx + dir, presets.size())
-	var next_preset: FollowCameraConfig.Preset = presets[next_idx]
-	if _camera_adapter != null:
-		_camera_adapter.preset = next_preset
-	PlayerSessionCore.set_active_camera_preset(next_preset)
+	if _bootstrap_gameplay != null:
+		_bootstrap_gameplay.cycle_camera_preset(dir)
 	_refresh_hud_text()
 
 
@@ -865,15 +835,14 @@ func travel_to_destination(dest_scene: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Engine.is_editor_hint():
+		return
 	_input_device.process_input_event(event)
 
-	# Manejo exclusivo cuando el Menú START está abierto
-	if _start_menu_core != null and _start_menu_core.is_open():
-		if _ff_pause_menu != null and _ff_pause_menu.handle_input(event):
-			return
+	if _dialogue_ui != null and _dialogue_ui.handle_input(event):
 		return
 
-	if _dialogue_ui != null and _dialogue_ui.handle_input(event):
+	if _bootstrap_gameplay != null and _bootstrap_gameplay.handle_unhandled_input(event, _input_device):
 		return
 
 	# Gameplay Teclado
@@ -881,12 +850,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.keycode:
 			KEY_E, KEY_ENTER:
 				_handle_interaction()
-			KEY_ESCAPE, KEY_P:
-				set_start_menu_open(true)
-			KEY_Z:
-				cycle_camera_preset(-1)
-			KEY_C:
-				cycle_camera_preset(1)
 			KEY_1, KEY_2, KEY_3, KEY_4:
 				var target_scale_idx: int = event.keycode - KEY_1
 				set_pixel_scale_index(target_scale_idx)
@@ -897,12 +860,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.button_index:
 			JOY_BUTTON_B, JOY_BUTTON_X:
 				_handle_interaction()
-			JOY_BUTTON_START:
-				set_start_menu_open(true)
-			JOY_BUTTON_DPAD_LEFT:
-				cycle_camera_preset(-1)
-			JOY_BUTTON_DPAD_RIGHT:
-				cycle_camera_preset(1)
 
 
 func _handle_interaction() -> void:

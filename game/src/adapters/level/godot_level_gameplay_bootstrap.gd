@@ -21,6 +21,7 @@ var _party_orchestrator: GodotPartyOrchestrator
 var _magic_orchestrator: GodotMagicSystemOrchestrator
 var _screen_transition: GodotScreenTransitionAdapter
 var _return_scene_path: String = PlayerSessionCore.SCENE_HUB
+var _allow_camera_shortcuts: bool = true
 
 
 func setup(
@@ -38,6 +39,7 @@ func setup(
 	_combat_arena = combat_arena
 	_inventory_core = inventory_core
 	_return_scene_path = str(cfg.get("return_scene_path", PlayerSessionCore.SCENE_HUB))
+	_allow_camera_shortcuts = bool(cfg.get("allow_camera_shortcuts", true))
 
 	var roster: PartyRosterCore = PlayerSessionCore.get_party_roster()
 	var active_stats: ClavatStatsCore = roster.get_active_stats()
@@ -105,6 +107,7 @@ func setup(
 			roster
 		)
 		_party_orchestrator.leader_changed.connect(_on_party_leader_changed)
+		_player.set_has_active_party(true)
 
 	apply_player_preferences(_player)
 
@@ -131,6 +134,8 @@ func apply_player_preferences(target_player: GodotPlayerController) -> void:
 	var vis_cfg: CharacterVisualConfig = target_player.get_visual_config()
 	if vis_cfg != null:
 		vis_cfg.animation_fps = 15.0 if _start_menu_core.is_stepped_15fps_enabled() else 60.0
+	if "show_debug_hitbox" in target_player:
+		target_player.show_debug_hitbox = _start_menu_core.is_showing_debug_hitbox()
 
 
 func step_frame(delta: float) -> void:
@@ -152,7 +157,7 @@ func handle_unhandled_input(event: InputEvent, input_device: InputDeviceCore = n
 		if event.keycode == KEY_F1:
 			transition_to(PlayerSessionCore.SCENE_BOOT_SELECTOR)
 			return true
-		if event.keycode == KEY_ESCAPE:
+		if event.keycode == KEY_ESCAPE or event.keycode == KEY_P:
 			toggle_pause_menu()
 			return true
 	elif event is InputEventJoypadButton and event.pressed:
@@ -163,8 +168,36 @@ func handle_unhandled_input(event: InputEvent, input_device: InputDeviceCore = n
 	if _pause_host != null and _pause_host.is_open():
 		if _pause_host.handle_input(event):
 			return true
+		return false
+
+	if _allow_camera_shortcuts and _camera_adapter != null:
+		if event is InputEventKey and event.pressed and not event.echo:
+			if event.keycode == KEY_C:
+				cycle_camera_preset(1)
+				return true
+			if event.keycode == KEY_Z:
+				cycle_camera_preset(-1)
+				return true
+		elif event is InputEventJoypadButton and event.pressed:
+			if event.button_index == JOY_BUTTON_DPAD_RIGHT:
+				cycle_camera_preset(1)
+				return true
+			if event.button_index == JOY_BUTTON_DPAD_LEFT:
+				cycle_camera_preset(-1)
+				return true
 
 	return false
+
+
+func cycle_camera_preset(step_dir: int = 1) -> void:
+	if _start_menu_core == null:
+		return
+	var preset := _start_menu_core.cycle_camera_preset(step_dir)
+	PlayerSessionCore.set_active_camera_preset(int(preset))
+	if _pause_host != null:
+		_pause_host.refresh()
+	apply_player_preferences(_player)
+	preferences_changed.emit()
 
 
 func toggle_pause_menu() -> void:

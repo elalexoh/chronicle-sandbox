@@ -112,6 +112,12 @@ func _build_ui() -> void:
 	_ff_pause_menu.setup(_start_menu_core, _config_adapter, PlayerSessionCore.get_party_roster(), _inventory_core)
 	if not _ff_pause_menu.state_changed.is_connected(_on_ff_state_changed):
 		_ff_pause_menu.state_changed.connect(_on_ff_state_changed)
+	if _start_menu_core != null:
+		_start_menu_core.set_custom_options_count(11)
+		if not _start_menu_core.custom_option_adjusted.is_connected(_on_core_custom_adjusted):
+			_start_menu_core.custom_option_adjusted.connect(_on_core_custom_adjusted)
+		if not _start_menu_core.custom_option_activated.is_connected(_on_core_custom_activated):
+			_start_menu_core.custom_option_activated.connect(_on_core_custom_activated)
 
 
 func is_open() -> bool:
@@ -145,18 +151,32 @@ func refresh() -> void:
 		_ff_pause_menu.refresh()
 	if open_now and _config_adapter != null:
 		_rebuild_config_options()
+		_config_adapter.set_cursor_index(_start_menu_core.get_cursor_index())
 
 
 func _rebuild_config_options() -> void:
 	var rows: Array[Dictionary] = []
 	_option_ids.clear()
 
-	if bool(_cfg.get("show_camera_preset", true)) and _camera_core != null:
-		_option_ids.append("camera_preset")
-		rows.append({"title": "Tipo de Cámara", "value": _start_menu_core.get_camera_preset_name(), "is_action": false, "disabled": false})
 	if bool(_cfg.get("show_pixel_scale", true)):
 		_option_ids.append("pixel_scale")
 		rows.append({"title": "Escala de Pixelado", "value": "%dx" % PlayerSessionCore.get_active_pixel_scale(), "is_action": false, "disabled": false})
+
+	var has_colorimetry: bool = bool(_cfg.get("has_colorimetry", false))
+	_option_ids.append("colorimetry")
+	rows.append({"title": "Colorimetría (Hora del Sol)", "value": str(_cfg.get("colorimetry_value", "N/A")), "is_action": false, "disabled": not has_colorimetry})
+
+	var has_wind: bool = bool(_cfg.get("has_wind", false))
+	_option_ids.append("wind")
+	rows.append({"title": "Intensidad del Viento", "value": str(_cfg.get("wind_value", "N/A")), "is_action": false, "disabled": not has_wind})
+
+	var has_glyph: bool = bool(_cfg.get("has_glyph_mode", false))
+	_option_ids.append("glyph_mode")
+	rows.append({"title": "Visibilidad del Glifo", "value": str(_cfg.get("glyph_value", "N/A")), "is_action": false, "disabled": not has_glyph})
+
+	if bool(_cfg.get("show_camera_preset", true)):
+		_option_ids.append("camera_preset")
+		rows.append({"title": "Tipo de Cámara", "value": _start_menu_core.get_camera_preset_name(), "is_action": false, "disabled": _camera_core == null})
 	if bool(_cfg.get("show_free_360", true)):
 		_option_ids.append("free_360")
 		rows.append({"title": "Movimiento del Stick", "value": "Libre 360°" if _start_menu_core.is_free_360_movement_enabled() else "8 Direcciones", "is_action": false, "disabled": false})
@@ -172,7 +192,7 @@ func _rebuild_config_options() -> void:
 	if bool(_cfg.get("show_debug_hitbox", false)):
 		_option_ids.append("debug_hitbox")
 		rows.append({"title": "Área de Espada (Hitbox)", "value": "Visible" if _start_menu_core.is_showing_debug_hitbox() else "Oculta", "is_action": false, "disabled": false})
-	if bool(_cfg.get("show_debug_telemetry", false)):
+	elif bool(_cfg.get("show_debug_telemetry", false)):
 		_option_ids.append("debug_telemetry")
 		rows.append({"title": "Datos Técnicos (FPS)", "value": "Visibles" if _start_menu_core.is_showing_debug_telemetry() else "Ocultos", "is_action": false, "disabled": false})
 	if bool(_cfg.get("show_return_option", true)):
@@ -181,6 +201,14 @@ func _rebuild_config_options() -> void:
 
 	_config_adapter.setup_options(rows)
 	_config_adapter.set_feedback_message(_start_menu_core.get_last_action_message())
+
+
+func _on_core_custom_adjusted(index: int, step_dir: int) -> void:
+	_on_config_row_adjusted(index, step_dir)
+
+
+func _on_core_custom_activated(index: int) -> void:
+	_on_config_row_activated(index)
 
 
 func _on_config_row_adjusted(index: int, step_dir: int) -> void:
@@ -197,6 +225,10 @@ func _on_config_row_adjusted(index: int, step_dir: int) -> void:
 			var next_scale: int = StartMenuCore.cycle_pixel_scale(cur_scale, step_dir)
 			apply_pixel_scale(next_scale)
 			_start_menu_core.set_last_action_message("Pixelado: %dx" % next_scale)
+		"colorimetry", "wind", "glyph_mode":
+			var env_cb: Variant = _cfg.get("on_environment_adjusted", null)
+			if env_cb is Callable and (env_cb as Callable).is_valid():
+				(env_cb as Callable).call(opt_id, step_dir, _cfg)
 		_:
 			_toggle_boolean_option(opt_id)
 
