@@ -8,6 +8,7 @@ var _evaluators: Array[StageChallengeEvaluatorCore] = []
 var _completed_stages: Array[bool] = []
 var _current_stage: int = 0
 var _gate_rearm_pending: bool = false
+var _rearm_origin_pos: Vector3 = Vector3.ZERO
 var loop_sequence: bool = true
 
 
@@ -106,7 +107,7 @@ func evaluate_stage_progress(
 	var inside_south: bool = can_return_south() and curr_def.has_south_gate and _is_inside_south_gate(player_pos, curr_def)
 
 	if _gate_rearm_pending:
-		if not inside_north and not inside_south:
+		if (not inside_north and not inside_south) or player_pos.distance_to(_rearm_origin_pos) > 1.5:
 			_gate_rearm_pending = false
 		else:
 			return {
@@ -130,6 +131,7 @@ func evaluate_stage_progress(
 				"direction": "NONE"
 			}
 		_gate_rearm_pending = true
+		_rearm_origin_pos = player_pos
 		var next_def: StageDefinition = _stages[_current_stage]
 		return {
 			"changed": true,
@@ -142,6 +144,7 @@ func evaluate_stage_progress(
 	if inside_south:
 		_current_stage -= 1
 		_gate_rearm_pending = true
+		_rearm_origin_pos = player_pos
 		var prev_def: StageDefinition = _stages[_current_stage]
 		return {
 			"changed": true,
