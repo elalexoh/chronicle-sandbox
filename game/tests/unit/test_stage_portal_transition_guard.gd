@@ -45,3 +45,16 @@ func test_portal_rearm_prevents_repeated_stage_jumps_while_inside_gate() -> void
 func test_tutorial_level_guards_stage_transition_during_wipe() -> void:
 	var src: String = FileAccess.get_file_as_string("res://levels/tutorial/tutorial_level.gd")
 	assert_true(src.contains("_is_stage_transitioning"), "tutorial_level.gd debe proteger evaluate_stage_progress con _is_stage_transitioning")
+	assert_true(src.contains("is_transitioning()"), "tutorial_level.gd debe bloquear cruces mientras _screen_transition.is_transitioning() sea true")
+
+
+func test_screen_transition_adapter_exposes_is_transitioning_and_rejects_overlap_cleanly() -> void:
+	var adapter := GodotScreenTransitionAdapter.new()
+	adapter._ready()
+	assert_false(adapter.is_transitioning(), "Debe iniciar inactivo")
+	var first_ok: bool = adapter.transition_action(Callable(), ScreenTransitionCore.Preset.DIAMOND_WIPE)
+	assert_true(first_ok, "La primera transición debe aceptarse")
+	assert_true(adapter.is_transitioning(), "Debe reportar is_transitioning() == true mientras dura")
+	var second_ok: bool = adapter.transition_action(Callable(), ScreenTransitionCore.Preset.DIAMOND_WIPE)
+	assert_false(second_ok, "Una segunda transición solapada debe devolver false")
+	adapter.free()

@@ -1003,3 +1003,8 @@ Esta matriz mapea directamente cada subsistema con sus archivos exactos para nav
 - **Rearmado de Portales (`TutorialStageDirectorCore`)**: Añadido `_gate_rearm_pending` para impedir disparos repetidos en `NorthGate`/`SouthGate` hasta que el jugador salga del área del portal.
 - **Bloqueo durante `DIAMOND_WIPE` ([tutorial_level.gd](file:///e:/www/Deeply/clone-ffcc/game/levels/tutorial/tutorial_level.gd))**: Añadido `_is_stage_transitioning` y pausa inmediata del jugador al iniciar la transición de Stage.
 - **Suite de Pruebas**: [test_stage_portal_transition_guard.gd](file:///e:/www/Deeply/clone-ffcc/game/tests/unit/test_stage_portal_transition_guard.gd).
+
+
+### Prevención de Softlock en Transiciones Rápidas (`152-screen-transition-softlock-guard` — Completado)
+- **`GodotScreenTransitionAdapter`**: Expuesto `is_transitioning() -> bool` y retorno `bool` en `transition_action()`.
+- **`tutorial_level.gd`**: Bloquea `evaluate_stage_progress()` mientras `_screen_transition.is_transitioning()` sea `true` (`FADING_IN`) y añade fallback directo a `do_stage_swap.call()` si `transition_action()` devuelve `false`.
