@@ -14,6 +14,8 @@
 [ext_resource type="PackedScene" path="res://assets/models/buildings/house_a/house_a.glb" id="12_house_a"]
 [ext_resource type="PackedScene" uid="uid://7upek1igq7f4" path="res://src/scenes/bosses/wyvern_boss.tscn" id="13_wyvern_boss"]
 [ext_resource type="Script" path="res://src/adapters/level/return_crystal_portal.gd" id="14_return_portal"]
+[ext_resource type="Script" path="res://src/adapters/interaction/godot_pushable_box.gd" id="15_push_box"]
+[ext_resource type="Material" path="res://addons/cyclops_level_builder/materials/grid.tres" id="16_cyclops_mat"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_poc"]
 sky_top_color = Color(0.32, 0.54, 0.86, 1)
@@ -35,6 +37,34 @@ adjustment_enabled = true
 adjustment_contrast = 1.06
 adjustment_saturation = 1.18
 
+[sub_resource type="BoxMesh" id="BoxMesh_plat_2m"]
+material = ExtResource("16_cyclops_mat")
+size = Vector3(4, 2, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_plat_2m"]
+size = Vector3(4, 2, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_step_05m"]
+material = ExtResource("16_cyclops_mat")
+size = Vector3(2.4, 0.5, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_step_05m"]
+size = Vector3(2.4, 0.5, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_step_10m"]
+material = ExtResource("16_cyclops_mat")
+size = Vector3(2.4, 1, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_step_10m"]
+size = Vector3(2.4, 1, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_step_15m"]
+material = ExtResource("16_cyclops_mat")
+size = Vector3(2.4, 1.5, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_step_15m"]
+size = Vector3(2.4, 1.5, 1)
+
 [node name="PocSandbox" type="Node3D"]
 script = ExtResource("1_poc_script")
 
@@ -52,46 +82,44 @@ environment = SubResource("Environment_poc")
 [node name="CyclopsGeometry" type="Node3D" parent="."]
 script = ExtResource("2_cyclops_blocks")
 
-[node name="StageMapRoot" type="Node3D" parent="."]
+[node name="StageMapRoot" type="Node3D" parent="." unique_id=1053966241]
 script = ExtResource("4_stage_map_root")
 stage_title = "PoC Cyclops Sandbox"
 objective_text = "Prueba todas las mecánicas del PoC en las 4 zonas."
 
-[node name="FloorAreaMarker" type="Node3D" parent="StageMapRoot"]
+[node name="FloorAreaMarker" type="Node3D" parent="StageMapRoot" unique_id=1011101882]
 script = ExtResource("5_floor_marker")
 size_xz = Vector2(40, 40)
 
-[node name="PlayerSpawnMarker" type="Node3D" parent="StageMapRoot"]
+[node name="PlayerSpawnMarker" type="Node3D" parent="StageMapRoot" unique_id=1920972839]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 2)
 script = ExtResource("6_spawn_marker")
 
-[node name="MagicAltarMarker" type="Node3D" parent="StageMapRoot"]
+[node name="MagicAltarMarker" type="Node3D" parent="StageMapRoot" unique_id=1335624760]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
 script = ExtResource("11_altar_marker")
 
-[node name="WeightSwitchMarker" type="Node3D" parent="StageMapRoot"]
+[node name="WeightSwitchMarker" type="Node3D" parent="StageMapRoot" unique_id=1101469363]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -10)
 script = ExtResource("7_switch_marker")
 
-[node name="CrystalPedestalMarker" type="Node3D" parent="StageMapRoot"]
+[node name="CrystalPedestalMarker" type="Node3D" parent="StageMapRoot" unique_id=112047299]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -10)
 script = ExtResource("8_pedestal_marker")
 
-[node name="CarryableBarrel" type="Node3D" parent="StageMapRoot"]
+[node name="CarryableBarrel" type="Node3D" parent="StageMapRoot" unique_id=2074181847]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -6)
 script = ExtResource("9_carryable_marker")
 entity_id = "poc_barrel"
-display_name = "Barril"
-kind = "BARREL"
 
-[node name="CarryableCrystalKey" type="Node3D" parent="StageMapRoot"]
+[node name="CarryableCrystalKey" type="Node3D" parent="StageMapRoot" unique_id=2140006996]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -6)
 script = ExtResource("9_carryable_marker")
 entity_id = "poc_crystal_key"
 display_name = "Llave de Cristal"
 kind = "CRYSTAL_KEY"
 
-[node name="DummyTarget" type="Node3D" parent="StageMapRoot"]
+[node name="DummyTarget" type="Node3D" parent="StageMapRoot" unique_id=1255715702]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, 8)
 script = ExtResource("10_combat_marker")
 target_id = "poc_dummy"
@@ -100,7 +128,7 @@ is_immortal = true
 is_stationary = true
 model_kind = "DUMMY"
 
-[node name="GoblinEnemy" type="Node3D" parent="StageMapRoot"]
+[node name="GoblinEnemy" type="Node3D" parent="StageMapRoot" unique_id=712950582]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 10)
 script = ExtResource("10_combat_marker")
 target_id = "poc_goblin"
@@ -108,7 +136,7 @@ display_name = "Goblin"
 max_hp = 80
 model_kind = "ORC"
 
-[node name="HeavyOrcEnemy" type="Node3D" parent="StageMapRoot"]
+[node name="HeavyOrcEnemy" type="Node3D" parent="StageMapRoot" unique_id=166584508]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 13)
 script = ExtResource("10_combat_marker")
 target_id = "poc_orc_heavy"
@@ -117,7 +145,7 @@ max_hp = 140
 defense = 2
 model_kind = "ORC_LARGE"
 
-[node name="TreasureChest" type="Node3D" parent="StageMapRoot"]
+[node name="TreasureChest" type="Node3D" parent="StageMapRoot" unique_id=239483617]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 13)
 script = ExtResource("10_combat_marker")
 target_id = "poc_chest"
@@ -126,15 +154,67 @@ max_hp = 1
 is_stationary = true
 model_kind = "CHEST"
 
-[node name="Zone1_Aldea" type="Node3D" parent="."]
+[node name="Zone1_Aldea" type="Node3D" parent="." unique_id=63690411]
 
-[node name="HouseA" parent="Zone1_Aldea" instance=ExtResource("12_house_a")]
+[node name="HouseA" parent="Zone1_Aldea" unique_id=385829643 instance=ExtResource("12_house_a")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -13)
 
 [node name="Zone2_Puzzles" type="Node3D" parent="."]
 
 [node name="PushBoxSpot" type="Marker3D" parent="Zone2_Puzzles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -13)
+
+[node name="PushBox1" type="Node3D" parent="Zone2_Puzzles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -13)
+script = ExtResource("15_push_box")
+box_id = "poc_push_box_1"
+display_name = "Caja de Piedra"
+half_extent = 0.55
+use_cyclops_visual = true
+
+[node name="PushBoxHigh" type="Node3D" parent="Zone2_Puzzles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 2, -13.5)
+script = ExtResource("15_push_box")
+box_id = "poc_push_box_high"
+display_name = "Caja Elevada (2m)"
+half_extent = 0.55
+use_cyclops_visual = true
+
+[node name="PuzzleHighPlatform_2m" type="StaticBody3D" parent="Zone2_Puzzles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 1, -13.5)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Zone2_Puzzles/PuzzleHighPlatform_2m"]
+mesh = SubResource("BoxMesh_plat_2m")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zone2_Puzzles/PuzzleHighPlatform_2m"]
+shape = SubResource("BoxShape3D_plat_2m")
+
+[node name="PuzzleStep_05m" type="StaticBody3D" parent="Zone2_Puzzles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.25, -9)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Zone2_Puzzles/PuzzleStep_05m"]
+mesh = SubResource("BoxMesh_step_05m")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zone2_Puzzles/PuzzleStep_05m"]
+shape = SubResource("BoxShape3D_step_05m")
+
+[node name="PuzzleStep_10m" type="StaticBody3D" parent="Zone2_Puzzles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.5, -10)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Zone2_Puzzles/PuzzleStep_10m"]
+mesh = SubResource("BoxMesh_step_10m")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zone2_Puzzles/PuzzleStep_10m"]
+shape = SubResource("BoxShape3D_step_10m")
+
+[node name="PuzzleStep_15m" type="StaticBody3D" parent="Zone2_Puzzles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.75, -11)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Zone2_Puzzles/PuzzleStep_15m"]
+mesh = SubResource("BoxMesh_step_15m")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zone2_Puzzles/PuzzleStep_15m"]
+shape = SubResource("BoxShape3D_step_15m")
 
 [node name="Zone3_Combat" type="Node3D" parent="."]
 
@@ -174,17 +254,17 @@ billboard = 1
 text = "ZONA 4: JEFE WYVERN"
 font_size = 36
 
-[node name="PlayerCharacter" parent="." instance=ExtResource("3_player_char")]
+[node name="PlayerCharacter" parent="." unique_id=1604624941 instance=ExtResource("3_player_char")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 2)
 
-[node name="Camera3D" type="Camera3D" parent="."]
+[node name="Camera3D" type="Camera3D" parent="." unique_id=866561487]
 transform = Transform3D(1, 0, 0, 0, 0.788011, 0.615661, 0, -0.615661, 0.788011, 0, 8.4, 8.4)
 current = true
 fov = 34.0
 
-[node name="DebugHud" type="CanvasLayer" parent="."]
+[node name="DebugHud" type="CanvasLayer" parent="." unique_id=1898017966]
 
-[node name="MarginContainer" type="MarginContainer" parent="DebugHud"]
+[node name="MarginContainer" type="MarginContainer" parent="DebugHud" unique_id=1881483048]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -196,21 +276,21 @@ theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 20
 
-[node name="VBoxContainer" type="VBoxContainer" parent="DebugHud/MarginContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="DebugHud/MarginContainer" unique_id=2048677073]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="PerfLabel" type="Label" parent="DebugHud/MarginContainer/VBoxContainer"]
+[node name="PerfLabel" type="Label" parent="DebugHud/MarginContainer/VBoxContainer" unique_id=1176266365]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
 text = "POC CYCLOPS SANDBOX | FPS: --"
 
-[node name="Spacer" type="Control" parent="DebugHud/MarginContainer/VBoxContainer"]
+[node name="Spacer" type="Control" parent="DebugHud/MarginContainer/VBoxContainer" unique_id=2032322695]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="FooterLabel" type="Label" parent="DebugHud/MarginContainer/VBoxContainer"]
+[node name="FooterLabel" type="Label" parent="DebugHud/MarginContainer/VBoxContainer" unique_id=1361799578]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 text = "[WASD] Mover | [J] Atacar | [Espacio] Saltar | [F] Cargar | [U] Magia | [ESC] Menú"

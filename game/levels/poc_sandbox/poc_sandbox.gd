@@ -118,31 +118,6 @@ func _ensure_cyclops_2x2_grid() -> void:
 		"Block_SE": AABB(Vector3(0.0, -depth_y, 0.0), Vector3(half_w, depth_y, half_w)),
 	}
 
-	var puzzle_blocks: Dictionary = {
-		"PuzzleHighPlatform_2m": AABB(Vector3(13.0, 0.0, -15.5), Vector3(4.0, 2.0, 4.0)),
-		"PuzzleStep_05m": AABB(Vector3(13.8, 0.0, -9.5), Vector3(2.4, 0.5, 1.0)),
-		"PuzzleStep_10m": AABB(Vector3(13.8, 0.0, -10.5), Vector3(2.4, 1.0, 1.0)),
-		"PuzzleStep_15m": AABB(Vector3(13.8, 0.0, -11.5), Vector3(2.4, 1.5, 1.0)),
-	}
-	for p_name: String in puzzle_blocks:
-		if not _cyclops_root.has_node(p_name):
-			var p_bounds: AABB = puzzle_blocks[p_name]
-			var p_block := _create_cyclops_block(p_name, p_bounds)
-			p_block.collision_layer = 0
-			p_block.collision_mask = 0
-			var col_body := StaticBody3D.new()
-			col_body.name = p_name + "_Col"
-			col_body.collision_layer = 1
-			col_body.collision_mask = 1
-			var col_shape := CollisionShape3D.new()
-			var box_shape := BoxShape3D.new()
-			box_shape.size = p_bounds.size
-			col_shape.shape = box_shape
-			col_shape.position = p_bounds.size * 0.5
-			col_body.add_child(col_shape)
-			p_block.add_child(col_body)
-			_cyclops_root.add_child(p_block)
-
 	for block_name: String in quadrants:
 		if not _cyclops_root.has_node(block_name):
 			var bounds: AABB = quadrants[block_name]
@@ -273,13 +248,11 @@ func _setup_stage_and_combat() -> void:
 	_combat_arena_adapter.set_cyclops_puzzle_visuals(true)
 	_combat_arena_adapter.setup_targets_from_config(_layout_config)
 
-	var push_spot: Node3D = get_node_or_null("Zone2_Puzzles/PushBoxSpot") as Node3D
-	if push_spot != null:
-		var push_box := PushableBoxCore.new("poc_push_box_1", "Caja de Piedra", push_spot.position, 0.55)
-		_combat_arena_adapter.register_pushable_box(push_box)
-
-	var high_push_box := PushableBoxCore.new("poc_push_box_high", "Caja Elevada (2m)", Vector3(15.0, 2.0, -13.5), 0.55)
-	_combat_arena_adapter.register_pushable_box(high_push_box)
+	var zone2: Node3D = get_node_or_null("Zone2_Puzzles") as Node3D
+	if zone2 != null:
+		for child in zone2.get_children():
+			if child is GodotPushableBox:
+				_combat_arena_adapter.register_existing_pushable_box_view(child as GodotPushableBox)
 
 	_combat_arena_adapter.spawn_bestiary_enemy(EnemyBestiaryCatalog.ARCHETYPE_GOBLIN_MELEE, "poc_goblin_melee", Vector3(-10.0, 0.0, 10.0), 6.0)
 	_combat_arena_adapter.spawn_bestiary_enemy(EnemyBestiaryCatalog.ARCHETYPE_GOBLIN_MAGE, "poc_goblin_mage", Vector3(-13.5, 0.0, 11.5), 6.0)

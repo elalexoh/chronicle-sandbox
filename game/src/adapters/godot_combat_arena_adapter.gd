@@ -386,6 +386,17 @@ func register_pushable_box(box: PushableBoxCore) -> void:
 		_pushable_box_views[box.get_box_id()] = box_view
 
 
+func register_existing_pushable_box_view(box_view: GodotPushableBox) -> void:
+	if box_view == null:
+		return
+	var core: PushableBoxCore = box_view.get_core()
+	if core == null:
+		return
+	if not _pushable_boxes.has(core):
+		_pushable_boxes.append(core)
+	_pushable_box_views[core.get_box_id()] = box_view
+
+
 func get_pushable_boxes() -> Array[PushableBoxCore]:
 	return _pushable_boxes
 
