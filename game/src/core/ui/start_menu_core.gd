@@ -65,6 +65,7 @@ var _show_debug_telemetry: bool = false
 var _show_world_labels: bool = false
 var _show_debug_hitbox: bool = false
 var _stepped_15fps: bool = true
+var _ally_enabled: bool = false
 
 ## Por defecto activamos Movimiento 360° Libre + Alineación Isométrica (+35° Arriba = Diagonal Superior Derecha) + Giro Suave
 ## El ajuste manual de cámara (Snap) queda desactivado por defecto con la cámara fija en Yaw -35° y Pitch 25°
@@ -150,6 +151,14 @@ func is_stepped_15fps_enabled() -> bool:
 
 func set_stepped_15fps(enabled: bool) -> void:
 	_stepped_15fps = enabled
+
+
+func is_ally_enabled() -> bool:
+	return _ally_enabled
+
+
+func set_ally_enabled(enabled: bool) -> void:
+	_ally_enabled = enabled
 
 
 func is_free_360_movement_enabled() -> bool:

@@ -74,6 +74,15 @@ static var _stepped_15fps: bool = true
 static var _glyph_visibility_mode: int = 3 ## GodotMagicVisualAdapter.GlyphVisibilityMode.GRASS_FLATTEN
 static var _show_debug_hitbox: bool = false
 static var _show_debug_telemetry: bool = false
+static var _ally_enabled: bool = false
+
+
+static func is_ally_enabled() -> bool:
+	return _ally_enabled
+
+
+static func set_ally_enabled(enabled: bool) -> void:
+	_ally_enabled = enabled
 
 
 static func get_catalog() -> Array[Dictionary]:
@@ -203,6 +212,7 @@ static func apply_to_start_menu(menu: StartMenuCore) -> void:
 	menu.set_stepped_15fps(_stepped_15fps)
 	menu.set_show_debug_hitbox(_show_debug_hitbox)
 	menu.set_show_debug_telemetry(_show_debug_telemetry)
+	menu.set_ally_enabled(_ally_enabled)
 
 
 ## Persiste en la sesión global las preferencias actuales de una instancia de StartMenuCore.
@@ -215,6 +225,7 @@ static func sync_from_start_menu(menu: StartMenuCore) -> void:
 	_stepped_15fps = menu.is_stepped_15fps_enabled()
 	_show_debug_hitbox = menu.is_showing_debug_hitbox()
 	_show_debug_telemetry = menu.is_showing_debug_telemetry()
+	_ally_enabled = menu.is_ally_enabled()
 
 
 static func get_poc_character_profile(character_id: String) -> Dictionary:
@@ -240,4 +251,5 @@ static func reset_to_defaults() -> void:
 	_glyph_visibility_mode = 3
 	_show_debug_hitbox = false
 	_show_debug_telemetry = false
+	_ally_enabled = false
 	_party_roster = null

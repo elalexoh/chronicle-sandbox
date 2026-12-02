@@ -107,7 +107,7 @@ func setup(
 			roster
 		)
 		_party_orchestrator.leader_changed.connect(_on_party_leader_changed)
-		_player.set_has_active_party(true)
+		_player.set_has_active_party(_party_orchestrator.is_ally_enabled())
 
 	apply_player_preferences(_player)
 
@@ -136,6 +136,8 @@ func apply_player_preferences(target_player: GodotPlayerController) -> void:
 		vis_cfg.animation_fps = 15.0 if _start_menu_core.is_stepped_15fps_enabled() else 60.0
 	if "show_debug_hitbox" in target_player:
 		target_player.show_debug_hitbox = _start_menu_core.is_showing_debug_hitbox()
+	if _party_orchestrator != null:
+		_party_orchestrator.set_ally_enabled(_start_menu_core.is_ally_enabled())
 
 
 func step_frame(delta: float) -> void:

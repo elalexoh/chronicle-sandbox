@@ -115,7 +115,7 @@ func test_hub_level_start_menu_integration() -> void:
 	assert_eq(adapter.get_row_label(0), "Escala de Pixelado", "Fila 0 es pixelado")
 	assert_true(adapter.is_row_disabled(1), "Colorimetría debe estar disabled en Hub")
 	assert_true(adapter.is_row_disabled(2), "Viento debe estar disabled en Hub")
-	assert_eq(adapter.get_row_label(10), "Salir al Selector", "Fila 10 en Hub debe ser Salir al Selector")
+	assert_eq(adapter.get_row_label(11), "Salir al Selector", "Fila 11 en Hub debe ser Salir al Selector")
 
 	# Cerrar menú
 	hub.set_start_menu_open(false)
@@ -174,5 +174,5 @@ func test_levels_return_to_hub_label_consistency() -> void:
 	forest.set_start_menu_open(true)
 	var forest_adapter := forest.get_start_menu_panel() as GodotClassicConfigMenuAdapter
 	assert_not_null(forest_adapter, "Forest debe tener ClassicConfigMenuAdapter")
-	assert_eq(forest_adapter.get_row_label(10), "Volver al Hub", "Forest Level debe tener 'Volver al Hub' en fila 10")
+	assert_eq(forest_adapter.get_row_label(11), "Volver al Hub", "Forest Level debe tener 'Volver al Hub' en fila 11")
 	forest.free()
