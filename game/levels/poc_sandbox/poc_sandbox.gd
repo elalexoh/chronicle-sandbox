@@ -6,7 +6,7 @@ extends Node3D
 ## Zone 1 (Aldea/NPCs), Zone 2 (Puzzles & Carryables), Zone 3 (Combat & Bestiary), Zone 4 (Boss Arena).
 
 const PATH_HUB_SCENE: String = "res://levels/hub/hub_level.tscn"
-const PATH_CYCLOPS_MAT: String = "res://addons/cyclops_level_builder/materials/grid.tres"
+const PATH_CYCLOPS_MAT: String = "res://assets/materials/cyclops_grid_custom.tres"
 
 @export_group("Player & Party")
 @export var player_node: GodotPlayerController

@@ -15,7 +15,7 @@
 [ext_resource type="PackedScene" uid="uid://7upek1igq7f4" path="res://src/scenes/bosses/wyvern_boss.tscn" id="13_wyvern_boss"]
 [ext_resource type="Script" path="res://src/adapters/level/return_crystal_portal.gd" id="14_return_portal"]
 [ext_resource type="Script" path="res://src/adapters/interaction/godot_pushable_box.gd" id="15_push_box"]
-[ext_resource type="Material" path="res://addons/cyclops_level_builder/materials/grid.tres" id="16_cyclops_mat"]
+[ext_resource type="Material" path="res://assets/materials/cyclops_grid_custom.tres" id="16_cyclops_mat"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_poc"]
 sky_top_color = Color(0.32, 0.54, 0.86, 1)
