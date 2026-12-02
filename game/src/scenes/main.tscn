@@ -30,6 +30,10 @@ environment = SubResource("Environment_arena")
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1675874246]
 transform = Transform3D(0.866025, -0.383022, 0.321394, 0, 0.642788, 0.766044, -0.5, -0.663414, 0.55667, 0, 12, 0)
 shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1.0
+directional_shadow_mode = 0
+directional_shadow_max_distance = 38.0
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=817743383]
 transform = Transform3D(0.81915206, 0.40558, -0.40557992, 0, 0.70710707, 0.7071072, 0.57357645, -0.5792283, 0.5792282, -3.9746819, 7.6296463, 9.476434)

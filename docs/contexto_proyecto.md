@@ -987,3 +987,8 @@ Esta matriz mapea directamente cada subsistema con sus archivos exactos para nav
 - **Limpieza de Botín entre Stages**: Añadido `LootSystemCore.clear_active_drops()` e invocado en `GodotCombatArenaAdapter.setup_targets_from_config()` para que drops caídos en un Stage (ej. Stage 2) no persistan en el siguiente (ej. Stage 3) sin afectar a `InventoryCore`.
 - **Orden de Inicialización y Cancelación (`tutorial_level.gd`)**: En `_ready()` y `do_stage_swap()`, `setup_targets_from_config()` se ejecuta antes de `set_tutorial_stage_state()`, y se cancela cualquier canalización/acción en curso al transicionar.
 - **Suite de Pruebas**: [test_stage_isolation_and_loot_cleanup.gd](file:///e:/www/Deeply/clone-ffcc/game/tests/unit/test_stage_isolation_and_loot_cleanup.gd).
+
+
+### Estabilización de Sombras Direccionales (`149-stabilize-directional-shadows` — Completado)
+- **Eliminación de *Shadow Swimming***: Activado `soft_shadow_filter_quality=2` en [project.godot](file:///e:/www/Deeply/clone-ffcc/game/project.godot) y unificados los `DirectionalLight3D` de los 7 niveles jugables en `SHADOW_ORTHOGONAL` (`0`) con `directional_shadow_max_distance` acotado (`38.0`–`55.0` m), `shadow_bias = 0.03` y `shadow_normal_bias = 1.0`.
+- **Auditoría**: [test_directional_shadows_stability.gd](file:///e:/www/Deeply/clone-ffcc/game/tests/unit/test_directional_shadows_stability.gd).

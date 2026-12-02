@@ -208,6 +208,10 @@ transform = Transform3D(0.866025, -0.383022, 0.321394, 0, 0.642788, 0.766044, -0
 light_color = Color(1, 0.96, 0.88, 1)
 light_energy = 1.5
 shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1.0
+directional_shadow_mode = 0
+directional_shadow_max_distance = 38.0
 
 [node name="Camera3D" type="Camera3D" parent="SubViewportContainer/SubViewport" unique_id=770112238]
 transform = Transform3D(0.8191518, 0.40557992, -0.40557984, 0, 0.7071069, 0.707107, 0.5735763, -0.5792281, 0.57922804, -3.9746819, 7.707144, 8.676434)
