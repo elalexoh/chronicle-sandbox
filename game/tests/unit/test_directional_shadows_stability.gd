@@ -16,7 +16,17 @@ const PLAYABLE_LEVEL_PATHS: Array[String] = [
 
 func test_project_godot_enables_soft_pcf_directional_shadows() -> void:
 	var cfg: String = FileAccess.get_file_as_string("res://project.godot")
+	assert_true(cfg.contains("lights_and_shadows/directional_shadow/size=4096"), "project.godot debe usar shadow map 4096")
 	assert_true(cfg.contains("lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2"), "project.godot debe usar PCF suave (quality=2) para evitar shimmering")
+
+
+func test_blob_shadow_disables_cast_shadow() -> void:
+	var player := GodotPlayerController.new()
+	player._ready()
+	var blob: MeshInstance3D = player.get_visual_adapter().get_blob_shadow_mesh()
+	assert_not_null(blob)
+	assert_eq(blob.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "BlobShadow no debe proyectar sombra sobre el suelo")
+	player.free()
 
 
 func test_all_playable_levels_use_orthogonal_bounded_directional_shadows() -> void:
@@ -33,4 +43,6 @@ func test_all_playable_levels_use_orthogonal_bounded_directional_shadows() -> vo
 			if sun != null and sun.shadow_enabled:
 				assert_eq(sun.directional_shadow_mode, DirectionalLight3D.SHADOW_ORTHOGONAL, "%s/%s debe usar SHADOW_ORTHOGONAL para evitar shadow swimming" % [scene_path, sun.name])
 				assert_true(sun.directional_shadow_max_distance <= 60.0, "%s/%s debe acotar directional_shadow_max_distance <= 60.0" % [scene_path, sun.name])
+				assert_true(sun.shadow_bias >= 0.1, "%s/%s debe usar shadow_bias >= 0.1 para evitar shadow acne" % [scene_path, sun.name])
+				assert_true(sun.shadow_normal_bias >= 1.5, "%s/%s debe usar shadow_normal_bias >= 1.5" % [scene_path, sun.name])
 		root.free()
