@@ -504,10 +504,27 @@ func preview_attack_at_normalized_time(
 	apply_animation_state(state_name, clamped_t * dur)
 
 
+func cleanup_visual_materials() -> void:
+	if _visual_pivot != null and is_instance_valid(_visual_pivot):
+		_detach_materials_recursive(_visual_pivot)
+
+
+func _detach_materials_recursive(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		mi.material_override = null
+		if mi.mesh != null:
+			for idx in range(mi.mesh.get_surface_count()):
+				mi.set_surface_override_material(idx, null)
+	for child in node.get_children():
+		_detach_materials_recursive(child)
+
+
 func _clear_visual_rig_nodes() -> void:
 	if _visual_pivot != null:
 		var in_tree: bool = _visual_pivot.is_inside_tree()
 		for child in _visual_pivot.get_children():
+			_detach_materials_recursive(child)
 			_visual_pivot.remove_child(child)
 			if in_tree:
 				child.queue_free()

@@ -955,6 +955,10 @@ func _trigger_camera_shake(intensity: float, duration_sec: float) -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		if _visual_adapter != null:
+			_visual_adapter.cleanup_visual_materials()
+		return
 	if not Engine.is_editor_hint():
 		return
 	if what == NOTIFICATION_EDITOR_PRE_SAVE:
