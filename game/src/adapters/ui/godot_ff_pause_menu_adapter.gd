@@ -361,20 +361,20 @@ func handle_input(event: InputEvent) -> bool:
 		return false
 
 	if event is InputEventJoypadButton and event.pressed:
-		match event.button_index:
-			JOY_BUTTON_DPAD_UP:
+		match UiControlProfileCore.resolve_joypad_button_action(event.button_index):
+			UiControlProfileCore.UiAction.NAV_UP:
 				_navigate_vertical(-1)
-			JOY_BUTTON_DPAD_DOWN:
+			UiControlProfileCore.UiAction.NAV_DOWN:
 				_navigate_vertical(1)
-			JOY_BUTTON_DPAD_LEFT:
+			UiControlProfileCore.UiAction.NAV_LEFT:
 				_navigate_horizontal(-1)
-			JOY_BUTTON_DPAD_RIGHT:
+			UiControlProfileCore.UiAction.NAV_RIGHT:
 				_navigate_horizontal(1)
-			JOY_BUTTON_A:
+			UiControlProfileCore.UiAction.CONFIRM:
 				_confirm_current()
-			JOY_BUTTON_B:
+			UiControlProfileCore.UiAction.CANCEL:
 				_cancel_or_back()
-			JOY_BUTTON_START:
+			UiControlProfileCore.UiAction.START_TOGGLE:
 				_start_menu_core.set_open(false)
 				refresh()
 				state_changed.emit()

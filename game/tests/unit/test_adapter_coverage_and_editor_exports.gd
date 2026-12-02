@@ -60,9 +60,9 @@ func test_godot_dialogue_floating_ui_handles_dialogue_and_input() -> void:
 	assert_true(core.is_active(), "DialogueCore debe quedar activo")
 
 	var cancel := InputEventJoypadButton.new()
-	cancel.button_index = JOY_BUTTON_A
+	cancel.button_index = JOY_BUTTON_B
 	cancel.pressed = true
-	assert_true(ui.handle_input(cancel), "Debe consumir botón A para cerrar")
+	assert_true(ui.handle_input(cancel), "Debe consumir botón B para cerrar")
 	assert_false(core.is_active(), "DialogueCore debe cerrarse")
 
 	ui.free()

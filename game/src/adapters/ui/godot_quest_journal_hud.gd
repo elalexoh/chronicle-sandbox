@@ -123,6 +123,13 @@ func get_detail_body_text() -> String:
 
 
 func handle_input(event: InputEvent) -> bool:
+	if event is InputEventJoypadButton and event.pressed:
+		var joy_event: InputEventJoypadButton = event as InputEventJoypadButton
+		if _journal_open and UiControlProfileCore.resolve_joypad_button_action(joy_event.button_index) == UiControlProfileCore.UiAction.CANCEL:
+			close_journal()
+			return true
+		return false
+
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key_event: InputEventKey = event as InputEventKey
 		match key_event.keycode:

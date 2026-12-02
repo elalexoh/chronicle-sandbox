@@ -137,16 +137,16 @@ func handle_input(event: InputEvent) -> bool:
 		return false
 
 	if event is InputEventJoypadButton and event.pressed:
-		match event.button_index:
-			JOY_BUTTON_DPAD_UP:
+		match UiControlProfileCore.resolve_joypad_button_action(event.button_index):
+			UiControlProfileCore.UiAction.NAV_UP:
 				_move_cursor(-1)
-			JOY_BUTTON_DPAD_DOWN:
+			UiControlProfileCore.UiAction.NAV_DOWN:
 				_move_cursor(1)
-			JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT:
+			UiControlProfileCore.UiAction.TAB_PREV, UiControlProfileCore.UiAction.TAB_NEXT, UiControlProfileCore.UiAction.NAV_LEFT, UiControlProfileCore.UiAction.NAV_RIGHT:
 				_toggle_member_if_blacksmith()
-			JOY_BUTTON_B:
+			UiControlProfileCore.UiAction.CONFIRM:
 				_confirm_selection()
-			JOY_BUTTON_A:
+			UiControlProfileCore.UiAction.CANCEL:
 				close()
 		return true
 
