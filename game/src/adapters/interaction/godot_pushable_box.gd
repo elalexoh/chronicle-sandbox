@@ -168,7 +168,7 @@ func query_support_ground_y() -> float:
 
 	var pos: Vector3 = global_position
 	var exclude: Array[RID] = _get_ray_exclude_rids()
-	var e: float = half_extent * 0.90
+	var e: float = half_extent * 0.98
 	var offsets: Array[Vector2] = [
 		Vector2.ZERO,
 		Vector2(e, e),
@@ -207,14 +207,25 @@ func is_world_position_blocked(candidate_pos: Vector3) -> bool:
 
 	var box_height: float = half_extent * 1.9
 	var check_shape := BoxShape3D.new()
-	check_shape.size = Vector3(half_extent * 1.94, maxf(0.2, box_height - 0.16), half_extent * 1.94)
+	check_shape.size = Vector3(half_extent * 1.84, maxf(0.2, box_height - 0.18), half_extent * 1.84)
 	var params := PhysicsShapeQueryParameters3D.new()
 	params.shape = check_shape
 	params.collision_mask = 1
 	params.exclude = _get_ray_exclude_rids()
-	params.transform = Transform3D(Basis.IDENTITY, candidate_pos + Vector3(0.0, box_height * 0.5 + 0.08, 0.0))
+	params.transform = Transform3D(Basis.IDENTITY, candidate_pos + Vector3(0.0, box_height * 0.5 + 0.09, 0.0))
 	var hits: Array[Dictionary] = space.intersect_shape(params, 1)
-	return not hits.is_empty()
+	if hits.is_empty():
+		return false
+	## Si la caja ya estaba rozando un muro en su posición actual, permitir moverse si se aleja del muro
+	if _core != null:
+		params.transform = Transform3D(Basis.IDENTITY, _core.get_position() + Vector3(0.0, box_height * 0.5 + 0.09, 0.0))
+		var curr_hits: Array[Dictionary] = space.intersect_shape(params, 1)
+		if not curr_hits.is_empty():
+			var move_dir: Vector3 = candidate_pos - _core.get_position()
+			var nudge_pos: Vector3 = candidate_pos + move_dir.normalized() * 0.08
+			params.transform = Transform3D(Basis.IDENTITY, nudge_pos + Vector3(0.0, box_height * 0.5 + 0.09, 0.0))
+			return not space.intersect_shape(params, 1).is_empty()
+	return true
 
 
 func set_push_collision_disabled(disabled: bool) -> void:
