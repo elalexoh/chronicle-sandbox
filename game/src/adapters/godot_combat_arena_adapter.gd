@@ -272,6 +272,9 @@ func setup_targets_from_config(layout_config: ArenaLayoutConfig) -> void:
 	_pushable_boxes.clear()
 	_pushable_box_views.clear()
 	_floating_numbers.clear()
+	var loot_sys: LootSystemCore = _loot_system_ref.get_ref() as LootSystemCore if _loot_system_ref != null else null
+	if loot_sys != null:
+		loot_sys.clear_active_drops()
 
 	if layout_config == null:
 		return
