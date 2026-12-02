@@ -137,11 +137,11 @@ func _ready() -> void:
 	_inventory_core.ensure_starter_consumables_for_testing()
 
 	_combat_arena_adapter = GodotCombatArenaAdapter.new(_arena_root, null)
+	_combat_arena_adapter.setup_targets_from_config(_layout_config)
 	_combat_arena_adapter.set_tutorial_stage_state(
 		_tutorial_director.get_current_stage(),
 		_tutorial_director.is_north_gate_open()
 	)
-	_combat_arena_adapter.setup_targets_from_config(_layout_config)
 	_register_stage_wyvern_bosses()
 	_loot_system = LootSystemCore.new(_loot_config, _combat_arena_adapter.get_loot_feedback_port())
 	_combat_arena_adapter.set_loot_system(_loot_system)
@@ -453,13 +453,14 @@ func _step_tutorial_stage_progression(player: GodotPlayerController) -> void:
 			_layout_config.apply_stage_definition(new_def, _tutorial_director.is_north_gate_open())
 			_arena_director.rebuild_level()
 			_stage_loader.load_decor(_stage_map_reader.take_decor(new_stage_idx))
-			_combat_arena_adapter.set_tutorial_stage_state(new_stage_idx, _tutorial_director.is_north_gate_open())
 			_combat_arena_adapter.setup_targets_from_config(_layout_config)
+			_combat_arena_adapter.set_tutorial_stage_state(new_stage_idx, _tutorial_director.is_north_gate_open())
 			_register_stage_wyvern_bosses()
 			if player != null and player.get_combat_config() != null:
 				_combat_resolver = CombatResolverCore.new(player.get_combat_config(), _combat_arena_adapter)
 
 			if _magic_caster_core != null:
+				_magic_caster_core.cancel_channeling()
 				_magic_caster_core.set_altar(new_def.has_magic_altar, new_def.magic_altar_position)
 
 			var player_input: PlayerInputPort = player.get_input_adapter()
@@ -472,7 +473,7 @@ func _step_tutorial_stage_progression(player: GodotPlayerController) -> void:
 			_combat_arena_adapter.register_carryables_into(_lift_carry_core)
 
 			player.position = new_spawn
-			player.velocity = Vector3.ZERO
+			player.cancel_active_actions_for_ui_pause()
 			player.enable_auto_physics_step(true)
 			if _camera_adapter != null:
 				_camera_adapter.snap_to_target(new_spawn)

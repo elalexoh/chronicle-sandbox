@@ -16,6 +16,10 @@ func _init(config: LootDropConfig = null, feedback_port: LootFeedbackPort = null
 	_feedback_port = feedback_port
 
 
+func clear_active_drops() -> void:
+	_active_drops.clear()
+
+
 func spawn_drop(
 	category: String,
 	item_id: String,

@@ -272,6 +272,8 @@ func setup_targets_from_config(layout_config: ArenaLayoutConfig) -> void:
 	_pushable_boxes.clear()
 	_pushable_box_views.clear()
 	_floating_numbers.clear()
+	if _loot_system != null:
+		_loot_system.clear_active_drops()
 
 	if layout_config == null:
 		return
