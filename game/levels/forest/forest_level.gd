@@ -717,15 +717,6 @@ func _setup_magic_and_start_menu() -> void:
 		if _chronicle_prop == null:
 			_chronicle_prop = _world.get_node_or_null("DeeplyChronicleProp") as GodotChronicleProp
 
-	if _chronicle_prop == null:
-		_chronicle_prop = GodotChronicleProp.new()
-		_chronicle_prop.name = "ChronicleProp"
-		_chronicle_prop.position = Vector3(3.5, 0.0, 3.0)
-		if _world != null:
-			_world.add_child(_chronicle_prop)
-		else:
-			add_child(_chronicle_prop)
-
 
 func _setup_wyvern_boss_node() -> void:
 	if wyvern_boss_node != null:
@@ -737,16 +728,9 @@ func _setup_wyvern_boss_node() -> void:
 func _setup_hub_return_portal() -> void:
 	if _world == null:
 		return
-	var existing: Node = _world.get_node_or_null("HubReturnPortal")
-	if existing != null:
-		existing.queue_free()
-
-	_hub_return_portal = ReturnCrystalPortal.new()
-	_hub_return_portal.name = "HubReturnPortal"
-	_hub_return_portal.position = Vector3(0.0, 0.0, 10.0)
-	_hub_return_portal.portal_color = Color(0.2, 0.85, 0.35, 1.0)
-	_hub_return_portal.return_requested.connect(_return_to_hub)
-	_world.add_child(_hub_return_portal)
+	_hub_return_portal = _world.get_node_or_null("HubReturnPortal") as ReturnCrystalPortal
+	if _hub_return_portal != null and not _hub_return_portal.return_requested.is_connected(_return_to_hub):
+		_hub_return_portal.return_requested.connect(_return_to_hub)
 
 
 func _handle_interaction() -> void:

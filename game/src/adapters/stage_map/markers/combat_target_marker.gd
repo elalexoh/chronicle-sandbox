@@ -18,6 +18,7 @@ extends StageMarkerBase
 		knockback_damping = clampf(val, 0.10, 0.98)
 
 @export var respawn_seconds: float = 3.0
+@export_enum("NONE", "GOBLIN_MELEE", "GOBLIN_MAGE", "SHIELD_SKELETON") var archetype_id: String = "NONE"
 @export_enum("AUTO", "ORC", "ORC_LARGE", "DUMMY", "CHEST") var model_kind: String = "AUTO":
 	set(val):
 		model_kind = val
@@ -72,5 +73,6 @@ func to_dict() -> Dictionary:
 		"knockback_damping": knockback_damping,
 		"position": position,
 		"respawn_seconds": respawn_seconds,
+		"archetype_id": "" if archetype_id == "NONE" else archetype_id,
 		"model_kind": model_kind,
 	}

@@ -357,12 +357,9 @@ func cycle_camera_preset(dir: int = 1) -> FollowCameraConfig.Preset:
 
 
 func _setup_hub_return_portal() -> void:
-	_hub_return_portal = ReturnCrystalPortal.new()
-	_hub_return_portal.name = "HubReturnPortal"
-	_hub_return_portal.position = Vector3(0.0, 0.0, 7.5)
-	_hub_return_portal.portal_color = Color(1.0, 0.55, 0.2, 1.0)
-	_hub_return_portal.return_requested.connect(_return_to_hub)
-	add_child(_hub_return_portal)
+	_hub_return_portal = get_node_or_null("HubReturnPortal") as ReturnCrystalPortal
+	if _hub_return_portal != null and not _hub_return_portal.return_requested.is_connected(_return_to_hub):
+		_hub_return_portal.return_requested.connect(_return_to_hub)
 
 
 func get_dialogue_core() -> DialogueCore:
@@ -374,12 +371,9 @@ func get_prototype_npcs() -> Array[GodotNpcInteractable]:
 
 
 func _setup_prototype_npcs() -> void:
-	var elder := GodotNpcInteractable.new()
-	elder.name = "NpcElder"
-	elder.npc_id = "elder"
-	elder.npc_name = "ANCIANO ALDEANO"
-	elder.position = Vector3(-4.0, 0.0, 2.0)
-	elder.set_dialogue_graph([
+	var elder: GodotNpcInteractable = get_node_or_null("NpcElder") as GodotNpcInteractable
+	if elder != null:
+		elder.set_dialogue_graph([
 		{
 			"id": "greet",
 			"speaker": "ANCIANO ALDEANO",
@@ -423,15 +417,11 @@ func _setup_prototype_npcs() -> void:
 			"choices": [],
 		},
 	], "greet")
-	_register_prototype_npc(elder)
+		_register_prototype_npc(elder)
 
-	var merchant := GodotNpcInteractable.new()
-	merchant.name = "NpcMerchant"
-	merchant.npc_id = "merchant"
-	merchant.npc_name = "MERCADER"
-	merchant.label_color = Color(0.55, 0.95, 0.65, 1.0)
-	merchant.position = Vector3(4.0, 0.0, 2.0)
-	merchant.set_dialogue_graph([
+	var merchant: GodotNpcInteractable = get_node_or_null("NpcMerchant") as GodotNpcInteractable
+	if merchant != null:
+		merchant.set_dialogue_graph([
 		{
 			"id": "greet",
 			"speaker": "MERCADER",
@@ -449,15 +439,11 @@ func _setup_prototype_npcs() -> void:
 			"choices": [],
 		},
 	], "greet")
-	_register_prototype_npc(merchant)
+		_register_prototype_npc(merchant)
 
-	var blacksmith := GodotNpcInteractable.new()
-	blacksmith.name = "NpcBlacksmith"
-	blacksmith.npc_id = "blacksmith"
-	blacksmith.npc_name = "HERRERO"
-	blacksmith.label_color = Color(1.0, 0.65, 0.40, 1.0)
-	blacksmith.position = Vector3(0.0, 0.0, -3.5)
-	blacksmith.set_dialogue_graph([
+	var blacksmith: GodotNpcInteractable = get_node_or_null("NpcBlacksmith") as GodotNpcInteractable
+	if blacksmith != null:
+		blacksmith.set_dialogue_graph([
 		{
 			"id": "greet",
 			"speaker": "HERRERO",
@@ -475,11 +461,12 @@ func _setup_prototype_npcs() -> void:
 			"choices": [],
 		},
 	], "greet")
-	_register_prototype_npc(blacksmith)
+		_register_prototype_npc(blacksmith)
 
 
 func _register_prototype_npc(npc: GodotNpcInteractable) -> void:
-	add_child(npc)
+	if npc.get_parent() == null:
+		add_child(npc)
 	_npcs.append(npc)
 	npc.interaction_started.connect(func(target_npc: GodotNpcInteractable) -> void:
 		if _player != null:

@@ -26,6 +26,7 @@
 [ext_resource type="Texture2D" uid="uid://cdymwi0pwcxry" path="res://assets/textures/forest/cloud.png" id="22_cloud_tex"]
 [ext_resource type="Script" uid="uid://c680h318ruu4t" path="res://src/adapters/terrain/godot_terrain_splat_surface.gd" id="25_qgiy0"]
 [ext_resource type="PackedScene" path="res://src/scenes/props/medieval_village_cluster.tscn" id="26_dfdo1"]
+[ext_resource type="Script" path="res://src/adapters/level/return_crystal_portal.gd" id="27_return_portal"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_6el2q"]
 
@@ -187,6 +188,11 @@ multimesh = SubResource("MultiMesh_twefy")
 
 [node name="ChronicleProp" parent="SubViewportContainer/SubViewport/World" unique_id=437730614 instance=ExtResource("9_chronicle_prop")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.698518, 0, 4.6867714)
+
+[node name="HubReturnPortal" type="Node3D" parent="SubViewportContainer/SubViewport/World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
+script = ExtResource("27_return_portal")
+portal_color = Color(0.2, 0.85, 0.35, 1)
 
 [node name="PlayerCharacter" parent="SubViewportContainer/SubViewport/World" unique_id=437730616 instance=ExtResource("11_player_character")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://levels/tutorial/tutorial_level.gd" id="1_tut_ctrl"]
 [ext_resource type="PackedScene" uid="uid://cmqsgx2hv2ake" path="res://src/scenes/player/player_character.tscn" id="2_player_character"]
+[ext_resource type="Script" path="res://src/adapters/level/return_crystal_portal.gd" id="3_return_portal"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_arena"]
 sky_top_color = Color(0.02, 0.02, 0.03, 1)
@@ -56,6 +57,10 @@ fov = 32.0
 
 [node name="PlayerCharacter" parent="SubViewportContainer/SubViewport/ArenaGeometry" unique_id=1871891472 instance=ExtResource("2_player_character")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+
+[node name="HubReturnPortal" type="Node3D" parent="SubViewportContainer/SubViewport/ArenaGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7.5)
+script = ExtResource("3_return_portal")
 
 [node name="DebugHud" type="CanvasLayer" parent="." unique_id=1406923413]
 

@@ -725,17 +725,9 @@ func _return_to_hub() -> void:
 
 
 func _setup_hub_return_portal() -> void:
-	if _arena_root == null:
-		return
-	var existing: Node = _arena_root.get_node_or_null("HubReturnPortal")
-	if existing != null:
-		existing.queue_free()
-
-	_hub_return_portal = ReturnCrystalPortal.new()
-	_hub_return_portal.name = "HubReturnPortal"
-	_hub_return_portal.position = Vector3(0.0, 0.0, 7.5)
-	_hub_return_portal.return_requested.connect(_on_return_portal_triggered)
-	_arena_root.add_child(_hub_return_portal)
+	_hub_return_portal = find_child("HubReturnPortal", true, false) as ReturnCrystalPortal
+	if _hub_return_portal != null and not _hub_return_portal.return_requested.is_connected(_on_return_portal_triggered):
+		_hub_return_portal.return_requested.connect(_on_return_portal_triggered)
 
 
 func _on_return_portal_triggered() -> void:

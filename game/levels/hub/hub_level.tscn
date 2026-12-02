@@ -136,6 +136,53 @@ face_vertex_data = {
 "vertex_index": SubResource("Resource_vtx_idx")
 }
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hub_border"]
+albedo_color = Color(0.22, 0.25, 0.3, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hub_border_ns"]
+material = SubResource("StandardMaterial3D_hub_border")
+size = Vector3(36, 1.5, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hub_border_ns"]
+size = Vector3(36, 1.5, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hub_border_ew"]
+material = SubResource("StandardMaterial3D_hub_border")
+size = Vector3(0.8, 1.5, 36)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hub_border_ew"]
+size = Vector3(0.8, 1.5, 36)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ped_base"]
+albedo_color = Color(0.65, 0.58, 0.38, 1)
+roughness = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ped_base"]
+material = SubResource("StandardMaterial3D_ped_base")
+top_radius = 1.4
+bottom_radius = 1.6
+height = 0.4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_crystal"]
+albedo_color = Color(0.35, 0.85, 0.95, 0.9)
+emission_enabled = true
+emission = Color(0.2, 0.7, 0.9, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_crystal"]
+material = SubResource("StandardMaterial3D_crystal")
+size = Vector3(0.4, 0.8, 0.4)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_ped_area"]
+radius = 2.4
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_portal_trig"]
+size = Vector3(2.5, 2.5, 2)
+
+[sub_resource type="TorusMesh" id="TorusMesh_portal_arch"]
+inner_radius = 1.2
+outer_radius = 1.6
+
 [node name="HubLevel" type="Node3D" unique_id=770112233]
 script = ExtResource("1_hub_ctrl")
 
@@ -185,3 +232,195 @@ combat_enabled = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, 2.2)
 dialogue_lines = Array[String](["¡Bienvenido a la Plaza del Reino!", "Usa los portales para viajar al Tutorial o al Bosque.", "¡Cuidado con el Wyvern si entras en combate!", "Coño, es arrecho"])
 focus_height_offset = 0.3999999999999999
+
+[node name="HubBorders" type="Node3D" parent="SubViewportContainer/SubViewport/World"]
+
+[node name="BorderNorth" type="StaticBody3D" parent="SubViewportContainer/SubViewport/World/HubBorders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -18)
+
+[node name="Mesh" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World/HubBorders/BorderNorth"]
+mesh = SubResource("BoxMesh_hub_border_ns")
+
+[node name="Col" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/World/HubBorders/BorderNorth"]
+shape = SubResource("BoxShape3D_hub_border_ns")
+
+[node name="BorderSouth" type="StaticBody3D" parent="SubViewportContainer/SubViewport/World/HubBorders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 18)
+
+[node name="Mesh" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World/HubBorders/BorderSouth"]
+mesh = SubResource("BoxMesh_hub_border_ns")
+
+[node name="Col" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/World/HubBorders/BorderSouth"]
+shape = SubResource("BoxShape3D_hub_border_ns")
+
+[node name="BorderEast" type="StaticBody3D" parent="SubViewportContainer/SubViewport/World/HubBorders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World/HubBorders/BorderEast"]
+mesh = SubResource("BoxMesh_hub_border_ew")
+
+[node name="Col" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/World/HubBorders/BorderEast"]
+shape = SubResource("BoxShape3D_hub_border_ew")
+
+[node name="BorderWest" type="StaticBody3D" parent="SubViewportContainer/SubViewport/World/HubBorders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.5, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World/HubBorders/BorderWest"]
+mesh = SubResource("BoxMesh_hub_border_ew")
+
+[node name="Col" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/World/HubBorders/BorderWest"]
+shape = SubResource("BoxShape3D_hub_border_ew")
+
+[node name="ModelPedestal" type="Node3D" parent="SubViewportContainer/SubViewport/World"]
+
+[node name="PedestalMesh" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World/ModelPedestal"]
+mesh = SubResource("CylinderMesh_ped_base")
+
+[node name="FloatingCrystal" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World/ModelPedestal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+mesh = SubResource("BoxMesh_crystal")
+
+[node name="PedestalLabel" type="Label3D" parent="SubViewportContainer/SubViewport/World/ModelPedestal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.94, 0.4, 1)
+text = "CRISTAL DE IDENTIDAD"
+font_size = 28
+
+[node name="PedestalArea" type="Area3D" parent="SubViewportContainer/SubViewport/World/ModelPedestal"]
+
+[node name="AreaShape" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/World/ModelPedestal/PedestalArea"]
+shape = SubResource("SphereShape3D_ped_area")
+
+[node name="Portal_tutorial" type="Node3D" parent="SubViewportContainer/SubViewport/World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8.5)
+
+[node name="ArchMesh" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World/Portal_tutorial"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 1.5, 0)
+mesh = SubResource("TorusMesh_portal_arch")
+
+[node name="PortalLabel" type="Label3D" parent="SubViewportContainer/SubViewport/World/Portal_tutorial"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+billboard = 1
+no_depth_test = true
+modulate = Color(0.3, 0.6, 1, 1)
+text = "PORTAL:
+MAZMORRA TUTORIAL"
+font_size = 26
+
+[node name="TriggerArea" type="Area3D" parent="SubViewportContainer/SubViewport/World/Portal_tutorial"]
+
+[node name="TriggerShape" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/World/Portal_tutorial/TriggerArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_portal_trig")
+
+[node name="Portal_forest" type="Node3D" parent="SubViewportContainer/SubViewport/World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 0)
+
+[node name="ArchMesh" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World/Portal_forest"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 1.5, 0)
+mesh = SubResource("TorusMesh_portal_arch")
+
+[node name="PortalLabel" type="Label3D" parent="SubViewportContainer/SubViewport/World/Portal_forest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+billboard = 1
+no_depth_test = true
+modulate = Color(0.2, 0.85, 0.35, 1)
+text = "PORTAL:
+BOSQUE SAGRADO"
+font_size = 26
+
+[node name="TriggerArea" type="Area3D" parent="SubViewportContainer/SubViewport/World/Portal_forest"]
+
+[node name="TriggerShape" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/World/Portal_forest/TriggerArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_portal_trig")
+
+[node name="Portal_hub_town_prototype" type="Node3D" parent="SubViewportContainer/SubViewport/World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8.5)
+
+[node name="ArchMesh" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World/Portal_hub_town_prototype"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 1.5, 0)
+mesh = SubResource("TorusMesh_portal_arch")
+
+[node name="PortalLabel" type="Label3D" parent="SubViewportContainer/SubViewport/World/Portal_hub_town_prototype"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.55, 0.2, 1)
+text = "PORTAL:
+HUB TOWN PROTOTYPE"
+font_size = 26
+
+[node name="TriggerArea" type="Area3D" parent="SubViewportContainer/SubViewport/World/Portal_hub_town_prototype"]
+
+[node name="TriggerShape" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/World/Portal_hub_town_prototype/TriggerArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_portal_trig")
+
+[node name="Portal_showroom" type="Node3D" parent="SubViewportContainer/SubViewport/World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, 0)
+
+[node name="ArchMesh" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World/Portal_showroom"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 1.5, 0)
+mesh = SubResource("TorusMesh_portal_arch")
+
+[node name="PortalLabel" type="Label3D" parent="SubViewportContainer/SubViewport/World/Portal_showroom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+billboard = 1
+no_depth_test = true
+modulate = Color(0.85, 0.3, 0.9, 1)
+text = "PORTAL:
+SHOWROOM DE ANIMACIONES"
+font_size = 26
+
+[node name="TriggerArea" type="Area3D" parent="SubViewportContainer/SubViewport/World/Portal_showroom"]
+
+[node name="TriggerShape" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/World/Portal_showroom/TriggerArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_portal_trig")
+
+[node name="Portal_toon_hatching" type="Node3D" parent="SubViewportContainer/SubViewport/World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -6.5)
+
+[node name="ArchMesh" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World/Portal_toon_hatching"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 1.5, 0)
+mesh = SubResource("TorusMesh_portal_arch")
+
+[node name="PortalLabel" type="Label3D" parent="SubViewportContainer/SubViewport/World/Portal_toon_hatching"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+billboard = 1
+no_depth_test = true
+modulate = Color(0.92, 0.92, 0.95, 1)
+text = "PORTAL:
+SALA TOON HATCHING (B/N)"
+font_size = 26
+
+[node name="TriggerArea" type="Area3D" parent="SubViewportContainer/SubViewport/World/Portal_toon_hatching"]
+
+[node name="TriggerShape" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/World/Portal_toon_hatching/TriggerArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_portal_trig")
+
+[node name="Portal_poc_sandbox" type="Node3D" parent="SubViewportContainer/SubViewport/World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -6.5)
+
+[node name="ArchMesh" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/World/Portal_poc_sandbox"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 1.5, 0)
+mesh = SubResource("TorusMesh_portal_arch")
+
+[node name="PortalLabel" type="Label3D" parent="SubViewportContainer/SubViewport/World/Portal_poc_sandbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 0)
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.85, 0.2, 1)
+text = "PORTAL:
+POC SANDBOX (CYCLOPS)"
+font_size = 26
+
+[node name="TriggerArea" type="Area3D" parent="SubViewportContainer/SubViewport/World/Portal_poc_sandbox"]
+
+[node name="TriggerShape" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/World/Portal_poc_sandbox/TriggerArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_portal_trig")
