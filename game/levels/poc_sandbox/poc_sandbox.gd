@@ -128,6 +128,19 @@ func _ensure_cyclops_2x2_grid() -> void:
 		if not _cyclops_root.has_node(p_name):
 			var p_bounds: AABB = puzzle_blocks[p_name]
 			var p_block := _create_cyclops_block(p_name, p_bounds)
+			p_block.collision_layer = 0
+			p_block.collision_mask = 0
+			var col_body := StaticBody3D.new()
+			col_body.name = p_name + "_Col"
+			col_body.collision_layer = 1
+			col_body.collision_mask = 1
+			var col_shape := CollisionShape3D.new()
+			var box_shape := BoxShape3D.new()
+			box_shape.size = p_bounds.size
+			col_shape.shape = box_shape
+			col_shape.position = p_bounds.size * 0.5
+			col_body.add_child(col_shape)
+			p_block.add_child(col_body)
 			_cyclops_root.add_child(p_block)
 
 	for block_name: String in quadrants:
