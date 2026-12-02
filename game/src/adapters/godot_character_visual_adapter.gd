@@ -3924,9 +3924,11 @@ func _build_blob_shadow_and_raycast(parent_body: Node3D) -> void:
 	_blob_shadow_material = StandardMaterial3D.new()
 	_blob_shadow_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_blob_shadow_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_blob_shadow_material.render_priority = 1
 	_blob_shadow_material.albedo_color = Color(0.02, 0.02, 0.05, _config.max_shadow_alpha)
 	cylinder.material = _blob_shadow_material
 
 	_blob_shadow_mesh.mesh = cylinder
+	_blob_shadow_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_blob_shadow_mesh.visible = (_config != null and _config.blob_shadow_enabled)
 	parent_body.add_child(_blob_shadow_mesh)

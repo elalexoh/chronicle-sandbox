@@ -992,3 +992,8 @@ Esta matriz mapea directamente cada subsistema con sus archivos exactos para nav
 ### Estabilización de Sombras Direccionales (`149-stabilize-directional-shadows` — Completado)
 - **Eliminación de *Shadow Swimming***: Activado `soft_shadow_filter_quality=2` en [project.godot](file:///e:/www/Deeply/clone-ffcc/game/project.godot) y unificados los `DirectionalLight3D` de los 7 niveles jugables en `SHADOW_ORTHOGONAL` (`0`) con `directional_shadow_max_distance` acotado (`38.0`–`55.0` m), `shadow_bias = 0.03` y `shadow_normal_bias = 1.0`.
 - **Auditoría**: [test_directional_shadows_stability.gd](file:///e:/www/Deeply/clone-ffcc/game/tests/unit/test_directional_shadows_stability.gd).
+
+
+### Eliminación de Shadow Acne y Estabilidad de Texels (`150-shadow-acne-and-texel-stability` — Completado)
+- **Resolución 4096 y Bias Anti-Acne**: Configurado `directional_shadow/size=4096` en [project.godot](file:///e:/www/Deeply/clone-ffcc/game/project.godot) y elevados `shadow_bias = 0.12`, `shadow_normal_bias = 2.0` y `shadow_blur = 1.5` en los 7 niveles jugables.
+- **BlobShadow**: Desactivado `cast_shadow` (`SHADOW_CASTING_SETTING_OFF`) y fijado `render_priority = 1` en [godot_character_visual_adapter.gd](file:///e:/www/Deeply/clone-ffcc/game/src/adapters/godot_character_visual_adapter.gd).
