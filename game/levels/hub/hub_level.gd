@@ -115,51 +115,40 @@ func _setup_viewport_and_camera() -> void:
 
 
 func _setup_ground_and_lighting() -> void:
-	var has_cyclops := (_world != null and _world.find_child("CyclopsBlocks", true, false) != null)
+	if _ground != null:
+		var mat := StandardMaterial3D.new()
+		if ResourceLoader.exists(PATH_PSX_GROUND_TEX):
+			mat.albedo_texture = load(PATH_PSX_GROUND_TEX) as Texture2D
+			mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+			mat.uv1_triplanar = true
+			mat.uv1_scale = Vector3(0.5, 0.5, 0.5)
+			mat.albedo_color = Color(0.9, 0.92, 0.95, 1.0)
+		else:
+			mat.albedo_color = Color(0.28, 0.35, 0.32, 1.0)
+			mat.roughness = 0.8
+		_ground.material_override = mat
 
-	if not has_cyclops:
-		if _ground == null and _world != null:
-			_ground = MeshInstance3D.new()
-			_ground.name = "Ground"
-			var plane := PlaneMesh.new()
-			plane.size = Vector2(36.0, 36.0)
-			_ground.mesh = plane
-			_world.add_child(_ground)
+		# Asegurar colisión física del suelo
+		var body: StaticBody3D = _ground.get_node_or_null("GroundBody") as StaticBody3D
+		if body == null:
+			body = StaticBody3D.new()
+			body.name = "GroundBody"
+			_ground.add_child(body)
+		body.collision_layer = 1
+		body.collision_mask = 1
 
-		if _ground != null:
-			var mat := StandardMaterial3D.new()
-			if ResourceLoader.exists(PATH_PSX_GROUND_TEX):
-				mat.albedo_texture = load(PATH_PSX_GROUND_TEX) as Texture2D
-				mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
-				mat.uv1_triplanar = true
-				mat.uv1_scale = Vector3(0.5, 0.5, 0.5)
-				mat.albedo_color = Color(0.9, 0.92, 0.95, 1.0)
-			else:
-				mat.albedo_color = Color(0.28, 0.35, 0.32, 1.0)
-				mat.roughness = 0.8
-			_ground.material_override = mat
+		var shape: CollisionShape3D = body.get_node_or_null("GroundShape") as CollisionShape3D
+		if shape == null:
+			shape = CollisionShape3D.new()
+			shape.name = "GroundShape"
+			body.add_child(shape)
 
-			# Asegurar colisión física del suelo
-			var body: StaticBody3D = _ground.get_node_or_null("GroundBody") as StaticBody3D
-			if body == null:
-				body = StaticBody3D.new()
-				body.name = "GroundBody"
-				_ground.add_child(body)
-			body.collision_layer = 1
-			body.collision_mask = 1
+		var box := BoxShape3D.new()
+		box.size = Vector3(36.0, 1.0, 36.0)
+		shape.shape = box
+		shape.position = Vector3(0.0, -0.5, 0.0)
 
-			var shape: CollisionShape3D = body.get_node_or_null("GroundShape") as CollisionShape3D
-			if shape == null:
-				shape = CollisionShape3D.new()
-				shape.name = "GroundShape"
-				body.add_child(shape)
-
-			var box := BoxShape3D.new()
-			box.size = Vector3(36.0, 1.0, 36.0)
-			shape.shape = box
-			shape.position = Vector3(0.0, -0.5, 0.0)
-
-		_setup_plaza_borders()
+	_setup_plaza_borders()
 
 	# Iluminación
 	var sun: DirectionalLight3D = _subviewport.get_node_or_null("DirectionalLight3D") as DirectionalLight3D
@@ -193,134 +182,33 @@ func _setup_ground_and_lighting() -> void:
 
 
 func _setup_plaza_borders() -> void:
-	if _world == null or _world.has_node("PlazaBorders"):
-		return
-
-	var borders_root := Node3D.new()
-	borders_root.name = "PlazaBorders"
-
-	var border_mat := StandardMaterial3D.new()
-	border_mat.albedo_color = Color(0.42, 0.44, 0.48, 1.0)
-	border_mat.roughness = 0.7
-
-	# 4 bordillos perimetrales para evitar caídas al vacío
-	var border_defs: Array[Dictionary] = [
-		{"pos": Vector3(0.0, 0.3, -17.5), "size": Vector3(36.0, 0.6, 1.0)}, # Norte
-		{"pos": Vector3(0.0, 0.3, 17.5), "size": Vector3(36.0, 0.6, 1.0)},  # Sur
-		{"pos": Vector3(-17.5, 0.3, 0.0), "size": Vector3(1.0, 0.6, 36.0)}, # Oeste
-		{"pos": Vector3(17.5, 0.3, 0.0), "size": Vector3(1.0, 0.6, 36.0)},  # Este
-	]
-
-	for i in range(border_defs.size()):
-		var b_def: Dictionary = border_defs[i]
-		var b_body := StaticBody3D.new()
-		b_body.name = "Border_%d" % i
-		b_body.position = b_def["pos"]
-		b_body.collision_layer = 1
-		b_body.collision_mask = 1
-
-		var col := CollisionShape3D.new()
-		var box := BoxShape3D.new()
-		box.size = b_def["size"]
-		col.shape = box
-		b_body.add_child(col)
-
-		var mesh_inst := MeshInstance3D.new()
-		var b_mesh := BoxMesh.new()
-		b_mesh.size = b_def["size"]
-		mesh_inst.mesh = b_mesh
-		mesh_inst.material_override = border_mat
-		b_body.add_child(mesh_inst)
-
-		borders_root.add_child(b_body)
-
-	_world.add_child(borders_root)
+	pass
 
 
 func _setup_pedestal() -> void:
 	if _world == null:
 		return
-
-	var pedestal_root := Node3D.new()
-	pedestal_root.name = "ModelPedestal"
-	pedestal_root.position = Vector3(0.0, 0.0, 0.0)
-
-	# Malla física base del pedestal
-	var mesh_inst := MeshInstance3D.new()
-	mesh_inst.name = "PedestalMesh"
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 1.4
-	cyl.bottom_radius = 1.6
-	cyl.height = 0.4
-	mesh_inst.mesh = cyl
-
-	var pmat := StandardMaterial3D.new()
-	pmat.albedo_color = Color(0.65, 0.58, 0.38, 1.0)
-	pmat.roughness = 0.4
-	mesh_inst.material_override = pmat
-	pedestal_root.add_child(mesh_inst)
-
-	# Cristal flotante decorativo
-	_crystal_mesh = MeshInstance3D.new()
-	_crystal_mesh.name = "FloatingCrystal"
-	var prism := BoxMesh.new()
-	prism.size = Vector3(0.4, 0.8, 0.4)
-	_crystal_mesh.mesh = prism
-	_crystal_mesh.position = Vector3(0.0, 1.2, 0.0)
-
-	var cmat := StandardMaterial3D.new()
-	cmat.albedo_color = Color(0.35, 0.85, 0.95, 0.9)
-	cmat.emission_enabled = true
-	cmat.emission = Color(0.2, 0.7, 0.9, 1.0)
-	cmat.emission_energy_multiplier = 1.5
-	_crystal_mesh.material_override = cmat
-	pedestal_root.add_child(_crystal_mesh)
-
-	# Etiqueta 3D flotante
-	_pedestal_label = Label3D.new()
-	_pedestal_label.name = "PedestalLabel"
-	_pedestal_label.position = Vector3(0.0, 2.0, 0.0)
-	_pedestal_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_pedestal_label.no_depth_test = true
-	_pedestal_label.modulate = Color(1.0, 0.94, 0.4, 1.0)
-	_pedestal_label.font_size = 28
-	_pedestal_label.text = "CRISTAL DE IDENTIDAD\n[Presiona E / Enter / (B) para cambiar personaje]\nActual: %s" % PlayerSessionCore.get_active_model_name()
-	pedestal_root.add_child(_pedestal_label)
-
-	# Sensor de Proximidad Area3D
-	_pedestal_area = Area3D.new()
-	_pedestal_area.name = "PedestalArea"
-	var col := CollisionShape3D.new()
-	col.name = "AreaShape"
-	var sphere := SphereShape3D.new()
-	sphere.radius = 2.4
-	col.shape = sphere
-	_pedestal_area.add_child(col)
-	_pedestal_area.body_entered.connect(_on_pedestal_entered)
-	_pedestal_area.body_exited.connect(_on_pedestal_exited)
-	pedestal_root.add_child(_pedestal_area)
-
-	_world.add_child(pedestal_root)
+	var pedestal_root := _world.get_node_or_null("ModelPedestal") as Node3D
+	if pedestal_root == null:
+		return
+	_crystal_mesh = pedestal_root.get_node_or_null("FloatingCrystal") as MeshInstance3D
+	_pedestal_label = pedestal_root.get_node_or_null("PedestalLabel") as Label3D
+	if _pedestal_label != null:
+		_pedestal_label.text = "CRISTAL DE IDENTIDAD\n[Presiona E / Enter / (B) para cambiar personaje]\nActual: %s" % PlayerSessionCore.get_active_model_name()
+	_pedestal_area = pedestal_root.get_node_or_null("PedestalArea") as Area3D
+	if _pedestal_area != null:
+		if not _pedestal_area.body_entered.is_connected(_on_pedestal_entered):
+			_pedestal_area.body_entered.connect(_on_pedestal_entered)
+		if not _pedestal_area.body_exited.is_connected(_on_pedestal_exited):
+			_pedestal_area.body_exited.connect(_on_pedestal_exited)
 
 
 func _setup_npc() -> void:
 	if _world == null:
 		return
-	var existing: Node = _world.get_node_or_null("HubGuideNpc")
-	if existing != null:
+	var npc := _world.get_node_or_null("HubGuideNpc") as GodotNpcInteractable
+	if npc == null:
 		return
-	var npc := GodotNpcInteractable.new()
-	npc.name = "HubGuideNpc"
-	npc.npc_id = "hub_guide_cubito"
-	npc.npc_name = "GUÍA CUBITO"
-	npc.dialogue_lines = [
-		"¡Bienvenido a la Plaza del Reino!",
-		"Usa los portales para viajar al Tutorial o al Bosque.",
-		"¡Cuidado con el Wyvern si entras en combate!"
-	]
-	npc.position = Vector3(3.4, 0.0, 2.2)
-	_world.add_child(npc)
-
 	_dialogue_core = DialogueCore.new()
 	_dialogue_ui = GodotDialogueFloatingUI.new()
 	_dialogue_ui.setup(_dialogue_core, _camera_adapter.camera_node if _camera_adapter != null else null)
@@ -333,14 +221,17 @@ func _setup_npc() -> void:
 		_hud_layer.add_child(_dialogue_ui)
 	else:
 		add_child(_dialogue_ui)
-	npc.interaction_started.connect(func(target_npc: GodotNpcInteractable) -> void:
-		if _player != null:
-			_player.combat_enabled = false
-			_player.enable_auto_physics_step(false)
-			_player.velocity = Vector3.ZERO
-		if _dialogue_ui != null:
-			_dialogue_ui.start_npc_dialogue(target_npc)
-	)
+	if not npc.interaction_started.is_connected(_on_hub_npc_interaction_started):
+		npc.interaction_started.connect(_on_hub_npc_interaction_started)
+
+
+func _on_hub_npc_interaction_started(target_npc: GodotNpcInteractable) -> void:
+	if _player != null:
+		_player.combat_enabled = false
+		_player.enable_auto_physics_step(false)
+		_player.velocity = Vector3.ZERO
+	if _dialogue_ui != null:
+		_dialogue_ui.start_npc_dialogue(target_npc)
 
 
 func _setup_portals() -> void:
@@ -393,63 +284,33 @@ func _setup_portals() -> void:
 	]
 
 	for p_def in portal_defs:
-		var p_root := Node3D.new()
-		p_root.name = "Portal_%s" % str(p_def["id"])
-		p_root.position = Vector3(p_def["pos"])
+		var p_id: String = str(p_def["id"])
+		var p_root := _world.get_node_or_null("Portal_%s" % p_id) as Node3D
+		if p_root == null:
+			continue
 
-		# Marco visual de portal
-		var frame_mesh := MeshInstance3D.new()
-		frame_mesh.name = "ArchMesh"
-		var torus := TorusMesh.new()
-		torus.inner_radius = 1.2
-		torus.outer_radius = 1.6
-		frame_mesh.mesh = torus
-		frame_mesh.rotation = Vector3(PI * 0.5, 0.0, 0.0)
-		frame_mesh.position = Vector3(0.0, 1.5, 0.0)
-
-		var fmat := StandardMaterial3D.new()
-		fmat.albedo_color = Color(p_def["color"])
-		fmat.emission_enabled = true
-		fmat.emission = Color(p_def["color"])
-		fmat.emission_energy_multiplier = 0.8
-		frame_mesh.material_override = fmat
-		p_root.add_child(frame_mesh)
-
-		# Cartel flotante del portal
-		var p_label := Label3D.new()
-		p_label.name = "PortalLabel"
-		p_label.position = Vector3(0.0, 3.2, 0.0)
-		p_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		p_label.no_depth_test = true
-		p_label.modulate = Color(p_def["color"])
-		p_label.font_size = 26
-		p_label.text = "PORTAL:\n%s" % str(p_def["name"])
-		p_root.add_child(p_label)
-
-		# Sensor de viaje
-		var p_area := Area3D.new()
-		p_area.name = "TriggerArea"
-		var col := CollisionShape3D.new()
-		col.name = "TriggerShape"
-		var box := BoxShape3D.new()
-		box.size = Vector3(2.5, 2.5, 2.0)
-		col.shape = box
-		col.position = Vector3(0.0, 1.2, 0.0)
-		p_area.add_child(col)
+		var frame_mesh := p_root.get_node_or_null("ArchMesh") as MeshInstance3D
+		if frame_mesh != null:
+			var fmat := StandardMaterial3D.new()
+			fmat.albedo_color = Color(p_def["color"])
+			fmat.emission_enabled = true
+			fmat.emission = Color(p_def["color"])
+			fmat.emission_energy_multiplier = 0.8
+			frame_mesh.material_override = fmat
 
 		var dest_scene: String = str(p_def["dest"])
 		var dest_name: String = str(p_def["name"])
-		p_area.body_entered.connect(func(body: Node3D) -> void:
-			_on_portal_entered(dest_scene, dest_name, body)
-		)
-		p_area.body_exited.connect(func(body: Node3D) -> void:
-			_on_portal_exited(body)
-		)
-		p_root.add_child(p_area)
+		var p_area := p_root.get_node_or_null("TriggerArea") as Area3D
+		if p_area != null:
+			p_area.body_entered.connect(func(body: Node3D) -> void:
+				_on_portal_entered(dest_scene, dest_name, body)
+			)
+			p_area.body_exited.connect(func(body: Node3D) -> void:
+				_on_portal_exited(body)
+			)
 
-		_world.add_child(p_root)
 		_portals.append({
-			"id": str(p_def["id"]),
+			"id": p_id,
 			"root": p_root,
 			"dest": dest_scene,
 			"name": dest_name

@@ -254,8 +254,6 @@ func _setup_stage_and_combat() -> void:
 			if child is GodotPushableBox:
 				_combat_arena_adapter.register_existing_pushable_box_view(child as GodotPushableBox)
 
-	_combat_arena_adapter.spawn_bestiary_enemy(EnemyBestiaryCatalog.ARCHETYPE_GOBLIN_MELEE, "poc_goblin_melee", Vector3(-10.0, 0.0, 10.0), 6.0)
-	_combat_arena_adapter.spawn_bestiary_enemy(EnemyBestiaryCatalog.ARCHETYPE_GOBLIN_MAGE, "poc_goblin_mage", Vector3(-13.5, 0.0, 11.5), 6.0)
 	_loot_system = LootSystemCore.new(_loot_config, _combat_arena_adapter.get_loot_feedback_port())
 	_combat_arena_adapter.set_loot_system(_loot_system)
 
@@ -412,12 +410,9 @@ func _setup_zone1_npcs() -> void:
 	var zone1_root: Node3D = get_node_or_null("Zone1_Aldea") as Node3D
 	var parent_node: Node = zone1_root if zone1_root != null else self
 
-	var quest_giver := GodotNpcInteractable.new()
-	quest_giver.name = "NpcQuestGiver"
-	quest_giver.npc_id = "quest_giver"
-	quest_giver.npc_name = "ANCIANO DE MISIONES"
-	quest_giver.position = Vector3(-13.0, 0.0, -7.0)
-	quest_giver.set_dialogue_graph([
+	var quest_giver: GodotNpcInteractable = parent_node.get_node_or_null("NpcQuestGiver") as GodotNpcInteractable
+	if quest_giver != null:
+		quest_giver.set_dialogue_graph([
 		{
 			"id": "greet",
 			"speaker": "ANCIANO DE MISIONES",
@@ -515,15 +510,11 @@ func _setup_zone1_npcs() -> void:
 			"choices": [],
 		},
 	], "greet")
-	_register_npc(quest_giver, parent_node)
+		_register_npc(quest_giver, parent_node)
 
-	var shopkeeper := GodotNpcInteractable.new()
-	shopkeeper.name = "NpcShopkeeper"
-	shopkeeper.npc_id = "shopkeeper"
-	shopkeeper.npc_name = "MERCADER"
-	shopkeeper.label_color = Color(0.55, 0.95, 0.65, 1.0)
-	shopkeeper.position = Vector3(-7.0, 0.0, -7.0)
-	shopkeeper.set_dialogue_graph([
+	var shopkeeper: GodotNpcInteractable = parent_node.get_node_or_null("NpcShopkeeper") as GodotNpcInteractable
+	if shopkeeper != null:
+		shopkeeper.set_dialogue_graph([
 		{
 			"id": "greet",
 			"speaker": "MERCADER",
@@ -541,15 +532,11 @@ func _setup_zone1_npcs() -> void:
 			"choices": [],
 		},
 	], "greet")
-	_register_npc(shopkeeper, parent_node)
+		_register_npc(shopkeeper, parent_node)
 
-	var blacksmith := GodotNpcInteractable.new()
-	blacksmith.name = "NpcBlacksmith"
-	blacksmith.npc_id = "blacksmith"
-	blacksmith.npc_name = "HERRERO"
-	blacksmith.label_color = Color(1.0, 0.65, 0.40, 1.0)
-	blacksmith.position = Vector3(-10.0, 0.0, -14.0)
-	blacksmith.set_dialogue_graph([
+	var blacksmith: GodotNpcInteractable = parent_node.get_node_or_null("NpcBlacksmith") as GodotNpcInteractable
+	if blacksmith != null:
+		blacksmith.set_dialogue_graph([
 		{
 			"id": "greet",
 			"speaker": "HERRERO",
@@ -567,11 +554,12 @@ func _setup_zone1_npcs() -> void:
 			"choices": [],
 		},
 	], "greet")
-	_register_npc(blacksmith, parent_node)
+		_register_npc(blacksmith, parent_node)
 
 
 func _register_npc(npc: GodotNpcInteractable, parent_node: Node) -> void:
-	parent_node.add_child(npc)
+	if npc.get_parent() == null:
+		parent_node.add_child(npc)
 	_npcs.append(npc)
 	npc.interaction_started.connect(func(target_npc: GodotNpcInteractable) -> void:
 		if _player != null:
@@ -596,13 +584,7 @@ func _setup_zone4_boss_and_portal() -> void:
 				_wyvern_boss.defeated.connect(_on_wyvern_boss_defeated)
 
 	_hub_return_portal = get_node_or_null("Zone4_Boss/ReturnCrystalPortal") as ReturnCrystalPortal
-	if _hub_return_portal == null:
-		_hub_return_portal = ReturnCrystalPortal.new()
-		_hub_return_portal.name = "ReturnCrystalPortal"
-		_hub_return_portal.position = Vector3(0.0, 0.0, 16.5)
-		_hub_return_portal.portal_color = Color(0.35, 0.85, 1.0, 1.0)
-		add_child(_hub_return_portal)
-	if not _hub_return_portal.return_requested.is_connected(_return_to_hub):
+	if _hub_return_portal != null and not _hub_return_portal.return_requested.is_connected(_return_to_hub):
 		_hub_return_portal.return_requested.connect(_return_to_hub)
 
 

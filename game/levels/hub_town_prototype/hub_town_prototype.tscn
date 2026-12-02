@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" uid="uid://cmqsgx2hv2ake" path="res://src/scenes/player/player_character.tscn" id="8_player_char"]
 [ext_resource type="Shader" uid="uid://bifltg3r6fjhh" path="res://src/shaders/forest/ground_shader.gdshader" id="9_4u5q6"]
 [ext_resource type="Script" uid="uid://c680h318ruu4t" path="res://src/adapters/terrain/godot_terrain_splat_surface.gd" id="9_38gij"]
+[ext_resource type="Script" path="res://src/adapters/level/return_crystal_portal.gd" id="10_return_portal"]
+[ext_resource type="Script" path="res://src/adapters/npc/godot_npc_interactable.gd" id="11_npc"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.35, 0.55, 0.85, 1)
@@ -589,3 +591,28 @@ mesh_vector_data = SubResource("Resource_xl0mu")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, -1, -16)
 script = ExtResource("3_iph01")
 mesh_vector_data = SubResource("Resource_t7a72")
+
+[node name="HubReturnPortal" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7.5)
+script = ExtResource("10_return_portal")
+portal_color = Color(1, 0.55, 0.2, 1)
+
+[node name="NpcElder" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 2)
+script = ExtResource("11_npc")
+npc_id = "elder"
+npc_name = "ANCIANO ALDEANO"
+
+[node name="NpcMerchant" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 2)
+script = ExtResource("11_npc")
+npc_id = "merchant"
+npc_name = "MERCADER"
+label_color = Color(0.55, 0.95, 0.65, 1)
+
+[node name="NpcBlacksmith" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.5)
+script = ExtResource("11_npc")
+npc_id = "blacksmith"
+npc_name = "HERRERO"
+label_color = Color(1, 0.65, 0.4, 1)

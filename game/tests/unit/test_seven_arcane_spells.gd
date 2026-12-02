@@ -87,12 +87,13 @@ func test_inventory_provisions_all_seven_magicites() -> void:
 
 
 func test_forest_level_has_single_chronicle_and_no_static_crystal() -> void:
-	var forest_script = load("res://levels/forest/forest_level.gd")
-	assert_not_null(forest_script, "Script de ForestLevel debe cargar")
-	if forest_script == null:
+	var forest_scene := load("res://levels/forest/forest_level.tscn") as PackedScene
+	assert_not_null(forest_scene, "Escena forest_level.tscn debe cargar")
+	if forest_scene == null:
 		return
 
-	var forest = forest_script.new()
+	var forest := forest_scene.instantiate() as ForestLevel
+	forest._world = forest.get_node_or_null("SubViewportContainer/SubViewport/World") as Node3D
 	forest._setup_magic_and_start_menu()
 
 	assert_not_null(forest.get_chronicle_prop(), "ForestLevel debe tener su Crónica Mística")

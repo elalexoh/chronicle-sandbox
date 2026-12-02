@@ -1,21 +1,22 @@
-[gd_scene format=3 uid="uid://c8poc4sandbox01"]
+[gd_scene format=3 uid="uid://b5gtlwqnjb82w"]
 
-[ext_resource type="Script" path="res://levels/poc_sandbox/poc_sandbox.gd" id="1_poc_script"]
-[ext_resource type="Script" path="res://addons/cyclops_level_builder/nodes/cyclops_blocks.gd" id="2_cyclops_blocks"]
+[ext_resource type="Script" uid="uid://b7aqtk7nrufqq" path="res://levels/poc_sandbox/poc_sandbox.gd" id="1_poc_script"]
+[ext_resource type="Script" uid="uid://u2kq7fluf2tu" path="res://addons/cyclops_level_builder/nodes/cyclops_blocks.gd" id="2_cyclops_blocks"]
 [ext_resource type="PackedScene" uid="uid://cmqsgx2hv2ake" path="res://src/scenes/player/player_character.tscn" id="3_player_char"]
-[ext_resource type="Script" path="res://src/adapters/stage_map/stage_map_root.gd" id="4_stage_map_root"]
-[ext_resource type="Script" path="res://src/adapters/stage_map/markers/floor_area_marker.gd" id="5_floor_marker"]
-[ext_resource type="Script" path="res://src/adapters/stage_map/markers/player_spawn_marker.gd" id="6_spawn_marker"]
-[ext_resource type="Script" path="res://src/adapters/stage_map/markers/weight_switch_marker.gd" id="7_switch_marker"]
-[ext_resource type="Script" path="res://src/adapters/stage_map/markers/crystal_pedestal_marker.gd" id="8_pedestal_marker"]
-[ext_resource type="Script" path="res://src/adapters/stage_map/markers/carryable_marker.gd" id="9_carryable_marker"]
-[ext_resource type="Script" path="res://src/adapters/stage_map/markers/combat_target_marker.gd" id="10_combat_marker"]
-[ext_resource type="Script" path="res://src/adapters/stage_map/markers/magic_altar_marker.gd" id="11_altar_marker"]
-[ext_resource type="PackedScene" path="res://assets/models/buildings/house_a/house_a.glb" id="12_house_a"]
+[ext_resource type="Script" uid="uid://piir826x0m42" path="res://src/adapters/stage_map/stage_map_root.gd" id="4_stage_map_root"]
+[ext_resource type="Script" uid="uid://dm8auao4maqye" path="res://src/adapters/stage_map/markers/floor_area_marker.gd" id="5_floor_marker"]
+[ext_resource type="Script" uid="uid://2tud56rfpdm8" path="res://src/adapters/stage_map/markers/player_spawn_marker.gd" id="6_spawn_marker"]
+[ext_resource type="Script" uid="uid://bag2jk8p2titl" path="res://src/adapters/stage_map/markers/weight_switch_marker.gd" id="7_switch_marker"]
+[ext_resource type="Script" uid="uid://bmi1x6i88losf" path="res://src/adapters/stage_map/markers/crystal_pedestal_marker.gd" id="8_pedestal_marker"]
+[ext_resource type="Script" uid="uid://bxt6q83345j2p" path="res://src/adapters/stage_map/markers/carryable_marker.gd" id="9_carryable_marker"]
+[ext_resource type="Script" uid="uid://bqjgqymeuo1th" path="res://src/adapters/stage_map/markers/combat_target_marker.gd" id="10_combat_marker"]
+[ext_resource type="Script" uid="uid://dwni40asioj08" path="res://src/adapters/stage_map/markers/magic_altar_marker.gd" id="11_altar_marker"]
+[ext_resource type="PackedScene" path="res://src/scenes/props/medieval_village_cluster.tscn" id="11_cy3dd"]
 [ext_resource type="PackedScene" uid="uid://7upek1igq7f4" path="res://src/scenes/bosses/wyvern_boss.tscn" id="13_wyvern_boss"]
-[ext_resource type="Script" path="res://src/adapters/level/return_crystal_portal.gd" id="14_return_portal"]
-[ext_resource type="Script" path="res://src/adapters/interaction/godot_pushable_box.gd" id="15_push_box"]
+[ext_resource type="Script" uid="uid://dxeucig6aasqm" path="res://src/adapters/level/return_crystal_portal.gd" id="14_return_portal"]
+[ext_resource type="Script" uid="uid://ir0gxdyi5edy" path="res://src/adapters/interaction/godot_pushable_box.gd" id="15_push_box"]
 [ext_resource type="Material" path="res://assets/materials/cyclops_grid_custom.tres" id="16_cyclops_mat"]
+[ext_resource type="Script" path="res://src/adapters/npc/godot_npc_interactable.gd" id="17_npc"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_poc"]
 sky_top_color = Color(0.32, 0.54, 0.86, 1)
@@ -32,7 +33,6 @@ sky = SubResource("Sky_poc")
 ambient_light_source = 3
 ambient_light_color = Color(0.72, 0.72, 0.68, 1)
 ambient_light_energy = 0.85
-tonemap_mode = 0
 adjustment_enabled = true
 adjustment_contrast = 1.06
 adjustment_saturation = 1.18
@@ -65,21 +65,21 @@ size = Vector3(2.4, 1.5, 1)
 [sub_resource type="BoxShape3D" id="BoxShape3D_step_15m"]
 size = Vector3(2.4, 1.5, 1)
 
-[node name="PocSandbox" type="Node3D"]
+[node name="PocSandbox" type="Node3D" unique_id=1925716645]
 script = ExtResource("1_poc_script")
 
-[node name="Environment" type="Node3D" parent="."]
+[node name="Environment" type="Node3D" parent="." unique_id=6153686]
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Environment"]
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Environment" unique_id=604439633]
 transform = Transform3D(0.819152, -0.40558, 0.40558, 0, 0.707107, 0.707107, -0.573576, -0.579228, 0.579228, 0, 14, 0)
 light_color = Color(1, 0.98, 0.92, 1)
 light_energy = 1.2
 shadow_enabled = true
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Environment"]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=383554352]
 environment = SubResource("Environment_poc")
 
-[node name="CyclopsGeometry" type="Node3D" parent="."]
+[node name="CyclopsGeometry" type="Node3D" parent="." unique_id=455959041]
 script = ExtResource("2_cyclops_blocks")
 
 [node name="StageMapRoot" type="Node3D" parent="." unique_id=1053966241]
@@ -154,17 +154,53 @@ max_hp = 1
 is_stationary = true
 model_kind = "CHEST"
 
+[node name="GoblinMeleeEnemy" type="Node3D" parent="StageMapRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 10)
+script = ExtResource("10_combat_marker")
+target_id = "poc_goblin_melee"
+display_name = "Goblin Guerrero"
+respawn_seconds = 6.0
+archetype_id = "GOBLIN_MELEE"
+
+[node name="GoblinMageEnemy" type="Node3D" parent="StageMapRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 0, 11.5)
+script = ExtResource("10_combat_marker")
+target_id = "poc_goblin_mage"
+display_name = "Goblin Mago"
+respawn_seconds = 6.0
+archetype_id = "GOBLIN_MAGE"
+
 [node name="Zone1_Aldea" type="Node3D" parent="." unique_id=63690411]
 
-[node name="HouseA" parent="Zone1_Aldea" unique_id=385829643 instance=ExtResource("12_house_a")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -13)
+[node name="MedievalVillageCluster" parent="Zone1_Aldea" unique_id=735278664 instance=ExtResource("11_cy3dd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.410873, 9.536743e-07, -8.856142)
 
-[node name="Zone2_Puzzles" type="Node3D" parent="."]
+[node name="NpcQuestGiver" type="Node3D" parent="Zone1_Aldea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -7)
+script = ExtResource("17_npc")
+npc_id = "quest_giver"
+npc_name = "ANCIANO DE MISIONES"
 
-[node name="PushBoxSpot" type="Marker3D" parent="Zone2_Puzzles"]
+[node name="NpcShopkeeper" type="Node3D" parent="Zone1_Aldea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, -7)
+script = ExtResource("17_npc")
+npc_id = "shopkeeper"
+npc_name = "MERCADER"
+label_color = Color(0.55, 0.95, 0.65, 1)
+
+[node name="NpcBlacksmith" type="Node3D" parent="Zone1_Aldea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -14)
+script = ExtResource("17_npc")
+npc_id = "blacksmith"
+npc_name = "HERRERO"
+label_color = Color(1, 0.65, 0.4, 1)
+
+[node name="Zone2_Puzzles" type="Node3D" parent="." unique_id=798466992]
+
+[node name="PushBoxSpot" type="Marker3D" parent="Zone2_Puzzles" unique_id=113079460]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -13)
 
-[node name="PushBox1" type="Node3D" parent="Zone2_Puzzles"]
+[node name="PushBox1" type="Node3D" parent="Zone2_Puzzles" unique_id=1617272613]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -13)
 script = ExtResource("15_push_box")
 box_id = "poc_push_box_1"
@@ -172,7 +208,7 @@ display_name = "Caja de Piedra"
 half_extent = 0.55
 use_cyclops_visual = true
 
-[node name="PushBoxHigh" type="Node3D" parent="Zone2_Puzzles"]
+[node name="PushBoxHigh" type="Node3D" parent="Zone2_Puzzles" unique_id=1506574016]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 2, -13.5)
 script = ExtResource("15_push_box")
 box_id = "poc_push_box_high"
@@ -180,75 +216,75 @@ display_name = "Caja Elevada (2m)"
 half_extent = 0.55
 use_cyclops_visual = true
 
-[node name="PuzzleHighPlatform_2m" type="StaticBody3D" parent="Zone2_Puzzles"]
+[node name="PuzzleHighPlatform_2m" type="StaticBody3D" parent="Zone2_Puzzles" unique_id=643324716]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 1, -13.5)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Zone2_Puzzles/PuzzleHighPlatform_2m"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Zone2_Puzzles/PuzzleHighPlatform_2m" unique_id=1633700714]
 mesh = SubResource("BoxMesh_plat_2m")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Zone2_Puzzles/PuzzleHighPlatform_2m"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zone2_Puzzles/PuzzleHighPlatform_2m" unique_id=984390156]
 shape = SubResource("BoxShape3D_plat_2m")
 
-[node name="PuzzleStep_05m" type="StaticBody3D" parent="Zone2_Puzzles"]
+[node name="PuzzleStep_05m" type="StaticBody3D" parent="Zone2_Puzzles" unique_id=759215426]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.25, -9)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Zone2_Puzzles/PuzzleStep_05m"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Zone2_Puzzles/PuzzleStep_05m" unique_id=977966139]
 mesh = SubResource("BoxMesh_step_05m")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Zone2_Puzzles/PuzzleStep_05m"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zone2_Puzzles/PuzzleStep_05m" unique_id=345738776]
 shape = SubResource("BoxShape3D_step_05m")
 
-[node name="PuzzleStep_10m" type="StaticBody3D" parent="Zone2_Puzzles"]
+[node name="PuzzleStep_10m" type="StaticBody3D" parent="Zone2_Puzzles" unique_id=922030804]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.5, -10)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Zone2_Puzzles/PuzzleStep_10m"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Zone2_Puzzles/PuzzleStep_10m" unique_id=438952166]
 mesh = SubResource("BoxMesh_step_10m")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Zone2_Puzzles/PuzzleStep_10m"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zone2_Puzzles/PuzzleStep_10m" unique_id=745091948]
 shape = SubResource("BoxShape3D_step_10m")
 
-[node name="PuzzleStep_15m" type="StaticBody3D" parent="Zone2_Puzzles"]
+[node name="PuzzleStep_15m" type="StaticBody3D" parent="Zone2_Puzzles" unique_id=1231487472]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.75, -11)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Zone2_Puzzles/PuzzleStep_15m"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Zone2_Puzzles/PuzzleStep_15m" unique_id=268988625]
 mesh = SubResource("BoxMesh_step_15m")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Zone2_Puzzles/PuzzleStep_15m"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zone2_Puzzles/PuzzleStep_15m" unique_id=840840914]
 shape = SubResource("BoxShape3D_step_15m")
 
-[node name="Zone3_Combat" type="Node3D" parent="."]
+[node name="Zone3_Combat" type="Node3D" parent="." unique_id=1911393784]
 
-[node name="Zone4_Boss" type="Node3D" parent="."]
+[node name="Zone4_Boss" type="Node3D" parent="." unique_id=1865041585]
 
-[node name="WyvernBoss" parent="Zone4_Boss" instance=ExtResource("13_wyvern_boss")]
+[node name="WyvernBoss" parent="Zone4_Boss" unique_id=1502965873 instance=ExtResource("13_wyvern_boss")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 11)
 
-[node name="ReturnCrystalPortal" type="Node3D" parent="Zone4_Boss"]
+[node name="ReturnCrystalPortal" type="Node3D" parent="Zone4_Boss" unique_id=2083014993]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 16.5)
 script = ExtResource("14_return_portal")
 portal_color = Color(0.35, 0.85, 1, 1)
 
-[node name="ZoneLabels" type="Node3D" parent="."]
+[node name="ZoneLabels" type="Node3D" parent="." unique_id=1334293488]
 
-[node name="Zone1Label" type="Label3D" parent="ZoneLabels"]
+[node name="Zone1Label" type="Label3D" parent="ZoneLabels" unique_id=601284005]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 3.2, -10)
 billboard = 1
 text = "ZONA 1: ALDEA / NPCs"
 font_size = 36
 
-[node name="Zone2Label" type="Label3D" parent="ZoneLabels"]
+[node name="Zone2Label" type="Label3D" parent="ZoneLabels" unique_id=31649323]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3.2, -10)
 billboard = 1
 text = "ZONA 2: PUZZLES / CAJAS"
 font_size = 36
 
-[node name="Zone3Label" type="Label3D" parent="ZoneLabels"]
+[node name="Zone3Label" type="Label3D" parent="ZoneLabels" unique_id=130821078]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 3.2, 10)
 billboard = 1
 text = "ZONA 3: COMBATE / BESTIARIO"
 font_size = 36
 
-[node name="Zone4Label" type="Label3D" parent="ZoneLabels"]
+[node name="Zone4Label" type="Label3D" parent="ZoneLabels" unique_id=1164956598]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3.2, 10)
 billboard = 1
 text = "ZONA 4: JEFE WYVERN"

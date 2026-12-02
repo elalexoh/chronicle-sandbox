@@ -70,8 +70,13 @@ func test_poc_sandbox_four_zones_are_wired() -> void:
 	var level := packed.instantiate() as PocSandbox
 	level._ready()
 
-	# Zone 1: Aldea (house_a + 3 GodotNpcInteractable NPCs)
-	assert_not_null(level.get_node_or_null("Zone1_Aldea/HouseA"), "Zone 1 must have HouseA")
+	# Zone 1: Aldea (MedievalVillageCluster/HouseA + 3 GodotNpcInteractable NPCs)
+	var zone1_node := level.get_node_or_null("Zone1_Aldea")
+	assert_not_null(zone1_node, "Zone1_Aldea must exist")
+	assert_true(
+		level.get_node_or_null("Zone1_Aldea/HouseA") != null or level.get_node_or_null("Zone1_Aldea/MedievalVillageCluster") != null,
+		"Zone 1 must have HouseA or MedievalVillageCluster"
+	)
 	var npcs := level.get_npcs()
 	assert_eq(npcs.size(), 3, "Zone 1 must have 3 NPCs (Quest Giver, Shopkeeper, Blacksmith)")
 	assert_not_null(level.get_dialogue_core(), "DialogueCore must be initialized")
