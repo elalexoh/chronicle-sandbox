@@ -1,10 +1,10 @@
 @tool
 class_name GodotPushableBox
 extends Node3D
-## Adaptador 3D Editor-First para cajas empujables hacia WeightSwitchMarker.
-## Reutiliza geometría procedural con shader retro NDS (sin nuevos modelos Blender).
+## Adaptador 3D Editor-First para cajas empujables/jalables hacia WeightSwitchMarker.
+## Reutiliza geometría procedural con polvo en base, micro-feedback de tope y snap magnético.
 
-const PATH_RETRO_SHADER: String = "res://assets/shaders/retro_nds.gdshader"
+const GROUP_PUSHABLE_BOXES: String = "pushable_boxes"
 
 @export_group("Pushable Box")
 @export var box_id: String = "push_box_1"
@@ -21,20 +21,32 @@ const PATH_RETRO_SHADER: String = "res://assets/shaders/retro_nds.gdshader"
 		half_extent = value
 		_rebuild_box_geometry()
 @export_range(32, 512, 8) var push_speed_fx32: int = 128
-@export_range(0.0, 2.0, 0.25) var grid_snap_size: float = 0.0
+@export_range(0.05, 0.5, 0.01) var push_engage_delay_sec: float = 0.18
+@export_range(0.2, 1.5, 0.05) var switch_snap_radius: float = 0.65
 @export var show_label: bool = true:
 	set(value):
 		show_label = value
 		_refresh_visuals()
+
+@export_group("Game Feel & VFX")
+@export var dust_particles_enabled: bool = true
+@export_range(0.0, 0.12, 0.005) var wall_bump_shake_amp: float = 0.035
+@export var switch_snap_tint: Color = Color(0.76, 0.92, 0.52, 1.0)
 
 var _core: PushableBoxCore = null
 var _mesh_inst: MeshInstance3D = null
 var _collision_shape: CollisionShape3D = null
 var _label: Label3D = null
 var _material: StandardMaterial3D = null
+var _dust_particles: CPUParticles3D = null
+var _bump_timer_sec: float = 0.0
+var _bump_dir: Vector3 = Vector3.ZERO
+var _snap_flash_timer_sec: float = 0.0
 
 
 func _ready() -> void:
+	if not Engine.is_editor_hint() and not is_in_group(GROUP_PUSHABLE_BOXES):
+		add_to_group(GROUP_PUSHABLE_BOXES)
 	_ensure_nodes()
 	_rebuild_box_geometry()
 	_refresh_visuals()
@@ -44,9 +56,26 @@ func _ready() -> void:
 			display_name,
 			global_position if is_inside_tree() else position,
 			half_extent,
-			push_speed_fx32,
-			grid_snap_size
+			push_speed_fx32
 		)
+
+
+func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
+	var box_height: float = half_extent * 1.9
+	if _mesh_inst != null:
+		var base_mesh_pos := Vector3(0.0, box_height * 0.5, 0.0)
+		if _bump_timer_sec > 0.0:
+			_bump_timer_sec = maxf(0.0, _bump_timer_sec - delta)
+			var wave: float = sin(_bump_timer_sec * 55.0) * (_bump_timer_sec / 0.16)
+			_mesh_inst.position = base_mesh_pos + _bump_dir * (wall_bump_shake_amp * wave)
+		else:
+			_mesh_inst.position = base_mesh_pos
+
+	if _snap_flash_timer_sec > 0.0:
+		_snap_flash_timer_sec = maxf(0.0, _snap_flash_timer_sec - delta)
+		_refresh_visuals()
 
 
 func bind_core(core: PushableBoxCore) -> void:
@@ -66,17 +95,35 @@ func get_core() -> PushableBoxCore:
 		_core = PushableBoxCore.new(
 			box_id,
 			display_name,
-			position,
+			global_position if is_inside_tree() else position,
 			half_extent,
-			push_speed_fx32,
-			grid_snap_size
+			push_speed_fx32
 		)
 	return _core
 
 
 func sync_from_core() -> void:
-	if _core != null:
-		position = _core.get_position()
+	if _core == null:
+		return
+	position = _core.get_position()
+	if _dust_particles != null:
+		_dust_particles.emitting = dust_particles_enabled and _core.is_moving()
+
+
+func trigger_bump_feedback(dir: Vector3) -> void:
+	if _bump_timer_sec <= 0.02:
+		_bump_timer_sec = 0.16
+		_bump_dir = dir.normalized() if dir.length_squared() > 0.001 else Vector3.FORWARD
+
+
+func trigger_snap_feedback() -> void:
+	_snap_flash_timer_sec = 0.35
+	_refresh_visuals()
+
+
+func set_push_collision_disabled(disabled: bool) -> void:
+	if _collision_shape != null:
+		_collision_shape.disabled = disabled
 
 
 func _ensure_nodes() -> void:
@@ -98,6 +145,33 @@ func _ensure_nodes() -> void:
 			_collision_shape = CollisionShape3D.new()
 			_collision_shape.name = "BoxShape"
 			body.add_child(_collision_shape)
+
+	if _dust_particles == null:
+		_dust_particles = get_node_or_null("DustParticles") as CPUParticles3D
+		if _dust_particles == null:
+			_dust_particles = CPUParticles3D.new()
+			_dust_particles.name = "DustParticles"
+			_dust_particles.emitting = false
+			_dust_particles.amount = 10
+			_dust_particles.lifetime = 0.35
+			_dust_particles.explosiveness = 0.0
+			_dust_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+			_dust_particles.direction = Vector3(0.0, 1.0, 0.0)
+			_dust_particles.spread = 65.0
+			_dust_particles.initial_velocity_min = 0.4
+			_dust_particles.initial_velocity_max = 1.1
+			_dust_particles.gravity = Vector3(0.0, -2.5, 0.0)
+			_dust_particles.scale_amount_min = 0.08
+			_dust_particles.scale_amount_max = 0.16
+			var dust_mesh := BoxMesh.new()
+			dust_mesh.size = Vector3(1.0, 1.0, 1.0)
+			var dust_mat := StandardMaterial3D.new()
+			dust_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			dust_mat.albedo_color = Color(0.86, 0.80, 0.68, 0.75)
+			dust_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			dust_mesh.material = dust_mat
+			_dust_particles.mesh = dust_mesh
+			add_child(_dust_particles)
 
 	if _label == null:
 		_label = get_node_or_null("BoxLabel") as Label3D
@@ -130,14 +204,23 @@ func _rebuild_box_geometry() -> void:
 	_collision_shape.shape = shape
 	_collision_shape.position = Vector3(0.0, box_height * 0.5, 0.0)
 
+	if _dust_particles != null:
+		_dust_particles.position = Vector3(0.0, 0.06, 0.0)
+		_dust_particles.emission_box_extents = Vector3(half_extent * 0.85, 0.03, half_extent * 0.85)
+
 	if _label != null:
 		_label.position = Vector3(0.0, box_height + 0.35, 0.0)
 
 
 func _refresh_visuals() -> void:
 	if _material != null:
-		_material.albedo_color = box_color
+		if _snap_flash_timer_sec > 0.0:
+			_material.albedo_color = box_color.lerp(switch_snap_tint, 0.65)
+		elif _core != null and _core.is_snapped_to_switch():
+			_material.albedo_color = box_color.lerp(switch_snap_tint, 0.25)
+		else:
+			_material.albedo_color = box_color
 	if _label != null:
 		_label.visible = show_label
-		_label.text = "%s\n[Empujar]" % display_name
+		_label.text = "%s\n[Empujar / Mantén X: Jalar]" % display_name
 		_label.modulate = Color(0.95, 0.85, 0.55, 1.0)

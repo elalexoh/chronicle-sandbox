@@ -230,6 +230,10 @@ func is_button_x_just_pressed() -> bool:
 	return _curr_x_just_pressed
 
 
+func is_button_x_held() -> bool:
+	return _read_button_x_down()
+
+
 func is_button_y_held() -> bool:
 	return (
 		_is_key_down(KEY_SHIFT)

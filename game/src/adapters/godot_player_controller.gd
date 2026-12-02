@@ -36,6 +36,10 @@ var _visual_adapter: GodotCharacterVisualAdapter
 var _visual_core: CharacterVisualCore
 var _is_carrying_object: bool = false
 var _carry_speed_multiplier: float = 1.0
+var _push_box_active: bool = false
+var _push_box_state: String = ""
+var _push_box_aligned_pos: Vector3 = Vector3.ZERO
+var _push_box_facing_dir: Vector3 = Vector3.ZERO
 var _force_floor_for_testing: bool = false
 var _magic_caster_core: MagicCasterCore = null
 var _manual_target_ring_pos: Vector3 = Vector3(INF, INF, INF)
@@ -1011,6 +1015,36 @@ func set_carrying_state(carrying: bool, speed_mult: float = 0.80) -> void:
 	_carry_speed_multiplier = speed_mult if carrying else 1.0
 
 
+func transform_dpad_to_world_xz(dpad: Vector2) -> Vector2:
+	if dpad.length_squared() <= 0.0001:
+		return Vector2.ZERO
+	if _locomotion_config != null and _locomotion_config.camera_relative_axes:
+		return dpad.rotated(-_locomotion_config.camera_yaw_offset_rad)
+	return dpad
+
+
+func is_busy_for_push_box() -> bool:
+	if _is_carrying_object:
+		return true
+	if _combat_core != null and _combat_core.get_state() != MeleeCombatCore.STATE_IDLE:
+		return true
+	if _input_adapter != null and _input_adapter.is_button_y_held():
+		return true
+	return false
+
+
+func apply_push_box_coupling(push_state: String, aligned_pos: Vector3, facing_dir: Vector3) -> void:
+	_push_box_active = true
+	_push_box_state = push_state
+	_push_box_aligned_pos = aligned_pos
+	_push_box_facing_dir = facing_dir
+
+
+func clear_push_box_coupling() -> void:
+	_push_box_active = false
+	_push_box_state = ""
+
+
 func set_simulate_walk_in_place(simulate: bool) -> void:
 	simulate_walk_in_place = simulate
 
@@ -1331,8 +1365,22 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 		velocity.x = 0.0
 		velocity.z = 0.0
 
+	if _push_box_active:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		if _push_box_facing_dir.length_squared() > 0.001:
+			_locomotion_core.set_facing_angle_rad(atan2(_push_box_facing_dir.x, _push_box_facing_dir.z))
+
 	if not is_hitstopped and is_inside_tree():
 		move_and_slide()
+
+	if _push_box_active and not lock_horizontal_movement:
+		if is_inside_tree():
+			global_position.x = _push_box_aligned_pos.x
+			global_position.z = _push_box_aligned_pos.z
+		else:
+			position.x = _push_box_aligned_pos.x
+			position.z = _push_box_aligned_pos.z
 
 	if lock_horizontal_movement:
 		if is_inside_tree():
@@ -1387,6 +1435,9 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 		_visual_adapter.set_jump_attack_landing(_combat_core.is_jump_attack_landing(), _combat_core.get_landing_recovery_frame())
 		_visual_adapter.apply_hitstop_micro_shake(is_hitstopped, delta, hitstop_micro_shake_amp)
 		_visual_core.set_combat_stance_enabled(combat_enabled)
+		var override_visual_state: String = _combat_core.get_state()
+		if _push_box_active:
+			override_visual_state = CharacterVisualConfig.STATE_PULL if _push_box_state == PushBoxInteractionCore.STATE_PULLING else CharacterVisualConfig.STATE_PUSH
 		_visual_core.update_visuals(
 			on_floor_visual,
 			horiz_speed,
@@ -1394,7 +1445,7 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 			current_y,
 			ground_y,
 			delta,
-			_combat_core.get_state(),
+			override_visual_state,
 			is_hitstopped
 		)
 

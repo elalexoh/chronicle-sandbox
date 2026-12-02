@@ -19,6 +19,7 @@ var _start_menu_core: StartMenuCore
 var _pause_host: GodotPauseMenuHost
 var _party_orchestrator: GodotPartyOrchestrator
 var _magic_orchestrator: GodotMagicSystemOrchestrator
+var _push_box_orchestrator: GodotPushBoxOrchestrator
 var _screen_transition: GodotScreenTransitionAdapter
 var _return_scene_path: String = PlayerSessionCore.SCENE_HUB
 var _allow_camera_shortcuts: bool = true
@@ -109,6 +110,12 @@ func setup(
 		_party_orchestrator.leader_changed.connect(_on_party_leader_changed)
 		_player.set_has_active_party(_party_orchestrator.is_ally_enabled())
 
+	_push_box_orchestrator = GodotPushBoxOrchestrator.new()
+	_push_box_orchestrator.name = "PushBoxOrchestrator"
+	add_child(_push_box_orchestrator)
+	var box_arena_cfg: ArenaLayoutConfig = cfg.get("arena_config", null) as ArenaLayoutConfig
+	_push_box_orchestrator.setup(_owner_level, _player, box_arena_cfg)
+
 	apply_player_preferences(_player)
 
 
@@ -117,8 +124,19 @@ func _on_party_leader_changed(new_id: String, new_leader: GodotPlayerController)
 		_player = new_leader
 		if _magic_orchestrator != null:
 			_magic_orchestrator.rebind_active_player(new_leader)
+		if _push_box_orchestrator != null:
+			_push_box_orchestrator.rebind_active_player(new_leader)
 		apply_player_preferences(new_leader)
 	leader_changed.emit(new_id, new_leader)
+
+
+func get_push_box_orchestrator() -> GodotPushBoxOrchestrator:
+	return _push_box_orchestrator
+
+
+func reset_push_boxes() -> void:
+	if _push_box_orchestrator != null:
+		_push_box_orchestrator.reset_all_boxes()
 
 
 func apply_player_preferences(target_player: GodotPlayerController) -> void:

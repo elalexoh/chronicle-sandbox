@@ -506,9 +506,13 @@ func preview_attack_at_normalized_time(
 
 func _clear_visual_rig_nodes() -> void:
 	if _visual_pivot != null:
+		var in_tree: bool = _visual_pivot.is_inside_tree()
 		for child in _visual_pivot.get_children():
 			_visual_pivot.remove_child(child)
-			child.free()
+			if in_tree:
+				child.queue_free()
+			else:
+				child.free()
 	_character_root = null
 	_ground_impact_mesh = null
 	_wind_gust_ring_mesh = null
@@ -750,6 +754,13 @@ func apply_animation_state(state_name: String, stepped_time: float) -> void:
 		CharacterVisualConfig.STATE_CHARGING, CharacterVisualConfig.STATE_CHARGE_READY:
 			_right_arm_pivot.rotation.x = -0.95
 			_right_arm_pivot.rotation.y = -0.75
+		CharacterVisualConfig.STATE_PUSH, CharacterVisualConfig.STATE_PULL:
+			var push_phase: float = stepped_time * 9.0
+			var leg_swing: float = sin(push_phase) * 0.45
+			_right_arm_pivot.rotation.x = -1.25
+			_left_arm_pivot.rotation.x = -1.25
+			_right_leg_pivot.rotation.x = leg_swing
+			_left_leg_pivot.rotation.x = -leg_swing
 		_:
 			_right_arm_pivot.rotation = Vector3.ZERO
 			_left_arm_pivot.rotation = Vector3.ZERO
@@ -986,7 +997,7 @@ func _resolve_clip_name(state_name: String) -> String:
 
 	var candidates: Array[String] = []
 	match state_name:
-		CharacterVisualConfig.STATE_WALK:
+		CharacterVisualConfig.STATE_WALK, CharacterVisualConfig.STATE_PUSH, CharacterVisualConfig.STATE_PULL:
 			if _combat_stance_enabled:
 				candidates = ["Durazno_Combat_Walk", "Durazno_Walking", "Dwarf_Walk", "Walking_A", "walk", "Walk", "Running_A", "run", "Run"]
 			else:

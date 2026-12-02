@@ -16,6 +16,8 @@ const STATE_CHARGING: String = "CHARGING"
 const STATE_CHARGE_READY: String = "CHARGE_READY"
 const STATE_CHARGE_ATTACK: String = "CHARGE_ATTACK"
 const STATE_JUMP_ATTACK: String = "JUMP_ATTACK"
+const STATE_PUSH: String = "PUSH"
+const STATE_PULL: String = "PULL"
 
 ## Tasa de muestreo discreto de animación estilo NDS (15 FPS -> paso de ~0.0666s)
 var animation_fps: float = 15.0
