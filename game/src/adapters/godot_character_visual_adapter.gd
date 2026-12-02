@@ -829,12 +829,14 @@ func set_combat_stance_poses(
 
 
 func _refresh_weapon_visibility() -> void:
+	var is_push_or_pull: bool = (_last_combat_state == CharacterVisualConfig.STATE_PUSH or _last_combat_state == CharacterVisualConfig.STATE_PULL)
+	var show_weapons: bool = _combat_stance_enabled and not is_push_or_pull
 	if _sword_pivot != null and is_instance_valid(_sword_pivot):
-		_sword_pivot.visible = _combat_stance_enabled
+		_sword_pivot.visible = show_weapons
 	if _shield_mesh != null and is_instance_valid(_shield_mesh):
-		_shield_mesh.visible = _combat_stance_enabled
+		_shield_mesh.visible = show_weapons
 	if _active_weapon_node != null and is_instance_valid(_active_weapon_node):
-		_active_weapon_node.visible = _combat_stance_enabled
+		_active_weapon_node.visible = show_weapons
 
 
 func apply_equipment_visuals(visual_profile: Dictionary) -> void:
@@ -3220,13 +3222,29 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 		if _trail_buffer != null:
 			_trail_buffer.clear()
 		_last_combat_state = state_name
+		_refresh_weapon_visibility()
 
 	var has_native_anim: bool = (_anim_player != null and _has_native_attack_anim(state_name))
 	_character_root.rotation.y = 0.0
 	_character_root.rotation.x = 0.0
 	_character_root.rotation.z = 0.0
 	_character_root.position.x = 0.0
+	_character_root.position.y = 0.0
 	_character_root.position.z = 0.0
+
+	if state_name == CharacterVisualConfig.STATE_PUSH or state_name == CharacterVisualConfig.STATE_PULL:
+		var is_push: bool = (state_name == CharacterVisualConfig.STATE_PUSH)
+		_character_root.rotation.x = 0.22 if is_push else -0.16
+		_character_root.position.y = absf(sin(stepped_time * 8.0)) * 0.025
+		if _mixamo_skeleton != null:
+			_apply_mixamo_arm_bone_overrides(
+				Vector3(deg_to_rad(-65.0), 0.0, deg_to_rad(-25.0)),
+				Vector3(deg_to_rad(-65.0), 0.0, deg_to_rad(25.0)),
+				Vector3(deg_to_rad(18.0 if is_push else -14.0), 0.0, 0.0),
+				Vector3(deg_to_rad(-20.0), 0.0, 0.0),
+				Vector3(deg_to_rad(-20.0), 0.0, 0.0)
+			)
+		return
 
 	if _charge_vfx_root != null:
 		_charge_vfx_root.visible = false
