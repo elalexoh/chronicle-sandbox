@@ -651,6 +651,38 @@ var _player_debug_label: Label3D = null
 		if _visual_config != null:
 			_visual_config.blade_tip_length = blade_tip_length
 
+@export_group("Shader Painterly (Durazno)")
+@export var enable_painterly_shader: bool = false:
+	set(value):
+		enable_painterly_shader = value
+		if _visual_adapter != null:
+			_visual_adapter.enable_painterly_shader = value
+@export_range(0.5, 10.0, 0.1) var painterly_brush_scale: float = 2.4:
+	set(value):
+		painterly_brush_scale = value
+		if _visual_adapter != null:
+			_visual_adapter.painterly_brush_scale = value
+@export_range(0.0, 5.0, 0.05) var painterly_normal_strength: float = 2.4:
+	set(value):
+		painterly_normal_strength = value
+		if _visual_adapter != null:
+			_visual_adapter.painterly_normal_strength = value
+@export_range(0.0, 1.0, 0.02) var painterly_paint_variation: float = 0.25:
+	set(value):
+		painterly_paint_variation = value
+		if _visual_adapter != null:
+			_visual_adapter.painterly_paint_variation = value
+@export var painterly_shadow_tint: Color = Color(0.58, 0.48, 0.70, 1.0):
+	set(value):
+		painterly_shadow_tint = value
+		if _visual_adapter != null:
+			_visual_adapter.painterly_shadow_tint = value
+@export var painterly_lit_tint: Color = Color(1.06, 1.02, 0.95, 1.0):
+	set(value):
+		painterly_lit_tint = value
+		if _visual_adapter != null:
+			_visual_adapter.painterly_lit_tint = value
+
 
 func set_silhouette_enabled(enabled: bool) -> void:
 	self.silhouette_enabled = enabled
@@ -1077,6 +1109,12 @@ func setup(arena_config: ArenaLayoutConfig = null, height: float = -1.0, radius:
 	_visual_adapter.set_silhouette_color(silhouette_color)
 	_visual_adapter.set_silhouette_occlusion_bias(silhouette_occlusion_bias)
 	_visual_adapter.set_silhouette_min_height(silhouette_min_height)
+	_visual_adapter.enable_painterly_shader = enable_painterly_shader
+	_visual_adapter.painterly_brush_scale = painterly_brush_scale
+	_visual_adapter.painterly_normal_strength = painterly_normal_strength
+	_visual_adapter.painterly_paint_variation = painterly_paint_variation
+	_visual_adapter.painterly_shadow_tint = painterly_shadow_tint
+	_visual_adapter.painterly_lit_tint = painterly_lit_tint
 
 	if _visual_core == null:
 		_visual_core = CharacterVisualCore.new(_visual_config, _visual_adapter)

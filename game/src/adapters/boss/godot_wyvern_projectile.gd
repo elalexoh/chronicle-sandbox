@@ -1,7 +1,21 @@
+@tool
 class_name GodotWyvernProjectile
 extends Node3D
 ## Proyectil de fuego a distancia lanzado por el Wyvern (FIRE_BREATH).
 ## Avanza en línea recta XZ, impacta al jugador por proximidad y se autodestruye.
+
+@export_group("Projectile")
+@export var projectile_color: Color = Color(1.0, 0.42, 0.08, 1.0)
+@export_range(0.2, 3.0, 0.05) var hit_radius: float = 0.85:
+	set(v):
+		hit_radius = maxf(0.1, v)
+		if _core != null:
+			_core.hit_radius = hit_radius
+@export_range(0.2, 10.0, 0.1) var lifetime_sec: float = 2.4:
+	set(v):
+		lifetime_sec = maxf(0.1, v)
+		if _core != null:
+			_core.lifetime_sec = lifetime_sec
 
 var _core: WyvernProjectileCore = WyvernProjectileCore.new()
 var _mesh: MeshInstance3D
@@ -16,6 +30,8 @@ func setup(
 	knockback_speed: float = 5.5
 ) -> void:
 	position = origin_pos
+	_core.hit_radius = hit_radius
+	_core.lifetime_sec = lifetime_sec
 	_core.setup(origin_pos, dir_xz, speed_mps, damage, swing_id, knockback_speed)
 
 

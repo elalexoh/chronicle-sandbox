@@ -1,3 +1,4 @@
+@tool
 class_name GodotPartyOrchestrator
 extends Node
 ## Orquestador universal (scene-agnostic) del Party Dual (Durazno + El Cruzado).
@@ -9,6 +10,7 @@ signal party_wiped()
 
 const PLAYER_PREFAB_PATH: String = "res://src/scenes/player/player_character.tscn"
 
+@export_group("Party")
 @export var spawn_ally_in_scene: bool = false
 
 var _party_core: PartyControllerCore

@@ -1,3 +1,4 @@
+@tool
 class_name GodotMagicSystemOrchestrator
 extends Node3D
 ## Orquestador universal y agnóstico a la escena para el Sistema de Magia (FFCC).
@@ -7,6 +8,7 @@ extends Node3D
 signal spell_cast_occurred(spell_data: Dictionary, position: Vector3, stacked_count: int)
 signal magic_impact_detonated(pos: Vector3, stacked_count: int, element: String)
 
+@export_group("Magic System")
 @export var magic_enabled: bool = true
 @export var infinite_magicite_for_testing: bool = true
 @export_range(0.2, 3.0, 0.02) var prototype_ring_radius: float = 0.48:

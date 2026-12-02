@@ -1,3 +1,4 @@
+@tool
 class_name RetroVFXSprite3D
 extends Sprite3D
 ## Reproductor de efectos visuales 3D con estilo retro pixel-art (Flipbook / Sprite secuencial).
@@ -8,6 +9,7 @@ signal animation_finished
 
 enum PlayMode { LOOP, ONESHOT }
 
+@export_group("Retro VFX")
 @export var play_mode: PlayMode = PlayMode.LOOP
 @export_range(1.0, 60.0, 1.0) var fps: float = 30.0
 @export var auto_advance: bool = true
@@ -29,6 +31,8 @@ func _init() -> void:
 
 
 func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
 	if auto_advance and is_playing:
 		advance(delta)
 
