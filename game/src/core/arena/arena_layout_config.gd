@@ -128,6 +128,12 @@ func get_north_gate_position() -> Vector3:
 	return _active_definition.get_north_gate_position() if _active_definition != null else Vector3.ZERO
 
 
+func get_north_gate_gap_width() -> float:
+	if _active_definition == null or not _active_definition.has_north_gate:
+		return StageDefinition.DEFAULT_GATE_GAP_WIDTH
+	return float(_active_definition.north_gate.get("gap_width", StageDefinition.DEFAULT_GATE_GAP_WIDTH))
+
+
 func get_wall_colliders() -> Array[Dictionary]:
 	return _wall_colliders
 

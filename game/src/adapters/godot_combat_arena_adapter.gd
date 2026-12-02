@@ -179,6 +179,7 @@ var _spell_bursts: Array[Dictionary] = []
 var _floating_numbers: Array[Dictionary] = []
 var _show_target_labels: bool = true
 var _north_gate_open_override: bool = false
+var _tutorial_gate_controlled: bool = false
 var _use_cyclops_puzzle_visuals: bool = false
 
 
@@ -274,6 +275,9 @@ func setup_targets_from_config(layout_config: ArenaLayoutConfig) -> void:
 
 	if layout_config == null:
 		return
+
+	_tutorial_gate_controlled = false
+	_north_gate_open_override = layout_config.is_north_gate_open()
 
 	var spawns: Array[Dictionary] = layout_config.get_combat_target_spawns()
 	for info in spawns:
@@ -479,8 +483,12 @@ func set_show_target_labels(enabled: bool) -> void:
 
 func set_tutorial_stage_state(_stage_idx: int, north_gate_open: bool) -> void:
 	var was_open: bool = _north_gate_open_override
+	_tutorial_gate_controlled = true
 	_north_gate_open_override = north_gate_open
 	_sync_north_gate_blocker_body(north_gate_open)
+	var closed_wall: Node3D = _puzzle_views.get("closed_wall") as Node3D
+	if closed_wall != null and is_instance_valid(closed_wall):
+		closed_wall.visible = not north_gate_open
 	if not was_open and north_gate_open and _arena_root != null:
 		_spawn_floating_text(
 			"¡PUERTA NORTE ABIERTA! ▲\nCruza el arco norte para ir al siguiente Stage",
@@ -1286,37 +1294,47 @@ func _build_puzzle_views(layout_config: ArenaLayoutConfig = null) -> void:
 		ped_root.add_child(ped_label)
 		_arena_root.add_child(ped_root)
 
-	## 3. Reja de Mazmorra (con gate.glb de Kenney Mini-Dungeon)
+	## 3. Puerta Norte Cyclops (Muro sólido si está bloqueada / Marco abierto si está abierta)
+	var closed_wall: Node3D = null
 	if should_build_gate:
 		var gate_root := Node3D.new()
 		gate_root.name = "PuzzleDungeonGate"
 		gate_root.position = _puzzle_core.get_gate_position()
+
+		var gap_w: float = layout_config.get_north_gate_gap_width() if layout_config != null else StageDefinition.DEFAULT_GATE_GAP_WIDTH
+		var frame_mat := StandardMaterial3D.new()
+		frame_mat.albedo_color = Color(0.28, 0.40, 0.50)
+		var pillar_w: float = 0.35
+		var pillar_h: float = 2.2
+		var depth: float = 0.40
+		var half_span: float = (gap_w * 0.5) + (pillar_w * 0.5)
+
+		var open_frame := Node3D.new()
+		open_frame.name = "OpenFrame"
+		var left_pillar := _create_cyclops_puzzle_block("LeftPillar", Vector3(pillar_w, pillar_h, depth), frame_mat)
+		left_pillar.position += Vector3(-half_span, 0.0, 0.0)
+		open_frame.add_child(left_pillar)
+		var right_pillar := _create_cyclops_puzzle_block("RightPillar", Vector3(pillar_w, pillar_h, depth), frame_mat)
+		right_pillar.position += Vector3(half_span, 0.0, 0.0)
+		open_frame.add_child(right_pillar)
+		var top_lintel := _create_cyclops_puzzle_block("TopLintel", Vector3(gap_w + pillar_w * 2.0, 0.38, depth), frame_mat)
+		top_lintel.position += Vector3(0.0, pillar_h, 0.0)
+		open_frame.add_child(top_lintel)
+		gate_root.add_child(open_frame)
+
 		bars_pivot = Node3D.new()
-		bars_pivot.name = "GateBarsPivot"
-
-		var gate_glb: Node3D = null if _use_cyclops_puzzle_visuals else _try_instantiate_glb(PATH_KENNEY_GATE_GLB, PATH_KENNEY_TEX, Color.WHITE, [])
-		if gate_glb != null:
-			gate_glb.scale = Vector3(1.5, 1.35, 1.35)
-			bars_pivot.add_child(gate_glb)
-		else:
-			var gate_mat := StandardMaterial3D.new()
-			gate_mat.albedo_color = Color(0.28, 0.32, 0.38)
-			if _use_cyclops_puzzle_visuals:
-				bars_pivot.add_child(_create_cyclops_puzzle_block("GateCyclops", Vector3(3.4, 2.2, 0.28), gate_mat))
-			else:
-				var gate_box := BoxMesh.new()
-				gate_box.size = Vector3(3.4, 2.2, 0.22)
-				gate_box.material = gate_mat
-				var gate_mesh := MeshInstance3D.new()
-				gate_mesh.mesh = gate_box
-				gate_mesh.position = Vector3(0.0, 1.1, 0.0)
-				bars_pivot.add_child(gate_mesh)
-
+		bars_pivot.name = "ClosedWall"
+		var wall_mat := StandardMaterial3D.new()
+		wall_mat.albedo_color = Color(0.46, 0.25, 0.25)
+		bars_pivot.add_child(_create_cyclops_puzzle_block("GateClosedWallCyclops", Vector3(gap_w, pillar_h, depth * 0.85), wall_mat))
+		var initially_open: bool = _north_gate_open_override if _tutorial_gate_controlled else (_north_gate_open_override or _puzzle_core.is_gate_open())
+		bars_pivot.visible = not initially_open
+		closed_wall = bars_pivot
 		gate_root.add_child(bars_pivot)
 
 		gate_label = Label3D.new()
-		gate_label.text = "REJA DE MAZMORRA [CERRADA]"
-		gate_label.position = Vector3(0.0, 2.55, 0.0)
+		gate_label.text = "PUERTA NORTE [CERRADA]"
+		gate_label.position = Vector3(0.0, 2.75, 0.0)
 		gate_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		gate_label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		gate_label.font_size = 24
@@ -1330,6 +1348,7 @@ func _build_puzzle_views(layout_config: ArenaLayoutConfig = null) -> void:
 		"ped_mat": ped_mat,
 		"ped_label": ped_label,
 		"bars_pivot": bars_pivot,
+		"closed_wall": closed_wall,
 		"gate_label": gate_label
 	}
 
@@ -1380,14 +1399,13 @@ func _sync_carryable_and_puzzle_views() -> void:
 			ped_label.text = "PEDESTAL DE CRISTAL [%s]\n(Coloca la Llave Azul con [X])" % ("DESBLOQUEADO" if ped_on else "BLOQUEADO")
 			ped_label.modulate = Color(0.45, 0.95, 1.0) if ped_on else Color(0.75, 0.85, 1.0)
 
+		var effective_gate_open: bool = _north_gate_open_override if _tutorial_gate_controlled else (_north_gate_open_override or gate_open)
 		if bars_pivot != null:
-			var effective_gate_open: bool = _north_gate_open_override or gate_open
-			bars_pivot.position.y = -1.95 if effective_gate_open else 0.0
+			bars_pivot.visible = not effective_gate_open
 		if gate_label != null:
-			var effective_gate_open_lbl: bool = _north_gate_open_override or gate_open
 			gate_label.visible = _show_target_labels or _north_gate_open_override
-			gate_label.text = "PUERTA NORTE [%s]" % ("ABIERTA ▲ CRUZA AQUÍ" if effective_gate_open_lbl else "CERRADA (Completa el Reto)")
-			gate_label.modulate = Color(0.45, 1.0, 0.55) if effective_gate_open_lbl else Color(1.0, 0.65, 0.55)
+			gate_label.text = "PUERTA NORTE [%s]" % ("ABIERTA ▲ CRUZA AQUÍ" if effective_gate_open else "CERRADA (Completa el Reto)")
+			gate_label.modulate = Color(0.45, 1.0, 0.55) if effective_gate_open else Color(1.0, 0.65, 0.55)
 
 	for box_key in _pushable_box_views.keys():
 		var box_view: GodotPushableBox = _pushable_box_views.get(box_key) as GodotPushableBox
