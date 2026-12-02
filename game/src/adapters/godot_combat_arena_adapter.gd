@@ -368,6 +368,11 @@ func get_pushable_boxes() -> Array[PushableBoxCore]:
 	return _pushable_boxes
 
 
+func evaluate_puzzles_only(player_pos: Vector3) -> void:
+	if _puzzle_core != null:
+		_puzzle_core.evaluate_puzzles(player_pos, _carryables, _interaction_feedback_bridge, _pushable_boxes)
+
+
 func step_pushable_boxes(
 	player_pos: Vector3,
 	player_move_dir: Vector3,

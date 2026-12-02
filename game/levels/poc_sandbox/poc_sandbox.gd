@@ -299,6 +299,7 @@ func _setup_hud_and_menus() -> void:
 		"show_return_option": true,
 		"return_label": "Volver al Hub",
 		"return_scene_path": PATH_HUB_SCENE,
+		"arena_config": _layout_config,
 	})
 	_bootstrap_gameplay.leader_changed.connect(func(_id: String, new_leader: GodotPlayerController) -> void:
 		if new_leader != null:
@@ -628,8 +629,7 @@ func _physics_process(delta: float) -> void:
 				bonus_atk
 			)
 			_combat_resolver.step_targets(_combat_arena_adapter.get_targets(), delta, _layout_config)
-			var move_dpad: Vector2 = _player.get_input_adapter().get_dpad_vector() if _player.get_input_adapter() != null else Vector2.ZERO
-			_combat_arena_adapter.step_pushable_boxes(_player.global_position, Vector3(move_dpad.x, 0.0, move_dpad.y), delta, _layout_config)
+			_combat_arena_adapter.evaluate_puzzles_only(_player.global_position)
 			_combat_arena_adapter.step_bestiary_ai(delta, _player.global_position, _player.is_player_alive())
 			_poll_bestiary_quest_kills()
 			if _lift_carry_core != null:
