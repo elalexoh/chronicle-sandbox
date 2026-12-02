@@ -959,3 +959,8 @@ Esta matriz mapea directamente cada subsistema con sus archivos exactos para nav
 ### Corrección de Polvo Continuo en Caja Empujable y `jump_velocity` (`143-fix-box-dust-and-jump-cancel` — Completado)
 - **Polvo de Caja Empujable**: `PushableBoxCore.clear_moving()` limpia `_is_moving` desde `GodotPushBoxOrchestrator` cuando la caja no está siendo empujada/jalada activamente, y `GodotPushableBox` usa `_land_dust_timer_sec` (`0.25s`) para apagar `DustParticles` automáticamente tras aterrizar.
 - **`GodotPlayerController.step_physics()`**: Reemplazado `_locomotion_config.jump_velocity_fx32` por `_locomotion_config.jump_velocity` en el *jump-cancel* de `ATTACK_3` (`580/580` tests pasando).
+
+
+### Portal Explícito e Interacción Completa en AnimationShowroom (`144-showroom-explicit-portal-and-interaction` — Completado)
+- **Prefab Explícito en `.tscn`**: Instanciado `return_crystal_portal.tscn` como `HubReturnPortal` en [animation_showroom_level.tscn](file:///e:/www/Deeply/clone-ffcc/game/src/scenes/showroom/animation_showroom_level.tscn), eliminando `ReturnCrystalPortal.new()` de [animation_showroom_level.gd](file:///e:/www/Deeply/clone-ffcc/game/src/scenes/showroom/animation_showroom_level.gd).
+- **Interacción y HUD**: Soportados `KEY_E`, `KEY_ENTER`, `JOY_BUTTON_B` y `JOY_BUTTON_X` al estar cerca del cristal, con `_portal_prompt_lbl` en el HUD del Showroom y cobertura en `test_editor_first_scenes_audit.gd` y `test_animation_showroom.gd` (`581/581` tests pasando).

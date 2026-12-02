@@ -204,3 +204,12 @@ func test_showroom_camera_modes_triggers_center_lock_and_hidden_hud() -> void:
 	_showroom._process_trigger_axis(0.85, 0.0)
 	assert_eq(_showroom._camera_core.mode, OrbitInspectionCameraCore.CameraMode.FREE)
 	assert_false(player.lock_horizontal_movement, "Al volver a FREE debe desbloquear movimiento horizontal")
+
+
+func test_showroom_has_explicit_return_portal_and_full_input_support() -> void:
+	var portal := _showroom.get_node_or_null("HubReturnPortal") as ReturnCrystalPortal
+	assert_not_null(portal, "El showroom debe contener HubReturnPortal instanciado explícitamente desde .tscn")
+	var src: String = FileAccess.get_file_as_string("res://src/scenes/showroom/animation_showroom_level.gd")
+	assert_true(src.contains("KEY_E, KEY_ENTER"), "El showroom debe soportar E y Enter para interactuar con el portal")
+	assert_true(src.contains("JOY_BUTTON_B, JOY_BUTTON_X"), "El showroom debe soportar Gamepad B/X para interactuar con el portal")
+	assert_true(is_instance_valid(_showroom._portal_prompt_lbl), "El showroom debe crear _portal_prompt_lbl en el HUD")
