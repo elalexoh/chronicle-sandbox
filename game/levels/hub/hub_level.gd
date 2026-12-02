@@ -427,6 +427,8 @@ func _setup_hud() -> void:
 	_start_menu_core = _bootstrap_gameplay.get_start_menu_core()
 	_party_orchestrator = _bootstrap_gameplay.get_party_orchestrator()
 	_screen_transition = _bootstrap_gameplay.get_screen_transition()
+	if _dialogue_ui != null:
+		_bootstrap_gameplay.register_dialogue_ui(_dialogue_ui)
 	if _bootstrap_gameplay.get_pause_host() != null:
 		_start_menu_backdrop = _bootstrap_gameplay.get_pause_host().get_start_menu_backdrop()
 		_start_menu_panel = _bootstrap_gameplay.get_pause_host().get_start_menu_panel()

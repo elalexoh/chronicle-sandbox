@@ -29,6 +29,18 @@ var _camera: Camera3D
 var _combat_arena: GodotCombatArenaAdapter
 var _fallback_inventory: InventoryCore
 var _context_suppressed: bool = false
+var _input_paused: bool = false
+
+
+func set_input_paused(paused: bool) -> void:
+	_input_paused = paused
+	if _input_paused:
+		if _magic_caster_core != null:
+			_magic_caster_core.cancel_channeling()
+		if _magic_visual_adapter != null:
+			var ring_vfx: RetroVFXSprite3D = _magic_visual_adapter.get_active_ring_vfx()
+			if ring_vfx != null:
+				ring_vfx.visible = false
 
 
 func set_context_suppressed(suppressed: bool) -> void:
@@ -105,7 +117,7 @@ func step_for_player(
 	is_blocked: bool = false,
 	is_carrying: bool = false
 ) -> void:
-	if not magic_enabled or _context_suppressed or _magic_caster_core == null or player == null:
+	if not magic_enabled or _context_suppressed or _input_paused or _magic_caster_core == null or player == null:
 		return
 
 	var eff_inv: InventoryCore = inventory
@@ -158,7 +170,7 @@ func rebind_active_player(player: GodotPlayerController) -> void:
 
 
 func tick_visuals(delta: float) -> void:
-	if not magic_enabled or _magic_visual_adapter == null:
+	if not magic_enabled or _input_paused or _magic_visual_adapter == null:
 		return
 	_magic_visual_adapter.sync_visuals(delta)
 

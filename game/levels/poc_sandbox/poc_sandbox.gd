@@ -331,9 +331,10 @@ func _setup_hud_and_menus() -> void:
 	_dialogue_core = DialogueCore.new()
 	_dialogue_ui = GodotDialogueFloatingUI.new()
 	_dialogue_ui.setup(_dialogue_core, _camera_adapter.camera_node if _camera_adapter != null else null)
+	if _bootstrap_gameplay != null:
+		_bootstrap_gameplay.register_dialogue_ui(_dialogue_ui)
 	_dialogue_ui.dialogue_session_ended.connect(func() -> void:
-		if _player != null and (_shop_ui == null or not _shop_ui.is_open()):
-			_player.enable_auto_physics_step(true)
+		if _player != null and (_bootstrap_gameplay == null or not _bootstrap_gameplay.is_ui_blocked()):
 			_player.set_deferred("combat_enabled", true)
 	)
 	hud_layer.add_child(_dialogue_ui)
@@ -378,21 +379,22 @@ func _setup_quests_and_economy() -> void:
 	_quest_hud = GodotQuestJournalHud.new()
 	_quest_hud.setup(_quest_journal)
 	_quest_hud.attach_to_owner(self)
+	if _bootstrap_gameplay != null:
+		_bootstrap_gameplay.register_quest_journal_hud(_quest_hud)
 
 	_shop_core = ShopCore.new(_inventory_core)
 	_blacksmith_core = BlacksmithCore.new(_inventory_core, PlayerSessionCore.get_party_roster())
 	_shop_ui = GodotShopBlacksmithUI.new()
 	_shop_ui.setup(_shop_core, _blacksmith_core)
 	_shop_ui.connect_dialogue_core(_dialogue_core)
+	if _bootstrap_gameplay != null:
+		_bootstrap_gameplay.register_shop_ui(_shop_ui)
 	_shop_ui.session_opened.connect(func(_mode: int) -> void:
 		if _player != null:
 			_player.combat_enabled = false
-			_player.enable_auto_physics_step(false)
-			_player.velocity = Vector3.ZERO
 	)
 	_shop_ui.session_closed.connect(func() -> void:
-		if _player != null:
-			_player.enable_auto_physics_step(true)
+		if _player != null and (_bootstrap_gameplay == null or not _bootstrap_gameplay.is_ui_blocked()):
 			_player.set_deferred("combat_enabled", true)
 	)
 	add_child(_shop_ui)

@@ -4,6 +4,7 @@ extends Control
 ## Renderiza el texto y las elecciones directamente en el Label3D 3D sobre la cabeza del NPC
 ## (estética original de Cubito en HUB, sin paneles 2D invasivos) y muestra toasts de hooks.
 
+signal dialogue_session_started()
 signal dialogue_session_ended()
 signal action_hook_triggered(action_id: String, payload: Dictionary)
 
@@ -47,7 +48,10 @@ func start_npc_dialogue(npc: GodotNpcInteractable, context_flags: Dictionary = {
 	_active_npc = npc
 	var nodes: Array[Dictionary] = npc.get_dialogue_nodes()
 	var start_id: String = npc.get_start_node_id()
-	return _dialogue_core.start(npc.npc_id, nodes, start_id, context_flags)
+	var started: bool = _dialogue_core.start(npc.npc_id, nodes, start_id, context_flags)
+	if started:
+		dialogue_session_started.emit()
+	return started
 
 
 func get_dialogue_core() -> DialogueCore:
