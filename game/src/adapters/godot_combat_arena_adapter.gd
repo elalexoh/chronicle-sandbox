@@ -179,6 +179,27 @@ var _spell_bursts: Array[Dictionary] = []
 var _floating_numbers: Array[Dictionary] = []
 var _show_target_labels: bool = true
 var _north_gate_open_override: bool = false
+var _use_cyclops_puzzle_visuals: bool = false
+
+
+func set_cyclops_puzzle_visuals(enabled: bool) -> void:
+	_use_cyclops_puzzle_visuals = enabled
+
+
+func _create_cyclops_puzzle_block(block_name: String, size: Vector3, mat: Material) -> CyclopsBlock:
+	var block := CyclopsBlock.new()
+	block.name = block_name
+	block.collision_layer = 0
+	block.collision_mask = 0
+	if mat != null:
+		block.materials = [mat]
+	var bounds := AABB(Vector3(-size.x * 0.5, 0.0, -size.z * 0.5), size)
+	var vol := ConvexVolume.new()
+	vol.init_block(bounds, Transform2D.IDENTITY, 0 if mat != null else -1)
+	vol.translate(-bounds.position)
+	block.mesh_vector_data = vol.to_mesh_vector_data()
+	block.position = bounds.position
+	return block
 
 
 func _init(
@@ -359,6 +380,7 @@ func register_pushable_box(box: PushableBoxCore) -> void:
 	if _arena_root != null and not _pushable_box_views.has(box.get_box_id()):
 		var box_view := GodotPushableBox.new()
 		box_view.name = "PushableBox_" + box.get_box_id()
+		box_view.use_cyclops_visual = _use_cyclops_puzzle_visuals
 		box_view.bind_core(box)
 		_arena_root.add_child(box_view)
 		_pushable_box_views[box.get_box_id()] = box_view
@@ -1113,35 +1135,41 @@ func _build_carryable_prop_view(entity: CarryableEntityCore) -> void:
 	root.position = entity.get_position()
 
 	var is_key: bool = (entity.get_kind() == LiftCarryConfig.KIND_CRYSTAL_KEY)
-	var glb_path: String = PATH_KEY_GLB if is_key else PATH_KENNEY_BARREL_GLB
-	var tex_path: String = PATH_DUNGEON_TEX if is_key else PATH_KENNEY_TEX
-	var glb_inst: Node3D = _try_instantiate_glb(glb_path, tex_path, Color(0.55, 0.95, 1.0) if is_key else Color.WHITE, [])
-
-	if glb_inst != null:
-		glb_inst.scale = Vector3(1.1, 1.1, 1.1) if is_key else Vector3(1.15, 1.15, 1.15)
-		root.add_child(glb_inst)
-		if is_key:
-			var orb_inst := MeshInstance3D.new()
-			var sphere := SphereMesh.new()
-			sphere.radius = 0.24
-			sphere.height = 0.48
-			var orb_mat := StandardMaterial3D.new()
-			orb_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			orb_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			orb_mat.albedo_color = Color(0.25, 0.88, 1.0, 0.52)
-			sphere.material = orb_mat
-			orb_inst.mesh = sphere
-			orb_inst.position = Vector3(0.0, 0.25, 0.0)
-			root.add_child(orb_inst)
+	if _use_cyclops_puzzle_visuals:
+		var prop_mat := StandardMaterial3D.new()
+		prop_mat.albedo_color = Color(0.28, 0.85, 1.0) if is_key else Color(0.62, 0.44, 0.25)
+		var prop_size := Vector3(0.32, 0.45, 0.32) if is_key else Vector3(0.56, 0.65, 0.56)
+		root.add_child(_create_cyclops_puzzle_block("CyclopsProp", prop_size, prop_mat))
 	else:
-		var mesh_inst := MeshInstance3D.new()
-		var cyl := CylinderMesh.new()
-		cyl.top_radius = 0.30
-		cyl.bottom_radius = 0.30
-		cyl.height = 0.65
-		mesh_inst.mesh = cyl
-		mesh_inst.position = Vector3(0.0, 0.32, 0.0)
-		root.add_child(mesh_inst)
+		var glb_path: String = PATH_KEY_GLB if is_key else PATH_KENNEY_BARREL_GLB
+		var tex_path: String = PATH_DUNGEON_TEX if is_key else PATH_KENNEY_TEX
+		var glb_inst: Node3D = _try_instantiate_glb(glb_path, tex_path, Color(0.55, 0.95, 1.0) if is_key else Color.WHITE, [])
+
+		if glb_inst != null:
+			glb_inst.scale = Vector3(1.1, 1.1, 1.1) if is_key else Vector3(1.15, 1.15, 1.15)
+			root.add_child(glb_inst)
+			if is_key:
+				var orb_inst := MeshInstance3D.new()
+				var sphere := SphereMesh.new()
+				sphere.radius = 0.24
+				sphere.height = 0.48
+				var orb_mat := StandardMaterial3D.new()
+				orb_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				orb_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				orb_mat.albedo_color = Color(0.25, 0.88, 1.0, 0.52)
+				sphere.material = orb_mat
+				orb_inst.mesh = sphere
+				orb_inst.position = Vector3(0.0, 0.25, 0.0)
+				root.add_child(orb_inst)
+		else:
+			var mesh_inst := MeshInstance3D.new()
+			var cyl := CylinderMesh.new()
+			cyl.top_radius = 0.30
+			cyl.bottom_radius = 0.30
+			cyl.height = 0.65
+			mesh_inst.mesh = cyl
+			mesh_inst.position = Vector3(0.0, 0.32, 0.0)
+			root.add_child(mesh_inst)
 
 	var label := Label3D.new()
 	label.name = "CarryableLabel"
@@ -1181,23 +1209,26 @@ func _build_puzzle_views(layout_config: ArenaLayoutConfig = null) -> void:
 		var sw_root := Node3D.new()
 		sw_root.name = "PuzzleWeightSwitch"
 		sw_root.position = _puzzle_core.get_switch_position()
-		var sw_mesh := MeshInstance3D.new()
-		var sw_cyl := CylinderMesh.new()
-		sw_cyl.top_radius = 0.82
-		sw_cyl.bottom_radius = 0.88
-		sw_cyl.height = 0.10
 		sw_mat = StandardMaterial3D.new()
 		sw_mat.albedo_color = Color(0.85, 0.52, 0.18)
-		sw_cyl.material = sw_mat
-		sw_mesh.mesh = sw_cyl
-		sw_mesh.position = Vector3(0.0, 0.05, 0.0)
-		sw_root.add_child(sw_mesh)
+		if _use_cyclops_puzzle_visuals:
+			sw_root.add_child(_create_cyclops_puzzle_block("WeightSwitchCyclops", Vector3(1.6, 0.14, 1.6), sw_mat))
+		else:
+			var sw_mesh := MeshInstance3D.new()
+			var sw_cyl := CylinderMesh.new()
+			sw_cyl.top_radius = 0.82
+			sw_cyl.bottom_radius = 0.88
+			sw_cyl.height = 0.10
+			sw_cyl.material = sw_mat
+			sw_mesh.mesh = sw_cyl
+			sw_mesh.position = Vector3(0.0, 0.05, 0.0)
+			sw_root.add_child(sw_mesh)
 
-		var trap_inst: Node3D = _try_instantiate_glb(PATH_KENNEY_TRAP_GLB, PATH_KENNEY_TEX, Color.WHITE, [])
-		if trap_inst != null:
-			trap_inst.scale = Vector3(1.25, 1.0, 1.25)
-			trap_inst.position = Vector3(0.0, 0.06, 0.0)
-			sw_root.add_child(trap_inst)
+			var trap_inst: Node3D = _try_instantiate_glb(PATH_KENNEY_TRAP_GLB, PATH_KENNEY_TEX, Color.WHITE, [])
+			if trap_inst != null:
+				trap_inst.scale = Vector3(1.25, 1.0, 1.25)
+				trap_inst.position = Vector3(0.0, 0.06, 0.0)
+				sw_root.add_child(trap_inst)
 
 		sw_label = Label3D.new()
 		sw_label.text = "BALDOSA DE PESO [INACTIVA]"
@@ -1214,22 +1245,25 @@ func _build_puzzle_views(layout_config: ArenaLayoutConfig = null) -> void:
 		var ped_root := Node3D.new()
 		ped_root.name = "PuzzleCrystalPedestal"
 		ped_root.position = _puzzle_core.get_pedestal_position()
-		var ped_mesh := MeshInstance3D.new()
-		var ped_cyl := CylinderMesh.new()
-		ped_cyl.top_radius = 0.45
-		ped_cyl.bottom_radius = 0.55
-		ped_cyl.height = 0.62
 		ped_mat = StandardMaterial3D.new()
 		ped_mat.albedo_color = Color(0.32, 0.48, 0.68)
-		ped_cyl.material = ped_mat
-		ped_mesh.mesh = ped_cyl
-		ped_mesh.position = Vector3(0.0, 0.31, 0.0)
-		ped_root.add_child(ped_mesh)
+		if _use_cyclops_puzzle_visuals:
+			ped_root.add_child(_create_cyclops_puzzle_block("PedestalCyclops", Vector3(0.95, 0.62, 0.95), ped_mat))
+		else:
+			var ped_mesh := MeshInstance3D.new()
+			var ped_cyl := CylinderMesh.new()
+			ped_cyl.top_radius = 0.45
+			ped_cyl.bottom_radius = 0.55
+			ped_cyl.height = 0.62
+			ped_cyl.material = ped_mat
+			ped_mesh.mesh = ped_cyl
+			ped_mesh.position = Vector3(0.0, 0.31, 0.0)
+			ped_root.add_child(ped_mesh)
 
-		var col_inst: Node3D = _try_instantiate_glb(PATH_KENNEY_COLUMN_GLB, PATH_KENNEY_TEX, Color.WHITE, [])
-		if col_inst != null:
-			col_inst.scale = Vector3(0.85, 0.55, 0.85)
-			ped_root.add_child(col_inst)
+			var col_inst: Node3D = _try_instantiate_glb(PATH_KENNEY_COLUMN_GLB, PATH_KENNEY_TEX, Color.WHITE, [])
+			if col_inst != null:
+				col_inst.scale = Vector3(0.85, 0.55, 0.85)
+				ped_root.add_child(col_inst)
 
 		ped_label = Label3D.new()
 		ped_label.text = "PEDESTAL DE CRISTAL [BLOQUEADO]"
@@ -1249,20 +1283,23 @@ func _build_puzzle_views(layout_config: ArenaLayoutConfig = null) -> void:
 		bars_pivot = Node3D.new()
 		bars_pivot.name = "GateBarsPivot"
 
-		var gate_glb: Node3D = _try_instantiate_glb(PATH_KENNEY_GATE_GLB, PATH_KENNEY_TEX, Color.WHITE, [])
+		var gate_glb: Node3D = null if _use_cyclops_puzzle_visuals else _try_instantiate_glb(PATH_KENNEY_GATE_GLB, PATH_KENNEY_TEX, Color.WHITE, [])
 		if gate_glb != null:
 			gate_glb.scale = Vector3(1.5, 1.35, 1.35)
 			bars_pivot.add_child(gate_glb)
 		else:
 			var gate_mat := StandardMaterial3D.new()
 			gate_mat.albedo_color = Color(0.28, 0.32, 0.38)
-			var gate_box := BoxMesh.new()
-			gate_box.size = Vector3(3.4, 2.2, 0.22)
-			gate_box.material = gate_mat
-			var gate_mesh := MeshInstance3D.new()
-			gate_mesh.mesh = gate_box
-			gate_mesh.position = Vector3(0.0, 1.1, 0.0)
-			bars_pivot.add_child(gate_mesh)
+			if _use_cyclops_puzzle_visuals:
+				bars_pivot.add_child(_create_cyclops_puzzle_block("GateCyclops", Vector3(3.4, 2.2, 0.28), gate_mat))
+			else:
+				var gate_box := BoxMesh.new()
+				gate_box.size = Vector3(3.4, 2.2, 0.22)
+				gate_box.material = gate_mat
+				var gate_mesh := MeshInstance3D.new()
+				gate_mesh.mesh = gate_box
+				gate_mesh.position = Vector3(0.0, 1.1, 0.0)
+				bars_pivot.add_child(gate_mesh)
 
 		gate_root.add_child(bars_pivot)
 

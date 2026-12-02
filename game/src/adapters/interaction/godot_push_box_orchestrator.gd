@@ -140,17 +140,20 @@ func _physics_process(delta: float) -> void:
 		if _player.has_method("clear_push_box_coupling"):
 			_player.clear_push_box_coupling()
 
-	## Snap magnético a WeightSwitchMarker y actualización de prompt contextual por proximidad
+	## Gravedad 60Hz, Snap magnético a WeightSwitchMarker y prompt contextual por proximidad
 	for view in _box_views:
 		if view == null or not is_instance_valid(view):
 			continue
 		var core: PushableBoxCore = view.get_core()
 		if core == null:
 			continue
+		var grav_res: Dictionary = core.step_gravity(delta, view.query_support_ground_y())
+		if bool(grav_res.get("landed_now", false)):
+			view.trigger_land_feedback()
 		var is_this_active: bool = (core == active_core and (state == PushBoxInteractionCore.STATE_PUSHING or state == PushBoxInteractionCore.STATE_PULLING))
-		var is_this_near: bool = is_grounded and not is_busy and (core.detect_contact_face(player_pos, _interaction_core.grab_surface_margin) != Vector3.ZERO)
+		var is_this_near: bool = is_grounded and not is_busy and not core.is_falling() and (core.detect_contact_face(player_pos, _interaction_core.grab_surface_margin) != Vector3.ZERO)
 		view.set_player_in_range(is_this_near, is_this_active)
-		if not is_this_active:
+		if not is_this_active and not core.is_falling():
 			if not _switch_positions.is_empty():
 				var snap_res: Dictionary = core.step_switch_snap(_switch_positions, view.switch_snap_radius, delta)
 				if bool(snap_res.get("snapped_now", false)):

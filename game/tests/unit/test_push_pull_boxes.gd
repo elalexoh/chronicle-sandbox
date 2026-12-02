@@ -125,3 +125,36 @@ func test_grab_ignores_stick_drift_and_perpendicular_input() -> void:
 	var res_perp: Dictionary = interaction.step(player_pos, Vector2(1.0, 0.15), true, true, false, boxes, _tick_60hz)
 	assert_eq(str(res_perp.get("state", "")), PushBoxInteractionCore.STATE_ENGAGING, "Input perpendicular no debe empujar ni jalar")
 	assert_eq(box.get_position(), Vector3.ZERO, "La caja sigue inmóvil ante input lateral")
+
+
+func test_box_falls_with_gravity_from_2m_platform_and_releases_grab() -> void:
+	var box := PushableBoxCore.new("box_high", "Caja Alta", Vector3(0.0, 2.0, 0.0), 0.55, 128)
+	var boxes: Array[PushableBoxCore] = [box]
+	var interaction := PushBoxInteractionCore.new()
+	var player_pos := Vector3(0.0, 2.0, 0.94)
+
+	# Empujar la caja en la plataforma de 2.0m mantiene y == 2.0 mientras haya soporte
+	var res_push: Dictionary = interaction.step(player_pos, Vector2(0.0, -1.0), true, true, false, boxes, _tick_60hz)
+	assert_eq(str(res_push.get("state", "")), PushBoxInteractionCore.STATE_PUSHING)
+	var grav_supported: Dictionary = box.step_gravity(_tick_60hz, 2.0)
+	assert_false(bool(grav_supported.get("falling", true)), "No debe caer mientras tenga soporte en y = 2.0")
+	assert_almost_eq(box.get_position().y, 2.0, 0.001, "Permanece a 2.0m sobre la plataforma")
+
+	# Al salir del borde (support_ground_y pasa a 0.0), cae por gravedad y suelta el agarre
+	var landed: bool = false
+	for _i in range(60):
+		var g_res: Dictionary = box.step_gravity(_tick_60hz, 0.0)
+		if box.is_falling():
+			var step_while_falling: Dictionary = interaction.step(player_pos, Vector2(0.0, -1.0), true, true, false, boxes, _tick_60hz)
+			assert_eq(str(step_while_falling.get("state", "")), PushBoxInteractionCore.STATE_IDLE, "Debe liberar al jugador mientras la caja cae")
+		if bool(g_res.get("landed_now", false)):
+			landed = true
+			break
+
+	assert_true(landed, "La caja debe aterrizar en y = 0.0 tras caer desde 2.0m")
+	assert_almost_eq(box.get_position().y, 0.0, 0.001, "La caja queda exactamente en y = 0.0")
+	assert_false(box.is_falling(), "Al aterrizar deja de estar cayendo")
+
+	# Reset devuelve la caja a su plataforma elevada (y = 2.0)
+	box.reset_to_spawn()
+	assert_almost_eq(box.get_position().y, 2.0, 0.001, "reset_to_spawn() restaura la altura inicial de 2.0m")

@@ -71,7 +71,7 @@ func step(
 	var current_margin: float = grab_surface_margin if grab_pressed else contact_surface_margin
 
 	## Si no hay caja activa o se perdió el contacto, buscar candidato válido
-	if _active_box == null or not boxes.has(_active_box):
+	if _active_box == null or not boxes.has(_active_box) or _active_box.is_falling():
 		_select_best_candidate(player_pos, move_dir_xz, grab_pressed, current_margin, boxes)
 		if _active_box == null:
 			release()
@@ -152,7 +152,7 @@ func _select_best_candidate(
 	var input_norm: Vector2 = move_dir_xz.normalized() if has_input else Vector2.ZERO
 
 	for box in boxes:
-		if box == null:
+		if box == null or box.is_falling():
 			continue
 		var face: Vector3 = box.detect_contact_face(player_pos, margin)
 		if face == Vector3.ZERO:
