@@ -112,6 +112,7 @@ func _physics_process(delta: float) -> void:
 	)
 
 	var state: String = str(res.get("state", PushBoxInteractionCore.STATE_IDLE))
+	var is_grabbing: bool = bool(res.get("is_grabbing", false))
 	var active_core: PushableBoxCore = res.get("active_box", null) as PushableBoxCore
 	var active_view: GodotPushableBox = view_by_core.get(active_core, null) as GodotPushableBox
 
@@ -119,7 +120,12 @@ func _physics_process(delta: float) -> void:
 		_last_active_box_view.set_push_collision_disabled(false)
 	_last_active_box_view = active_view
 
-	if active_view != null and (state == PushBoxInteractionCore.STATE_PUSHING or state == PushBoxInteractionCore.STATE_PULLING):
+	var should_couple: bool = active_view != null and (
+		state == PushBoxInteractionCore.STATE_PUSHING
+		or state == PushBoxInteractionCore.STATE_PULLING
+		or (state == PushBoxInteractionCore.STATE_ENGAGING and is_grabbing)
+	)
+	if should_couple:
 		_interaction_core.push_engage_delay_sec = active_view.push_engage_delay_sec
 		active_view.set_push_collision_disabled(true)
 		var facing_dir: Vector3 = res.get("facing_dir", Vector3.ZERO) as Vector3

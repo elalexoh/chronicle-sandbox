@@ -67,31 +67,34 @@ func step(
 		release()
 		return _build_result(player_pos, Vector3.ZERO, false)
 
-	var margin: float = grab_surface_margin if grab_pressed else contact_surface_margin
+	var current_margin: float = grab_surface_margin if grab_pressed else contact_surface_margin
 
 	## Si no hay caja activa o se perdió el contacto, buscar candidato válido
 	if _active_box == null or not boxes.has(_active_box):
-		_select_best_candidate(player_pos, move_dir_xz, grab_pressed, margin, boxes)
+		_select_best_candidate(player_pos, move_dir_xz, grab_pressed, current_margin, boxes)
 		if _active_box == null:
 			release()
 			return _build_result(player_pos, Vector3.ZERO, false)
 	else:
-		var current_face: Vector3 = _active_box.detect_contact_face(player_pos, margin + 0.12)
-		if current_face == Vector3.ZERO or (not _is_grabbing and current_face != _active_face):
-			_select_best_candidate(player_pos, move_dir_xz, grab_pressed, margin, boxes)
-			if _active_box == null:
-				release()
-				return _build_result(player_pos, Vector3.ZERO, false)
+		## Si ya está agarrando con botón sostenido, mantener el enganche estable sin soltar por micro-desalineación
+		if not (grab_pressed and _is_grabbing):
+			var current_face: Vector3 = _active_box.detect_contact_face(player_pos, current_margin + 0.15)
+			if current_face == Vector3.ZERO or current_face != _active_face:
+				_select_best_candidate(player_pos, move_dir_xz, grab_pressed, current_margin, boxes)
+				if _active_box == null:
+					release()
+					return _build_result(player_pos, Vector3.ZERO, false)
 
 	var into_box_2d := Vector2(-_active_face.x, -_active_face.z)
-	var has_input: bool = move_dir_xz.length_squared() > 0.01
-	var input_norm: Vector2 = move_dir_xz.normalized() if has_input else Vector2.ZERO
-	var dot_into: float = input_norm.dot(into_box_2d) if has_input else 0.0
+	var input_len: float = move_dir_xz.length()
+	var has_clear_input: bool = input_len >= 0.35
+	var input_norm: Vector2 = (move_dir_xz / input_len) if has_clear_input else Vector2.ZERO
+	var dot_into: float = input_norm.dot(into_box_2d) if has_clear_input else 0.0
 
 	if grab_pressed:
 		_is_grabbing = true
 		_engage_timer_sec = push_engage_delay_sec
-		if dot_into >= 0.35:
+		if dot_into >= 0.65:
 			_state = STATE_PUSHING
 			var push_res: Dictionary = _active_box.move_along_axis(
 				-_active_face, delta, arena_config, boxes, player_pos, false, player_radius
@@ -99,7 +102,7 @@ func step(
 			var disp: Vector3 = push_res.get("displacement", Vector3.ZERO) as Vector3
 			var aligned_pos: Vector3 = _compute_aligned_player_pos(player_pos, disp, delta)
 			return _build_result(aligned_pos, disp, bool(push_res.get("blocked", false)))
-		elif dot_into <= -0.35:
+		elif dot_into <= -0.65:
 			_state = STATE_PULLING
 			var pull_res: Dictionary = _active_box.move_along_axis(
 				_active_face, delta, arena_config, boxes, player_pos, true, player_radius
@@ -112,9 +115,9 @@ func step(
 			var aligned_hold: Vector3 = _compute_aligned_player_pos(player_pos, Vector3.ZERO, delta)
 			return _build_result(aligned_hold, Vector3.ZERO, false)
 
-	## Modo contacto sin botón [X]: requiere caminar hacia la cara durante push_engage_delay_sec
+	## Modo contacto sin botón: requiere caminar claramente hacia la cara durante push_engage_delay_sec
 	_is_grabbing = false
-	if dot_into >= 0.45:
+	if dot_into >= 0.65:
 		_engage_timer_sec += delta
 		if _engage_timer_sec < push_engage_delay_sec:
 			_state = STATE_ENGAGING

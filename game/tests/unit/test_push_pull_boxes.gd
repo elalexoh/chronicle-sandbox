@@ -106,3 +106,20 @@ func test_interaction_cancels_when_airborne_or_busy() -> void:
 
 	var res_busy: Dictionary = interaction.step(Vector3(0.0, 0.0, 0.84), Vector2(0.0, -1.0), true, true, true, boxes, _tick_60hz)
 	assert_eq(str(res_busy.get("state", "")), PushBoxInteractionCore.STATE_IDLE, "No puede agarrar/empujar mientras ataca o canaliza")
+
+
+func test_grab_ignores_stick_drift_and_perpendicular_input() -> void:
+	var box := PushableBoxCore.new("box_drift", "Caja", Vector3(0.0, 0.0, 0.0), 0.45, 128)
+	var boxes: Array[PushableBoxCore] = [box]
+	var interaction := PushBoxInteractionCore.new()
+	var player_pos := Vector3(0.0, 0.0, 0.84) # Cara Sur (+Z)
+
+	# Micro-drift del stick (< 0.35) no debe mover la caja
+	var res_drift: Dictionary = interaction.step(player_pos, Vector2(0.0, 0.20), true, true, false, boxes, _tick_60hz)
+	assert_eq(str(res_drift.get("state", "")), PushBoxInteractionCore.STATE_ENGAGING, "Con drift pequeño debe quedarse en ENGAGING")
+	assert_eq(box.get_position(), Vector3.ZERO, "La caja no debe moverse con drift del stick")
+
+	# Input perpendicular al eje de la caja (hacia +X) tampoco debe mover la caja
+	var res_perp: Dictionary = interaction.step(player_pos, Vector2(1.0, 0.15), true, true, false, boxes, _tick_60hz)
+	assert_eq(str(res_perp.get("state", "")), PushBoxInteractionCore.STATE_ENGAGING, "Input perpendicular no debe empujar ni jalar")
+	assert_eq(box.get_position(), Vector3.ZERO, "La caja sigue inmóvil ante input lateral")
