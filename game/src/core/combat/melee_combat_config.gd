@@ -7,10 +7,11 @@ const FX32_ONE: int = 4096
 const NDS_TICK_RATE: float = 60.0
 
 ## Eslabón 1: Slash 1 (Derecha -> Izquierda) — Micro-paso compacto (~0.25 m)
-var attack_1_total_frames: int = 26
-var attack_1_active_start: int = 6
-var attack_1_active_end: int = 16
-var attack_1_combo_cancel_frame: int = 16
+var attack_1_total_frames: int = 34
+var attack_1_active_start: int = 8
+var attack_1_active_end: int = 19
+var attack_1_combo_cancel_frame: int = 19
+var attack_1_faf_frame: int = 25
 var attack_1_step_frames: int = 6
 var attack_1_step_fx32: int = 170
 var attack_1_damage: int = 15
@@ -18,10 +19,11 @@ var attack_1_knockback_fx32: int = 1228
 var attack_1_hitstop_frames: int = 3
 
 ## Eslabón 2: Slash 2 (Izquierda -> Derecha) — Paso medio hacia adelante (~0.45 m)
-var attack_2_total_frames: int = 28
-var attack_2_active_start: int = 6
-var attack_2_active_end: int = 17
-var attack_2_combo_cancel_frame: int = 17
+var attack_2_total_frames: int = 36
+var attack_2_active_start: int = 8
+var attack_2_active_end: int = 20
+var attack_2_combo_cancel_frame: int = 20
+var attack_2_faf_frame: int = 26
 var attack_2_step_frames: int = 8
 var attack_2_step_fx32: int = 230
 var attack_2_damage: int = 18
@@ -29,9 +31,12 @@ var attack_2_knockback_fx32: int = 1433
 var attack_2_hitstop_frames: int = 3
 
 ## Eslabón 3: Finisher (Corte vertical potente) — Zancada controlada (~0.75 m)
-var attack_3_total_frames: int = 38
-var attack_3_active_start: int = 8
-var attack_3_active_end: int = 22
+var attack_3_total_frames: int = 46
+var attack_3_active_start: int = 11
+var attack_3_active_end: int = 25
+var attack_3_jump_cancel_frame: int = 35
+var attack_3_faf_frame: int = 35
+var jump_buffer_frames: int = 6
 var attack_3_step_frames: int = 10
 var attack_3_step_fx32: int = 307
 var attack_3_damage: int = 30

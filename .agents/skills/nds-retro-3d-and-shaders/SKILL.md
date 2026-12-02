@@ -24,12 +24,16 @@ Esta skill establece los lineamientos técnicos inspirados en `GodotPrompter` y 
 3. **Fallback Articulado Seguro**:
    - Todo adaptador visual de personaje/enemigo debe incluir un generador de malla Chibi Low-Poly de respaldo (cabeza, torso, brazos con espada/escudo) con el mismo shader retro NDS en caso de que el archivo `.glb` aún no haya sido importado por el editor.
 
-## 3. Animación Stepped (15 FPS) y Sombra Circular (*Blob Shadow*)
-1. **Muestreo de Animación a 15 FPS**:
+## 3. Animación Stepped (15 FPS), Posing Expresivo y VFX Retro
+1. **Muestreo de Animación a 15 FPS + Blending Controlado**:
    - Mientras la física corre a `60 Hz` (`delta ≈ 0.0166s`), el acumulador de animación en `CharacterVisualCore` discretiza el tiempo en pasos de `1.0 / 15.0 = 0.0666s` (actualizando la pose cada 4 ticks de 60 Hz) para lograr el *game feel* clásico de DS.
-2. **Blob Shadow en Plataforma 3D**:
-   - Proyectar siempre un disco oscuro semitransparente justo sobre el suelo (`ground_y + 0.01`) bajo el personaje.
-   - A medida que el personaje gana altura en un salto (`height_above_ground = player_y - ground_y`), reducir linealmente la escala y la opacidad de la sombra hasta un mínimo legible (`min_scale`, `min_alpha`) para que el jugador sepa exactamente dónde aterrizará.
+   - **Regla de Blending**: Usar `blend = 0.0` (snap instantáneo) al pasar de *Wind-up* a *Active* en ataques o al recibir impacto para maximizar la lectura de silueta; usar `blend = 0.08 - 0.12s` solo en transiciones de locomoción (`IDLE <-> RUN`).
+2. **Movimiento Secundario Procedural (60 Hz sobre 15 FPS)**:
+   - Aplicar *Squash & Stretch* en `VisualPivot.scale` (estiramiento en salto, aplastamiento en aterrizaje, recoil en impacto) y *lean* sutil en giros a 60 Hz para mantener fluidez de respuesta sin romper las poses stepped del esqueleto.
+3. **VFX Retro NDS (Slash Arcs, Hit Flash y Dust Puffs)**:
+   - **Hit Flash**: Exponer `uniform float hit_flash : hint_range(0.0, 1.0) = 0.0;` en `retro_nds.gdshader` para parpadeo blanco/rojo de 2-4 frames sin intercambiar materiales.
+   - **Slash Arcs y Chispas**: Usar mallas/planos curvos con `cull_disabled` y mezcla aditiva o textura nearest de alto contraste que aparecen solo durante la ventana `ACTIVE` del tajo.
+   - **Blob Shadow en Plataforma 3D**: Proyectar siempre un disco oscuro semitransparente sobre el suelo (`ground_y + 0.01`) bajo el personaje; al ganar altura (`player_y - ground_y`), reducir linealmente escala y opacidad hasta un mínimo legible (`min_scale`, `min_alpha`) para lectura exacta de aterrizaje.
 
 ## 4. Calibración de Colorimetría, Iluminación y Texturizado (Prevención de Colores Apagados)
 1. **Evitar Desaturación por Tonemapping PBR**:

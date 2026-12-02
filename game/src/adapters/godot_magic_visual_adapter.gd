@@ -19,11 +19,18 @@ enum GlyphVisibilityMode {
 	ALL_COMBINED = 4
 }
 
+enum MagicExplosionStyle {
+	PROTOTYPE_WHITE_AURA = 0,
+	VOLUMETRIC_BURST = 1
+}
+
 static var _cached_aura_frames: Array[Texture2D] = []
 static var _cached_glyph_frames: Array[Texture2D] = []
 static var _cached_burst_frames: Array[Texture2D] = []
 
 var visibility_mode: GlyphVisibilityMode = GlyphVisibilityMode.GRASS_FLATTEN
+var explosion_style: MagicExplosionStyle = MagicExplosionStyle.VOLUMETRIC_BURST
+var prototype_ring_radius: float = 0.48
 var _levitate_timer: float = 0.0
 
 var _world_root: Node3D
@@ -33,6 +40,8 @@ var _magic_root: Node3D
 var _player_aura_vfx: RetroVFXSprite3D
 var _active_ring_root: Node3D
 var _active_ring_vfx: RetroVFXSprite3D
+var _active_floor_ring_mesh: MeshInstance3D
+var _active_floor_ring_mat: StandardMaterial3D
 var _active_beam_inst: MeshInstance3D
 var _active_beam_mat: StandardMaterial3D
 var _active_label: Label3D
@@ -159,6 +168,14 @@ func get_locked_hud_label(index: int) -> Label:
 
 func get_hud_layer() -> CanvasLayer:
 	return _hud_layer
+
+
+func set_explosion_style(style: MagicExplosionStyle) -> void:
+	explosion_style = style
+
+
+func get_explosion_style() -> MagicExplosionStyle:
+	return explosion_style
 
 
 func get_impact_frame_rect() -> ColorRect:
@@ -298,6 +315,11 @@ func sync_visuals(delta: float) -> void:
 
 			if _active_beam_mat != null:
 				_active_beam_mat.albedo_color = Color(col.r, col.g, col.b, 0.45)
+			if _active_floor_ring_mesh != null and _active_floor_ring_mat != null:
+				var ring_rad: float = prototype_ring_radius if explosion_style == MagicExplosionStyle.PROTOTYPE_WHITE_AURA else float(preview.get("radius", 2.2))
+				var pulse: float = 1.0 + 0.04 * sin(_levitate_timer * 6.0)
+				_active_floor_ring_mesh.scale = Vector3(ring_rad * pulse, 0.20, ring_rad * pulse)
+				_active_floor_ring_mat.albedo_color = Color(1.0, 1.0, 1.0, 0.88) if explosion_style == MagicExplosionStyle.PROTOTYPE_WHITE_AURA else Color(col.r, col.g, col.b, 0.88)
 			if _active_label != null:
 				_active_label.text = spell_text
 				_active_label.modulate = col.lightened(0.35)
@@ -342,6 +364,12 @@ func sync_visuals(delta: float) -> void:
 			var lbmat: StandardMaterial3D = v.get("beam_mat") as StandardMaterial3D
 			if lbmat != null:
 				lbmat.albedo_color = Color(lcol.r, lcol.g, lcol.b, 0.45)
+			var lfloor_mesh := v.get("floor_ring_mesh") as MeshInstance3D
+			var lfloor_mat := v.get("floor_ring_mat") as StandardMaterial3D
+			if lfloor_mesh != null and lfloor_mat != null:
+				var lrad: float = (prototype_ring_radius * 1.15) if explosion_style == MagicExplosionStyle.PROTOTYPE_WHITE_AURA else (float(linfo.get("radius", 2.2)) * 1.1)
+				lfloor_mesh.scale = Vector3(lrad, 0.20, lrad)
+				lfloor_mat.albedo_color = Color(1.0, 1.0, 1.0, 0.75) if explosion_style == MagicExplosionStyle.PROTOTYPE_WHITE_AURA else Color(lcol.r, lcol.g, lcol.b, 0.75)
 
 			var lvfx: RetroVFXSprite3D = v.get("vfx") as RetroVFXSprite3D
 			if lvfx != null:
@@ -397,6 +425,21 @@ func sync_visuals(delta: float) -> void:
 			b["timer"] = t
 			if bvfx != null and is_instance_valid(bvfx):
 				bvfx.advance(delta)
+			var ring_mesh := b.get("ring_mesh") as MeshInstance3D
+			var ring_mat := b.get("ring_mat") as StandardMaterial3D
+			if ring_mesh != null and is_instance_valid(ring_mesh) and ring_mat != null:
+				var prog: float = clampf(t / maxf(dur, 0.001), 0.0, 1.0)
+				var ease_out: float = 1.0 - pow(1.0 - prog, 2.5)
+				var target_scale: float = float(b.get("target_radius", 2.2))
+				var s: float = lerpf(0.30, target_scale, ease_out)
+				ring_mesh.scale = Vector3(s, 1.0, s)
+				ring_mat.albedo_color.a = lerpf(0.92, 0.0, prog)
+				var inner_mesh := b.get("inner_mesh") as MeshInstance3D
+				var inner_mat := b.get("inner_mat") as StandardMaterial3D
+				if inner_mesh != null and is_instance_valid(inner_mesh) and inner_mat != null:
+					var s_in: float = lerpf(0.20, target_scale * 0.85, ease_out)
+					inner_mesh.scale = Vector3(s_in, 1.0, s_in)
+					inner_mat.albedo_color.a = lerpf(0.32, 0.0, prog)
 			bursts_alive.append(b)
 		else:
 			if broot != null and is_instance_valid(broot):
@@ -468,6 +511,10 @@ func on_spell_cast(spell_data: Dictionary, pos: Vector3, stacked_count: int) -> 
 				(_impact_flash_rect.material as ShaderMaterial).set_shader_parameter("u_center", center_uv)
 
 	if _magic_root == null:
+		return
+
+	if explosion_style == MagicExplosionStyle.PROTOTYPE_WHITE_AURA:
+		_spawn_prototype_white_aura_burst(spell_data, pos, stacked_count)
 		return
 
 	# Instanciar detonación mágica 3D contenida estilo FFCC (Billboard Vertical + Chispas Radiales 3D sin pilar)
@@ -542,6 +589,67 @@ func on_spell_cast(spell_data: Dictionary, pos: Vector3, stacked_count: int) -> 
 		"sparks": sparks,
 		"timer": 0.0,
 		"duration": 0.55
+	})
+
+
+func _spawn_prototype_white_aura_burst(spell_data: Dictionary, pos: Vector3, stacked_count: int) -> void:
+	var burst_root := Node3D.new()
+	burst_root.name = "PrototypeWhiteAuraBurst"
+	burst_root.position = Vector3(pos.x, pos.y + 0.05, pos.z)
+
+	var base_radius: float = prototype_ring_radius
+	var target_radius: float = base_radius * (1.35 + 0.20 * float(maxi(0, stacked_count - 1)))
+
+	var ring_mesh := MeshInstance3D.new()
+	ring_mesh.name = "WhiteAuraRing"
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.86
+	torus.outer_radius = 1.0
+	torus.rings = 24
+	torus.ring_segments = 8
+	ring_mesh.mesh = torus
+	ring_mesh.scale = Vector3(0.30, 0.25, 0.30)
+
+	var ring_mat := StandardMaterial3D.new()
+	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	ring_mat.no_depth_test = true
+	ring_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	ring_mat.albedo_color = Color(1.0, 1.0, 1.0, 0.92)
+	ring_mesh.material_override = ring_mat
+	burst_root.add_child(ring_mesh)
+
+	var inner_mesh := MeshInstance3D.new()
+	inner_mesh.name = "WhiteAuraDisc"
+	var disc := CylinderMesh.new()
+	disc.top_radius = 1.0
+	disc.bottom_radius = 1.0
+	disc.height = 0.01
+	disc.radial_segments = 24
+	inner_mesh.mesh = disc
+	inner_mesh.scale = Vector3(0.20, 1.0, 0.20)
+
+	var inner_mat := StandardMaterial3D.new()
+	inner_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	inner_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	inner_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	inner_mat.no_depth_test = true
+	inner_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	inner_mat.albedo_color = Color(1.0, 1.0, 1.0, 0.32)
+	inner_mesh.material_override = inner_mat
+	burst_root.add_child(inner_mesh)
+
+	_magic_root.add_child(burst_root)
+	_spell_bursts.append({
+		"root": burst_root,
+		"ring_mesh": ring_mesh,
+		"ring_mat": ring_mat,
+		"inner_mesh": inner_mesh,
+		"inner_mat": inner_mat,
+		"target_radius": target_radius,
+		"timer": 0.0,
+		"duration": 0.45
 	})
 
 
@@ -652,6 +760,10 @@ func _build_visual_nodes() -> void:
 	_active_beam_inst = beam_inst
 	_active_ring_root.add_child(beam_inst)
 
+	_active_floor_ring_mesh = _create_floor_ring_mesh("ActiveFloorRingMesh", Color(1.0, 1.0, 1.0, 0.88))
+	_active_floor_ring_mat = _active_floor_ring_mesh.material_override as StandardMaterial3D
+	_active_ring_root.add_child(_active_floor_ring_mesh)
+
 	_active_label = Label3D.new()
 	_active_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_active_label.position = Vector3(0.0, 3.4, 0.0)
@@ -695,6 +807,10 @@ func _build_visual_nodes() -> void:
 		lbeam.position = Vector3(0.0, 1.2, 0.0)
 		lroot.add_child(lbeam)
 
+		var lfloor_mesh := _create_floor_ring_mesh("LockedFloorRingMesh_%d" % i, Color(1.0, 1.0, 1.0, 0.75))
+		var lfloor_mat := lfloor_mesh.material_override as StandardMaterial3D
+		lroot.add_child(lfloor_mesh)
+
 		var l_lbl := Label3D.new()
 		l_lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		l_lbl.position = Vector3(0.0, 2.6, 0.0)
@@ -709,6 +825,8 @@ func _build_visual_nodes() -> void:
 			"vfx": lvfx,
 			"beam_inst": lbeam,
 			"beam_mat": lbmat,
+			"floor_ring_mesh": lfloor_mesh,
+			"floor_ring_mat": lfloor_mat,
 			"label": l_lbl
 		})
 
@@ -782,3 +900,25 @@ void fragment() {
 		_impact_frame_rect.add_child(_impact_flash_rect)
 
 	_apply_visibility_mode()
+
+
+func _create_floor_ring_mesh(ring_name: String, color: Color) -> MeshInstance3D:
+	var inst := MeshInstance3D.new()
+	inst.name = ring_name
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.88
+	torus.outer_radius = 1.0
+	torus.rings = 24
+	torus.ring_segments = 8
+	inst.mesh = torus
+	inst.position = Vector3(0.0, 0.02, 0.0)
+	inst.scale = Vector3(2.2, 0.20, 2.2)
+
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.albedo_color = color
+	inst.material_override = mat
+	return inst

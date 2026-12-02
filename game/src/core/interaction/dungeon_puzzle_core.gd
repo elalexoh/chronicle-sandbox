@@ -53,7 +53,8 @@ func set_has_pedestal(enabled: bool) -> void:
 func evaluate_puzzles(
 	player_pos: Vector3,
 	carryables: Array[CarryableEntityCore],
-	feedback_port: InteractionFeedbackPort = null
+	feedback_port: InteractionFeedbackPort = null,
+	pushable_boxes: Array[PushableBoxCore] = []
 ) -> bool:
 	var prev_switch: bool = _switch_pressed
 	var prev_pedestal: bool = _pedestal_unlocked
@@ -88,6 +89,17 @@ func evaluate_puzzles(
 				_pedestal_unlocked = true
 				## Encajar suavemente la llave en el centro superior del pedestal
 				item.set_position(Vector3(_pedestal_position.x, _pedestal_position.y + 0.65, _pedestal_position.z))
+
+	## 3. Verificar cajas empujables sobre el interruptor de peso
+	if _has_switch:
+		for box in pushable_boxes:
+			if box == null:
+				continue
+			var box_pos: Vector3 = box.get_position()
+			var dist_box_switch: float = Vector2(box_pos.x - _switch_position.x, box_pos.z - _switch_position.z).length()
+			if dist_box_switch <= _config.weight_switch_radius and absf(box_pos.y - _switch_position.y) <= 0.6:
+				_switch_pressed = true
+				break
 
 	_gate_open = _switch_pressed or _pedestal_unlocked
 

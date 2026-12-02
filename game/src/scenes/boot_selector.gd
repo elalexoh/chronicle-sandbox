@@ -4,20 +4,20 @@ extends Control
 ## Permite al usuario elegir en el arranque entre la Mazmorra Tutorial o el Nivel Bosque.
 ## Soporta paridad completa de navegación tanto en Teclado como en Gamepad con pie adaptativo.
 
-const PATH_MAIN_SCENE: String = "res://src/scenes/main.tscn"
-const PATH_HUB_SCENE: String = "res://levels/hub/hub_level.tscn"
-const PATH_SANDBOX_SCENE: String = "res://levels/forest/forest_level.tscn"
-const PATH_DEMO_FOREST: String = "res://levels/forest/forest_level.tscn"
-const PATH_FOREST_LEVEL: String = "res://levels/forest/forest_level.tscn"
-const PATH_SHOWROOM_SCENE: String = "res://src/scenes/showroom/animation_showroom_level.tscn"
+const PATH_MAIN_SCENE: String = PlayerSessionCore.SCENE_MAIN
+const PATH_TUTORIAL_SCENE: String = PlayerSessionCore.SCENE_TUTORIAL_DUNGEON
+const PATH_HUB_SCENE: String = PlayerSessionCore.SCENE_HUB
+const PATH_FOREST_LEVEL: String = PlayerSessionCore.SCENE_FOREST
+const PATH_SHOWROOM_SCENE: String = PlayerSessionCore.SCENE_SHOWROOM
 const PATH_TRANSITIONS_SANDBOX: String = "res://src/scenes/sandbox_transitions.tscn"
 const PATH_SKY_SANDBOX: String = "res://src/scenes/sandbox_sky.tscn"
 const PATH_PAINTED_SKY_SANDBOX: String = "res://src/scenes/sandbox_painted_sky.tscn"
 const PATH_ANIME_SKY_2D: String = "res://src/scenes/sandbox_anime_sky_2d.tscn"
 const PATH_GHIBLI_CLOUDS_3D: String = "res://src/scenes/sandbox_ghibli_clouds_3d.tscn"
-const PATH_HUB_TOWN_LEVEL: String = "res://levels/hub_town_prototype/hub_town_prototype.tscn"
+const PATH_HUB_TOWN_LEVEL: String = PlayerSessionCore.SCENE_HUB_TOWN_PROTOTYPE
 const PATH_INICIO_LEVEL: String = PATH_HUB_TOWN_LEVEL
 const PATH_TOON_HATCHING_SANDBOX: String = "res://src/scenes/sandbox_toon_hatching.tscn"
+const PATH_POC_SANDBOX: String = PlayerSessionCore.SCENE_POC_SANDBOX
 
 var _btn_hub: Button
 var _btn_tutorial: Button
@@ -26,6 +26,7 @@ var _btn_forest: Button
 var _btn_showroom: Button
 var _btn_inicio: Button
 var _btn_toon_hatching: Button
+var _btn_poc_sandbox: Button
 var _btn_transitions: Button
 var _btn_sky: Button
 var _btn_painted_sky: Button
@@ -106,7 +107,6 @@ func _build_ui() -> void:
 	_btn_tutorial.custom_minimum_size = Vector2(0, 60)
 	_btn_tutorial.focus_mode = FOCUS_ALL
 	_btn_tutorial.pressed.connect(_on_select_tutorial)
-	_btn_tutorial.focus_entered.connect(func() -> void: _focused_index = 0)
 	vbox.add_child(_btn_tutorial)
 
 	# Botón 2: Nivel Bosque (Conceptos Artísticos y Shaders)
@@ -116,7 +116,6 @@ func _build_ui() -> void:
 	_btn_forest.custom_minimum_size = Vector2(0, 60)
 	_btn_forest.focus_mode = FOCUS_ALL
 	_btn_forest.pressed.connect(_on_select_forest)
-	_btn_forest.focus_entered.connect(func() -> void: _focused_index = 1)
 	vbox.add_child(_btn_forest)
 	_btn_sandbox = _btn_forest
 
@@ -127,7 +126,6 @@ func _build_ui() -> void:
 	_btn_showroom.custom_minimum_size = Vector2(0, 60)
 	_btn_showroom.focus_mode = FOCUS_ALL
 	_btn_showroom.pressed.connect(_on_select_showroom)
-	_btn_showroom.focus_entered.connect(func() -> void: _focused_index = 2)
 	vbox.add_child(_btn_showroom)
 
 	# Botón 4: Hub Town Prototype (Cyclops 2x2 Canvas)
@@ -137,7 +135,6 @@ func _build_ui() -> void:
 	_btn_inicio.custom_minimum_size = Vector2(0, 60)
 	_btn_inicio.focus_mode = FOCUS_ALL
 	_btn_inicio.pressed.connect(_on_select_inicio)
-	_btn_inicio.focus_entered.connect(func() -> void: _focused_index = 3)
 	vbox.add_child(_btn_inicio)
 
 	# Botón 5: Sala Toon Hatching Shader (Blanco y Negro)
@@ -147,19 +144,31 @@ func _build_ui() -> void:
 	_btn_toon_hatching.custom_minimum_size = Vector2(0, 60)
 	_btn_toon_hatching.focus_mode = FOCUS_ALL
 	_btn_toon_hatching.pressed.connect(_on_select_toon_hatching)
-	_btn_toon_hatching.focus_entered.connect(func() -> void: _focused_index = 4)
 	vbox.add_child(_btn_toon_hatching)
 
+	# Botón 6: PoC Cyclops Sandbox (Todas las Mecánicas)
+	_btn_poc_sandbox = Button.new()
+	_btn_poc_sandbox.text = " [ 6 ]  🧪  PoC Cyclops Sandbox (Todas las Mecánicas)\n        Aldea NPCs, Puzzles/Cajas, Combate/Bestiario, Magia, Party Dual y Jefe Wyvern"
+	_btn_poc_sandbox.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_btn_poc_sandbox.custom_minimum_size = Vector2(0, 60)
+	_btn_poc_sandbox.focus_mode = FOCUS_ALL
+	_btn_poc_sandbox.pressed.connect(_on_select_poc_sandbox)
+	vbox.add_child(_btn_poc_sandbox)
+
 	_nav_buttons = [
+		_btn_hub,
 		_btn_tutorial,
 		_btn_forest,
 		_btn_showroom,
 		_btn_inicio,
-		_btn_toon_hatching
+		_btn_toon_hatching,
+		_btn_poc_sandbox,
 	]
-	if _btn_hub != null:
-		_btn_hub.focus_entered.connect(func() -> void: _focused_index = 5)
-		_nav_buttons.append(_btn_hub)
+	for idx_nav in range(_nav_buttons.size()):
+		var nav_btn: Button = _nav_buttons[idx_nav]
+		if nav_btn != null:
+			var captured_idx: int = idx_nav
+			nav_btn.focus_entered.connect(func() -> void: _focused_index = captured_idx)
 
 	# Sandboxes auxiliares ocultos (preservados para compatibilidad)
 	_btn_transitions = Button.new()
@@ -178,16 +187,16 @@ func _build_ui() -> void:
 		_screen_transition = GodotScreenTransitionAdapter.new()
 		add_child(_screen_transition)
 
-	# Configurar navegación de foco circular entre los 4 botones principales
-	if is_inside_tree():
-		_btn_tutorial.focus_neighbor_bottom = _btn_tutorial.get_path_to(_btn_forest)
-		_btn_tutorial.focus_neighbor_top = _btn_tutorial.get_path_to(_btn_inicio)
-		_btn_forest.focus_neighbor_bottom = _btn_forest.get_path_to(_btn_showroom)
-		_btn_forest.focus_neighbor_top = _btn_forest.get_path_to(_btn_tutorial)
-		_btn_showroom.focus_neighbor_bottom = _btn_showroom.get_path_to(_btn_inicio)
-		_btn_showroom.focus_neighbor_top = _btn_showroom.get_path_to(_btn_forest)
-		_btn_inicio.focus_neighbor_bottom = _btn_inicio.get_path_to(_btn_tutorial)
-		_btn_inicio.focus_neighbor_top = _btn_inicio.get_path_to(_btn_showroom)
+	# Configurar navegación de foco circular entre todos los botones principales
+	if is_inside_tree() and _nav_buttons.size() > 1:
+		var count: int = _nav_buttons.size()
+		for i_btn in range(count):
+			var cur_btn: Button = _nav_buttons[i_btn]
+			var prev_btn: Button = _nav_buttons[posmod(i_btn - 1, count)]
+			var next_btn: Button = _nav_buttons[posmod(i_btn + 1, count)]
+			if cur_btn != null and prev_btn != null and next_btn != null:
+				cur_btn.focus_neighbor_top = cur_btn.get_path_to(prev_btn)
+				cur_btn.focus_neighbor_bottom = cur_btn.get_path_to(next_btn)
 
 	vbox.add_child(HSeparator.new())
 
@@ -229,6 +238,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_on_select_inicio()
 		elif event.keycode == KEY_5 or event.keycode == KEY_KP_5 or event.keycode == KEY_T:
 			_on_select_toon_hatching()
+		elif event.keycode == KEY_6 or event.keycode == KEY_KP_6:
+			_on_select_poc_sandbox()
 		elif event.keycode == KEY_UP:
 			focus_button(_focused_index - 1)
 		elif event.keycode == KEY_DOWN:
@@ -289,9 +300,9 @@ func _on_select_showroom() -> void:
 
 func _on_select_tutorial() -> void:
 	if _screen_transition != null:
-		_screen_transition.transition_to_scene(PATH_MAIN_SCENE, ScreenTransitionCore.Preset.FADE_BLACK)
+		_screen_transition.transition_to_scene(PATH_TUTORIAL_SCENE, ScreenTransitionCore.Preset.FADE_BLACK)
 	else:
-		get_tree().change_scene_to_file(PATH_MAIN_SCENE)
+		get_tree().change_scene_to_file(PATH_TUTORIAL_SCENE)
 
 
 func _on_select_sandbox() -> void:
@@ -416,5 +427,16 @@ func _on_select_toon_hatching() -> void:
 
 func get_toon_hatching_button() -> Button:
 	return _btn_toon_hatching
+
+
+func _on_select_poc_sandbox() -> void:
+	if _screen_transition != null:
+		_screen_transition.transition_to_scene(PATH_POC_SANDBOX, ScreenTransitionCore.Preset.CIRCLE_IRIS)
+	else:
+		get_tree().change_scene_to_file(PATH_POC_SANDBOX)
+
+
+func get_poc_sandbox_button() -> Button:
+	return _btn_poc_sandbox
 
 

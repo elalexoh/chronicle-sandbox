@@ -41,11 +41,20 @@ var _curr_menu_cancel_just_pressed: bool = false
 var _curr_cam_preset_next_just_pressed: bool = false
 var _curr_cam_preset_prev_just_pressed: bool = false
 var _curr_camera_snap_step: Vector2i = Vector2i.ZERO
+var _prev_switch_party_down: bool = false
+var _curr_switch_party_just_pressed: bool = false
 
 # Soporte para inyección/simulación de eventos en tests o dispositivos virtuales
 var _simulated_keys: Dictionary = {}
 var _simulated_buttons: Dictionary = {}
 var _simulated_axes: Dictionary = {}
+var _ignore_hardware_inputs: bool = false
+
+
+func set_ignore_hardware_inputs(enabled: bool) -> void:
+	_ignore_hardware_inputs = enabled
+	if enabled:
+		clear_simulated_inputs()
 
 
 func set_simulated_key(key: Key, pressed: bool) -> void:
@@ -67,7 +76,7 @@ func clear_simulated_inputs() -> void:
 
 
 func _is_key_down(key: Key) -> bool:
-	return _simulated_keys.get(key, false) or Input.is_physical_key_pressed(key)
+	return _simulated_keys.get(key, false) or (not _ignore_hardware_inputs and Input.is_physical_key_pressed(key))
 
 
 func poll_frame() -> void:
@@ -101,7 +110,7 @@ func poll_frame() -> void:
 
 	var cam_preset_next_down: bool = (
 		_is_joy_button_down(JOY_BUTTON_DPAD_RIGHT)
-		or _is_key_down(KEY_C)
+		or _is_key_down(KEY_X)
 	)
 	var cam_preset_prev_down: bool = (
 		_is_joy_button_down(JOY_BUTTON_DPAD_LEFT)
@@ -139,6 +148,12 @@ func poll_frame() -> void:
 	_curr_menu_cancel_just_pressed = menu_cancel_down and not _prev_menu_cancel_down
 	_curr_cam_preset_next_just_pressed = cam_preset_next_down and not _prev_cam_preset_next_down
 	_curr_cam_preset_prev_just_pressed = cam_preset_prev_down and not _prev_cam_preset_prev_down
+	var switch_party_down: bool = (
+		_is_key_down(KEY_C)
+		or _is_joy_button_down(JOY_BUTTON_RIGHT_STICK)
+		or _is_joy_button_down(JOY_BUTTON_LEFT_STICK)
+	)
+	_curr_switch_party_just_pressed = switch_party_down and not _prev_switch_party_down
 
 	var snap_x: int = 0
 	var snap_y: int = 0
@@ -170,6 +185,7 @@ func poll_frame() -> void:
 	_prev_cam_down_down = cam_down_down
 	_prev_cam_preset_next_down = cam_preset_next_down
 	_prev_cam_preset_prev_down = cam_preset_prev_down
+	_prev_switch_party_down = switch_party_down
 
 
 func get_dpad_vector() -> Vector2:
@@ -286,6 +302,10 @@ func get_camera_snap_step_vector() -> Vector2i:
 	return _curr_camera_snap_step
 
 
+func is_switch_party_just_pressed() -> bool:
+	return _curr_switch_party_just_pressed
+
+
 func _read_button_start_down() -> bool:
 	return (
 		_is_key_down(KEY_ESCAPE)
@@ -306,7 +326,7 @@ func _read_button_a_down() -> bool:
 		_is_key_down(KEY_J)
 		or _is_key_down(KEY_K)
 		or _is_key_down(KEY_ENTER)
-		or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+		or (not _ignore_hardware_inputs and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
 		or _is_joy_button_down(JOY_BUTTON_B)
 	)
 
@@ -315,7 +335,7 @@ func _read_button_x_down() -> bool:
 	return (
 		_is_key_down(KEY_F)
 		or _is_key_down(KEY_I)
-		or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+		or (not _ignore_hardware_inputs and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))
 		or _is_joy_button_down(JOY_BUTTON_Y)
 	)
 
@@ -323,6 +343,8 @@ func _read_button_x_down() -> bool:
 func _is_joy_button_down(btn: JoyButton) -> bool:
 	if _simulated_buttons.get(btn, false):
 		return true
+	if _ignore_hardware_inputs:
+		return false
 	var joypads := Input.get_connected_joypads()
 	if joypads.is_empty():
 		return Input.is_joy_button_pressed(0, btn)
@@ -335,6 +357,8 @@ func _is_joy_button_down(btn: JoyButton) -> bool:
 func _get_joy_axis_val(axis: JoyAxis) -> float:
 	if _simulated_axes.has(axis):
 		return float(_simulated_axes[axis])
+	if _ignore_hardware_inputs:
+		return 0.0
 	var joypads := Input.get_connected_joypads()
 	if joypads.is_empty():
 		return Input.get_joy_axis(0, axis)

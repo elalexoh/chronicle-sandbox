@@ -1,0 +1,216 @@
+[gd_scene format=3 uid="uid://c8poc4sandbox01"]
+
+[ext_resource type="Script" path="res://levels/poc_sandbox/poc_sandbox.gd" id="1_poc_script"]
+[ext_resource type="Script" path="res://addons/cyclops_level_builder/nodes/cyclops_blocks.gd" id="2_cyclops_blocks"]
+[ext_resource type="PackedScene" uid="uid://cmqsgx2hv2ake" path="res://src/scenes/player/player_character.tscn" id="3_player_char"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/stage_map_root.gd" id="4_stage_map_root"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/floor_area_marker.gd" id="5_floor_marker"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/player_spawn_marker.gd" id="6_spawn_marker"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/weight_switch_marker.gd" id="7_switch_marker"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/crystal_pedestal_marker.gd" id="8_pedestal_marker"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/carryable_marker.gd" id="9_carryable_marker"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/combat_target_marker.gd" id="10_combat_marker"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/magic_altar_marker.gd" id="11_altar_marker"]
+[ext_resource type="PackedScene" path="res://assets/models/buildings/house_a/house_a.glb" id="12_house_a"]
+[ext_resource type="PackedScene" uid="uid://7upek1igq7f4" path="res://src/scenes/bosses/wyvern_boss.tscn" id="13_wyvern_boss"]
+[ext_resource type="Script" path="res://src/adapters/level/return_crystal_portal.gd" id="14_return_portal"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_poc"]
+sky_top_color = Color(0.32, 0.54, 0.86, 1)
+sky_horizon_color = Color(0.72, 0.82, 0.92, 1)
+ground_bottom_color = Color(0.2, 0.22, 0.25, 1)
+ground_horizon_color = Color(0.72, 0.82, 0.92, 1)
+
+[sub_resource type="Sky" id="Sky_poc"]
+sky_material = SubResource("ProceduralSkyMaterial_poc")
+
+[sub_resource type="Environment" id="Environment_poc"]
+background_mode = 2
+sky = SubResource("Sky_poc")
+ambient_light_source = 3
+ambient_light_color = Color(0.72, 0.72, 0.68, 1)
+ambient_light_energy = 0.85
+tonemap_mode = 0
+adjustment_enabled = true
+adjustment_contrast = 1.06
+adjustment_saturation = 1.18
+
+[node name="PocSandbox" type="Node3D"]
+script = ExtResource("1_poc_script")
+
+[node name="Environment" type="Node3D" parent="."]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Environment"]
+transform = Transform3D(0.819152, -0.40558, 0.40558, 0, 0.707107, 0.707107, -0.573576, -0.579228, 0.579228, 0, 14, 0)
+light_color = Color(1, 0.98, 0.92, 1)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Environment"]
+environment = SubResource("Environment_poc")
+
+[node name="CyclopsGeometry" type="Node3D" parent="."]
+script = ExtResource("2_cyclops_blocks")
+
+[node name="StageMapRoot" type="Node3D" parent="."]
+script = ExtResource("4_stage_map_root")
+stage_title = "PoC Cyclops Sandbox"
+objective_text = "Prueba todas las mecánicas del PoC en las 4 zonas."
+
+[node name="FloorAreaMarker" type="Node3D" parent="StageMapRoot"]
+script = ExtResource("5_floor_marker")
+size_xz = Vector2(40, 40)
+
+[node name="PlayerSpawnMarker" type="Node3D" parent="StageMapRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 2)
+script = ExtResource("6_spawn_marker")
+
+[node name="MagicAltarMarker" type="Node3D" parent="StageMapRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
+script = ExtResource("11_altar_marker")
+
+[node name="WeightSwitchMarker" type="Node3D" parent="StageMapRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -10)
+script = ExtResource("7_switch_marker")
+
+[node name="CrystalPedestalMarker" type="Node3D" parent="StageMapRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -10)
+script = ExtResource("8_pedestal_marker")
+
+[node name="CarryableBarrel" type="Node3D" parent="StageMapRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -6)
+script = ExtResource("9_carryable_marker")
+entity_id = "poc_barrel"
+display_name = "Barril"
+kind = "BARREL"
+
+[node name="CarryableCrystalKey" type="Node3D" parent="StageMapRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -6)
+script = ExtResource("9_carryable_marker")
+entity_id = "poc_crystal_key"
+display_name = "Llave de Cristal"
+kind = "CRYSTAL_KEY"
+
+[node name="DummyTarget" type="Node3D" parent="StageMapRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, 8)
+script = ExtResource("10_combat_marker")
+target_id = "poc_dummy"
+display_name = "Muñeco de Pruebas"
+is_immortal = true
+is_stationary = true
+model_kind = "DUMMY"
+
+[node name="GoblinEnemy" type="Node3D" parent="StageMapRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 10)
+script = ExtResource("10_combat_marker")
+target_id = "poc_goblin"
+display_name = "Goblin"
+max_hp = 80
+model_kind = "ORC"
+
+[node name="HeavyOrcEnemy" type="Node3D" parent="StageMapRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 13)
+script = ExtResource("10_combat_marker")
+target_id = "poc_orc_heavy"
+display_name = "Orco Pesado"
+max_hp = 140
+defense = 2
+model_kind = "ORC_LARGE"
+
+[node name="TreasureChest" type="Node3D" parent="StageMapRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 13)
+script = ExtResource("10_combat_marker")
+target_id = "poc_chest"
+display_name = "Cofre"
+max_hp = 1
+is_stationary = true
+model_kind = "CHEST"
+
+[node name="Zone1_Aldea" type="Node3D" parent="."]
+
+[node name="HouseA" parent="Zone1_Aldea" instance=ExtResource("12_house_a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -13)
+
+[node name="Zone2_Puzzles" type="Node3D" parent="."]
+
+[node name="PushBoxSpot" type="Marker3D" parent="Zone2_Puzzles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -13)
+
+[node name="Zone3_Combat" type="Node3D" parent="."]
+
+[node name="Zone4_Boss" type="Node3D" parent="."]
+
+[node name="WyvernBoss" parent="Zone4_Boss" instance=ExtResource("13_wyvern_boss")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 11)
+
+[node name="ReturnCrystalPortal" type="Node3D" parent="Zone4_Boss"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 16.5)
+script = ExtResource("14_return_portal")
+portal_color = Color(0.35, 0.85, 1, 1)
+
+[node name="ZoneLabels" type="Node3D" parent="."]
+
+[node name="Zone1Label" type="Label3D" parent="ZoneLabels"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 3.2, -10)
+billboard = 1
+text = "ZONA 1: ALDEA / NPCs"
+font_size = 36
+
+[node name="Zone2Label" type="Label3D" parent="ZoneLabels"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3.2, -10)
+billboard = 1
+text = "ZONA 2: PUZZLES / CAJAS"
+font_size = 36
+
+[node name="Zone3Label" type="Label3D" parent="ZoneLabels"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 3.2, 10)
+billboard = 1
+text = "ZONA 3: COMBATE / BESTIARIO"
+font_size = 36
+
+[node name="Zone4Label" type="Label3D" parent="ZoneLabels"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3.2, 10)
+billboard = 1
+text = "ZONA 4: JEFE WYVERN"
+font_size = 36
+
+[node name="PlayerCharacter" parent="." instance=ExtResource("3_player_char")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 2)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.788011, 0.615661, 0, -0.615661, 0.788011, 0, 8.4, 8.4)
+current = true
+fov = 34.0
+
+[node name="DebugHud" type="CanvasLayer" parent="."]
+
+[node name="MarginContainer" type="MarginContainer" parent="DebugHud"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="DebugHud/MarginContainer"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="PerfLabel" type="Label" parent="DebugHud/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "POC CYCLOPS SANDBOX | FPS: --"
+
+[node name="Spacer" type="Control" parent="DebugHud/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="FooterLabel" type="Label" parent="DebugHud/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "[WASD] Mover | [J] Atacar | [Espacio] Saltar | [F] Cargar | [U] Magia | [ESC] Menú"

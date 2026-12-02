@@ -47,18 +47,14 @@ enum PlayerModelChoice {
 	DURAZNO = 0,
 	KENNEY_CUBITO = 1,
 	ANNIA_MIXAMO = 2,
-	KAYKIT_KNIGHT = 3,
-	SKELETON_WARRIOR = 4,
-	KENNEY_ORC = 5,
-	CUSTOM_FILE = 6,
+	KENNEY_ORC = 3,
+	CUSTOM_FILE = 4,
 }
 
 const PRESET_MODEL_PATHS: Dictionary = {
 	PlayerModelChoice.DURAZNO: "res://assets/models/characters/durazno/Durazno_Walking.fbx",
 	PlayerModelChoice.KENNEY_CUBITO: "res://assets/models/characters/kenney_character.glb",
 	PlayerModelChoice.ANNIA_MIXAMO: "res://assets/models/characters/deeply/Annia.fbx",
-	PlayerModelChoice.KAYKIT_KNIGHT: "res://assets/models/characters/kaykit_knight.glb",
-	PlayerModelChoice.SKELETON_WARRIOR: "res://assets/models/characters/kaykit_skeleton_warrior.glb",
 	PlayerModelChoice.KENNEY_ORC: "res://assets/models/characters/kenney_orc.glb",
 }
 
@@ -296,7 +292,7 @@ var _current_scale_index: int = 1 ## Índice 1 = 2x (por defecto solicitado)
 var _colorimetry_core := ForestColorimetryCore.new()
 var _current_preset_index: int = 0 ## 0 = Noon, 1 = Afternoon, 2 = Golden Hour, 3 = Sunset
 var _wind_controller := WindControllerCore.new()
-var _perf_monitor := PerformanceMonitorCore.new()
+var _perf_monitor := PerformanceMonitorCore.new(GodotMetricsProviderAdapter.new())
 var _input_device := InputDeviceCore.new()
 var _is_hud_detailed: bool = false
 var _perf_timer: float = 0.0
@@ -305,6 +301,7 @@ var _last_perf_line: String = ""
 # Sistemas RPG desacoplados (Paridad con Mazmorra Tutorial)
 var _inventory_core: InventoryCore
 var _stats_core: ClavatStatsCore
+var _magic_orchestrator: GodotMagicSystemOrchestrator
 var _magic_caster_core: MagicCasterCore
 var _magic_visual_adapter: GodotMagicVisualAdapter
 var _start_menu_core: StartMenuCore
@@ -317,6 +314,9 @@ var _screen_transition: GodotScreenTransitionAdapter
 var _start_menu_backdrop: ColorRect
 var _start_menu_panel: PanelContainer
 var _config_menu_adapter: GodotClassicConfigMenuAdapter
+var _ff_pause_menu: GodotFfPauseMenuAdapter
+var _party_orchestrator: GodotPartyOrchestrator
+var _bootstrap_gameplay: GodotLevelGameplayBootstrap
 var _menu_stick_nav_y: bool = false
 var _menu_stick_nav_x: bool = false
 
@@ -709,19 +709,6 @@ func _setup_magic_and_start_menu() -> void:
 	if visual_adapter != null:
 		visual_adapter.ground_impact_wind_triggered.connect(_on_ground_impact_wind)
 
-	_magic_visual_adapter = GodotMagicVisualAdapter.new(_world if _world != null else self)
-	if not override_global_settings:
-		_magic_visual_adapter.set_visibility_mode(PlayerSessionCore.get_glyph_visibility_mode() as GodotMagicVisualAdapter.GlyphVisibilityMode)
-	if _camera != null:
-		_magic_visual_adapter.set_camera(_camera)
-	_magic_visual_adapter.magic_impact_detonated.connect(_on_magic_impact_detonated)
-
-	var player_input: PlayerInputPort = _player.get_input_adapter() if _player != null else null
-	_magic_caster_core = MagicCasterCore.new(MagicSpellConfig.new(), player_input, _magic_visual_adapter)
-	_magic_visual_adapter.set_magic_caster(_magic_caster_core)
-	if _player != null:
-		_player.set_magic_caster(_magic_caster_core)
-
 	# Crónica Mística / Altar de Escena (Editor-Friendly)
 	if chronicle_prop_node != null:
 		_chronicle_prop = chronicle_prop_node
@@ -738,17 +725,6 @@ func _setup_magic_and_start_menu() -> void:
 			_world.add_child(_chronicle_prop)
 		else:
 			add_child(_chronicle_prop)
-
-	_magic_visual_adapter.spell_cast_occurred.connect(_on_magic_spell_cast)
-
-	_start_menu_core = StartMenuCore.new(player_input, _stats_core, _inventory_core, _camera_core)
-	if not override_global_settings:
-		PlayerSessionCore.apply_to_start_menu(_start_menu_core)
-	_start_menu_core.set_active_tab(StartMenuCore.TAB_OPTIONS)
-	# 11 Opciones en la tabla clásica de Configuración (Pixelado, Color, Viento, Glifo, Tipo de Cámara, Movimiento, Giro, 15fps, Hitbox, Telemetría, Salir)
-	_start_menu_core.set_custom_options_count(11)
-	_start_menu_core.custom_option_activated.connect(_on_custom_option_activated)
-	_start_menu_core.custom_option_adjusted.connect(_on_custom_option_adjusted)
 
 
 func _setup_wyvern_boss_node() -> void:
@@ -834,57 +810,105 @@ func _build_rof_start_menu() -> void:
 	if _hud_layer == null:
 		return
 
-	_start_menu_backdrop = ColorRect.new()
-	_start_menu_backdrop.name = "StartMenuBackdrop"
-	_start_menu_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_start_menu_backdrop.color = Color(0.02, 0.03, 0.06, 0.62)
-	_start_menu_backdrop.visible = false
-	_hud_layer.add_child(_start_menu_backdrop)
+	_bootstrap_gameplay = GodotLevelGameplayBootstrap.new()
+	_bootstrap_gameplay.name = "LevelGameplayBootstrap"
+	add_child(_bootstrap_gameplay)
+	var env_cb := func(opt_id: String, step_dir: int, cfg_dict: Dictionary) -> void:
+		match opt_id:
+			"colorimetry":
+				if step_dir >= 0:
+					cycle_preset()
+				else:
+					prev_preset()
+				var p_name: String = str(_colorimetry_core.get_preset_by_index(_current_preset_index).get("name", "")) if _colorimetry_core != null else str(_current_preset_index)
+				cfg_dict["colorimetry_value"] = p_name
+				if _start_menu_core != null:
+					_start_menu_core.set_last_action_message("Colorimetría cambiada a: %s" % p_name)
+			"wind":
+				if _wind_controller != null:
+					if step_dir >= 0:
+						cycle_wind()
+					else:
+						_wind_controller.set_level_index(_wind_controller.get_current_level_index() - 1)
+						_sync_wind_shader()
+					var w_name: String = _wind_controller.get_current_level_name()
+					cfg_dict["wind_value"] = w_name
+					if _start_menu_core != null:
+						_start_menu_core.set_last_action_message("Viento regulado a: %s" % w_name)
+			"glyph_mode":
+				if _magic_visual_adapter != null:
+					if step_dir >= 0:
+						_magic_visual_adapter.cycle_visibility_mode()
+					else:
+						_magic_visual_adapter.prev_visibility_mode()
+					if not override_global_settings:
+						PlayerSessionCore.set_glyph_visibility_mode(_magic_visual_adapter.get_visibility_mode())
+					var g_name: String = GodotMagicVisualAdapter.get_visibility_mode_name(_magic_visual_adapter.get_visibility_mode())
+					cfg_dict["glyph_value"] = g_name
+					if _start_menu_core != null:
+						_start_menu_core.set_last_action_message("Modo de glifo: %s" % g_name)
 
-	_config_menu_adapter = GodotClassicConfigMenuAdapter.new()
-	_config_menu_adapter.name = "StartMenuWindow"
-	_config_menu_adapter.anchor_left = 0.5
-	_config_menu_adapter.anchor_top = 0.5
-	_config_menu_adapter.anchor_right = 0.5
-	_config_menu_adapter.anchor_bottom = 0.5
-	_config_menu_adapter.offset_left = -340.0
-	_config_menu_adapter.offset_top = -210.0
-	_config_menu_adapter.offset_right = 340.0
-	_config_menu_adapter.offset_bottom = 210.0
-	_config_menu_adapter.visible = false
-	_start_menu_panel = _config_menu_adapter
-	_hud_layer.add_child(_config_menu_adapter)
-
-	_config_menu_adapter.option_adjusted.connect(func(idx: int, dir: int) -> void:
-		_start_menu_core.set_cursor_index(idx)
-		_on_config_row_adjusted(idx, dir)
-		_refresh_start_menu_ui()
+	_bootstrap_gameplay.setup(self, _player, _camera_adapter, null, _inventory_core, _hud_layer, {
+		"allow_party": true,
+		"spawn_ally_in_scene": true,
+		"allow_magic": true,
+		"magic_world_node": _world if _world != null else self,
+		"magic_visual_style": GodotMagicVisualAdapter.MagicExplosionStyle.PROTOTYPE_WHITE_AURA,
+		"subviewport_container": _subviewport_container,
+		"show_pixel_scale": true,
+		"has_colorimetry": true,
+		"colorimetry_value": str(_colorimetry_core.get_preset_by_index(_current_preset_index).get("name", "Noon")) if _colorimetry_core != null else "Noon",
+		"has_wind": true,
+		"wind_value": _wind_controller.get_current_level_name() if _wind_controller != null else "Brisa",
+		"has_glyph_mode": true,
+		"glyph_value": "Pasto",
+		"on_environment_adjusted": env_cb,
+		"show_debug_hitbox": true,
+		"show_debug_telemetry": true,
+		"show_return_option": true,
+		"return_label": "Volver al Hub",
+		"return_scene_path": PlayerSessionCore.SCENE_HUB,
+	})
+	_bootstrap_gameplay.leader_changed.connect(func(_id: String, new_leader: GodotPlayerController) -> void:
+		if new_leader != null:
+			_player = new_leader
+			_apply_menu_preferences()
+			_update_hud_text()
+	)
+	_bootstrap_gameplay.preferences_changed.connect(func() -> void:
+		_apply_menu_preferences()
 		_update_hud_text()
 	)
-	_config_menu_adapter.option_activated.connect(func(idx: int) -> void:
-		_start_menu_core.set_cursor_index(idx)
-		_on_config_row_activated(idx)
-		_refresh_start_menu_ui()
+	_bootstrap_gameplay.pause_state_changed.connect(func(open_now: bool) -> void:
+		if _party_orchestrator != null:
+			_party_orchestrator.set_paused(open_now)
+		elif _player != null:
+			_player.enable_auto_physics_step(not open_now)
 		_update_hud_text()
 	)
 
-	_refresh_start_menu_ui()
+	_start_menu_core = _bootstrap_gameplay.get_start_menu_core()
+	_party_orchestrator = _bootstrap_gameplay.get_party_orchestrator()
+	_magic_orchestrator = _bootstrap_gameplay.get_magic_orchestrator()
+	if _bootstrap_gameplay.get_pause_host() != null:
+		_start_menu_backdrop = _bootstrap_gameplay.get_pause_host().get_start_menu_backdrop()
+		_config_menu_adapter = _bootstrap_gameplay.get_pause_host().get_config_menu_adapter()
+		_start_menu_panel = _config_menu_adapter
+		_ff_pause_menu = _bootstrap_gameplay.get_pause_host().get_ff_pause_menu()
+
+	if _magic_orchestrator != null:
+		_magic_visual_adapter = _magic_orchestrator.get_magic_visual_adapter()
+		_magic_caster_core = _magic_orchestrator.get_magic_caster_core()
+		if _magic_visual_adapter != null:
+			if not override_global_settings:
+				_magic_visual_adapter.set_visibility_mode(PlayerSessionCore.get_glyph_visibility_mode() as GodotMagicVisualAdapter.GlyphVisibilityMode)
+			_magic_visual_adapter.magic_impact_detonated.connect(_on_magic_impact_detonated)
+			_magic_visual_adapter.spell_cast_occurred.connect(_on_magic_spell_cast)
 
 
 func _refresh_start_menu_ui() -> void:
-	if _start_menu_core == null or _start_menu_panel == null or _start_menu_backdrop == null:
-		return
-
-	var open_state: bool = _start_menu_core.is_open()
-	_start_menu_backdrop.visible = open_state
-	_start_menu_panel.visible = open_state
-	if not open_state or _config_menu_adapter == null:
-		return
-
-	_config_menu_adapter.set_active_device_is_gamepad(_input_device.is_gamepad())
-	_config_menu_adapter.set_feedback_message(_start_menu_core.get_last_action_message())
-	_config_menu_adapter.setup_options(_build_config_options_list())
-	_config_menu_adapter.set_cursor_index(_start_menu_core.get_cursor_index())
+	if _bootstrap_gameplay != null and _bootstrap_gameplay.get_pause_host() != null:
+		_bootstrap_gameplay.get_pause_host().refresh()
 
 
 func _build_config_options_list() -> Array[Dictionary]:
@@ -983,31 +1007,31 @@ func _on_config_row_adjusted(idx: int, dir: int) -> void:
 		4: # Tipo de Cámara
 			cycle_camera_preset(dir)
 		5: # Movimiento del Stick
-			_start_menu_core._free_360_movement = not _start_menu_core._free_360_movement
+			_start_menu_core.set_free_360_movement(not _start_menu_core.is_free_360_movement_enabled())
 			if not override_global_settings:
 				PlayerSessionCore.sync_from_start_menu(_start_menu_core)
 			_apply_menu_preferences()
 			_start_menu_core.set_last_action_message("Caminata: %s" % ("Libre 360°" if _start_menu_core.is_free_360_movement_enabled() else "8 Direcciones"))
 		6: # Giro del Personaje
-			_start_menu_core._smooth_character_turn = not _start_menu_core._smooth_character_turn
+			_start_menu_core.set_smooth_character_turn(not _start_menu_core.is_smooth_character_turn_enabled())
 			if not override_global_settings:
 				PlayerSessionCore.sync_from_start_menu(_start_menu_core)
 			_apply_menu_preferences()
 			_start_menu_core.set_last_action_message("Giro: %s" % ("Suave" if _start_menu_core.is_smooth_character_turn_enabled() else "Instantáneo"))
 		7: # Animación Clásica DS
-			_start_menu_core._stepped_15fps = not _start_menu_core._stepped_15fps
+			_start_menu_core.set_stepped_15fps(not _start_menu_core.is_stepped_15fps_enabled())
 			if not override_global_settings:
 				PlayerSessionCore.sync_from_start_menu(_start_menu_core)
 			_apply_menu_preferences()
 			_start_menu_core.set_last_action_message("Animación: %s" % ("15 FPS (DS)" if _start_menu_core.is_stepped_15fps_enabled() else "60 FPS (Fluido)"))
 		8: # Área de Espada (Hitbox)
-			_start_menu_core._show_debug_hitbox = not _start_menu_core._show_debug_hitbox
+			_start_menu_core.set_show_debug_hitbox(not _start_menu_core.is_showing_debug_hitbox())
 			if not override_global_settings:
 				PlayerSessionCore.sync_from_start_menu(_start_menu_core)
 			_apply_menu_preferences()
 			_start_menu_core.set_last_action_message("Área de espada: %s" % ("Visible" if _start_menu_core.is_showing_debug_hitbox() else "Oculta"))
 		9: # Datos Técnicos (FPS/RAM)
-			_start_menu_core._show_debug_telemetry = not _start_menu_core._show_debug_telemetry
+			_start_menu_core.set_show_debug_telemetry(not _start_menu_core.is_showing_debug_telemetry())
 			if not override_global_settings:
 				PlayerSessionCore.sync_from_start_menu(_start_menu_core)
 			_apply_menu_preferences()
@@ -1195,7 +1219,7 @@ func get_world() -> Node3D:
 func get_current_scale() -> int:
 	if _subviewport_container != null:
 		return _subviewport_container.stretch_shrink
-	return _pixel_scales[_current_scale_index]
+	return PlayerSessionCore.get_active_pixel_scale()
 
 
 func get_subviewport_container() -> SubViewportContainer:
@@ -1254,17 +1278,11 @@ func get_start_menu_backdrop() -> ColorRect:
 
 
 func set_start_menu_open(opened: bool) -> void:
-	if _start_menu_core == null:
-		return
-	_start_menu_core.set_open(opened)
-	if _player != null:
-		_player.enable_auto_physics_step(not opened)
-		if opened:
-			_player.velocity = Vector3.ZERO
-	_menu_stick_nav_y = false
-	_menu_stick_nav_x = false
+	if _bootstrap_gameplay != null and _bootstrap_gameplay.get_pause_host() != null:
+		_bootstrap_gameplay.get_pause_host().set_open(opened)
+	elif _start_menu_core != null:
+		_start_menu_core.set_open(opened)
 	_apply_menu_preferences()
-	_refresh_start_menu_ui()
 	_update_hud_text()
 
 
@@ -1311,124 +1329,38 @@ func _on_magic_spell_cast(spell_data: Dictionary, pos: Vector3, _stacked_count: 
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Engine.is_editor_hint():
+		return
 	_input_device.process_input_event(event)
 
-	# Manejo exclusivo de Gamepad y Teclado cuando el Menú START está abierto
-	if _start_menu_core != null and _start_menu_core.is_open():
-		if event is InputEventJoypadButton and event.pressed:
-			match event.button_index:
-				JOY_BUTTON_DPAD_UP:
-					_start_menu_core.set_cursor_index(_start_menu_core.get_cursor_index() - 1)
-					_refresh_start_menu_ui()
-				JOY_BUTTON_DPAD_DOWN:
-					_start_menu_core.set_cursor_index(_start_menu_core.get_cursor_index() + 1)
-					_refresh_start_menu_ui()
-				JOY_BUTTON_DPAD_LEFT:
-					_on_config_row_adjusted(_start_menu_core.get_cursor_index(), -1)
-					_refresh_start_menu_ui()
-				JOY_BUTTON_DPAD_RIGHT:
-					_on_config_row_adjusted(_start_menu_core.get_cursor_index(), 1)
-					_refresh_start_menu_ui()
-				JOY_BUTTON_A:
-					_on_config_row_activated(_start_menu_core.get_cursor_index())
-					_refresh_start_menu_ui()
-				JOY_BUTTON_B, JOY_BUTTON_START:
-					set_start_menu_open(false)
-			return
-
-		if event is InputEventJoypadMotion:
-			if event.axis == JOY_AXIS_LEFT_Y:
-				if event.axis_value >= 0.55 and not _menu_stick_nav_y:
-					_menu_stick_nav_y = true
-					_start_menu_core.set_cursor_index(_start_menu_core.get_cursor_index() + 1)
-					_refresh_start_menu_ui()
-				elif event.axis_value <= -0.55 and not _menu_stick_nav_y:
-					_menu_stick_nav_y = true
-					_start_menu_core.set_cursor_index(_start_menu_core.get_cursor_index() - 1)
-					_refresh_start_menu_ui()
-				elif absf(event.axis_value) <= 0.25:
-					_menu_stick_nav_y = false
-			elif event.axis == JOY_AXIS_LEFT_X:
-				if event.axis_value >= 0.55 and not _menu_stick_nav_x:
-					_menu_stick_nav_x = true
-					_on_config_row_adjusted(_start_menu_core.get_cursor_index(), 1)
-					_refresh_start_menu_ui()
-				elif event.axis_value <= -0.55 and not _menu_stick_nav_x:
-					_menu_stick_nav_x = true
-					_on_config_row_adjusted(_start_menu_core.get_cursor_index(), -1)
-					_refresh_start_menu_ui()
-				elif absf(event.axis_value) <= 0.25:
-					_menu_stick_nav_x = false
-			return
-
-		if event is InputEventKey and event.pressed and not event.echo:
-			match event.keycode:
-				KEY_UP, KEY_W:
-					_start_menu_core.set_cursor_index(_start_menu_core.get_cursor_index() - 1)
-					_refresh_start_menu_ui()
-				KEY_DOWN, KEY_S:
-					_start_menu_core.set_cursor_index(_start_menu_core.get_cursor_index() + 1)
-					_refresh_start_menu_ui()
-				KEY_LEFT, KEY_A:
-					_on_config_row_adjusted(_start_menu_core.get_cursor_index(), -1)
-					_refresh_start_menu_ui()
-				KEY_RIGHT, KEY_D:
-					_on_config_row_adjusted(_start_menu_core.get_cursor_index(), 1)
-					_refresh_start_menu_ui()
-				KEY_ENTER, KEY_KP_ENTER, KEY_J, KEY_SPACE:
-					_on_config_row_activated(_start_menu_core.get_cursor_index())
-					_refresh_start_menu_ui()
-				KEY_ESCAPE, KEY_B:
-					set_start_menu_open(false)
-			return
-
+	if _bootstrap_gameplay != null and _bootstrap_gameplay.handle_unhandled_input(event, _input_device):
 		return
 
-	# Teclado en Gameplay
+	# Teclado en Gameplay (específicos del bosque y pixelado)
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_E, KEY_ENTER:
 				_handle_interaction()
-			KEY_ESCAPE, KEY_F1:
-				set_start_menu_open(true)
 			KEY_TAB:
 				toggle_hud_visibility()
-			# Controles de Pixelado
-			KEY_1:
-				set_pixel_scale_index(0)
-			KEY_2:
-				set_pixel_scale_index(1)
-			KEY_3:
-				set_pixel_scale_index(2)
-			KEY_4:
-				set_pixel_scale_index(3)
-			KEY_5:
-				set_pixel_scale_index(4)
-			KEY_6:
-				set_pixel_scale_index(5)
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
+				set_pixel_scale_index(event.keycode - KEY_1)
 			KEY_MINUS:
 				set_pixel_scale_index(_current_scale_index - 1)
-			KEY_EQUAL: # Tecla '+' en teclado US
+			KEY_EQUAL:
 				set_pixel_scale_index(_current_scale_index + 1)
-			# Controles de Colorimetría (Painted Valley)
 			KEY_7:
-				apply_preset(0) # Noon
+				apply_preset(0)
 			KEY_8:
-				apply_preset(1) # Afternoon
+				apply_preset(1)
 			KEY_9:
-				apply_preset(2) # Golden Hour
+				apply_preset(2)
 			KEY_0:
-				apply_preset(3) # Sunset
+				apply_preset(3)
 			KEY_G:
 				cycle_preset()
-			# Control de Viento
 			KEY_V:
 				cycle_wind()
-			# Atajos de Cámara Universal
-			KEY_C:
-				cycle_camera_preset(1)
-			KEY_Z:
-				cycle_camera_preset(-1)
 
 	# Gamepad en Gameplay
 	elif event is InputEventJoypadButton and event.pressed:
@@ -1437,14 +1369,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_handle_interaction()
 			JOY_BUTTON_BACK:
 				toggle_hud_visibility()
-			JOY_BUTTON_START:
-				set_start_menu_open(true)
 			JOY_BUTTON_RIGHT_STICK:
 				cycle_wind()
-			JOY_BUTTON_DPAD_RIGHT:
-				cycle_camera_preset(1)
-			JOY_BUTTON_DPAD_LEFT:
-				cycle_camera_preset(-1)
 
 
 var _cloud_elapsed_sec: float = 0.0
@@ -1456,49 +1382,15 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _start_menu_core != null:
-		var was_open: bool = _start_menu_core.is_open()
-		if was_open:
-			# El menú está abierto: la navegación la gestiona _unhandled_input exclusivamente
-			# para garantizar exactamente 1 paso por pulsación física y cero saltos de opciones.
-			return
+	if Engine.is_editor_hint():
+		return
+	if _start_menu_core != null and _start_menu_core.is_open():
+		return
 
-		if _player != null and _player.get_input_adapter() != null:
-			var in_port := _player.get_input_adapter()
-			if in_port.is_button_start_just_pressed():
-				set_start_menu_open(true)
-				return
-			elif in_port.is_camera_preset_next_just_pressed():
-				cycle_camera_preset(1)
-			elif in_port.is_camera_preset_prev_just_pressed():
-				cycle_camera_preset(-1)
-
-	if _magic_caster_core != null and _player != null:
-		var facing_rad: float = _player.get_locomotion_core().get_facing_angle_rad() if _player.get_locomotion_core() != null else 0.0
-		var player_pos: Vector3 = _player.global_position if is_inside_tree() else _player.position
-		var is_on_floor: bool = _player.is_on_floor() if is_inside_tree() else true
+	if _magic_orchestrator != null and _player != null:
 		var targets: Array[CombatTargetCore] = []
-		var loco_cfg: PlayerLocomotionConfig = _player.get_locomotion_config()
-		var quantize_8: bool = loco_cfg.quantize_8_directions if loco_cfg != null else false
-		var cam_rel: bool = loco_cfg.camera_relative_axes if loco_cfg != null else true
-		var cam_yaw: float = loco_cfg.camera_yaw_offset_rad if loco_cfg != null else 0.0
-		_magic_caster_core.step_magic(
-			player_pos,
-			facing_rad,
-			is_on_floor,
-			false,
-			_inventory_core,
-			targets,
-			delta,
-			null,
-			_stats_core,
-			quantize_8,
-			cam_rel,
-			cam_yaw
-		)
-		if _magic_visual_adapter != null:
-			_magic_visual_adapter.sync_visuals(delta)
-			_sync_grass_flattening()
+		_magic_orchestrator.step_for_player(_player, delta, _inventory_core, _stats_core, targets, false, false)
+		_sync_grass_flattening()
 
 	_perf_timer += delta
 	if _perf_timer >= 0.25:

@@ -17,18 +17,22 @@ Esta skill guía el diseño e implementación de los sistemas de juego de *FFCC:
 2. **Cruceta de 8 Direcciones (`45°`)**:
    - El movimiento y orientación del personaje en combate o locomoción se cuantiza a 8 ángulos cardinales/diagonales (`0°, 45°, 90°, 135°, 180°, -135°, -90°, -45°`).
 
-## 2. Arquitectura de Combate Cuerpo a Cuerpo (`[A]` y `[B]->[A]`)
-1. **Máquina de Estados de Ataque en `src/core/`**:
-   - `IDLE / LOCOMOTION` -> `ATTACK_1` -> `ATTACK_2` -> `ATTACK_3 (Finisher)` mediante ventanas de *input buffering* medidas en frames de `60 Hz`.
+## 2. Arquitectura de Combate Cuerpo a Cuerpo y Game Feel (`[A]` y `[B]->[A]`)
+1. **Responsividad de Input (`60 Hz`) en `src/core/`**:
+   - **Input Buffering (`6-10` frames)**: Almacenar pulsaciones de ataque (`[A]`) o salto (`[B]`) previas a la disponibilidad del estado para encadenar combos y saltos sin clics perdidos.
+   - **Coyote Time (`4-6` frames) y Jump Cut**: Permitir salto breve tras dejar el suelo y recortar velocidad vertical ascendente al soltar `[B]` pronto.
+2. **Máquina de Estados de Ataque en `src/core/`**:
+   - `IDLE / LOCOMOTION` -> `ATTACK_1` -> `ATTACK_2` -> `ATTACK_3 (Finisher)` subdivididos en fases deterministas (`WINDUP` -> `ACTIVE` -> `RECOVERY`) medidas en frames de `60 Hz`.
+   - **Cancel Windows**: Permitir cancelar `RECOVERY` con el siguiente combo o esquive tras superar `ACTIVE` (o al confirmar impacto `hit_confirmed`).
    - **Ataque Cargado**: Al mantener `[A]` más allá del umbral `charge_threshold_frames`, al soltar `[A]` se ejecuta `CHARGE_ATTACK`.
    - **Ataque Aéreo (`JUMP_ATTACK`)**: Si `not is_on_floor` y se presiona `[A]`, se ejecuta un corte descendente hasta tocar suelo.
-2. **Hitbox / Hurtbox Desacoplados**:
+3. **Hitbox / Hurtbox Desacoplados**:
    - El cálculo de impacto (`CombatResolverCore`) evalúa datos puros (`AttackData`, `DefenseStats`, posición/dirección) y devuelve un resultado inmutable (`HitResult`: daño final, vector de `knockback`, duración de `hitstop_frames`, flag de crítico).
    - Los nodos `Area3D` en `src/adapters/` solo detectan solapamiento espacial y delegan la resolución a `CombatResolverCore`.
 
-## 3. Feedback de Impacto y Drops Físicos en el Suelo
-1. **Feedback Retro**:
-   - **Hitstop**: Congelamiento breve de la animación/movimiento del atacante y defensor durante `N` frames (`2` a `5` frames a 60 Hz) al conectar un golpe.
-   - **Parpadeo y Números Flotantes**: Invulnerabilidad breve post-impacto con parpadeo de material y emisión de números de daño pixel-art con parábola ascendente corta.
+## 3. Feedback de Impacto (Juice) y Drops Físicos en el Suelo
+1. **Feedback Retro y Contundencia**:
+   - **Hitstop + Micro-Shake**: Congelar animación/movimiento del atacante y defensor durante `2` a `6` frames a 60 Hz (`6-8` en críticos/finishers), manteniendo micro-vibración lateral en el `VisualPivot` golpeado.
+   - **Hit Flash, Trauma y Números Flotantes**: Invulnerabilidad breve post-impacto con `hit_flash` por shader (`2-4` frames), pulso de trauma en cámara y números de daño pixel-art con pop de escala (`1.4x -> 1.0x`) y parábola ascendente corta.
 2. **Drops Físicos (Loot Bounce)**:
    - Al derrotar un enemigo o romper/abrir un contenedor, `LootTableCore` genera ítems (`Magicite`, Pociones, Guiles, Materiales) que salen despedidos con un impulso parabólico determinista y rebotan en el suelo (`ground_y`) antes de quedar listos para recolección.

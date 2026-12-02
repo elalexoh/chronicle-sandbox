@@ -10,10 +10,10 @@ class FakeJumpInput:
 	func get_dpad_vector() -> Vector2:
 		return dpad
 
-	func is_attack_pressed() -> bool:
+	func is_button_a_held() -> bool:
 		return a_pressed
 
-	func is_attack_just_pressed() -> bool:
+	func is_button_a_just_pressed() -> bool:
 		var jp := a_pressed and not prev_a
 		return jp
 
@@ -27,20 +27,21 @@ func test_jump_attack_holds_air_state_past_28_frames_until_floor_contact() -> vo
 	var core := MeleeCombatCore.new(cfg, inp)
 
 	inp.a_pressed = true
-	core.step_frame(false, 0.0, 0.25, false, false)
+	core.step_combat(false, false, 0.0, 0.25, 1.0 / 60.0)
 	inp.commit()
 	inp.a_pressed = false
+	inp.commit()
 	assert_eq(core.get_state(), MeleeCombatCore.STATE_JUMP_ATTACK)
 
 	for _i in range(45):
-		core.step_frame(false, 0.0, 0.25, false, false)
+		core.step_combat(false, false, 0.0, 0.25, 1.0 / 60.0)
 		inp.commit()
 
 	assert_eq(core.get_state(), MeleeCombatCore.STATE_JUMP_ATTACK, "En caída desde altura debe sostener STATE_JUMP_ATTACK más allá de 28 frames")
 	assert_true(core.is_jump_attack_plunging())
 	assert_false(core.is_jump_attack_landing())
 
-	core.step_frame(true, 0.0, 0.25, false, false)
+	core.step_combat(true, false, 0.0, 0.25, 1.0 / 60.0)
 	assert_true(core.is_jump_attack_landing(), "Al tocar suelo debe entrar en recuperación de aterrizaje")
 
 
@@ -50,35 +51,37 @@ func test_jump_attack_landing_cancels_by_movement_or_attack_after_cancel_frame()
 	var core := MeleeCombatCore.new(cfg, inp)
 
 	inp.a_pressed = true
-	core.step_frame(false, 0.0, 0.25, false, false)
+	core.step_combat(false, false, 0.0, 0.25, 1.0 / 60.0)
 	inp.commit()
 	inp.a_pressed = false
+	inp.commit()
 
 	# Tocar suelo
-	core.step_frame(true, 0.0, 0.25, false, false)
+	core.step_combat(true, false, 0.0, 0.25, 1.0 / 60.0)
 	assert_true(core.is_jump_attack_landing())
 
 	# Antes de jump_attack_landing_cancel_frame (frame 2 y 3), no cancela por movimiento
 	inp.dpad = Vector2(0.0, 1.0)
-	core.step_frame(true, 0.0, 0.25, false, false)
-	core.step_frame(true, 0.0, 0.25, false, false)
+	core.step_combat(true, false, 0.0, 0.25, 1.0 / 60.0)
+	core.step_combat(true, false, 0.0, 0.25, 1.0 / 60.0)
 	assert_true(core.is_jump_attack_landing(), "Durante los primeros frames debe absorber el impacto")
 
 	# Al llegar a jump_attack_landing_cancel_frame (frame 4), el movimiento cancela a IDLE
-	core.step_frame(true, 0.0, 0.25, false, false)
+	core.step_combat(true, false, 0.0, 0.25, 1.0 / 60.0)
 	assert_eq(core.get_state(), MeleeCombatCore.STATE_IDLE, "Tras cancel_frame el movimiento debe cancelar la recuperación")
 
 	# Nuevo salto + ataque -> cancelar con ATTACK_1 tras frame 4
 	inp.dpad = Vector2.ZERO
 	inp.a_pressed = true
-	core.step_frame(false, 0.0, 0.25, false, false)
+	core.step_combat(false, false, 0.0, 0.25, 1.0 / 60.0)
 	inp.commit()
 	inp.a_pressed = false
-	core.step_frame(true, 0.0, 0.25, false, false)
-	core.step_frame(true, 0.0, 0.25, false, false)
-	core.step_frame(true, 0.0, 0.25, false, false)
+	inp.commit()
+	core.step_combat(true, false, 0.0, 0.25, 1.0 / 60.0)
+	core.step_combat(true, false, 0.0, 0.25, 1.0 / 60.0)
+	core.step_combat(true, false, 0.0, 0.25, 1.0 / 60.0)
 	inp.a_pressed = true
-	core.step_frame(true, 0.0, 0.25, false, false)
+	core.step_combat(true, false, 0.0, 0.25, 1.0 / 60.0)
 	assert_eq(core.get_state(), MeleeCombatCore.STATE_ATTACK_1, "Tras cancel_frame pulsar ataque debe encadenar a STATE_ATTACK_1")
 
 
@@ -116,9 +119,13 @@ func test_jump_attack_default_zero_hangtime_and_natural_gravity() -> void:
 	var combat_core := player.get_combat_core()
 	var input_adapter := player.get_input_adapter()
 
-	input_adapter.button_a_just_pressed = true
+	input_adapter.set_ignore_hardware_inputs(true)
+	input_adapter.set_simulated_key(KEY_S, true)
+	input_adapter.set_simulated_key(KEY_J, true)
+	input_adapter.poll_frame()
 	player.step_physics(1.0 / 60.0, true)
-	input_adapter.button_a_just_pressed = false
+	input_adapter.set_simulated_key(KEY_J, false)
+	input_adapter.poll_frame()
 
 	assert_eq(combat_core.get_state(), MeleeCombatCore.STATE_JUMP_ATTACK)
 	assert_false(combat_core.is_jump_attack_hangtime(), "Con hangtime=0 no debe entrar en suspensión aérea")

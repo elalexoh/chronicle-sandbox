@@ -17,7 +17,7 @@ enum CharacterPreset {
 }
 
 const PRESET_PATHS: Dictionary = {
-	CharacterPreset.DURAZNO: "res://assets/models/characters/durazno/Durazno_Walking.fbx",
+	CharacterPreset.DURAZNO: "res://assets/models/characters/durazno/durazno_lowpoly.glb",
 	CharacterPreset.KENNEY_CUBITO: "res://assets/models/characters/kenney_character.glb",
 	CharacterPreset.ANNIA: "res://assets/models/characters/deeply/Annia.fbx",
 	CharacterPreset.ORC_WARRIOR: "res://assets/models/characters/kenney_orc.glb",
@@ -47,18 +47,22 @@ var _editor_anim_is_jump_preview: bool = false
 var lock_horizontal_movement: bool = false
 var auto_physics_step: bool = false
 var _stats_core: ClavatStatsCore = null
-var _invuln_timer_sec: float = 0.0
-var _stun_timer_sec: float = 0.0
-var _last_enemy_swing_id: int = -1
-var _knockback_velocity: Vector3 = Vector3.ZERO
-var _pending_knockback_up: float = 0.0
+var _damage_receiver: PlayerDamageReceiverCore = PlayerDamageReceiverCore.new()
 var _player_hp_hud: GodotPlayerHealthHud = null
 var _player_debug_label: Label3D = null
 
 @export var simulate_walk_in_place: bool = false
-@export var combat_enabled: bool = true
+@export var combat_enabled: bool = true:
+	set(value):
+		combat_enabled = value
+		if not combat_enabled and _combat_core != null:
+			_combat_core.reset()
+		_sync_combat_stance_to_visuals()
 @export var show_player_hp_hud: bool = true
 @export var show_debug_status: bool = true
+
+@export_group("Camera Profile")
+@export var camera_profile: GlobalCameraProfile = preload("res://assets/resources/camera/global_camera_profile.tres")
 
 # ==============================================================================
 # 1. MODELO 3D Y CÁPSULA DE COLISIÓN
@@ -74,12 +78,20 @@ var _player_debug_label: Label3D = null
 			if character_model_path != target_path:
 				character_model_path = target_path
 
-@export_file("*.glb", "*.fbx") var character_model_path: String = "res://assets/models/characters/durazno/Durazno_Walking.fbx":
+@export_file("*.glb", "*.fbx") var character_model_path: String = "res://assets/models/characters/durazno/durazno_lowpoly.glb":
 	set(value):
 		if character_model_path != value:
 			character_model_path = value
 			_sync_preset_enum_from_path(value)
 			_apply_model_switch(value)
+
+@export_range(0.3, 1.5, 0.01) var durazno_model_scale: float = 1.0:
+	set(value):
+		durazno_model_scale = clampf(value, 0.3, 1.5)
+		if _visual_config != null:
+			_visual_config.durazno_model_scale = durazno_model_scale
+		if _visual_adapter != null:
+			_visual_adapter.set_durazno_model_scale(durazno_model_scale)
 
 @export_range(0.5, 3.0, 0.05) var capsule_height: float = 1.4:
 	set(value):
@@ -336,6 +348,51 @@ var _player_debug_label: Label3D = null
 		knockback_damping_per_frame = clampf(value, 0.10, 0.98)
 		if _combat_config != null:
 			_combat_config.knockback_damping_per_frame = knockback_damping_per_frame
+
+@export_group("Combat Game Feel & Audio")
+@export_range(0.0, 0.08, 0.005) var hitstop_micro_shake_amp: float = 0.025
+@export var sfx_swing_light: AudioStream = null:
+	set(value):
+		sfx_swing_light = value
+		_sync_combat_sfx_to_visual_adapter()
+@export var sfx_swing_heavy: AudioStream = null:
+	set(value):
+		sfx_swing_heavy = value
+		_sync_combat_sfx_to_visual_adapter()
+@export var sfx_hit_impact: AudioStream = null:
+	set(value):
+		sfx_hit_impact = value
+		_sync_combat_sfx_to_visual_adapter()
+@export_range(0.75, 1.0, 0.01) var sfx_pitch_min: float = 0.92:
+	set(value):
+		sfx_pitch_min = value
+		_sync_combat_sfx_to_visual_adapter()
+@export_range(1.0, 1.35, 0.01) var sfx_pitch_max: float = 1.08:
+	set(value):
+		sfx_pitch_max = value
+		_sync_combat_sfx_to_visual_adapter()
+
+@export_group("Combat Stance (Hostile)")
+@export var combat_idle_right_arm_deg: Vector3 = Vector3(-34.0, 14.0, 12.0):
+	set(value):
+		combat_idle_right_arm_deg = value
+		_sync_combat_stance_to_visuals()
+@export var combat_idle_left_arm_deg: Vector3 = Vector3(-22.0, -18.0, -14.0):
+	set(value):
+		combat_idle_left_arm_deg = value
+		_sync_combat_stance_to_visuals()
+@export var combat_idle_spine_deg: Vector3 = Vector3(10.0, -14.0, 0.0):
+	set(value):
+		combat_idle_spine_deg = value
+		_sync_combat_stance_to_visuals()
+@export var combat_walk_right_arm_deg: Vector3 = Vector3(-28.0, 10.0, 8.0):
+	set(value):
+		combat_walk_right_arm_deg = value
+		_sync_combat_stance_to_visuals()
+@export_range(0.0, 0.12, 0.005) var combat_idle_breath_amp: float = 0.04:
+	set(value):
+		combat_idle_breath_amp = value
+		_sync_combat_stance_to_visuals()
 
 # ==============================================================================
 # 4. ANIMACIÓN, ESTELAS DE ESPADA Y BLOB SHADOW
@@ -594,6 +651,38 @@ var _player_debug_label: Label3D = null
 		if _visual_config != null:
 			_visual_config.blade_tip_length = blade_tip_length
 
+@export_group("Shader Painterly (Durazno)")
+@export var enable_painterly_shader: bool = false:
+	set(value):
+		enable_painterly_shader = value
+		if _visual_adapter != null:
+			_visual_adapter.enable_painterly_shader = value
+@export_range(0.5, 10.0, 0.1) var painterly_brush_scale: float = 2.4:
+	set(value):
+		painterly_brush_scale = value
+		if _visual_adapter != null:
+			_visual_adapter.painterly_brush_scale = value
+@export_range(0.0, 5.0, 0.05) var painterly_normal_strength: float = 2.4:
+	set(value):
+		painterly_normal_strength = value
+		if _visual_adapter != null:
+			_visual_adapter.painterly_normal_strength = value
+@export_range(0.0, 1.0, 0.02) var painterly_paint_variation: float = 0.25:
+	set(value):
+		painterly_paint_variation = value
+		if _visual_adapter != null:
+			_visual_adapter.painterly_paint_variation = value
+@export var painterly_shadow_tint: Color = Color(0.58, 0.48, 0.70, 1.0):
+	set(value):
+		painterly_shadow_tint = value
+		if _visual_adapter != null:
+			_visual_adapter.painterly_shadow_tint = value
+@export var painterly_lit_tint: Color = Color(1.06, 1.02, 0.95, 1.0):
+	set(value):
+		painterly_lit_tint = value
+		if _visual_adapter != null:
+			_visual_adapter.painterly_lit_tint = value
+
 
 func set_silhouette_enabled(enabled: bool) -> void:
 	self.silhouette_enabled = enabled
@@ -635,6 +724,21 @@ func set_combat_enabled(enabled: bool) -> void:
 	combat_enabled = enabled
 	if not enabled and _combat_core != null:
 		_combat_core.reset()
+	_sync_combat_stance_to_visuals()
+
+
+func _sync_combat_stance_to_visuals() -> void:
+	if _visual_core != null:
+		_visual_core.set_combat_stance_enabled(combat_enabled)
+	if _visual_adapter != null:
+		_visual_adapter.set_combat_stance_poses(
+			combat_idle_right_arm_deg,
+			combat_idle_left_arm_deg,
+			combat_idle_spine_deg,
+			combat_walk_right_arm_deg,
+			combat_idle_breath_amp
+		)
+		_visual_adapter.apply_combat_stance_mode(combat_enabled)
 
 
 func is_combat_enabled() -> bool:
@@ -730,13 +834,13 @@ func _sync_player_debug_label() -> void:
 	if not show_debug_status:
 		_player_debug_label.visible = false
 		return
-	if _stun_timer_sec > 0.0:
+	if _damage_receiver.stun_timer_sec > 0.0:
 		_player_debug_label.visible = true
-		_player_debug_label.text = "STUN %.2fs" % _stun_timer_sec
+		_player_debug_label.text = "STUN %.2fs" % _damage_receiver.stun_timer_sec
 		_player_debug_label.modulate = Color(1.0, 0.28, 0.22, 1.0)
-	elif _invuln_timer_sec > 0.0:
+	elif _damage_receiver.invuln_timer_sec > 0.0:
 		_player_debug_label.visible = true
-		_player_debug_label.text = "I-FRAMES %.2fs" % _invuln_timer_sec
+		_player_debug_label.text = "I-FRAMES %.2fs" % _damage_receiver.invuln_timer_sec
 		_player_debug_label.modulate = Color(1.0, 0.85, 0.25, 1.0)
 	else:
 		_player_debug_label.visible = false
@@ -768,7 +872,7 @@ func _sync_player_hp_hud() -> void:
 		stats.get_current_sp(),
 		stats.get_max_sp()
 	)
-	_player_hp_hud.set_hud_visible(show_player_hp_hud)
+	_player_hp_hud.set_hud_visible(show_player_hp_hud and not _ai_controlled)
 
 
 func get_player_hp_hud() -> GodotPlayerHealthHud:
@@ -787,19 +891,23 @@ func get_stats_core() -> ClavatStatsCore:
 
 
 func is_invulnerable() -> bool:
-	return _invuln_timer_sec > 0.0
+	return _damage_receiver.is_invulnerable()
 
 
 func get_invuln_timer_sec() -> float:
-	return _invuln_timer_sec
+	return _damage_receiver.invuln_timer_sec
 
 
 func is_player_stunned() -> bool:
-	return _stun_timer_sec > 0.0
+	return _damage_receiver.is_stunned()
 
 
 func get_stun_timer_sec() -> float:
-	return _stun_timer_sec
+	return _damage_receiver.stun_timer_sec
+
+
+func set_has_active_party(active: bool) -> void:
+	_damage_receiver.has_active_party = active
 
 
 func is_player_alive() -> bool:
@@ -814,32 +922,18 @@ func receive_enemy_hit(
 	invuln_sec: float = 0.8,
 	stun_sec: float = 0.22
 ) -> int:
-	if raw_damage <= 0 or is_invulnerable():
-		return 0
-	if swing_id >= 0 and swing_id == _last_enemy_swing_id:
-		return 0
 	var stats: ClavatStatsCore = get_stats_core()
-	if not stats.is_alive():
+	var res: Dictionary = _damage_receiver.receive_hit(
+		stats, raw_damage, knockback_dir, knockback_speed, swing_id, invuln_sec, stun_sec
+	)
+	if not bool(res.get("applied", false)):
 		return 0
 
-	var dealt: int = stats.take_damage(raw_damage, true)
-	_invuln_timer_sec = maxf(0.0, invuln_sec)
-	_stun_timer_sec = maxf(_stun_timer_sec, maxf(0.0, stun_sec))
-	if swing_id >= 0:
-		_last_enemy_swing_id = swing_id
-
-	var dir_xz := Vector3(knockback_dir.x, 0.0, knockback_dir.z)
-	var kb_dir: Vector3 = dir_xz.normalized() if dir_xz.length_squared() > 0.001 else Vector3.BACK
-	_knockback_velocity = kb_dir * maxf(0.0, knockback_speed)
-	if knockback_speed >= 8.0:
-		_pending_knockback_up = 3.2
-
-	player_hit.emit(dealt, stats.get_current_hp(), stats.get_max_hp())
+	var dealt: int = int(res.get("dealt", 0))
+	player_hit.emit(dealt, int(res.get("current_hp", 0)), int(res.get("max_hp", 1)))
 	_trigger_camera_shake(0.22, 0.24)
-	if not stats.is_alive():
+	if bool(res.get("defeated", false)):
 		player_defeated.emit()
-		stats.reset_full_hp()
-		_knockback_velocity = Vector3.ZERO
 	_sync_player_hp_hud()
 	_sync_player_debug_label()
 	return dealt
@@ -872,6 +966,10 @@ func _notification(what: int) -> void:
 
 func enable_auto_physics_step(enabled: bool = true) -> void:
 	auto_physics_step = enabled
+	if not enabled:
+		velocity = Vector3.ZERO
+		if _visual_core != null:
+			_visual_core.update_visuals(true, 0.0, false, position.y, 0.0, 0.0)
 
 
 func _process(_delta: float) -> void:
@@ -919,6 +1017,30 @@ func set_simulate_walk_in_place(simulate: bool) -> void:
 
 func get_input_adapter() -> GodotPlayerInputAdapter:
 	return _input_adapter
+
+
+var _ai_controlled: bool = false
+
+
+func set_ai_controlled(enabled: bool) -> void:
+	_ai_controlled = enabled
+	if _input_adapter != null:
+		_input_adapter.set_ignore_hardware_inputs(enabled)
+	_sync_player_hp_hud()
+	if _input_adapter != null:
+		_input_adapter.set_ignore_hardware_inputs(enabled)
+
+
+func is_ai_controlled() -> bool:
+	return _ai_controlled
+
+
+func apply_ai_drive(move_dir_xz: Vector2, trigger_attack: bool) -> void:
+	if not _ai_controlled or _input_adapter == null:
+		return
+	_input_adapter.set_simulated_axis(JOY_AXIS_LEFT_X, move_dir_xz.x)
+	_input_adapter.set_simulated_axis(JOY_AXIS_LEFT_Y, move_dir_xz.y)
+	_input_adapter.set_simulated_button(JOY_BUTTON_B, trigger_attack)
 
 
 func get_combat_config() -> MeleeCombatConfig:
@@ -987,6 +1109,12 @@ func setup(arena_config: ArenaLayoutConfig = null, height: float = -1.0, radius:
 	_visual_adapter.set_silhouette_color(silhouette_color)
 	_visual_adapter.set_silhouette_occlusion_bias(silhouette_occlusion_bias)
 	_visual_adapter.set_silhouette_min_height(silhouette_min_height)
+	_visual_adapter.enable_painterly_shader = enable_painterly_shader
+	_visual_adapter.painterly_brush_scale = painterly_brush_scale
+	_visual_adapter.painterly_normal_strength = painterly_normal_strength
+	_visual_adapter.painterly_paint_variation = painterly_paint_variation
+	_visual_adapter.painterly_shadow_tint = painterly_shadow_tint
+	_visual_adapter.painterly_lit_tint = painterly_lit_tint
 
 	if _visual_core == null:
 		_visual_core = CharacterVisualCore.new(_visual_config, _visual_adapter)
@@ -1043,6 +1171,9 @@ func _sync_all_configs_from_exports() -> void:
 	if _visual_config != null:
 		if character_model_path != "" and ResourceLoader.exists(character_model_path):
 			_visual_config.model_resource_path = character_model_path
+		_visual_config.durazno_model_scale = durazno_model_scale
+		if _visual_adapter != null:
+			_visual_adapter.set_durazno_model_scale(durazno_model_scale)
 		_visual_config.walk_animation_speed = walk_animation_speed
 		_visual_config.run_animation_speed = run_animation_speed
 		_visual_config.walk_speed_threshold = walk_speed_threshold
@@ -1083,6 +1214,8 @@ func _sync_all_configs_from_exports() -> void:
 			_visual_config.attack_2_pose_profile = attack_2_pose_profile
 		if attack_3_pose_profile != null:
 			_visual_config.attack_3_pose_profile = attack_3_pose_profile
+	_sync_combat_sfx_to_visual_adapter()
+	_sync_combat_stance_to_visuals()
 
 
 func step_physics(delta: float, already_polled: bool = false) -> void:
@@ -1139,10 +1272,12 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 		var arena: Variant = _resolve_combat_arena()
 		if arena != null and arena.has_method("get_living_target_positions"):
 			var target_positions: Array[Vector3] = arena.get_living_target_positions()
-			brake_step = _combat_core.should_brake_step_for_targets(global_position, next_facing_rad, target_positions)
+			var self_pos: Vector3 = global_position if is_inside_tree() else position
+			brake_step = _combat_core.should_brake_step_for_targets(self_pos, next_facing_rad, target_positions)
 	var step_vel: Vector3 = _combat_core.get_step_forward_velocity(next_facing_rad, brake_step)
 	var speed_mult: float = _combat_core.get_move_speed_multiplier() * _carry_speed_multiplier
 	var is_hitstopped: bool = _combat_core.get_hitstop_frames_remaining() > 0
+	var jump_cancelled: bool = _combat_core.consume_jump_cancel_request()
 	var prev_horiz_vel := Vector2(velocity.x, velocity.z)
 
 	velocity = _locomotion_core.compute_velocity(
@@ -1152,14 +1287,16 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 		speed_mult,
 		step_vel,
 		in_attack_lock,
-		in_attack_lock
+		in_attack_lock or holding_y
 	)
+	if jump_cancelled and on_floor_before and _locomotion_config != null:
+		velocity.y = PlayerLocomotionConfig.fx32_per_frame_to_mps(_locomotion_config.jump_velocity_fx32)
 
 	if _combat_core != null:
 		if _combat_core.is_jump_attack_hangtime():
 			if prev_horiz_vel.length_squared() > 0.01:
-				velocity.x = prev_horiz_vel.x * 0.70
-				velocity.z = prev_horiz_vel.y * 0.70
+				velocity.x = prev_horiz_vel.x
+				velocity.z = prev_horiz_vel.y
 			velocity.y = maxf(velocity.y * 0.80, -1.5)
 		elif _combat_core.is_jump_attack_plunging():
 			if not jump_attack_use_natural_gravity:
@@ -1176,21 +1313,19 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 
 	var raw_input_speed: float = Vector2(velocity.x, velocity.z).length()
 
-	if _invuln_timer_sec > 0.0:
-		_invuln_timer_sec = maxf(0.0, _invuln_timer_sec - delta)
-	if _stun_timer_sec > 0.0:
-		_stun_timer_sec = maxf(0.0, _stun_timer_sec - delta)
+	var dmg_step: Dictionary = _damage_receiver.step(delta)
+	if bool(dmg_step.get("stunned", false)):
 		velocity.x = 0.0
 		velocity.z = 0.0
 	_sync_player_hp_hud()
 	_sync_player_debug_label()
-	if _knockback_velocity.length_squared() > 0.001:
-		velocity.x += _knockback_velocity.x
-		velocity.z += _knockback_velocity.z
-		_knockback_velocity = _knockback_velocity.move_toward(Vector3.ZERO, 12.0 * delta)
-	if _pending_knockback_up > 0.0:
-		velocity.y = maxf(velocity.y, _pending_knockback_up)
-		_pending_knockback_up = 0.0
+	var kb_vel: Vector3 = dmg_step.get("knockback_velocity", Vector3.ZERO)
+	if kb_vel.length_squared() > 0.001:
+		velocity.x += kb_vel.x
+		velocity.z += kb_vel.z
+	var kb_up: float = float(dmg_step.get("up_impulse", 0.0))
+	if kb_up > 0.0:
+		velocity.y = maxf(velocity.y, kb_up)
 
 	if lock_horizontal_movement:
 		velocity.x = 0.0
@@ -1250,6 +1385,8 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 		_visual_adapter.set_charge_progress(_combat_core.get_charge_progress())
 		_visual_adapter.set_charge_move_speed(horiz_speed)
 		_visual_adapter.set_jump_attack_landing(_combat_core.is_jump_attack_landing(), _combat_core.get_landing_recovery_frame())
+		_visual_adapter.apply_hitstop_micro_shake(is_hitstopped, delta, hitstop_micro_shake_amp)
+		_visual_core.set_combat_stance_enabled(combat_enabled)
 		_visual_core.update_visuals(
 			on_floor_visual,
 			horiz_speed,
@@ -1268,6 +1405,16 @@ func get_locomotion_core() -> PlayerLocomotionCore:
 
 func get_combat_core() -> MeleeCombatCore:
 	return _combat_core
+
+
+func _sync_combat_sfx_to_visual_adapter() -> void:
+	if _visual_adapter == null:
+		return
+	_visual_adapter.set_combat_sfx_streams({
+		"swing_light": sfx_swing_light,
+		"swing_heavy": sfx_swing_heavy,
+		"hit_impact": sfx_hit_impact,
+	}, sfx_pitch_min, sfx_pitch_max)
 
 
 func get_visual_core() -> CharacterVisualCore:

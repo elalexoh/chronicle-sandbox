@@ -18,18 +18,20 @@ func _init() -> void:
 
 	for file_path in test_files:
 		var script: Script = load(file_path)
-		if script == null:
-			print("[ERROR] No se pudo cargar el script: %s" % file_path)
+		if script == null or not script.can_instantiate():
+			print("[ERROR] No se pudo compilar/instanciar el script: %s" % file_path)
 			failed_tests += 1
 			continue
 
 		print("\nSuite: %s" % file_path)
+		var suite_tests_run: int = 0
 		var methods := script.get_script_method_list()
 		for method_info in methods:
 			var method_name: String = method_info["name"]
 			if not method_name.begins_with("test_"):
 				continue
 
+			suite_tests_run += 1
 			total_tests += 1
 			var instance: Object = script.new()
 			if instance.has_method("reset_state"):
@@ -58,6 +60,10 @@ func _init() -> void:
 				print("  [FAIL] %s" % method_name)
 				for failure_msg in failures:
 					print("         -> %s" % str(failure_msg))
+
+		if suite_tests_run == 0:
+			print("[ERROR] Suite sin métodos test_* ejecutados: %s" % file_path)
+			failed_tests += 1
 
 	print("\n--------------------------------------------------")
 	print("Resumen: %d ejecutados | %d exitosos | %d fallidos" % [total_tests, passed_tests, failed_tests])

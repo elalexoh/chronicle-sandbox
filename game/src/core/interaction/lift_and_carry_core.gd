@@ -10,6 +10,11 @@ var _feedback_port: InteractionFeedbackPort
 var _combat_feedback_port: CombatFeedbackPort
 var _carryables: Array[CarryableEntityCore] = []
 var _carried_entity: CarryableEntityCore = null
+var _pushable_boxes: Array[PushableBoxCore] = []
+
+
+func set_pushable_boxes(boxes: Array[PushableBoxCore]) -> void:
+	_pushable_boxes = boxes
 var _throw_swing_counter: int = 5000
 
 
@@ -86,7 +91,7 @@ func step_interaction(
 				_check_thrown_impact(item, combat_targets)
 
 	if puzzle_core != null:
-		puzzle_core.evaluate_puzzles(player_pos, _carryables, _feedback_port)
+		puzzle_core.evaluate_puzzles(player_pos, _carryables, _feedback_port, _pushable_boxes)
 
 
 func _try_lift_nearest(player_pos: Vector3, facing_rad: float) -> void:

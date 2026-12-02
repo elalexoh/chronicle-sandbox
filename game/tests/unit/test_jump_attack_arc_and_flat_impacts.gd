@@ -29,14 +29,24 @@ func test_jump_attack_preserves_horizontal_momentum() -> void:
 
 	# Simular carrera con salto hacia adelante y hangtime opcional activado
 	player_ctrl.jump_attack_hangtime_frames = 5
-	player_ctrl.velocity = Vector3(0.0, 4.5, 3.8)
 	var combat_core := player_ctrl.get_combat_core()
 	var input_adapter := player_ctrl.get_input_adapter()
 
-	# Presionar ataque en el aire
-	input_adapter.button_a_just_pressed = true
+	input_adapter.set_ignore_hardware_inputs(true)
+	input_adapter.set_simulated_key(KEY_S, true)
+	player_ctrl.set_force_floor_for_testing(true)
+	for _i in range(15):
+		input_adapter.poll_frame()
+		player_ctrl.step_physics(1.0 / 60.0, true)
+	player_ctrl.set_force_floor_for_testing(false)
+	player_ctrl.velocity.y = 4.5
+
+	# Presionar ataque en el aire manteniendo dirección frontal (+Z)
+	input_adapter.set_simulated_key(KEY_J, true)
+	input_adapter.poll_frame()
 	player_ctrl.step_physics(1.0 / 60.0, true)
-	input_adapter.button_a_just_pressed = false
+	input_adapter.set_simulated_key(KEY_J, false)
+	input_adapter.poll_frame()
 
 	assert_eq(combat_core.get_state(), MeleeCombatCore.STATE_JUMP_ATTACK, "Inicia JUMP_ATTACK en el aire")
 	assert_true(combat_core.is_jump_attack_hangtime(), "Inicia en fase de hangtime")

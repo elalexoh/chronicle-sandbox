@@ -55,6 +55,13 @@ func get_gil() -> int:
 	return _gil_balance
 
 
+func spend_gil(amount: int) -> bool:
+	if amount <= 0 or _gil_balance < amount:
+		return false
+	_gil_balance -= amount
+	return true
+
+
 func get_magicite_count(item_id: String) -> int:
 	return int(_magicite_counts.get(item_id, 0))
 
@@ -113,6 +120,14 @@ func get_item_count(item_id: String) -> int:
 
 
 func consume_consumable(item_id: String, amount: int = 1) -> bool:
+	return _consume_stackable_item(item_id, amount)
+
+
+func consume_material(item_id: String, amount: int = 1) -> bool:
+	return _consume_stackable_item(item_id, amount)
+
+
+func _consume_stackable_item(item_id: String, amount: int) -> bool:
 	if amount <= 0 or item_id == "":
 		return false
 	var current_c: int = get_item_count(item_id)
@@ -155,3 +170,27 @@ func format_hud_summary() -> String:
 			crystal_c
 		]
 	)
+
+
+static func get_ui_item_catalog() -> Array[Dictionary]:
+	return [
+		{"id": LootDropConfig.ITEM_POTION, "name": "Potion (+45 HP)", "usable": true},
+		{"id": LootDropConfig.ITEM_HI_POTION, "name": "Hi-Potion (+100 HP)", "usable": true},
+		{"id": LootDropConfig.ITEM_BRONZE_SHARD, "name": "Fragmento de Bronce", "usable": false},
+		{"id": LootDropConfig.ITEM_CRYSTAL_ORE, "name": "Mineral de Cristal", "usable": false},
+	]
+
+
+func get_ui_inventory_entries() -> Array[Dictionary]:
+	var entries: Array[Dictionary] = []
+	for item_def in get_ui_item_catalog():
+		var item_id: String = str(item_def["id"])
+		var count: int = get_item_count(item_id)
+		if count > 0 or bool(item_def["usable"]):
+			entries.append({
+				"id": item_id,
+				"name": str(item_def["name"]),
+				"count": count,
+				"usable": bool(item_def["usable"]),
+			})
+	return entries

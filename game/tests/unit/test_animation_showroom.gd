@@ -119,7 +119,7 @@ func test_showroom_reactive_lighting_inspector_properties() -> void:
 
 func test_showroom_cycles_through_all_humanoid_models() -> void:
 	var total_models: int = AnimationShowroomLevel.HUMANOID_MODELS.size()
-	assert_eq(total_models, 7, "Deben existir 7 modelos humanoides en el catálogo del showroom")
+	assert_eq(total_models, 4, "Deben existir 4 modelos humanoides oficiales en el catálogo del showroom")
 
 	for i in range(total_models):
 		var prev_idx: int = _showroom._current_model_index

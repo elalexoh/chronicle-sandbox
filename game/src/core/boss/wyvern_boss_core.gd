@@ -157,3 +157,34 @@ func tick(delta_sec: float, step_combat_target: bool = false) -> bool:
 		_death_drops_dispatched = false
 
 	return _state != prev_state
+
+
+func evaluate_melee_hit(
+	ai_result: Dictionary,
+	boss_pos: Vector3,
+	player_pos: Vector3,
+	player_alive: bool,
+	fallback_damage: int = 10
+) -> Dictionary:
+	if not bool(ai_result.get("hitbox_active", false)) or not player_alive:
+		return {"hit": false}
+
+	var hitbox_center: Vector3 = ai_result.get("hitbox_center", boss_pos)
+	var hitbox_radius: float = float(ai_result.get("hitbox_radius", 1.5))
+	var horiz_dist: float = Vector2(player_pos.x - hitbox_center.x, player_pos.z - hitbox_center.z).length()
+	var vert_diff: float = absf(player_pos.y - boss_pos.y)
+	if horiz_dist > (hitbox_radius + 0.45) or vert_diff > 2.2:
+		return {"hit": false}
+
+	var kb_dir := Vector3(player_pos.x - boss_pos.x, 0.0, player_pos.z - boss_pos.z)
+	if kb_dir.length_squared() <= 0.001:
+		kb_dir = _ai_core.get_forward_direction()
+
+	return {
+		"hit": true,
+		"damage": int(ai_result.get("attack_damage", fallback_damage)),
+		"knockback_dir": kb_dir.normalized() if kb_dir.length_squared() > 0.0001 else Vector3.BACK,
+		"knockback_speed": float(ai_result.get("knockback_speed", 6.0)),
+		"swing_id": int(ai_result.get("attack_swing_id", -1)),
+		"invuln_sec": 0.8,
+	}

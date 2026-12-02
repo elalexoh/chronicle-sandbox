@@ -10,6 +10,9 @@ var _config: CharacterVisualConfig
 
 func before_each() -> void:
 	_visual_pivot = Node3D.new()
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null and tree.root != null:
+		tree.root.add_child(_visual_pivot)
 	_parent_body = Node3D.new()
 	_config = CharacterVisualConfig.new()
 	_adapter = GodotCharacterVisualAdapter.new(_visual_pivot, _parent_body, _config)
@@ -17,6 +20,8 @@ func before_each() -> void:
 
 func after_each() -> void:
 	if _visual_pivot != null:
+		if _visual_pivot.get_parent() != null:
+			_visual_pivot.get_parent().remove_child(_visual_pivot)
 		_visual_pivot.free()
 	if _parent_body != null:
 		_parent_body.free()
@@ -25,21 +30,21 @@ func after_each() -> void:
 func test_combat_config_zelda_cadence_timings() -> void:
 	var cfg := MeleeCombatConfig.new()
 
-	## RN-01: Golpe 1 con 26 frames (~0.43s) y ventana de combo en frame 16
-	assert_eq(cfg.attack_1_total_frames, 26, "Golpe 1 debe durar 26 frames")
-	assert_eq(cfg.attack_1_active_start, 6, "Anticipación de Golpe 1 debe ser de 6 frames")
-	assert_eq(cfg.attack_1_active_end, 16, "Corte activo de Golpe 1 hasta frame 16")
-	assert_eq(cfg.attack_1_combo_cancel_frame, 16, "Ventana de combo cancel en Golpe 1 debe abrirse en frame 16")
+	## RN-01: Golpe 1 con 34 frames (~0.57s) y ventana de combo en frame 19
+	assert_eq(cfg.attack_1_total_frames, 34, "Golpe 1 debe durar 34 frames")
+	assert_eq(cfg.attack_1_active_start, 8, "Anticipación de Golpe 1 debe ser de 8 frames")
+	assert_eq(cfg.attack_1_active_end, 19, "Corte activo de Golpe 1 hasta frame 19")
+	assert_eq(cfg.attack_1_combo_cancel_frame, 19, "Ventana de combo cancel en Golpe 1 debe abrirse en frame 19")
 
-	## RN-01: Golpe 2 con 28 frames (~0.46s) y paso moderado
-	assert_eq(cfg.attack_2_total_frames, 28, "Golpe 2 debe durar 28 frames")
-	assert_eq(cfg.attack_2_active_start, 6, "Anticipación de Golpe 2 en frame 6")
-	assert_eq(cfg.attack_2_combo_cancel_frame, 17, "Ventana de combo cancel en Golpe 2 debe abrirse en frame 17")
+	## RN-01: Golpe 2 con 36 frames (~0.60s) y paso moderado
+	assert_eq(cfg.attack_2_total_frames, 36, "Golpe 2 debe durar 36 frames")
+	assert_eq(cfg.attack_2_active_start, 8, "Anticipación de Golpe 2 en frame 8")
+	assert_eq(cfg.attack_2_combo_cancel_frame, 20, "Ventana de combo cancel en Golpe 2 debe abrirse en frame 20")
 
-	## RN-01: Golpe 3 (Finisher) pesado con 38 frames (~0.63s)
-	assert_eq(cfg.attack_3_total_frames, 38, "Finisher debe durar 38 frames")
-	assert_eq(cfg.attack_3_active_start, 8, "Elevación e inercia pesada hasta frame 8")
-	assert_eq(cfg.attack_3_active_end, 22, "Fin de corte en frame 22, seguido de recuperación")
+	## RN-01: Golpe 3 (Finisher) pesado con 46 frames (~0.77s)
+	assert_eq(cfg.attack_3_total_frames, 46, "Finisher debe durar 46 frames")
+	assert_eq(cfg.attack_3_active_start, 11, "Elevación e inercia pesada hasta frame 11")
+	assert_eq(cfg.attack_3_active_end, 25, "Fin de corte en frame 25, seguido de recuperación")
 
 	## RN-01: Ataque cargado 360° con 36 frames (~0.60s)
 	assert_eq(cfg.charge_attack_total_frames, 36, "Ataque cargado debe durar 36 frames")
@@ -71,16 +76,16 @@ func test_melee_combat_core_enforces_cancel_window_delay() -> void:
 		"No debe saltar a Golpe 2 antes de la ventana de combo"
 	)
 
-	# 3. Avanzar hasta frame 15 (justo antes de la ventana de cancelación en frame 16)
-	for _i in range(9): # Ticks 7 al 15
+	# 3. Avanzar hasta frame 18 (justo antes de la ventana de cancelación en frame 19)
+	for _i in range(12): # Ticks 7 al 18
 		combat_core.step_combat(true, false, facing, 0.2, tick_60hz)
 	assert_eq(
 		combat_core.get_state(),
 		MeleeCombatCore.STATE_ATTACK_1,
-		"En frame 15 aún no debe cancelar"
+		"En frame 18 aún no debe cancelar"
 	)
 
-	# En el tick 16 se alcanza attack_1_combo_cancel_frame y transiciona fluidamente a Golpe 2
+	# En el tick 19 se alcanza attack_1_combo_cancel_frame y transiciona fluidamente a Golpe 2
 	combat_core.step_combat(true, false, facing, 0.2, tick_60hz)
 	assert_eq(
 		combat_core.get_state(),

@@ -86,3 +86,64 @@ static func calculate_kinetic_line_sample(
 		"alpha": clampf(alpha, 0.0, 1.0),
 		"length": line_len,
 	}
+
+
+## Evalúa la orientación objetivo (Basis) de la espada en espacio del personaje (CharacterRoot)
+## siguiendo el principio Sword-First: planos horizontales puros para ATTACK_1/2 y CHARGE_ATTACK,
+## y planos verticales sagitales puros para ATTACK_3 y JUMP_ATTACK.
+static func evaluate_sword_target_basis(state_name: String, normalized_t: float) -> Basis:
+	var t: float = clampf(normalized_t, 0.0, 1.0)
+	var w: float = calculate_whip_curve(t)
+	match state_name:
+		"ATTACK_1":
+			var yaw_rad: float = deg_to_rad(lerpf(-72.0, 78.0, w))
+			return Basis.from_euler(Vector3(0.0, yaw_rad, deg_to_rad(-6.0)))
+		"ATTACK_2":
+			var yaw_rad: float = deg_to_rad(lerpf(78.0, -78.0, w))
+			return Basis.from_euler(Vector3(0.0, yaw_rad, deg_to_rad(6.0)))
+		"ATTACK_3":
+			var pitch_rad: float = deg_to_rad(lerpf(-78.0, 22.0, clampf(w, 0.0, 1.0)))
+			return Basis.from_euler(Vector3(pitch_rad, 0.0, 0.0))
+		"CHARGE_ATTACK":
+			return Basis.IDENTITY
+		"JUMP_ATTACK":
+			return Basis.from_euler(Vector3(deg_to_rad(38.0), 0.0, 0.0))
+		_:
+			return Basis.IDENTITY
+
+
+## Dirección objetivo del brazo derecho en espacio de CharacterRoot para que el brazo
+## recorra visiblemente todo el arco horizontal/vertical detrás de la espada.
+static func evaluate_arm_target_direction(state_name: String, normalized_t: float) -> Vector3:
+	var t: float = clampf(normalized_t, 0.0, 1.0)
+	var w: float = calculate_whip_curve(t)
+	match state_name:
+		"ATTACK_1":
+			var yaw: float = deg_to_rad(lerpf(-72.0, 78.0, w))
+			return Vector3(sin(yaw), -0.10, cos(yaw)).normalized()
+		"ATTACK_2":
+			var yaw: float = deg_to_rad(lerpf(78.0, -78.0, w))
+			return Vector3(sin(yaw), -0.10, cos(yaw)).normalized()
+		"ATTACK_3":
+			var pitch: float = deg_to_rad(lerpf(-78.0, 35.0, clampf(w, 0.0, 1.0)))
+			return (Basis.from_euler(Vector3(pitch, 0.0, 0.0)) * Vector3.BACK).normalized()
+		"CHARGE_ATTACK":
+			return Vector3(0.15, -0.08, 0.98).normalized()
+		"JUMP_ATTACK":
+			return Vector3(0.0, -0.55, 0.83).normalized()
+		_:
+			return Vector3(0.0, -0.20, 0.98).normalized()
+
+
+static func evaluate_torso_target_euler(state_name: String, normalized_t: float) -> Vector3:
+	var t: float = clampf(normalized_t, 0.0, 1.0)
+	var w: float = calculate_whip_curve(t)
+	match state_name:
+		"ATTACK_1":
+			return Vector3(deg_to_rad(8.0), deg_to_rad(lerpf(-26.0, 28.0, w)), 0.0)
+		"ATTACK_2":
+			return Vector3(deg_to_rad(8.0), deg_to_rad(lerpf(28.0, -28.0, w)), 0.0)
+		"ATTACK_3":
+			return Vector3(deg_to_rad(lerpf(-16.0, 24.0, clampf(w, 0.0, 1.0))), 0.0, 0.0)
+		_:
+			return Vector3.ZERO

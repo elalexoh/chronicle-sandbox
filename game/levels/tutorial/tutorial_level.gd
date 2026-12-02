@@ -7,8 +7,8 @@ extends Node3D
 ## de pixelado retro estandarizada con SubViewportContainer.
 
 const PATH_TUTORIAL_DUNGEON: String = "res://levels/tutorial/tutorial_dungeon.tres"
-const PATH_HUB_SCENE: String = "res://levels/hub/hub_level.tscn"
-const PATH_BOOT_SELECTOR: String = "res://src/scenes/boot_selector.tscn"
+const PATH_HUB_SCENE: String = PlayerSessionCore.SCENE_HUB
+const PATH_BOOT_SELECTOR: String = PlayerSessionCore.SCENE_BOOT_SELECTOR
 
 @export_group("Player Character")
 @export var player_node: GodotPlayerController
@@ -30,6 +30,7 @@ var _stage_map_reader: GodotStageMapReader
 var _stage_loader: GodotStageLoader
 var _combat_resolver: CombatResolverCore
 var _lift_carry_core: LiftAndCarryCore
+var _magic_orchestrator: GodotMagicSystemOrchestrator
 var _magic_caster_core: MagicCasterCore
 var _magic_visual_adapter: GodotMagicVisualAdapter
 var _chronicle_prop: GodotChronicleProp
@@ -44,7 +45,7 @@ var _camera_adapter: GodotFollowCameraAdapter
 var _camera_core: FollowCameraCore
 var _minimap_core: MinimapCore
 var _hud_accum_sec: float = 0.0
-var _perf_monitor := PerformanceMonitorCore.new()
+var _perf_monitor := PerformanceMonitorCore.new(GodotMetricsProviderAdapter.new())
 var _input_device := InputDeviceCore.new()
 var _screen_transition: GodotScreenTransitionAdapter
 var _hub_return_portal: ReturnCrystalPortal
@@ -68,9 +69,14 @@ var _minimap_diamond_pivot: Control
 var _start_menu_backdrop: ColorRect
 var _start_menu_panel: PanelContainer
 var _config_menu_adapter: GodotClassicConfigMenuAdapter
+var _ff_pause_menu: GodotFfPauseMenuAdapter
+var _party_orchestrator: GodotPartyOrchestrator
+var _bootstrap_gameplay: GodotLevelGameplayBootstrap
 
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
 	_clock_adapter = GodotClockAdapter.new()
 	_bootstrap = GameBootstrap.new(_clock_adapter)
 
@@ -127,6 +133,7 @@ func _ready() -> void:
 
 	_loot_config = LootDropConfig.new()
 	_inventory_core = InventoryCore.new(_loot_config)
+	_inventory_core.ensure_minimum_magicite_for_testing(99, true)
 	_inventory_core.ensure_starter_consumables_for_testing()
 
 	_combat_arena_adapter = GodotCombatArenaAdapter.new(_arena_root, null)
@@ -147,11 +154,11 @@ func _ready() -> void:
 		player_input = player.get_input_adapter()
 		visual_adapter = player.get_visual_adapter()
 
-	_clavat_stats = ClavatStatsCore.new(visual_adapter)
+	var roster: PartyRosterCore = PlayerSessionCore.get_party_roster()
+	_clavat_stats = roster.get_active_stats()
+	_clavat_stats.set_visual_port(visual_adapter)
 	if player != null:
 		player.bind_stats_core(_clavat_stats)
-	_start_menu_core = StartMenuCore.new(player_input, _clavat_stats, _inventory_core, _camera_core)
-	PlayerSessionCore.apply_to_start_menu(_start_menu_core)
 
 	_lift_carry_core = LiftAndCarryCore.new(
 		LiftCarryConfig.new(),
@@ -161,30 +168,66 @@ func _ready() -> void:
 	)
 	_combat_arena_adapter.register_carryables_into(_lift_carry_core)
 
-	_magic_caster_core = MagicCasterCore.new(
-		MagicSpellConfig.new(),
-		player_input,
-		_combat_arena_adapter.get_magic_feedback_port(),
-		_combat_arena_adapter
-	)
-	_magic_caster_core.set_altar(current_def.has_magic_altar, current_def.magic_altar_position)
-	_combat_arena_adapter.set_magic_caster(_magic_caster_core)
-	_magic_visual_adapter = GodotMagicVisualAdapter.new(_arena_root, _magic_caster_core)
-	_magic_visual_adapter.set_visibility_mode(PlayerSessionCore.get_glyph_visibility_mode() as GodotMagicVisualAdapter.GlyphVisibilityMode)
-	_combat_arena_adapter.set_magic_visual_adapter(_magic_visual_adapter)
-	_magic_visual_adapter.spell_cast_occurred.connect(_on_magic_spell_cast)
-
 	_build_rof_clean_hud_and_start_menu()
+
+	_bootstrap_gameplay = GodotLevelGameplayBootstrap.new()
+	_bootstrap_gameplay.name = "LevelGameplayBootstrap"
+	add_child(_bootstrap_gameplay)
+	_bootstrap_gameplay.setup(self, _player, _camera_adapter, _combat_arena_adapter, _inventory_core, _hud_layer, {
+		"allow_party": true,
+		"spawn_ally_in_scene": true,
+		"allow_magic": true,
+		"magic_world_node": _arena_root,
+		"magic_visual_style": GodotMagicVisualAdapter.MagicExplosionStyle.PROTOTYPE_WHITE_AURA,
+		"subviewport_container": _subviewport_container,
+		"show_pixel_scale": true,
+		"show_debug_hitbox": true,
+		"show_debug_telemetry": true,
+		"show_return_option": true,
+		"return_label": "Volver al Hub",
+		"return_scene_path": PATH_HUB_SCENE,
+	})
+	_bootstrap_gameplay.leader_changed.connect(func(_id: String, new_leader: GodotPlayerController) -> void:
+		if new_leader != null:
+			_player = new_leader
+			_apply_debug_preferences_from_menu()
+			_refresh_rof_hud()
+	)
+	_bootstrap_gameplay.preferences_changed.connect(func() -> void:
+		_apply_debug_preferences_from_menu()
+		_refresh_rof_hud()
+	)
+	_bootstrap_gameplay.pause_state_changed.connect(func(open_now: bool) -> void:
+		if _party_orchestrator != null:
+			_party_orchestrator.set_paused(open_now)
+		elif _player != null:
+			_player.enable_auto_physics_step(not open_now)
+		_refresh_rof_hud()
+	)
+
+	_start_menu_core = _bootstrap_gameplay.get_start_menu_core()
+	_party_orchestrator = _bootstrap_gameplay.get_party_orchestrator()
+	_magic_orchestrator = _bootstrap_gameplay.get_magic_orchestrator()
+	_screen_transition = _bootstrap_gameplay.get_screen_transition()
+	if _bootstrap_gameplay.get_pause_host() != null:
+		_start_menu_backdrop = _bootstrap_gameplay.get_pause_host().get_start_menu_backdrop()
+		_start_menu_panel = _bootstrap_gameplay.get_pause_host().get_start_menu_panel()
+		_config_menu_adapter = _bootstrap_gameplay.get_pause_host().get_config_menu_adapter()
+		_ff_pause_menu = _bootstrap_gameplay.get_pause_host().get_ff_pause_menu()
+
+	if _magic_orchestrator != null:
+		_magic_caster_core = _magic_orchestrator.get_magic_caster_core()
+		_magic_visual_adapter = _magic_orchestrator.get_magic_visual_adapter()
+		if _magic_caster_core != null:
+			_magic_caster_core.set_altar(current_def.has_magic_altar, current_def.magic_altar_position)
+		if _magic_visual_adapter != null:
+			_magic_visual_adapter.spell_cast_occurred.connect(_on_magic_spell_cast)
 
 	_bootstrap.initialize()
 
 	_apply_debug_preferences_from_menu()
 	_refresh_rof_hud()
 	_combat_arena_adapter.sync_visuals(0.0)
-
-	_screen_transition = GodotScreenTransitionAdapter.new()
-	_screen_transition.name = "ScreenTransition"
-	add_child(_screen_transition)
 
 	_setup_hub_return_portal()
 
@@ -234,85 +277,11 @@ func set_pixel_scale_index(idx: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Engine.is_editor_hint():
+		return
 	_input_device.process_input_event(event)
 
-	# 1. Manejo exclusivo cuando el Menú START está abierto
-	if _start_menu_core != null and _start_menu_core.is_open():
-		if event is InputEventJoypadButton and event.pressed:
-			match event.button_index:
-				JOY_BUTTON_DPAD_UP:
-					_start_menu_core.set_cursor_index(_start_menu_core.get_cursor_index() - 1)
-					_refresh_start_menu_ui()
-				JOY_BUTTON_DPAD_DOWN:
-					_start_menu_core.set_cursor_index(_start_menu_core.get_cursor_index() + 1)
-					_refresh_start_menu_ui()
-				JOY_BUTTON_DPAD_LEFT:
-					if _config_menu_adapter != null:
-						_config_menu_adapter.adjust_current_option(-1)
-					_refresh_start_menu_ui()
-				JOY_BUTTON_DPAD_RIGHT:
-					if _config_menu_adapter != null:
-						_config_menu_adapter.adjust_current_option(1)
-					_refresh_start_menu_ui()
-				JOY_BUTTON_A:
-					if _config_menu_adapter != null:
-						_config_menu_adapter.activate_current_option()
-					_refresh_start_menu_ui()
-				JOY_BUTTON_B, JOY_BUTTON_START:
-					set_start_menu_open(false)
-			return
-
-		if event is InputEventJoypadMotion:
-			if event.axis == JOY_AXIS_LEFT_Y:
-				if event.axis_value >= 0.55 and not _menu_stick_nav_y:
-					_menu_stick_nav_y = true
-					_start_menu_core.set_cursor_index(_start_menu_core.get_cursor_index() + 1)
-					_refresh_start_menu_ui()
-				elif event.axis_value <= -0.55 and not _menu_stick_nav_y:
-					_menu_stick_nav_y = true
-					_start_menu_core.set_cursor_index(_start_menu_core.get_cursor_index() - 1)
-					_refresh_start_menu_ui()
-				elif absf(event.axis_value) <= 0.25:
-					_menu_stick_nav_y = false
-			elif event.axis == JOY_AXIS_LEFT_X:
-				if event.axis_value >= 0.55 and not _menu_stick_nav_x:
-					_menu_stick_nav_x = true
-					if _config_menu_adapter != null:
-						_config_menu_adapter.adjust_current_option(1)
-					_refresh_start_menu_ui()
-				elif event.axis_value <= -0.55 and not _menu_stick_nav_x:
-					_menu_stick_nav_x = true
-					if _config_menu_adapter != null:
-						_config_menu_adapter.adjust_current_option(-1)
-					_refresh_start_menu_ui()
-				elif absf(event.axis_value) <= 0.25:
-					_menu_stick_nav_x = false
-			return
-
-		if event is InputEventKey and event.pressed and not event.echo:
-			match event.keycode:
-				KEY_UP, KEY_W:
-					_start_menu_core.set_cursor_index(_start_menu_core.get_cursor_index() - 1)
-					_refresh_start_menu_ui()
-				KEY_DOWN, KEY_S:
-					_start_menu_core.set_cursor_index(_start_menu_core.get_cursor_index() + 1)
-					_refresh_start_menu_ui()
-				KEY_LEFT, KEY_A:
-					if _config_menu_adapter != null:
-						_config_menu_adapter.adjust_current_option(-1)
-					_refresh_start_menu_ui()
-				KEY_RIGHT, KEY_D:
-					if _config_menu_adapter != null:
-						_config_menu_adapter.adjust_current_option(1)
-					_refresh_start_menu_ui()
-				KEY_ENTER, KEY_KP_ENTER, KEY_J, KEY_SPACE:
-					if _config_menu_adapter != null:
-						_config_menu_adapter.activate_current_option()
-					_refresh_start_menu_ui()
-				KEY_ESCAPE, KEY_B:
-					set_start_menu_open(false)
-			return
-
+	if _bootstrap_gameplay != null and _bootstrap_gameplay.handle_unhandled_input(event, _input_device):
 		return
 
 	# 2. Entrada Normal de Gameplay
@@ -320,31 +289,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.keycode:
 			KEY_E, KEY_ENTER:
 				_handle_interaction()
-			KEY_ESCAPE, KEY_F1:
-				set_start_menu_open(true)
 			KEY_TAB:
 				if _hud_label != null:
 					_hud_label.visible = not _hud_label.visible
-			KEY_1:
-				set_pixel_scale_index(0)
-			KEY_2:
-				set_pixel_scale_index(1)
-			KEY_3:
-				set_pixel_scale_index(2)
-			KEY_4:
-				set_pixel_scale_index(3)
-			KEY_5:
-				set_pixel_scale_index(4)
-			KEY_6:
-				set_pixel_scale_index(5)
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6:
+				set_pixel_scale_index(event.keycode - KEY_1)
 			KEY_MINUS:
 				set_pixel_scale_index(_current_scale_index - 1)
 			KEY_EQUAL:
 				set_pixel_scale_index(_current_scale_index + 1)
-			KEY_C:
-				cycle_camera_preset(1)
-			KEY_Z:
-				cycle_camera_preset(-1)
 
 	elif event is InputEventJoypadButton and event.pressed:
 		match event.button_index:
@@ -353,12 +306,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			JOY_BUTTON_BACK:
 				if _hud_label != null:
 					_hud_label.visible = not _hud_label.visible
-			JOY_BUTTON_START:
-				set_start_menu_open(true)
-			JOY_BUTTON_DPAD_RIGHT:
-				cycle_camera_preset(1)
-			JOY_BUTTON_DPAD_LEFT:
-				cycle_camera_preset(-1)
 
 
 func _physics_process(delta: float) -> void:
@@ -380,16 +327,6 @@ func _physics_process(delta: float) -> void:
 
 	if player != null and not player.auto_physics_step:
 		player.enable_auto_physics_step(true)
-
-	if (
-		player != null
-		and player.get_input_adapter() != null
-	):
-		var in_port := player.get_input_adapter()
-		if in_port.is_camera_preset_next_just_pressed():
-			cycle_camera_preset(1)
-		elif in_port.is_camera_preset_prev_just_pressed():
-			cycle_camera_preset(-1)
 
 	if (
 		_start_menu_core != null
@@ -460,6 +397,8 @@ func _physics_process(delta: float) -> void:
 			_loot_system.step_loot_and_pickups(player.global_position, _inventory_core, delta, _layout_config)
 
 		_step_tutorial_stage_progression(player)
+		if _magic_orchestrator != null:
+			_magic_orchestrator.tick_visuals(delta)
 		_combat_arena_adapter.sync_visuals(delta)
 
 	_refresh_rof_hud()
@@ -628,55 +567,16 @@ func _build_rof_clean_hud_and_start_menu() -> void:
 	_rof_hud_label.offset_bottom = 36.0
 	_hud_layer.add_child(_rof_hud_label)
 
-	_start_menu_backdrop = ColorRect.new()
-	_start_menu_backdrop.name = "StartMenuBackdrop"
-	_start_menu_backdrop.color = Color(0.0, 0.0, 0.0, 0.65)
-	_start_menu_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_start_menu_backdrop.visible = false
-	_hud_layer.add_child(_start_menu_backdrop)
-
-	_start_menu_panel = PanelContainer.new()
-	_start_menu_panel.name = "StartMenuPanel"
-	_start_menu_panel.anchor_left = 0.5
-	_start_menu_panel.anchor_top = 0.5
-	_start_menu_panel.anchor_right = 0.5
-	_start_menu_panel.anchor_bottom = 0.5
-	_start_menu_panel.offset_left = -340.0
-	_start_menu_panel.offset_top = -210.0
-	_start_menu_panel.offset_right = 340.0
-	_start_menu_panel.offset_bottom = 210.0
-	_start_menu_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_start_menu_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_start_menu_panel.custom_minimum_size = Vector2(680.0, 420.0)
-	_start_menu_panel.visible = false
-	_hud_layer.add_child(_start_menu_panel)
-
-	_config_menu_adapter = GodotClassicConfigMenuAdapter.new()
-	_config_menu_adapter.name = "ClassicConfigMenuAdapter"
-	_config_menu_adapter.anchor_left = 0.5
-	_config_menu_adapter.anchor_top = 0.5
-	_config_menu_adapter.anchor_right = 0.5
-	_config_menu_adapter.anchor_bottom = 0.5
-	_config_menu_adapter.offset_left = -340.0
-	_config_menu_adapter.offset_top = -210.0
-	_config_menu_adapter.offset_right = 340.0
-	_config_menu_adapter.offset_bottom = 210.0
-	_config_menu_adapter.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_config_menu_adapter.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_config_menu_adapter.custom_minimum_size = Vector2(680.0, 420.0)
-	_config_menu_adapter.option_adjusted.connect(_on_config_row_adjusted)
-	_config_menu_adapter.option_activated.connect(_on_config_row_activated)
-	_start_menu_panel.add_child(_config_menu_adapter)
-
 
 func _refresh_start_menu_ui() -> void:
 	if _start_menu_core == null:
 		return
 	var is_open: bool = _start_menu_core.is_open()
+	var in_options: bool = is_open and _start_menu_core.get_current_screen() == StartMenuCore.Screen.OPTIONS
 	if _start_menu_backdrop != null:
-		_start_menu_backdrop.visible = is_open
+		_start_menu_backdrop.visible = in_options
 	if _start_menu_panel != null:
-		_start_menu_panel.visible = is_open
+		_start_menu_panel.visible = in_options
 
 	if is_open and _config_menu_adapter != null:
 		var is_gamepad: bool = _input_device != null and _input_device.is_gamepad()
@@ -685,6 +585,9 @@ func _refresh_start_menu_ui() -> void:
 		_config_menu_adapter.set_cursor_index(_start_menu_core.get_cursor_index())
 		if _start_menu_core.get_last_action_message() != "":
 			_config_menu_adapter.set_feedback_message(_start_menu_core.get_last_action_message())
+
+	if _ff_pause_menu != null:
+		_ff_pause_menu.refresh()
 
 
 func _build_config_options_list() -> Array[Dictionary]:
@@ -778,27 +681,27 @@ func _on_config_row_adjusted(idx: int, dir: int) -> void:
 			cycle_camera_preset(dir)
 			_start_menu_core.set_last_action_message("Cámara: %s" % _start_menu_core.get_camera_preset_name())
 		5:
-			_start_menu_core._free_360_movement = not _start_menu_core._free_360_movement
+			_start_menu_core.set_free_360_movement(not _start_menu_core.is_free_360_movement_enabled())
 			PlayerSessionCore.sync_from_start_menu(_start_menu_core)
 			_apply_debug_preferences_from_menu()
 			_start_menu_core.set_last_action_message("Caminata: %s" % ("Libre 360°" if _start_menu_core.is_free_360_movement_enabled() else "8 Direcciones"))
 		6:
-			_start_menu_core._smooth_character_turn = not _start_menu_core._smooth_character_turn
+			_start_menu_core.set_smooth_character_turn(not _start_menu_core.is_smooth_character_turn_enabled())
 			PlayerSessionCore.sync_from_start_menu(_start_menu_core)
 			_apply_debug_preferences_from_menu()
 			_start_menu_core.set_last_action_message("Giro: %s" % ("Suave" if _start_menu_core.is_smooth_character_turn_enabled() else "Instantáneo"))
 		7:
-			_start_menu_core._stepped_15fps = not _start_menu_core._stepped_15fps
+			_start_menu_core.set_stepped_15fps(not _start_menu_core.is_stepped_15fps_enabled())
 			PlayerSessionCore.sync_from_start_menu(_start_menu_core)
 			_apply_debug_preferences_from_menu()
 			_start_menu_core.set_last_action_message("Animación: %s" % ("15 FPS (DS)" if _start_menu_core.is_stepped_15fps_enabled() else "60 FPS (Fluido)"))
 		8:
-			_start_menu_core._show_debug_hitbox = not _start_menu_core._show_debug_hitbox
+			_start_menu_core.set_show_debug_hitbox(not _start_menu_core.is_showing_debug_hitbox())
 			PlayerSessionCore.sync_from_start_menu(_start_menu_core)
 			_apply_debug_preferences_from_menu()
 			_start_menu_core.set_last_action_message("Área de espada: %s" % ("Visible" if _start_menu_core.is_showing_debug_hitbox() else "Oculta"))
 		9:
-			_start_menu_core._show_debug_telemetry = not _start_menu_core._show_debug_telemetry
+			_start_menu_core.set_show_debug_telemetry(not _start_menu_core.is_showing_debug_telemetry())
 			PlayerSessionCore.sync_from_start_menu(_start_menu_core)
 			_apply_debug_preferences_from_menu()
 			_start_menu_core.set_last_action_message("Telemetría: %s" % ("Visible" if _start_menu_core.is_showing_debug_telemetry() else "Oculta"))
@@ -860,20 +763,11 @@ func is_start_menu_open() -> bool:
 
 
 func set_start_menu_open(opened: bool) -> void:
-	if _start_menu_core == null:
-		return
-	_start_menu_core.set_open(opened)
-	if opened:
-		_start_menu_core.set_active_tab(StartMenuCore.TAB_OPTIONS)
-		_start_menu_core.set_custom_options_count(11)
-	if _player != null:
-		_player.enable_auto_physics_step(not opened)
-		if opened:
-			_player.velocity = Vector3.ZERO
-	_menu_stick_nav_y = false
-	_menu_stick_nav_x = false
+	if _bootstrap_gameplay != null and _bootstrap_gameplay.get_pause_host() != null:
+		_bootstrap_gameplay.get_pause_host().set_open(opened)
+	elif _start_menu_core != null:
+		_start_menu_core.set_open(opened)
 	_apply_debug_preferences_from_menu()
-	_refresh_start_menu_ui()
 	_refresh_rof_hud()
 
 
@@ -957,7 +851,9 @@ func get_player() -> GodotPlayerController:
 
 
 func clean_up() -> void:
-	if _magic_visual_adapter != null:
+	if _magic_orchestrator != null:
+		_magic_orchestrator.clean_up()
+	elif _magic_visual_adapter != null:
 		_magic_visual_adapter.clean_up()
 	if _builder_adapter != null:
 		_builder_adapter.clear_arena()

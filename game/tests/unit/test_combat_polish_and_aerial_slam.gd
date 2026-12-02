@@ -10,6 +10,9 @@ var _config: CharacterVisualConfig
 
 func before_each() -> void:
 	_visual_pivot = Node3D.new()
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null and tree.root != null:
+		tree.root.add_child(_visual_pivot)
 	_parent_body = Node3D.new()
 	_config = CharacterVisualConfig.new()
 	_config.slash_trail_enabled = true
@@ -18,6 +21,8 @@ func before_each() -> void:
 
 func after_each() -> void:
 	if _visual_pivot != null:
+		if _visual_pivot.get_parent() != null:
+			_visual_pivot.get_parent().remove_child(_visual_pivot)
 		_visual_pivot.free()
 	if _parent_body != null:
 		_parent_body.free()

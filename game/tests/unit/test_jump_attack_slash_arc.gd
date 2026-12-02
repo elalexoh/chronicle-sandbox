@@ -24,6 +24,8 @@ func after_each() -> void:
 
 func test_jump_attack_slash_arc_invisible_during_hangtime() -> void:
 	## RF-03: Cuando hay hangtime opcional (5 frames ~0.083s), el after-image está oculto durante la anticipación
+	if _config.combat_config == null:
+		_config.combat_config = MeleeCombatConfig.new()
 	_config.combat_config.jump_attack_hangtime_frames = 5
 	var arc_mesh := _adapter.get_slash_arc_mesh()
 	assert_not_null(arc_mesh, "SlashArcMesh presente")

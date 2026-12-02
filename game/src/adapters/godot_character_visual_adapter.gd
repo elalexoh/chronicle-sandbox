@@ -53,8 +53,39 @@ var _wind_gust_mat: StandardMaterial3D
 var _grass_wind_puff_particles: CPUParticles3D
 var _grass_wind_puff_mat: StandardMaterial3D
 var _retro_shader: Shader
+var _painterly_shader: Shader
+var _painterly_brush_normal: Texture2D
+var _painterly_materials: Array[Dictionary] = []
 var _silhouette_shader: Shader
 var _silhouette_material: ShaderMaterial
+
+@export_group("Shader Painterly (Durazno)")
+@export var enable_painterly_shader: bool = false:
+	set(v):
+		enable_painterly_shader = v
+		if _model_instance != null and _config != null and _config.model_resource_path.to_lower().contains("durazno"):
+			_painterly_materials.clear()
+			_apply_retro_shader_to_hierarchy(_model_instance)
+@export_range(0.5, 10.0, 0.1) var painterly_brush_scale: float = 2.4:
+	set(v):
+		painterly_brush_scale = v
+		_apply_painterly_uniforms_to_materials()
+@export_range(0.0, 5.0, 0.05) var painterly_normal_strength: float = 2.4:
+	set(v):
+		painterly_normal_strength = v
+		_apply_painterly_uniforms_to_materials()
+@export_range(0.0, 1.0, 0.02) var painterly_paint_variation: float = 0.25:
+	set(v):
+		painterly_paint_variation = v
+		_apply_painterly_uniforms_to_materials()
+@export var painterly_shadow_tint: Color = Color(0.58, 0.48, 0.70, 1.0):
+	set(v):
+		painterly_shadow_tint = v
+		_apply_painterly_uniforms_to_materials()
+@export var painterly_lit_tint: Color = Color(1.06, 1.02, 0.95, 1.0):
+	set(v):
+		painterly_lit_tint = v
+		_apply_painterly_uniforms_to_materials()
 var _using_fallback_rig: bool = false
 var _right_arm_node: Node3D
 var _left_arm_node: Node3D
@@ -85,10 +116,31 @@ var _mixamo_right_arm_bone_idx: int = -1
 var _mixamo_left_arm_bone_idx: int = -1
 var _mixamo_right_hand_bone_idx: int = -1
 var _mixamo_left_hand_bone_idx: int = -1
+var _mixamo_spine_bone_idx: int = -1
+var _mixamo_spine1_bone_idx: int = -1
+var _mixamo_right_forearm_bone_idx: int = -1
+var _mixamo_left_forearm_bone_idx: int = -1
 var _mixamo_r_arm_idle_quat: Quaternion = Quaternion.IDENTITY
 var _mixamo_l_arm_idle_quat: Quaternion = Quaternion.IDENTITY
+var _mixamo_r_forearm_idle_quat: Quaternion = Quaternion.IDENTITY
+var _mixamo_l_forearm_idle_quat: Quaternion = Quaternion.IDENTITY
+var _mixamo_spine_idle_quat: Quaternion = Quaternion.IDENTITY
+var _mixamo_spine1_idle_quat: Quaternion = Quaternion.IDENTITY
 var _mixamo_has_idle_quats: bool = false
 var _mixamo_arm_override_active: bool = false
+var _combat_squash_tween: Tween = null
+var _hitstop_shake_phase: float = 0.0
+var _sfx_player: AudioStreamPlayer3D = null
+var _combat_sfx_streams: Dictionary = {}
+var _sfx_pitch_min: float = 0.92
+var _sfx_pitch_max: float = 1.08
+var _sfx_triggered_in_current_swing: bool = false
+var _combat_stance_enabled: bool = true
+var _combat_idle_right_arm_deg: Vector3 = Vector3(-34.0, 14.0, 12.0)
+var _combat_idle_left_arm_deg: Vector3 = Vector3(-22.0, -18.0, -14.0)
+var _combat_idle_spine_deg: Vector3 = Vector3(10.0, -14.0, 0.0)
+var _combat_walk_right_arm_deg: Vector3 = Vector3(-28.0, 10.0, 8.0)
+var _combat_idle_breath_amp: float = 0.04
 var _trail_buffer: SwordTrailBufferCore
 var _sword_ribbon_trail_mesh: MeshInstance3D
 var _sword_ribbon_trail_material: StandardMaterial3D
@@ -397,8 +449,8 @@ func get_sword_blade_tip_in_visual_pivot() -> Vector3:
 	var wep := get_sword_model_instance()
 	var tip_len: float = _config.blade_tip_length if _config != null else 0.72
 	if wep != null:
-		# En ExecutionerPSXWeapon (scale 0.0022, rot (65, -90, 0)), la hoja se extiende a lo largo de +X local (300 unidades * 0.0022 ≈ 0.66m)
-		var local_tip_x: float = (tip_len / 0.0022)
+		var sx: float = maxf(0.0001, wep.scale.x)
+		var local_tip_x: float = (tip_len / sx)
 		var pt_in_pivot: Vector3 = wep.transform * Vector3(local_tip_x, 0.0, 0.0)
 		return _transform_sword_point_to_visual_pivot(pt_in_pivot)
 	return _transform_sword_point_to_visual_pivot(Vector3(0.0, 0.28, tip_len))
@@ -503,6 +555,35 @@ func switch_model(new_model_path: String) -> void:
 	if _config != null:
 		_config.model_resource_path = new_model_path
 	_build_character_rig()
+	if _character_tint != Color.WHITE:
+		_apply_character_tint(_character_tint)
+
+
+var _character_tint: Color = Color.WHITE
+
+
+func set_character_tint(color: Color) -> void:
+	_character_tint = color
+	_apply_character_tint(color)
+
+
+func get_character_tint() -> Color:
+	return _character_tint
+
+
+func _apply_character_tint(color: Color) -> void:
+	if _model_instance == null:
+		return
+	var meshes: Array[Node] = _model_instance.find_children("*", "MeshInstance3D", true, false)
+	for node in meshes:
+		var mesh_inst: MeshInstance3D = node as MeshInstance3D
+		if mesh_inst == null or mesh_inst.mesh == null:
+			continue
+		var surface_count: int = mesh_inst.mesh.get_surface_count()
+		for idx in range(surface_count):
+			var sm: ShaderMaterial = mesh_inst.get_surface_override_material(idx) as ShaderMaterial
+			if sm != null and sm.get_shader() != null:
+				sm.set_shader_parameter("albedo_color", color)
 
 
 func setup_custom_model(model_instance: Node3D, anim_player: AnimationPlayer = null) -> void:
@@ -617,8 +698,9 @@ func apply_animation_state(state_name: String, stepped_time: float) -> void:
 		if is_durazno and _model_instance != null:
 			match state_name:
 				CharacterVisualConfig.STATE_WALK, CharacterVisualConfig.STATE_RUN:
-					var cur_pos: float = _anim_player.current_animation_position
 					var anim_len: float = maxf(0.01, _anim_player.current_animation_length)
+					var use_stepped_bob: bool = (_config != null and _config.animation_fps <= 15.5)
+					var cur_pos: float = fmod(stepped_time * get_walk_animation_speed(), anim_len) if use_stepped_bob else _anim_player.current_animation_position
 					var norm_pos: float = cur_pos / anim_len
 					var step_phase: float = norm_pos * TAU * 2.0
 					var bob: float = absf(sin(step_phase)) * 0.025
@@ -680,6 +762,9 @@ func apply_blob_shadow(world_y: float, scale_factor: float, alpha: float) -> voi
 
 	if _blob_shadow_mesh == null:
 		return
+	_blob_shadow_mesh.visible = (_config != null and _config.blob_shadow_enabled)
+	if not _blob_shadow_mesh.visible:
+		return
 	if _blob_shadow_mesh.is_inside_tree():
 		var current_global := _blob_shadow_mesh.global_position
 		current_global.y = world_y
@@ -690,6 +775,38 @@ func apply_blob_shadow(world_y: float, scale_factor: float, alpha: float) -> voi
 	_blob_shadow_mesh.scale = Vector3(scale_factor, 1.0, scale_factor)
 	if _blob_shadow_material != null:
 		_blob_shadow_material.albedo_color = Color(0.02, 0.02, 0.05, alpha)
+
+
+func apply_combat_stance_mode(enabled: bool) -> void:
+	_combat_stance_enabled = enabled
+	_refresh_weapon_visibility()
+
+
+func is_combat_stance_enabled() -> bool:
+	return _combat_stance_enabled
+
+
+func set_combat_stance_poses(
+	idle_r_arm_deg: Vector3,
+	idle_l_arm_deg: Vector3,
+	idle_spine_deg: Vector3,
+	walk_r_arm_deg: Vector3,
+	breath_amp: float = 0.04
+) -> void:
+	_combat_idle_right_arm_deg = idle_r_arm_deg
+	_combat_idle_left_arm_deg = idle_l_arm_deg
+	_combat_idle_spine_deg = idle_spine_deg
+	_combat_walk_right_arm_deg = walk_r_arm_deg
+	_combat_idle_breath_amp = maxf(0.0, breath_amp)
+
+
+func _refresh_weapon_visibility() -> void:
+	if _sword_pivot != null and is_instance_valid(_sword_pivot):
+		_sword_pivot.visible = _combat_stance_enabled
+	if _shield_mesh != null and is_instance_valid(_shield_mesh):
+		_shield_mesh.visible = _combat_stance_enabled
+	if _active_weapon_node != null and is_instance_valid(_active_weapon_node):
+		_active_weapon_node.visible = _combat_stance_enabled
 
 
 func apply_equipment_visuals(visual_profile: Dictionary) -> void:
@@ -765,22 +882,24 @@ func _apply_gltf_animation(state_name: String, stepped_time: float) -> void:
 				if not _anim_player.is_playing() or _anim_player.current_animation != jump_clip:
 					_anim_player.play(jump_clip, blend_time)
 		else:
-			# Para ataques terrestres: mantener la pose de reposo suavemente sin congelar en carrera
+			# Para ataques terrestres sin clip nativo: fijar pose base de Idle en t=0 y pausar
+			# AnimationPlayer para que _process() no sobreescriba los huesos del brazo/columna.
 			var idle_clip := _resolve_clip_name(CharacterVisualConfig.STATE_IDLE)
 			if idle_clip != "" and _anim_player.has_animation(idle_clip):
 				if _anim_player.current_animation != idle_clip:
-					_anim_player.play(idle_clip, blend_time)
+					_anim_player.play(idle_clip, 0.0)
+					_anim_player.seek(0.0, true)
+				_anim_player.pause()
 			else:
 				if _anim_player.is_playing() or _anim_player.current_animation != "":
 					_anim_player.stop()
 		return
 
 	if _anim_player.current_animation != clip_name or not _anim_player.is_playing():
-		var eff_blend: float = blend_time if (_visual_pivot != null and _visual_pivot.is_inside_tree() and not Engine.is_editor_hint()) else 0.0
+		var eff_blend: float = 0.0 if is_attack_state else (blend_time if (_visual_pivot != null and _visual_pivot.is_inside_tree() and not Engine.is_editor_hint()) else 0.0)
 		_anim_player.play(clip_name, eff_blend)
 
 	var target_speed: float = 1.0
-	var is_durazno_model: bool = _config != null and _config.model_resource_path.to_lower().contains("durazno")
 	match state_name:
 		CharacterVisualConfig.STATE_WALK:
 			target_speed = get_walk_animation_speed()
@@ -816,13 +935,15 @@ func _apply_gltf_animation(state_name: String, stepped_time: float) -> void:
 			if _visual_pivot == null or not _visual_pivot.is_inside_tree():
 				_anim_player.advance(0.0)
 		elif state_name == CharacterVisualConfig.STATE_WALK or state_name == CharacterVisualConfig.STATE_RUN or clip_name == "Durazno_Charge_Walk":
-			if _visual_pivot == null or not _visual_pivot.is_inside_tree() or Engine.is_editor_hint():
+			var use_stepped_loco: bool = (_config != null and _config.animation_fps <= 15.5) or _visual_pivot == null or not _visual_pivot.is_inside_tree() or Engine.is_editor_hint()
+			if use_stepped_loco:
 				var seek_pos: float = fmod(stepped_time * target_speed, anim.length)
 				_anim_player.seek(seek_pos, true)
 				if _visual_pivot == null or not _visual_pivot.is_inside_tree():
 					_anim_player.advance(0.0)
 		elif state_name == CharacterVisualConfig.STATE_LANDING:
-			if _visual_pivot == null or not _visual_pivot.is_inside_tree() or Engine.is_editor_hint():
+			var use_stepped_land: bool = (_config != null and _config.animation_fps <= 15.5) or _visual_pivot == null or not _visual_pivot.is_inside_tree() or Engine.is_editor_hint()
+			if use_stepped_land:
 				_anim_player.seek(clampf(stepped_time * target_speed, 0.0, anim.length), true)
 				if _visual_pivot == null or not _visual_pivot.is_inside_tree():
 					_anim_player.advance(0.0)
@@ -866,9 +987,15 @@ func _resolve_clip_name(state_name: String) -> String:
 	var candidates: Array[String] = []
 	match state_name:
 		CharacterVisualConfig.STATE_WALK:
-			candidates = ["Durazno_Walking", "Dwarf_Walk", "Walking_A", "walk", "Walk", "Running_A", "run", "Run"]
+			if _combat_stance_enabled:
+				candidates = ["Durazno_Combat_Walk", "Durazno_Walking", "Dwarf_Walk", "Walking_A", "walk", "Walk", "Running_A", "run", "Run"]
+			else:
+				candidates = ["Durazno_Walking", "Dwarf_Walk", "Walking_A", "walk", "Walk", "Running_A", "run", "Run"]
 		CharacterVisualConfig.STATE_RUN:
-			candidates = ["Durazno_Walking", "Durazno_Run", "Dwarf_Walk", "Running_A", "Walking_A", "walk", "Walk", "run", "Run", "sprint"]
+			if _combat_stance_enabled:
+				candidates = ["Durazno_Combat_Run", "Durazno_Combat_Walk", "Durazno_Walking", "Durazno_Run", "Dwarf_Walk", "Running_A", "Walking_A", "walk", "Walk", "run", "Run", "sprint"]
+			else:
+				candidates = ["Durazno_Walking", "Durazno_Run", "Dwarf_Walk", "Running_A", "Walking_A", "walk", "Walk", "run", "Run", "sprint"]
 		CharacterVisualConfig.STATE_JUMP_FALL:
 			candidates = ["Durazno_Jump", "Annia_Jump", "Jump", "Jumping", "Jump_Idle", "jump", "fall", "Fall"]
 		CharacterVisualConfig.STATE_LANDING:
@@ -894,7 +1021,10 @@ func _resolve_clip_name(state_name: String) -> String:
 		CharacterVisualConfig.STATE_CHARGE_ATTACK:
 			candidates = ["Durazno_Charge_Attack", "Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
 		_:
-			candidates = ["Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
+			if _combat_stance_enabled:
+				candidates = ["Durazno_Combat_Idle", "Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
+			else:
+				candidates = ["Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
 
 	for candidate in candidates:
 		if list.has(candidate):
@@ -917,6 +1047,30 @@ func _resolve_clip_name(state_name: String) -> String:
 func _load_retro_shader() -> void:
 	if ResourceLoader.exists(_config.retro_shader_path):
 		_retro_shader = load(_config.retro_shader_path) as Shader
+	var painterly_path := "res://assets/shaders/painterly_character.gdshader"
+	if ResourceLoader.exists(painterly_path):
+		_painterly_shader = load(painterly_path) as Shader
+	var brush_normal_path := "res://assets/models/characters/durazno/tex_painterly_brush_normal.png"
+	if ResourceLoader.exists(brush_normal_path):
+		_painterly_brush_normal = load(brush_normal_path) as Texture2D
+
+
+func _apply_painterly_uniforms_to_materials() -> void:
+	for entry in _painterly_materials:
+		var sm: ShaderMaterial = entry.get("mat") as ShaderMaterial
+		if sm != null:
+			var is_body: bool = bool(entry.get("is_body", false))
+			_apply_painterly_uniforms_to_single_material(sm, is_body)
+
+
+func _apply_painterly_uniforms_to_single_material(sm: ShaderMaterial, is_body_surface: bool) -> void:
+	var n_mult: float = 0.72 if is_body_surface else 1.0
+	var v_mult: float = 0.65 if is_body_surface else 1.0
+	sm.set_shader_parameter("brush_scale", painterly_brush_scale)
+	sm.set_shader_parameter("normal_strength", painterly_normal_strength * n_mult)
+	sm.set_shader_parameter("paint_variation", painterly_paint_variation * v_mult)
+	sm.set_shader_parameter("shadow_tint", painterly_shadow_tint)
+	sm.set_shader_parameter("lit_tint", painterly_lit_tint)
 
 
 func _load_silhouette_shader() -> void:
@@ -939,9 +1093,18 @@ func _load_silhouette_shader() -> void:
 		_silhouette_material.set_shader_parameter("silhouette_enabled", enabled)
 
 
+func set_durazno_model_scale(scale_val: float) -> void:
+	var clamped: float = clampf(scale_val, 0.3, 1.5)
+	if _config != null:
+		_config.durazno_model_scale = clamped
+	if _model_instance != null and _model_instance.name == "DuraznoCharacter":
+		_model_instance.scale = Vector3.ONE * clamped
+
+
 func _build_character_rig() -> void:
 	if _visual_pivot == null:
 		return
+	_painterly_materials.clear()
 
 	# Idempotencia absoluta: eliminar cualquier rig o espada residual previa en _visual_pivot
 	_clear_visual_rig_nodes()
@@ -952,8 +1115,8 @@ func _build_character_rig() -> void:
 
 	var model_path: String = _config.model_resource_path
 	var is_durazno_cfg: bool = model_path.to_lower().contains("durazno")
-	if is_durazno_cfg and ResourceLoader.exists(_config.durazno_walk_animation_path):
-		model_path = _config.durazno_walk_animation_path
+	if is_durazno_cfg and ResourceLoader.exists(_config.durazno_model_resource_path):
+		model_path = _config.durazno_model_resource_path
 
 	if ResourceLoader.exists(model_path):
 		var packed := load(model_path) as PackedScene
@@ -965,7 +1128,7 @@ func _build_character_rig() -> void:
 				var is_durazno: bool = is_durazno_cfg
 				if is_durazno:
 					_model_instance.name = "DuraznoCharacter"
-					_model_instance.scale = Vector3(0.55, 0.55, 0.55)
+					_model_instance.scale = Vector3.ONE * _config.durazno_model_scale
 				elif is_mixamo:
 					_model_instance.name = "AnniaCharacterFBX"
 					_model_instance.scale = Vector3(0.58, 0.58, 0.58)
@@ -992,7 +1155,13 @@ func _build_character_rig() -> void:
 
 
 func _load_external_animations_if_present() -> void:
-	if _anim_player == null or _config == null:
+	if _config == null:
+		return
+	if _anim_player == null and _model_instance != null and _config.model_resource_path.to_lower().contains("durazno"):
+		_anim_player = AnimationPlayer.new()
+		_anim_player.name = "AnimationPlayer"
+		_model_instance.add_child(_anim_player)
+	if _anim_player == null:
 		return
 
 	# AISLAMIENTO CRÍTICO DE BIBLIOTECA DE ANIMACIÓN:
@@ -1023,6 +1192,50 @@ func _load_external_animations_if_present() -> void:
 	var is_durazno: bool = _config.model_resource_path.to_lower().contains("durazno")
 
 	if is_durazno:
+		if _anim_player.has_animation("Durazno_Attack_1") and _anim_player.has_animation("Durazno_Idle"):
+			# Modelo unificado Model-First (durazno_lowpoly.glb): clips nativos embebidos sin remapeo de escala/FBX
+			var native_idle := _anim_player.get_animation("Durazno_Idle")
+			if native_idle != null:
+				native_idle.loop_mode = Animation.LOOP_LINEAR
+				_inject_cloned_animation(_anim_player, "Idle", native_idle, Animation.LOOP_LINEAR)
+			if _anim_player.has_animation("Durazno_Walk"):
+				var native_walk := _anim_player.get_animation("Durazno_Walk")
+				if native_walk != null:
+					native_walk.loop_mode = Animation.LOOP_LINEAR
+					_inject_cloned_animation(_anim_player, "Durazno_Walking", native_walk, Animation.LOOP_LINEAR)
+					_inject_cloned_animation(_anim_player, "Walk", native_walk, Animation.LOOP_LINEAR)
+			if _anim_player.has_animation("Durazno_Run"):
+				var native_run := _anim_player.get_animation("Durazno_Run")
+				if native_run != null:
+					native_run.loop_mode = Animation.LOOP_LINEAR
+					_inject_cloned_animation(_anim_player, "Run", native_run, Animation.LOOP_LINEAR)
+			if _anim_player.has_animation("Durazno_Jump_Full"):
+				var raw_jump := _anim_player.get_animation("Durazno_Jump_Full")
+				if raw_jump != null:
+					var trimmed_jump := _trim_animation(raw_jump, 0.50, 1.10, Animation.LOOP_NONE)
+					_ground_animation_hips_to_idle_feet(trimmed_jump, native_idle, false)
+					_inject_cloned_animation(_anim_player, "Durazno_Jump", trimmed_jump, Animation.LOOP_NONE)
+					_inject_cloned_animation(_anim_player, "Jump", trimmed_jump, Animation.LOOP_NONE)
+					if raw_jump.length > _config.landing_clip_start_t + 0.04:
+						var land_end: float = minf(raw_jump.length, _config.landing_clip_end_t)
+						var trimmed_land := _trim_animation(raw_jump, _config.landing_clip_start_t, land_end, Animation.LOOP_NONE, true, false)
+						_ground_animation_hips_to_idle_feet(trimmed_land, native_idle, true)
+						_inject_cloned_animation(_anim_player, "Durazno_Land", trimmed_land, Animation.LOOP_NONE)
+						_inject_cloned_animation(_anim_player, "Land", trimmed_land, Animation.LOOP_NONE)
+			for loop_clip_name in ["Durazno_Charge_Stance", "Durazno_Casting_Stance", "Durazno_Lift_Carry_Idle"]:
+				if _anim_player.has_animation(loop_clip_name):
+					var l_clip := _anim_player.get_animation(loop_clip_name)
+					if l_clip != null:
+						l_clip.loop_mode = Animation.LOOP_LINEAR
+			_build_durazno_charge_walk_clip()
+			return
+
+		if orig_mixamo_clip == null:
+			for candidate_name in isolated_lib.get_animation_list():
+				var cand_anim := isolated_lib.get_animation(candidate_name)
+				if _is_valid_skeletal_locomotion_clip(cand_anim):
+					orig_mixamo_clip = cand_anim
+					break
 		if orig_mixamo_clip != null and _is_valid_skeletal_locomotion_clip(orig_mixamo_clip):
 			_inject_cloned_animation(_anim_player, "Durazno_Walking", orig_mixamo_clip, Animation.LOOP_LINEAR)
 			_inject_cloned_animation(_anim_player, "Walk", orig_mixamo_clip, Animation.LOOP_LINEAR)
@@ -1332,6 +1545,10 @@ func _inject_cloned_animation(
 		return
 	cloned.loop_mode = loop_mode
 
+	var is_durazno_model: bool = _config != null and _config.model_resource_path.to_lower().contains("durazno")
+	if is_durazno_model:
+		_remap_durazno_animation_tracks(target_ap, cloned)
+
 	var lib: AnimationLibrary = null
 	if target_ap.has_animation_library(""):
 		lib = target_ap.get_animation_library("")
@@ -1342,6 +1559,39 @@ func _inject_cloned_animation(
 	if lib.has_animation(anim_name):
 		lib.remove_animation(anim_name)
 	lib.add_animation(anim_name, cloned)
+
+
+## Remapea las pistas de un clip clonado para Durazno hacia el Skeleton3D real del modelo cargado
+## (ej. `Skeleton3D:mixamorig_Hips` -> `Armature/Skeleton3D:mixamorig_Hips`).
+func _remap_durazno_animation_tracks(target_ap: AnimationPlayer, anim: Animation) -> void:
+	if target_ap == null or anim == null or _model_instance == null:
+		return
+	var target_skel: Skeleton3D = _mixamo_skeleton
+	if target_skel == null:
+		target_skel = _find_skeleton_recursive(_model_instance)
+	if target_skel == null:
+		return
+
+	var anim_root: Node = target_ap.get_node_or_null(target_ap.root_node)
+	if anim_root == null:
+		anim_root = _model_instance
+	var skeleton_rel_path: String = String(anim_root.get_path_to(target_skel))
+	if skeleton_rel_path.is_empty():
+		return
+
+	var available_bones := PackedStringArray()
+	for b_idx in range(target_skel.get_bone_count()):
+		available_bones.append(target_skel.get_bone_name(b_idx))
+
+	for t in range(anim.get_track_count()):
+		var orig_path := String(anim.track_get_path(t))
+		var remapped := SkeletonTrackRemapCore.build_remapped_track_path(
+			orig_path,
+			skeleton_rel_path,
+			available_bones
+		)
+		if remapped != orig_path:
+			anim.track_set_path(t, NodePath(remapped))
 
 
 ## Genera e inyecta los 3 clips de ataque ("Attack_1", "Attack_2", "Attack_3") como recursos Animation
@@ -1411,9 +1661,9 @@ func _build_native_reset_animation_clip(anim_root_node: Node) -> Animation:
 	if _character_root != null:
 		var p_torso := anim_root_node.get_path_to(_character_root)
 		if not p_torso.is_empty():
-			var tr := anim.add_track(Animation.TYPE_ROTATION_3D)
-			anim.track_set_path(tr, NodePath(str(p_torso)))
-			anim.rotation_track_insert_key(tr, 0.0, Quaternion.IDENTITY)
+			var tr_root := anim.add_track(Animation.TYPE_ROTATION_3D)
+			anim.track_set_path(tr_root, NodePath(str(p_torso)))
+			anim.rotation_track_insert_key(tr_root, 0.0, Quaternion.IDENTITY)
 
 	if _right_arm_node != null:
 		var p_r := anim_root_node.get_path_to(_right_arm_node)
@@ -1724,7 +1974,7 @@ func _ground_animation_hips_to_idle_feet(
 	if ref_foot_y > 9000.0:
 		return
 
-	var delta_local_y: float = (idle_foot_y - ref_foot_y) / skel_scale_y
+	var delta_skel: Vector3 = skel_to_pivot.basis.inverse() * Vector3(0.0, idle_foot_y - ref_foot_y, 0.0)
 	for t in range(clip.get_track_count()):
 		if clip.track_get_type(t) != Animation.TYPE_POSITION_3D:
 			continue
@@ -1732,7 +1982,7 @@ func _ground_animation_hips_to_idle_feet(
 			continue
 		for k in range(clip.track_get_key_count(t)):
 			var v := clip.track_get_key_value(t, k) as Vector3
-			clip.track_set_key_value(t, k, Vector3(v.x, v.y + delta_local_y, v.z))
+			clip.track_set_key_value(t, k, v + delta_skel)
 
 
 func _find_skeleton_recursive(node: Node) -> Skeleton3D:
@@ -1783,6 +2033,8 @@ func _compute_animation_min_foot_y(
 		var bone_idx: int = skel.find_bone(bone_name)
 		if bone_idx < 0:
 			continue
+		if anim.track_get_key_count(t) <= 0:
+			continue
 		match anim.track_get_type(t):
 			Animation.TYPE_POSITION_3D:
 				pos_tracks[bone_idx] = t
@@ -1830,9 +2082,14 @@ func _apply_retro_shader_to_hierarchy(node: Node) -> void:
 			var surface_count := mesh_inst.mesh.get_surface_count()
 			for idx in range(surface_count):
 				var orig_mat := mesh_inst.get_active_material(idx)
+				var is_durazno_model: bool = (_config != null and _config.model_resource_path.to_lower().contains("durazno"))
+				var use_painterly: bool = is_durazno_model and enable_painterly_shader and _painterly_shader != null
 				var shader_mat := ShaderMaterial.new()
-				shader_mat.shader = _retro_shader
-				shader_mat.set_shader_parameter("color_steps", 32.0)
+				if use_painterly:
+					shader_mat.shader = _painterly_shader
+				else:
+					shader_mat.shader = _retro_shader
+					shader_mat.set_shader_parameter("color_steps", 32.0)
 
 				var assigned_tex: Texture2D = null
 				var assigned_color := Color.WHITE
@@ -1843,10 +2100,9 @@ func _apply_retro_shader_to_hierarchy(node: Node) -> void:
 
 				var is_kaykit_model: bool = (_config != null and _config.model_resource_path.contains("kaykit"))
 				var is_mixamo_model: bool = (_config != null and (_config.model_resource_path.to_lower().contains("annia") or _config.model_resource_path.to_lower().contains("mixamo")))
-				var is_durazno_model: bool = (_config != null and _config.model_resource_path.to_lower().contains("durazno"))
+				var m_name: String = (orig_mat.resource_name if orig_mat != null else "").to_lower()
+				var node_name: String = node.name.to_lower()
 				if assigned_tex == null and is_durazno_model:
-					var m_name: String = (orig_mat.resource_name if orig_mat != null else "").to_lower()
-					var node_name: String = node.name.to_lower()
 					if m_name.contains("dress") or node_name.contains("dress"):
 						if ResourceLoader.exists("res://assets/models/characters/durazno/tex_doll_dress.png"):
 							assigned_tex = load("res://assets/models/characters/durazno/tex_doll_dress.png") as Texture2D
@@ -1862,6 +2118,15 @@ func _apply_retro_shader_to_hierarchy(node: Node) -> void:
 				if assigned_tex != null:
 					shader_mat.set_shader_parameter("albedo_texture", assigned_tex)
 					shader_mat.set_shader_parameter("use_albedo_texture", true)
+				if use_painterly:
+					var is_body_surface: bool = m_name.contains("body") or node_name.contains("body")
+					if _painterly_brush_normal != null:
+						shader_mat.set_shader_parameter("brush_normal_map", _painterly_brush_normal)
+						shader_mat.set_shader_parameter("use_brush_normal", true)
+					else:
+						shader_mat.set_shader_parameter("use_brush_normal", false)
+					_apply_painterly_uniforms_to_single_material(shader_mat, is_body_surface)
+					_painterly_materials.append({"mat": shader_mat, "is_body": is_body_surface})
 				if _silhouette_material != null:
 					shader_mat.next_pass = _silhouette_material
 				mesh_inst.set_surface_override_material(idx, shader_mat)
@@ -1912,7 +2177,10 @@ func _attach_equipment_sockets(target_root: Node3D) -> void:
 		for skel_child in skeleton.get_children():
 			if skel_child is BoneAttachment3D or String(skel_child.name).contains("HandSocket") or String(skel_child.name).contains("Sword"):
 				skeleton.remove_child(skel_child)
-				skel_child.free()
+				if skel_child.is_inside_tree() or skeleton.is_inside_tree():
+					skel_child.queue_free()
+				else:
+					skel_child.free()
 		# Ocultar cualquier malla de arma embebida en el FBX para evitar espadas duplicadas
 		for desc in target_root.find_children("*", "MeshInstance3D", true, false):
 			var d_lower := String(desc.name).to_lower()
@@ -1933,6 +2201,18 @@ func _attach_equipment_sockets(target_root: Node3D) -> void:
 			_mixamo_left_arm_bone_idx = skeleton.find_bone("mixamorig_LeftArm")
 			if _mixamo_left_arm_bone_idx == -1:
 				_mixamo_left_arm_bone_idx = skeleton.find_bone("LeftArm")
+			_mixamo_spine_bone_idx = skeleton.find_bone("mixamorig_Spine")
+			if _mixamo_spine_bone_idx == -1:
+				_mixamo_spine_bone_idx = skeleton.find_bone("Spine")
+			_mixamo_spine1_bone_idx = skeleton.find_bone("mixamorig_Spine1")
+			if _mixamo_spine1_bone_idx == -1:
+				_mixamo_spine1_bone_idx = skeleton.find_bone("Spine1")
+			_mixamo_right_forearm_bone_idx = skeleton.find_bone("mixamorig_RightForeArm")
+			if _mixamo_right_forearm_bone_idx == -1:
+				_mixamo_right_forearm_bone_idx = skeleton.find_bone("RightForeArm")
+			_mixamo_left_forearm_bone_idx = skeleton.find_bone("mixamorig_LeftForeArm")
+			if _mixamo_left_forearm_bone_idx == -1:
+				_mixamo_left_forearm_bone_idx = skeleton.find_bone("LeftForeArm")
 
 			# CRÍTICO: Forzar evaluación inmediata del primer frame (t=0.0) de Durazno_Idle para que
 			# _mixamo_r_arm_idle_quat capture la rotación de reposo real y jamás capture un clip corrupto.
@@ -1946,6 +2226,14 @@ func _attach_equipment_sockets(target_root: Node3D) -> void:
 				_mixamo_r_arm_idle_quat = skeleton.get_bone_pose_rotation(_mixamo_right_arm_bone_idx)
 			if _mixamo_left_arm_bone_idx != -1:
 				_mixamo_l_arm_idle_quat = skeleton.get_bone_pose_rotation(_mixamo_left_arm_bone_idx)
+			if _mixamo_spine_bone_idx != -1:
+				_mixamo_spine_idle_quat = skeleton.get_bone_pose_rotation(_mixamo_spine_bone_idx)
+			if _mixamo_spine1_bone_idx != -1:
+				_mixamo_spine1_idle_quat = skeleton.get_bone_pose_rotation(_mixamo_spine1_bone_idx)
+			if _mixamo_right_forearm_bone_idx != -1:
+				_mixamo_r_forearm_idle_quat = skeleton.get_bone_pose_rotation(_mixamo_right_forearm_bone_idx)
+			if _mixamo_left_forearm_bone_idx != -1:
+				_mixamo_l_forearm_idle_quat = skeleton.get_bone_pose_rotation(_mixamo_left_forearm_bone_idx)
 			_mixamo_has_idle_quats = true
 			_mixamo_arm_override_active = false
 
@@ -2090,6 +2378,7 @@ func _rebuild_weapon_in_socket() -> void:
 		child.free()
 	_active_weapon_node = null
 	_spawn_weapon_from_profile()
+	_refresh_weapon_visibility()
 
 
 func _spawn_weapon_from_profile() -> void:
@@ -2591,19 +2880,102 @@ func get_grass_swirl_particles() -> CPUParticles3D:
 	return _grass_swirl_particles
 
 
-func trigger_impact_shake(amplitude: float = 0.04, duration: float = 0.06) -> void:
-	if _character_root != null and _character_root.is_inside_tree():
-		var vp := _character_root.get_viewport()
-		if vp != null:
-			var cam := vp.get_camera_3d()
-			if cam != null:
-				var tween := cam.create_tween()
-				var orig_h: float = cam.h_offset
-				var orig_v: float = cam.v_offset
-				tween.tween_property(cam, "h_offset", orig_h + amplitude * 0.5, duration * 0.3)
-				tween.tween_property(cam, "v_offset", orig_v - amplitude, duration * 0.3)
-				tween.tween_property(cam, "h_offset", orig_h, duration * 0.4)
-				tween.tween_property(cam, "v_offset", orig_v, duration * 0.4)
+func trigger_impact_shake(amplitude: float = 0.12, duration: float = 0.12) -> void:
+	if _character_root == null or not _character_root.is_inside_tree():
+		return
+	var tree: SceneTree = _character_root.get_tree()
+	if tree != null:
+		var dispatched: bool = false
+		for cam_node in tree.get_nodes_in_group("follow_camera"):
+			if cam_node != null and cam_node.has_method("trigger_shake"):
+				cam_node.trigger_shake(amplitude, duration)
+				dispatched = true
+		if dispatched:
+			return
+	var vp := _character_root.get_viewport()
+	if vp != null:
+		var cam := vp.get_camera_3d()
+		if cam != null:
+			var tween := cam.create_tween()
+			var orig_h: float = cam.h_offset
+			var orig_v: float = cam.v_offset
+			tween.tween_property(cam, "h_offset", orig_h + amplitude * 0.35, duration * 0.3)
+			tween.tween_property(cam, "v_offset", orig_v - amplitude * 0.5, duration * 0.3)
+			tween.tween_property(cam, "h_offset", orig_h, duration * 0.4)
+			tween.tween_property(cam, "v_offset", orig_v, duration * 0.4)
+
+
+func trigger_combat_squash(target_scale: Vector3, duration: float = 0.14) -> void:
+	if _visual_pivot == null or not _visual_pivot.is_inside_tree():
+		return
+	if _combat_squash_tween != null and _combat_squash_tween.is_valid():
+		_combat_squash_tween.kill()
+	_visual_pivot.scale = target_scale
+	_combat_squash_tween = _visual_pivot.create_tween()
+	_combat_squash_tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_combat_squash_tween.tween_property(_visual_pivot, "scale", Vector3.ONE, maxf(0.04, duration))
+
+
+func apply_hitstop_micro_shake(active: bool, delta: float = 1.0 / 60.0, amplitude: float = 0.025) -> void:
+	if _character_root == null:
+		return
+	if active:
+		_hitstop_shake_phase += maxf(0.001, delta) * 75.0
+		_character_root.position.x = sin(_hitstop_shake_phase * 1.7) * amplitude
+		_character_root.position.z = cos(_hitstop_shake_phase * 2.3) * amplitude
+	elif _last_combat_state != CharacterVisualConfig.STATE_CHARGE_READY:
+		_character_root.position.x = 0.0
+		_character_root.position.z = 0.0
+
+
+func trigger_damage_flash(duration: float = 0.06) -> void:
+	if _model_instance == null:
+		return
+	var mats: Array[ShaderMaterial] = []
+	_collect_shader_materials(_model_instance, mats)
+	for sm in mats:
+		sm.set_shader_parameter("damage_flash", 1.0)
+	if _visual_pivot != null and _visual_pivot.is_inside_tree():
+		var tw := _visual_pivot.create_tween()
+		tw.tween_interval(maxf(0.02, duration))
+		tw.tween_callback(func() -> void:
+			for sm in mats:
+				if sm != null:
+					sm.set_shader_parameter("damage_flash", 0.0)
+		)
+
+
+func _collect_shader_materials(node: Node, out_mats: Array[ShaderMaterial]) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		if mi.material_override is ShaderMaterial:
+			out_mats.append(mi.material_override as ShaderMaterial)
+		if mi.mesh != null:
+			for s_idx in range(mi.mesh.get_surface_count()):
+				var mat: Material = mi.get_active_material(s_idx)
+				if mat is ShaderMaterial and not out_mats.has(mat):
+					out_mats.append(mat as ShaderMaterial)
+	for child in node.get_children():
+		_collect_shader_materials(child, out_mats)
+
+
+func set_combat_sfx_streams(streams: Dictionary, pitch_min: float = 0.92, pitch_max: float = 1.08) -> void:
+	_combat_sfx_streams = streams.duplicate()
+	_sfx_pitch_min = minf(pitch_min, pitch_max)
+	_sfx_pitch_max = maxf(pitch_min, pitch_max)
+
+
+func play_combat_sfx(event_name: String) -> void:
+	var stream := _combat_sfx_streams.get(event_name, null) as AudioStream
+	if stream == null or _character_root == null or not _character_root.is_inside_tree():
+		return
+	if _sfx_player == null:
+		_sfx_player = AudioStreamPlayer3D.new()
+		_sfx_player.name = "CombatSfxPlayer"
+		_character_root.add_child(_sfx_player)
+	_sfx_player.stream = stream
+	_sfx_player.pitch_scale = randf_range(_sfx_pitch_min, _sfx_pitch_max)
+	_sfx_player.play()
 
 
 func _build_ground_impact_mesh() -> void:
@@ -2712,7 +3084,8 @@ func trigger_grass_wind_gust(local_pos: Vector3, max_radius: float, duration: fl
 
 	if _grass_wind_puff_particles != null:
 		_grass_wind_puff_particles.position = local_pos
-		_grass_wind_puff_particles.restart()
+		if _grass_wind_puff_particles.is_inside_tree():
+			_grass_wind_puff_particles.restart()
 
 	var global_pos: Vector3 = local_pos
 	if _visual_pivot != null and _visual_pivot.is_inside_tree():
@@ -2811,6 +3184,7 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 		_shake_triggered_in_current_swing = false
 		_sparks_triggered_in_current_swing = false
 		_grass_reaction_triggered_in_current_swing = false
+		_sfx_triggered_in_current_swing = false
 		if CharacterVisualCore.is_combat_state(_last_combat_state) and state_name == CharacterVisualConfig.STATE_IDLE:
 			_is_recovering = true
 		else:
@@ -2860,7 +3234,7 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 
 	match state_name:
 		CharacterVisualConfig.STATE_IDLE:
-			if has_native_anim or _right_hand_bone_attachment != null:
+			if has_native_anim:
 				_is_recovering = false
 				if _sword_pivot != null:
 					_sword_pivot.rotation = Vector3.ZERO
@@ -2874,9 +3248,46 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 					_left_arm_node.rotation = _last_l_arm_rot * ease_w
 				if _sword_pivot != null:
 					_sword_pivot.rotation = _last_sword_rot * ease_w
-				_apply_mixamo_arm_bone_overrides(_last_r_arm_rot * ease_w, _last_l_arm_rot * ease_w)
+				_apply_mixamo_arm_bone_overrides(_last_r_arm_rot * ease_w, _last_l_arm_rot * ease_w, _last_root_rot * ease_w)
 			else:
 				_is_recovering = false
+				if _combat_stance_enabled and _resolve_clip_name(state_name) != "Durazno_Combat_Idle":
+					var breath: float = sin(stepped_time * 3.8)
+					var r_alert := Vector3(
+						deg_to_rad(_combat_idle_right_arm_deg.x) + breath * _combat_idle_breath_amp,
+						deg_to_rad(_combat_idle_right_arm_deg.y),
+						deg_to_rad(_combat_idle_right_arm_deg.z)
+					)
+					var l_alert := Vector3(
+						deg_to_rad(_combat_idle_left_arm_deg.x) - breath * (_combat_idle_breath_amp * 0.75),
+						deg_to_rad(_combat_idle_left_arm_deg.y),
+						deg_to_rad(_combat_idle_left_arm_deg.z)
+					)
+					var spine_alert := Vector3(
+						deg_to_rad(_combat_idle_spine_deg.x) + breath * (_combat_idle_breath_amp * 0.6),
+						deg_to_rad(_combat_idle_spine_deg.y),
+						deg_to_rad(_combat_idle_spine_deg.z)
+					)
+					_apply_mixamo_arm_bone_overrides(r_alert, l_alert, spine_alert)
+					if _using_fallback_rig and _right_arm_pivot != null and _left_arm_pivot != null:
+						_right_arm_pivot.rotation = r_alert
+						_left_arm_pivot.rotation = l_alert
+
+		CharacterVisualConfig.STATE_WALK, CharacterVisualConfig.STATE_RUN:
+			if _combat_stance_enabled:
+				var walk_clip: String = _resolve_clip_name(state_name)
+				if walk_clip != "Durazno_Combat_Walk" and walk_clip != "Durazno_Combat_Run":
+					var r_walk_guard := Vector3(
+						deg_to_rad(_combat_walk_right_arm_deg.x),
+						deg_to_rad(_combat_walk_right_arm_deg.y),
+						deg_to_rad(_combat_walk_right_arm_deg.z)
+					)
+					if _mixamo_skeleton != null and _mixamo_right_arm_bone_idx != -1:
+						if not _mixamo_has_idle_quats:
+							_mixamo_r_arm_idle_quat = _mixamo_skeleton.get_bone_pose_rotation(_mixamo_right_arm_bone_idx)
+							_mixamo_has_idle_quats = true
+						_mixamo_arm_override_active = true
+						_mixamo_skeleton.set_bone_pose_rotation(_mixamo_right_arm_bone_idx, _mixamo_r_arm_idle_quat * Quaternion.from_euler(r_walk_guard))
 
 		CharacterVisualConfig.STATE_ATTACK_1:
 			var dur1: float = _get_attack_duration_sec(state_name)
@@ -2891,9 +3302,19 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 				_character_root.rotation = pose1["torso_rad"] as Vector3
 				if _left_arm_node != null:
 					_left_arm_node.rotation = pose1["left_arm_rad"] as Vector3
-				_apply_mixamo_arm_bone_overrides(pose1["right_arm_rad"] as Vector3, pose1["left_arm_rad"] as Vector3)
+				var elbow_flex1: float = lerpf(-0.55, -0.08, clampf(CombatMotionCurves.calculate_whip_curve(t1), 0.0, 1.0))
+				var torso_e1: Vector3 = CombatMotionCurves.evaluate_torso_target_euler(state_name, t1)
+				_character_root.rotation = torso_e1
+				_apply_mixamo_arm_bone_overrides(pose1["right_arm_rad"] as Vector3, pose1["left_arm_rad"] as Vector3, torso_e1, Vector3(elbow_flex1, 0.0, 0.0))
+				if _right_hand_bone_attachment != null:
+					_aim_mixamo_right_arm_in_character_space(CombatMotionCurves.evaluate_arm_target_direction(state_name, t1))
+					_align_sword_pivot_to_character_basis(CombatMotionCurves.evaluate_sword_target_basis(state_name, t1))
 			elif _sword_pivot != null:
 				_sword_pivot.rotation = Vector3.ZERO
+			if t1 >= 0.16 and not _sfx_triggered_in_current_swing:
+				_sfx_triggered_in_current_swing = true
+				trigger_combat_squash(Vector3(0.94, 1.08, 0.94), 0.12)
+				play_combat_sfx("swing_light")
 			if trails_enabled:
 				var alpha1: float = CombatMotionCurves.calculate_slash_alpha(t1)
 				var base_col1: Color = _config.slash_trail_color if _config != null else Color.WHITE
@@ -2920,9 +3341,19 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 				_character_root.rotation = pose2["torso_rad"] as Vector3
 				if _left_arm_node != null:
 					_left_arm_node.rotation = pose2["left_arm_rad"] as Vector3
-				_apply_mixamo_arm_bone_overrides(pose2["right_arm_rad"] as Vector3, pose2["left_arm_rad"] as Vector3)
+				var elbow_flex2: float = lerpf(-0.55, -0.08, clampf(CombatMotionCurves.calculate_whip_curve(t2), 0.0, 1.0))
+				var torso_e2: Vector3 = CombatMotionCurves.evaluate_torso_target_euler(state_name, t2)
+				_character_root.rotation = torso_e2
+				_apply_mixamo_arm_bone_overrides(pose2["right_arm_rad"] as Vector3, pose2["left_arm_rad"] as Vector3, torso_e2, Vector3(elbow_flex2, 0.0, 0.0))
+				if _right_hand_bone_attachment != null:
+					_aim_mixamo_right_arm_in_character_space(CombatMotionCurves.evaluate_arm_target_direction(state_name, t2))
+					_align_sword_pivot_to_character_basis(CombatMotionCurves.evaluate_sword_target_basis(state_name, t2))
 			elif _sword_pivot != null:
 				_sword_pivot.rotation = Vector3.ZERO
+			if t2 >= 0.16 and not _sfx_triggered_in_current_swing:
+				_sfx_triggered_in_current_swing = true
+				trigger_combat_squash(Vector3(0.93, 1.09, 0.93), 0.13)
+				play_combat_sfx("swing_light")
 			if trails_enabled:
 				var alpha2: float = CombatMotionCurves.calculate_slash_alpha(t2)
 				var raw_col2: Color = _config.slash_trail_color if _config != null else Color.WHITE
@@ -2957,9 +3388,18 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 				var l_arm3: Vector3 = pose3["left_arm_rad"] as Vector3
 				if _left_arm_node != null:
 					_left_arm_node.rotation = l_arm3
-				_apply_mixamo_arm_bone_overrides(r_arm3, l_arm3)
+				var elbow_flex3: float = lerpf(-0.65, -0.05, clampf(CombatMotionCurves.calculate_whip_curve(t3), 0.0, 1.0))
+				var torso_e3: Vector3 = CombatMotionCurves.evaluate_torso_target_euler(state_name, t3)
+				_apply_mixamo_arm_bone_overrides(r_arm3, l_arm3, torso_e3, Vector3(elbow_flex3, 0.0, 0.0))
+				if _right_hand_bone_attachment != null:
+					_aim_mixamo_right_arm_in_character_space(CombatMotionCurves.evaluate_arm_target_direction(state_name, t3))
+					_align_sword_pivot_to_character_basis(CombatMotionCurves.evaluate_sword_target_basis(state_name, t3))
 			elif _sword_pivot != null:
 				_sword_pivot.rotation = Vector3.ZERO
+			if t3 >= 0.18 and not _sfx_triggered_in_current_swing:
+				_sfx_triggered_in_current_swing = true
+				trigger_combat_squash(Vector3(0.90, 1.12, 0.90), 0.14)
+				play_combat_sfx("swing_heavy")
 			if trails_enabled:
 				var alpha3: float = CombatMotionCurves.calculate_slash_alpha(t3)
 				var raw_col3: Color = _config.slash_trail_color if _config != null else Color.WHITE
@@ -2976,7 +3416,8 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 				_ground_impact_mat.albedo_color = Color(1.0, 0.88, 0.45, (1.0 - imp_t3) * 0.85)
 				if not _shake_triggered_in_current_swing:
 					_shake_triggered_in_current_swing = true
-					trigger_impact_shake(0.035, 0.05)
+					trigger_combat_squash(Vector3(1.16, 0.84, 1.16), 0.16)
+					trigger_impact_shake(0.14, 0.14)
 					if detect_ground_surface_type() == "grass":
 						emit_grass_turf_gouge(Vector3(0.0, 0.02, 0.70))
 						trigger_grass_wind_gust(Vector3(0.0, 0.02, 0.70), 2.2, 0.28, 0.85)
@@ -2994,46 +3435,54 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 			if tj < hangtime_ratio:
 				# 1. Fase de Hangtime: Espada en alto sobre el hombro derecho, cuerpo suspendido
 				if not has_native_anim:
+					var j_r_hang := Vector3(-1.85, -0.25, -0.30)
+					var j_l_hang := Vector3(-1.65, 0.20, 0.30)
 					if _right_arm_node != null:
-						_right_arm_node.rotation = Vector3(-1.85, -0.25, -0.30)
+						_right_arm_node.rotation = j_r_hang
 					if _sword_pivot != null:
 						_sword_pivot.rotation = Vector3(-1.60, 0.0, 0.0)
 					_character_root.rotation.x = -0.15
 					if _left_arm_node != null:
-						_left_arm_node.rotation = Vector3(-1.65, 0.20, 0.30)
+						_left_arm_node.rotation = j_l_hang
+					_apply_mixamo_arm_bone_overrides(j_r_hang, j_l_hang, Vector3(-0.15, 0.0, 0.0))
 				elif _sword_pivot != null:
 					_sword_pivot.rotation = Vector3.ZERO
 			else:
 				# 2. Fase de Descenso Parabólico: Espada apuntando al suelo y cuerpo inclinado
 				if not has_native_anim:
+					var j_r_dive := Vector3(-1.45, 0.0, -0.12)
+					var j_l_dive := Vector3(-1.45, 0.0, 0.12)
 					if _right_arm_node != null:
-						_right_arm_node.rotation = Vector3(-1.45, 0.0, -0.12)
+						_right_arm_node.rotation = j_r_dive
 					if _sword_pivot != null:
 						_sword_pivot.rotation = Vector3(-1.55, 0.0, 0.0)
 					var dive_t: float = (tj - hangtime_ratio) / (1.0 - hangtime_ratio)
-					_character_root.rotation.x = lerpf(-0.15, 0.30, clampf(dive_t * 2.0, 0.0, 1.0))
+					var torso_x: float = lerpf(-0.15, 0.30, clampf(dive_t * 2.0, 0.0, 1.0))
+					_character_root.rotation.x = torso_x
 					if _left_arm_node != null:
-						_left_arm_node.rotation = Vector3(-1.45, 0.0, 0.12)
+						_left_arm_node.rotation = j_l_dive
+					_apply_mixamo_arm_bone_overrides(j_r_dive, j_l_dive, Vector3(torso_x, 0.0, 0.0))
+					if _right_hand_bone_attachment != null:
+						_aim_mixamo_right_arm_in_character_space(CombatMotionCurves.evaluate_arm_target_direction(state_name, tj))
+						_align_sword_pivot_to_character_basis(CombatMotionCurves.evaluate_sword_target_basis(state_name, tj))
 				elif _sword_pivot != null:
 					_sword_pivot.rotation = Vector3.ZERO
+				if not _sfx_triggered_in_current_swing and not _is_jump_attack_landing:
+					_sfx_triggered_in_current_swing = true
+					trigger_combat_squash(Vector3(0.88, 1.16, 0.88), 0.14)
+					play_combat_sfx("swing_heavy")
 
 			if trails_enabled and _slash_arc_mesh != null and _slash_arc_material != null:
 				if not _is_jump_attack_landing and tj >= hangtime_ratio:
 					var dive_progress: float = (tj - hangtime_ratio) / (1.0 - hangtime_ratio)
 					var alpha_j: float = clampf(sin(dive_progress * PI), 0.0, 1.0) * 0.92
-					if alpha_j > 0.02:
-						_slash_arc_mesh.visible = true
-						# RF-01 / RF-02: Plano sagital vertical (Z = -90 deg) de arriba hacia abajo
-						_slash_arc_mesh.position = Vector3(0.0, 0.65, 0.45)
-						_slash_arc_mesh.rotation = Vector3(0.0, 0.0, deg_to_rad(-90.0))
-						_slash_arc_mesh.scale = Vector3(1.15, 1.0, 1.30)
-						var base_col: Color = _config.slash_trail_color if _config != null else Color.WHITE
-						_slash_arc_material.albedo_color = Color(base_col.r, base_col.g * 0.96, base_col.b, base_col.a * alpha_j)
-					else:
-						_slash_arc_mesh.visible = false
+					var base_col_j: Color = _config.slash_trail_color if _config != null else Color.WHITE
+					_update_combo_sword_trail_and_arc(_attack_3_profile, dive_progress, alpha_j, base_col_j, Vector3(0.0, 0.65, 0.45), Vector3(0.0, 0.0, deg_to_rad(-90.0)), Vector3(1.15, 1.0, 1.30))
 				else:
 					# RF-03: Invisible durante la fase de anticipación/hangtime y al aterrizar
 					_slash_arc_mesh.visible = false
+					if _sword_ribbon_trail_mesh != null:
+						_sword_ribbon_trail_mesh.visible = false
 
 			if _ground_impact_mesh != null and _ground_impact_mat != null and _is_jump_attack_landing:
 				_ground_impact_mesh.visible = true
@@ -3065,6 +3514,9 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 				if _left_arm_node != null:
 					_left_arm_node.rotation = spin_l_arm
 				_apply_mixamo_arm_bone_overrides(spin_r_arm, spin_l_arm)
+				if _right_hand_bone_attachment != null:
+					_aim_mixamo_right_arm_in_character_space(CombatMotionCurves.evaluate_arm_target_direction(state_name, t_spin))
+					_align_sword_pivot_to_character_basis(CombatMotionCurves.evaluate_sword_target_basis(state_name, t_spin))
 			elif _sword_pivot != null:
 				_sword_pivot.rotation = Vector3.ZERO
 			if trails_enabled and _spin_disc_mesh != null and _spin_disc_material != null:
@@ -3239,9 +3691,23 @@ func _reset_mixamo_arm_bone_overrides() -> void:
 		_mixamo_skeleton.set_bone_pose_rotation(_mixamo_right_arm_bone_idx, _mixamo_r_arm_idle_quat)
 	if _mixamo_left_arm_bone_idx != -1:
 		_mixamo_skeleton.set_bone_pose_rotation(_mixamo_left_arm_bone_idx, _mixamo_l_arm_idle_quat)
+	if _mixamo_spine_bone_idx != -1:
+		_mixamo_skeleton.set_bone_pose_rotation(_mixamo_spine_bone_idx, _mixamo_spine_idle_quat)
+	if _mixamo_spine1_bone_idx != -1:
+		_mixamo_skeleton.set_bone_pose_rotation(_mixamo_spine1_bone_idx, _mixamo_spine1_idle_quat)
+	if _mixamo_right_forearm_bone_idx != -1:
+		_mixamo_skeleton.set_bone_pose_rotation(_mixamo_right_forearm_bone_idx, _mixamo_r_forearm_idle_quat)
+	if _mixamo_left_forearm_bone_idx != -1:
+		_mixamo_skeleton.set_bone_pose_rotation(_mixamo_left_forearm_bone_idx, _mixamo_l_forearm_idle_quat)
 
 
-func _apply_mixamo_arm_bone_overrides(r_arm_rad: Vector3, l_arm_rad: Vector3) -> void:
+func _apply_mixamo_arm_bone_overrides(
+	r_arm_rad: Vector3,
+	l_arm_rad: Vector3,
+	torso_rad: Vector3 = Vector3.ZERO,
+	r_forearm_rad: Vector3 = Vector3.ZERO,
+	l_forearm_rad: Vector3 = Vector3.ZERO
+) -> void:
 	if _mixamo_skeleton == null:
 		return
 	if not _mixamo_has_idle_quats:
@@ -3249,6 +3715,14 @@ func _apply_mixamo_arm_bone_overrides(r_arm_rad: Vector3, l_arm_rad: Vector3) ->
 			_mixamo_r_arm_idle_quat = _mixamo_skeleton.get_bone_pose_rotation(_mixamo_right_arm_bone_idx)
 		if _mixamo_left_arm_bone_idx != -1:
 			_mixamo_l_arm_idle_quat = _mixamo_skeleton.get_bone_pose_rotation(_mixamo_left_arm_bone_idx)
+		if _mixamo_spine_bone_idx != -1:
+			_mixamo_spine_idle_quat = _mixamo_skeleton.get_bone_pose_rotation(_mixamo_spine_bone_idx)
+		if _mixamo_spine1_bone_idx != -1:
+			_mixamo_spine1_idle_quat = _mixamo_skeleton.get_bone_pose_rotation(_mixamo_spine1_bone_idx)
+		if _mixamo_right_forearm_bone_idx != -1:
+			_mixamo_r_forearm_idle_quat = _mixamo_skeleton.get_bone_pose_rotation(_mixamo_right_forearm_bone_idx)
+		if _mixamo_left_forearm_bone_idx != -1:
+			_mixamo_l_forearm_idle_quat = _mixamo_skeleton.get_bone_pose_rotation(_mixamo_left_forearm_bone_idx)
 		_mixamo_has_idle_quats = true
 
 	_mixamo_arm_override_active = true
@@ -3258,6 +3732,72 @@ func _apply_mixamo_arm_bone_overrides(r_arm_rad: Vector3, l_arm_rad: Vector3) ->
 	if _mixamo_left_arm_bone_idx != -1:
 		var delta_l := Quaternion.from_euler(l_arm_rad)
 		_mixamo_skeleton.set_bone_pose_rotation(_mixamo_left_arm_bone_idx, _mixamo_l_arm_idle_quat * delta_l)
+	if _mixamo_right_forearm_bone_idx != -1 and r_forearm_rad.length_squared() > 0.00001:
+		_mixamo_skeleton.set_bone_pose_rotation(_mixamo_right_forearm_bone_idx, _mixamo_r_forearm_idle_quat * Quaternion.from_euler(r_forearm_rad))
+	if _mixamo_left_forearm_bone_idx != -1 and l_forearm_rad.length_squared() > 0.00001:
+		_mixamo_skeleton.set_bone_pose_rotation(_mixamo_left_forearm_bone_idx, _mixamo_l_forearm_idle_quat * Quaternion.from_euler(l_forearm_rad))
+	if torso_rad.length_squared() > 0.00001:
+		var half_torso := Quaternion.from_euler(torso_rad * 0.5)
+		if _mixamo_spine_bone_idx != -1:
+			_mixamo_skeleton.set_bone_pose_rotation(_mixamo_spine_bone_idx, _mixamo_spine_idle_quat * half_torso)
+		if _mixamo_spine1_bone_idx != -1:
+			_mixamo_skeleton.set_bone_pose_rotation(_mixamo_spine1_bone_idx, _mixamo_spine1_idle_quat * half_torso)
+
+
+func _align_sword_pivot_to_character_basis(target_basis_in_char: Basis) -> void:
+	if _sword_pivot == null or _character_root == null:
+		return
+	var parent_basis := Basis.IDENTITY
+	if _right_hand_bone_attachment != null and _sword_pivot.get_parent() == _right_hand_bone_attachment and _mixamo_skeleton != null and _mixamo_right_hand_bone_idx != -1:
+		var skel_to_char := Basis.IDENTITY
+		var curr: Node = _mixamo_skeleton
+		while curr != null and curr != _character_root:
+			if curr is Node3D:
+				skel_to_char = (curr as Node3D).transform.basis * skel_to_char
+			curr = curr.get_parent()
+		var hand_bone_basis: Basis = _mixamo_skeleton.get_bone_global_pose(_mixamo_right_hand_bone_idx).basis
+		parent_basis = (skel_to_char * hand_bone_basis * _right_hand_bone_attachment.transform.basis).orthonormalized()
+	else:
+		var curr_p: Node = _sword_pivot.get_parent()
+		while curr_p != null and curr_p != _character_root:
+			if curr_p is Node3D:
+				parent_basis = (curr_p as Node3D).transform.basis * parent_basis
+			curr_p = curr_p.get_parent()
+		parent_basis = parent_basis.orthonormalized()
+
+	_sword_pivot.basis = (parent_basis.inverse() * target_basis_in_char.orthonormalized()).orthonormalized()
+
+
+func _aim_mixamo_right_arm_in_character_space(desired_dir_in_char: Vector3) -> void:
+	if _mixamo_skeleton == null or _mixamo_right_arm_bone_idx == -1 or _character_root == null:
+		return
+	if desired_dir_in_char.length_squared() < 0.0001:
+		return
+	var skel_to_char := Basis.IDENTITY
+	var curr: Node = _mixamo_skeleton
+	while curr != null and curr != _character_root:
+		if curr is Node3D:
+			skel_to_char = (curr as Node3D).transform.basis * skel_to_char
+		curr = curr.get_parent()
+
+	var parent_idx: int = _mixamo_skeleton.get_bone_parent(_mixamo_right_arm_bone_idx)
+	var parent_basis_in_skel := Basis.IDENTITY
+	if parent_idx != -1:
+		parent_basis_in_skel = _mixamo_skeleton.get_bone_global_pose(parent_idx).basis
+	var parent_basis_in_char: Basis = (skel_to_char * parent_basis_in_skel).orthonormalized()
+
+	var arm_rest_axis := Vector3(0.0, 1.0, 0.0)
+	if _mixamo_right_forearm_bone_idx != -1:
+		var forearm_orig: Vector3 = _mixamo_skeleton.get_bone_rest(_mixamo_right_forearm_bone_idx).origin
+		if forearm_orig.length_squared() > 0.0001:
+			arm_rest_axis = forearm_orig.normalized()
+
+	var arm_rest_basis: Basis = _mixamo_skeleton.get_bone_rest(_mixamo_right_arm_bone_idx).basis.orthonormalized()
+	var cur_dir_in_parent: Vector3 = (arm_rest_basis * arm_rest_axis).normalized()
+	var desired_dir_in_parent: Vector3 = (parent_basis_in_char.inverse() * desired_dir_in_char.normalized()).normalized()
+	var aim_quat := Quaternion(cur_dir_in_parent, desired_dir_in_parent)
+	var rest_quat: Quaternion = arm_rest_basis.get_rotation_quaternion()
+	_mixamo_skeleton.set_bone_pose_rotation(_mixamo_right_arm_bone_idx, (aim_quat * rest_quat).normalized())
 
 
 func _update_combo_sword_trail_and_arc(
@@ -3342,4 +3882,5 @@ func _build_blob_shadow_and_raycast(parent_body: Node3D) -> void:
 	cylinder.material = _blob_shadow_material
 
 	_blob_shadow_mesh.mesh = cylinder
+	_blob_shadow_mesh.visible = (_config != null and _config.blob_shadow_enabled)
 	parent_body.add_child(_blob_shadow_mesh)

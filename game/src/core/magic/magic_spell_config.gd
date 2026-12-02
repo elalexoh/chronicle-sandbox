@@ -33,9 +33,9 @@ const SPELL_GRAVITY: String = SPELL_GRAVITAS
 const SPELL_HOLY: String = SPELL_LUMEN
 
 ## Parámetros de Movimiento y Apilamiento del Target Ring (60 Hz / FX32)
-var ring_spawn_forward_offset: float = 1.65
+var ring_spawn_forward_offset: float = 0.85
 var max_ring_distance: float = 5.50
-var ring_move_speed_fx32: int = 410
+var ring_move_speed_fx32: int = 205
 var stack_snap_radius: float = 1.35
 var max_locked_rings: int = 2
 var dpad_deadzone: float = 0.20

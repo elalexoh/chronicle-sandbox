@@ -82,3 +82,7 @@ func is_camera_preset_next_just_pressed() -> bool:
 
 func is_camera_preset_prev_just_pressed() -> bool:
 	return false
+
+
+func is_switch_party_just_pressed() -> bool:
+	return false

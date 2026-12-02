@@ -128,7 +128,7 @@ func get_sp_label_text() -> String:
 	return _ph_label.text if _ph_label != null else ""
 
 
-func set_hud_visible(is_visible: bool) -> void:
-	visible = is_visible
+func set_hud_visible(shown: bool) -> void:
+	visible = shown
 	if _root != null:
-		_root.visible = is_visible
+		_root.visible = shown

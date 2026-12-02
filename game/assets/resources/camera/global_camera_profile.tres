@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="GlobalCameraProfile" format=3 uid="uid://bemwvd8ynsmx1"]
+
+[ext_resource type="Script" uid="uid://owcruyj3mh78" path="res://src/core/camera/global_camera_profile.gd" id="1_cam_profile"]
+
+[resource]
+script = ExtResource("1_cam_profile")
+pitch_deg = 30.0

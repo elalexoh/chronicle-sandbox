@@ -77,13 +77,14 @@ func test_camera_preset_shortcuts_edge_detection() -> void:
 	input_adapter.poll_frame()
 	assert_true(input_adapter.is_camera_preset_prev_just_pressed(), "D-Pad Left debe reportar prev just pressed")
 
-	# 3. Teclado: Key C (Next) y Key Z (Prev)
+	# 3. Teclado: Key X (Next) y Key Z (Prev) sin colisionar con cambio de personaje (Key C)
 	input_adapter.clear_simulated_inputs()
 	input_adapter.poll_frame()
 
-	input_adapter.set_simulated_key(KEY_C, true)
+	input_adapter.set_simulated_key(KEY_X, true)
 	input_adapter.poll_frame()
-	assert_true(input_adapter.is_camera_preset_next_just_pressed(), "Key C debe reportar next just pressed")
+	assert_true(input_adapter.is_camera_preset_next_just_pressed(), "Key X debe reportar next just pressed")
+	assert_false(input_adapter.is_switch_party_just_pressed(), "Key X no debe disparar cambio de personaje")
 
 	input_adapter.clear_simulated_inputs()
 	input_adapter.poll_frame()
@@ -91,6 +92,7 @@ func test_camera_preset_shortcuts_edge_detection() -> void:
 	input_adapter.set_simulated_key(KEY_Z, true)
 	input_adapter.poll_frame()
 	assert_true(input_adapter.is_camera_preset_prev_just_pressed(), "Key Z debe reportar prev just pressed")
+	assert_false(input_adapter.is_switch_party_just_pressed(), "Key Z no debe disparar cambio de personaje")
 
 
 func test_menu_navigation_with_dpad_preserved() -> void:

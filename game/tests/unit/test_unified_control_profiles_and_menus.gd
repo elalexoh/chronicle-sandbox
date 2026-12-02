@@ -21,10 +21,20 @@ func test_input_adapter_key_mappings_no_collision() -> void:
 	adapter.clear_simulated_inputs()
 	adapter.poll_frame()
 
-	# 2. Probar que KEY_C activa cámara siguiente y NO activa lift
+	# 2. Probar que KEY_X activa cámara siguiente y KEY_C activa cambio de personaje (sin colisionar con lift)
+	adapter.set_simulated_key(KEY_X, true)
+	adapter.poll_frame()
+	assert_true(adapter.is_camera_preset_next_just_pressed(), "KEY_X debe activar cámara siguiente")
+	assert_false(adapter.is_button_x_just_pressed(), "KEY_X NO debe activar Lift & Carry (Button X)")
+	assert_false(adapter.is_switch_party_just_pressed(), "KEY_X NO debe activar cambio de personaje")
+
+	adapter.clear_simulated_inputs()
+	adapter.poll_frame()
+
 	adapter.set_simulated_key(KEY_C, true)
 	adapter.poll_frame()
-	assert_true(adapter.is_camera_preset_next_just_pressed(), "KEY_C debe activar cámara siguiente")
+	assert_true(adapter.is_switch_party_just_pressed(), "KEY_C debe activar cambio de personaje")
+	assert_false(adapter.is_camera_preset_next_just_pressed(), "KEY_C NO debe activar cámara siguiente")
 	assert_false(adapter.is_button_x_just_pressed(), "KEY_C NO debe activar Lift & Carry (Button X)")
 
 	adapter.clear_simulated_inputs()
@@ -105,7 +115,7 @@ func test_hub_level_start_menu_integration() -> void:
 	assert_eq(adapter.get_row_label(0), "Escala de Pixelado", "Fila 0 es pixelado")
 	assert_true(adapter.is_row_disabled(1), "Colorimetría debe estar disabled en Hub")
 	assert_true(adapter.is_row_disabled(2), "Viento debe estar disabled en Hub")
-	assert_eq(adapter.get_row_label(10), "Salir al Selector", "Fila 10 en Hub debe ser Salir al Selector")
+	assert_eq(adapter.get_row_label(11), "Salir al Selector", "Fila 11 en Hub debe ser Salir al Selector")
 
 	# Cerrar menú
 	hub.set_start_menu_open(false)
@@ -132,7 +142,8 @@ func test_hub_town_prototype_start_menu_integration() -> void:
 
 	var adapter := proto.get_config_menu_adapter()
 	assert_not_null(adapter, "Debe existir adapter")
-	assert_eq(adapter.get_row_label(10), "Volver al Hub", "Fila 10 en Prototype debe ser Volver al Hub")
+	assert_true(adapter.get_row_count() > 0, "El adapter debe tener filas configuradas")
+	assert_eq(adapter.get_row_label(adapter.get_row_count() - 1), "Volver al Hub", "Última fila en Prototype debe ser Volver al Hub")
 
 	proto.free()
 
@@ -163,5 +174,5 @@ func test_levels_return_to_hub_label_consistency() -> void:
 	forest.set_start_menu_open(true)
 	var forest_adapter := forest.get_start_menu_panel() as GodotClassicConfigMenuAdapter
 	assert_not_null(forest_adapter, "Forest debe tener ClassicConfigMenuAdapter")
-	assert_eq(forest_adapter.get_row_label(10), "Volver al Hub", "Forest Level debe tener 'Volver al Hub' en fila 10")
+	assert_eq(forest_adapter.get_row_label(11), "Volver al Hub", "Forest Level debe tener 'Volver al Hub' en fila 11")
 	forest.free()

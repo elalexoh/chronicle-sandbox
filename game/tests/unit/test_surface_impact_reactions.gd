@@ -10,6 +10,9 @@ var _config: CharacterVisualConfig
 
 func before_each() -> void:
 	_visual_pivot = Node3D.new()
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null and tree.root != null:
+		tree.root.add_child(_visual_pivot)
 	_parent_body = Node3D.new()
 	_config = CharacterVisualConfig.new()
 	_config.slash_trail_enabled = true
@@ -18,6 +21,8 @@ func before_each() -> void:
 
 func after_each() -> void:
 	if _visual_pivot != null:
+		if _visual_pivot.get_parent() != null:
+			_visual_pivot.get_parent().remove_child(_visual_pivot)
 		_visual_pivot.free()
 	if _parent_body != null:
 		_parent_body.free()
@@ -69,7 +74,7 @@ func test_metal_surface_impact_triggers_sparks() -> void:
 	fake_input.button_a_just_pressed = true
 	combat_core.step_combat(true, false, 0.0, 0.2, 1.0 / 60.0)
 	# Avanzar hasta frame activo
-	for _i in range(combat_cfg.attack_1_startup_frames):
+	for _i in range(combat_cfg.attack_1_active_start):
 		combat_core.step_combat(true, false, 0.0, 0.2, 1.0 / 60.0)
 
 	var hits: int = resolver.resolve_active_hitbox(Vector3.ZERO, 0.0, combat_core, [target])

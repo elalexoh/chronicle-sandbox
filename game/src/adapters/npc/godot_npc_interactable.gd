@@ -8,6 +8,7 @@ signal interaction_started(npc: GodotNpcInteractable)
 signal interaction_ended(npc: GodotNpcInteractable)
 
 @export_group("Identidad y Diálogo")
+@export var npc_id: String = "npc_cubito"
 @export var npc_name: String = "GUÍA CUBITO":
 	set(v):
 		npc_name = v
@@ -45,8 +46,8 @@ signal interaction_ended(npc: GodotNpcInteractable)
 			_npc_label.modulate = label_color
 
 @export_group("Interacción")
-@export_range(1.0, 8.0, 0.1) var interact_radius: float = 2.6
-@export_range(1.5, 10.0, 0.1) var exit_radius: float = 3.8
+@export_range(1.0, 8.0, 0.1) var interact_radius: float = 1.6
+@export_range(1.5, 10.0, 0.1) var exit_radius: float = 2.4
 
 @export_group("Cámara de Diálogo")
 @export_range(-1.0, 3.0, 0.05) var focus_height_offset: float = 0.75
@@ -59,6 +60,11 @@ var _static_body: StaticBody3D
 var _is_player_near: bool = false
 var _is_interacting: bool = false
 var _dialogue_index: int = 0
+var _dialogue_nodes: Array[Dictionary] = []
+var _start_node_id: String = ""
+var _active_dialogue_text: String = ""
+var _active_choices: Array[Dictionary] = []
+var _active_choice_cursor: int = 0
 
 
 func _ready() -> void:
@@ -160,12 +166,14 @@ func _physics_process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if Engine.is_editor_hint() or not _is_player_near:
 		return
+	if _is_interacting and not _dialogue_nodes.is_empty():
+		return
 	var triggered: bool = false
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_E or event.keycode == KEY_ENTER:
+		if event.keycode == KEY_E or event.keycode == KEY_J or event.keycode == KEY_ENTER:
 			triggered = true
 	elif event is InputEventJoypadButton and event.pressed:
-		if event.button_index == JOY_BUTTON_A or event.button_index == JOY_BUTTON_B:
+		if event.button_index == JOY_BUTTON_B:
 			triggered = true
 	if triggered:
 		interact()
@@ -190,8 +198,59 @@ func end_interaction() -> void:
 		return
 	_is_interacting = false
 	_dialogue_index = 0
+	_active_dialogue_text = ""
+	_active_choices.clear()
+	_active_choice_cursor = 0
 	_refresh_label()
 	interaction_ended.emit(self)
+
+
+func set_dialogue_graph(nodes: Array[Dictionary], start_node_id: String = "") -> void:
+	_dialogue_nodes = nodes.duplicate(true)
+	_start_node_id = start_node_id
+
+
+func has_dialogue_graph() -> bool:
+	return not _dialogue_nodes.is_empty()
+
+
+func get_dialogue_nodes() -> Array[Dictionary]:
+	if not _dialogue_nodes.is_empty():
+		return _dialogue_nodes.duplicate(true)
+	var linear: Array[Dictionary] = []
+	for i in range(dialogue_lines.size()):
+		var next_id: String = "line_%d" % (i + 1) if i + 1 < dialogue_lines.size() else ""
+		linear.append({
+			"id": "line_%d" % i,
+			"speaker": npc_name,
+			"text": dialogue_lines[i],
+			"next_id": next_id,
+			"choices": [],
+		})
+	return linear
+
+
+func get_start_node_id() -> String:
+	if not _start_node_id.is_empty():
+		return _start_node_id
+	if not _dialogue_nodes.is_empty():
+		return str(_dialogue_nodes[0].get("id", ""))
+	return "line_0" if not dialogue_lines.is_empty() else ""
+
+
+func set_active_dialogue_text(text: String) -> void:
+	set_active_dialogue_view(text, [], 0)
+
+
+func set_active_dialogue_view(text: String, choices: Array[Dictionary] = [], cursor_idx: int = 0) -> void:
+	_active_dialogue_text = text
+	_active_choices = choices.duplicate(true)
+	_active_choice_cursor = cursor_idx
+	_refresh_label()
+
+
+func get_dialogue_anchor_world_pos() -> Vector3:
+	return (global_position if is_inside_tree() else position) + Vector3(0.0, label_offset_y, 0.0)
 
 
 func is_interacting() -> bool:
@@ -212,12 +271,22 @@ func get_npc_label() -> Label3D:
 func _refresh_label() -> void:
 	if _npc_label == null:
 		return
-	if _is_interacting and not dialogue_lines.is_empty():
+	if _is_interacting and not _active_dialogue_text.is_empty():
+		if _active_choices.is_empty():
+			_npc_label.text = "%s\n\"%s\"\n[E / B: Continuar]" % [npc_name, _active_dialogue_text]
+		else:
+			var lines: PackedStringArray = [npc_name, "\"%s\"" % _active_dialogue_text]
+			for i in range(_active_choices.size()):
+				var prefix: String = "▶ " if i == _active_choice_cursor else "   "
+				lines.append("%s%s" % [prefix, str(_active_choices[i].get("label", "..."))])
+			_npc_label.text = "\n".join(lines)
+		_npc_label.modulate = Color(0.55, 0.95, 1.0, 1.0)
+	elif _is_interacting and not dialogue_lines.is_empty():
 		var idx: int = clampi(_dialogue_index, 0, dialogue_lines.size() - 1)
-		_npc_label.text = "%s\n\"%s\"\n[E / A: Continuar]" % [npc_name, dialogue_lines[idx]]
+		_npc_label.text = "%s\n\"%s\"\n[E / B: Continuar]" % [npc_name, dialogue_lines[idx]]
 		_npc_label.modulate = Color(0.55, 0.95, 1.0, 1.0)
 	elif _is_player_near:
-		_npc_label.text = "%s\n[E / A] Hablar" % npc_name
+		_npc_label.text = "%s\n[E / B] Hablar" % npc_name
 		_npc_label.modulate = label_color
 	else:
 		_npc_label.text = npc_name
