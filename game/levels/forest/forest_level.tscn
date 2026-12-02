@@ -348,7 +348,10 @@ transform = Transform3D(0.81915206, 0.439385, -0.3686878, 0, 0.6427876, 0.766044
 light_color = Color(1, 0.94, 0.81, 1)
 light_energy = 2.0
 shadow_enabled = true
-directional_shadow_mode = 1
+shadow_bias = 0.03
+shadow_normal_bias = 1.0
+directional_shadow_mode = 0
+directional_shadow_max_distance = 55.0
 directional_shadow_pancake_size = 400.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewportContainer/SubViewport" unique_id=2011610447]

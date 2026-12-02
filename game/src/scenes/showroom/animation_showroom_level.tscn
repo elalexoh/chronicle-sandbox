@@ -150,6 +150,10 @@ visible = false
 light_color = Color(1, 0.96, 0.88, 1)
 light_energy = 1.25
 shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1.0
+directional_shadow_mode = 0
+directional_shadow_max_distance = 38.0
 
 [node name="ShowroomPlayer" parent="." unique_id=302230497 instance=ExtResource("2_player_char")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)

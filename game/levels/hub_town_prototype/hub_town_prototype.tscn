@@ -522,6 +522,10 @@ transform = Transform3D(0.819152, -0.40558, 0.40558, 0, 0.707107, 0.707107, -0.5
 light_color = Color(1, 0.98, 0.92, 1)
 light_energy = 1.2
 shadow_enabled = true
+shadow_bias = 0.03
+shadow_normal_bias = 1.0
+directional_shadow_mode = 0
+directional_shadow_max_distance = 38.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=642195578]
 environment = SubResource("Environment_inicio")
