@@ -488,7 +488,6 @@ func _sync_ability_debug_panel() -> void:
 		return
 
 	var ai: EnemyAICore = _boss_core.get_ai_core()
-	var st: int = ai.get_state()
 	var pat_name: String = "BITE"
 	match ai.get_active_pattern():
 		EnemyAICore.AttackPattern.TAIL_SWEEP: pat_name = "TAIL 360"
@@ -720,7 +719,8 @@ func _play_active_animation() -> void:
 		_anim_player.play(anim_name)
 	elif active_animation == WyvernAnimation.IDLE:
 		# Si el modelo aún no incluye clip "Idle", permanece de pie en su pose base.
-		_anim_player.autoplay = ""
+		if not _anim_player.is_inside_tree():
+			_anim_player.autoplay = ""
 		_anim_player.stop(false)
 	else:
 		var anim_list: PackedStringArray = _anim_player.get_animation_list()

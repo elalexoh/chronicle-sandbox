@@ -135,10 +135,10 @@ func get_health_ratio() -> float:
 	return _ratio
 
 
-func set_bar_visible(is_visible: bool) -> void:
-	visible = is_visible
+func set_bar_visible(bar_visible: bool) -> void:
+	visible = bar_visible
 	if _root_control != null:
-		_root_control.visible = is_visible
+		_root_control.visible = bar_visible
 
 
 func is_bar_visible() -> bool:

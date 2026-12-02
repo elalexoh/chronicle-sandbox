@@ -190,7 +190,7 @@ func _setup_camera() -> void:
 	_camera.current = true
 	_camera_adapter = GodotFollowCameraAdapter.new()
 	_camera_adapter.name = "FollowCameraAdapter"
-	_camera_adapter.preset = PlayerSessionCore.get_active_camera_preset()
+	_camera_adapter.preset = PlayerSessionCore.get_active_camera_preset() as FollowCameraConfig.Preset
 	add_child(_camera_adapter)
 	_camera_adapter.setup(_player, _camera)
 	_camera_core = _camera_adapter.get_camera_core()

@@ -25,7 +25,7 @@ func _create_helper_mesh() -> Mesh:
 
 func to_stage_box(marker_id: String) -> StageBox:
 	var sz := Vector3(size_xz.x, thickness, size_xz.y)
-	var snapped := StageGeometryMath.snap_box_yaw(sz, rotation.y)
-	var final_size: Vector3 = snapped["size"]
+	var snapped_box := StageGeometryMath.snap_box_yaw(sz, rotation.y)
+	var final_size: Vector3 = snapped_box["size"]
 	var center := Vector3(position.x, position.y - (thickness * 0.5), position.z)
 	return StageBox.new(marker_id, center, final_size, StageBox.SHAPE_BOX)
