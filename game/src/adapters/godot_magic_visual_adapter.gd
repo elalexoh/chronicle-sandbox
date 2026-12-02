@@ -592,7 +592,7 @@ func on_spell_cast(spell_data: Dictionary, pos: Vector3, stacked_count: int) -> 
 	})
 
 
-func _spawn_prototype_white_aura_burst(spell_data: Dictionary, pos: Vector3, stacked_count: int) -> void:
+func _spawn_prototype_white_aura_burst(_spell_data: Dictionary, pos: Vector3, stacked_count: int) -> void:
 	var burst_root := Node3D.new()
 	burst_root.name = "PrototypeWhiteAuraBurst"
 	burst_root.position = Vector3(pos.x, pos.y + 0.05, pos.z)
