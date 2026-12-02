@@ -425,7 +425,7 @@ func cycle_camera_preset(dir: int = 1) -> FollowCameraConfig.Preset:
 func _step_tutorial_stage_progression(player: GodotPlayerController) -> void:
 	if _tutorial_director == null or _combat_arena_adapter == null or _layout_config == null or player == null:
 		return
-	if _is_stage_transitioning:
+	if _is_stage_transitioning or (_screen_transition != null and _screen_transition.is_transitioning()):
 		return
 
 	var p_pos: Vector3 = player.global_position if player.is_inside_tree() else player.position
@@ -492,7 +492,8 @@ func _step_tutorial_stage_progression(player: GodotPlayerController) -> void:
 			_refresh_rof_hud()
 
 		if _screen_transition != null:
-			_screen_transition.transition_action(do_stage_swap, ScreenTransitionCore.Preset.DIAMOND_WIPE)
+			if not _screen_transition.transition_action(do_stage_swap, ScreenTransitionCore.Preset.DIAMOND_WIPE):
+				do_stage_swap.call()
 		else:
 			do_stage_swap.call()
 

@@ -147,12 +147,17 @@ func transition_to_scene(scene_path: String, preset: int = -1) -> void:
 
 
 ## Ejecuta una acción arbitraria en pantalla cubierta (ej. cargar siguiente sala o puzzle).
-func transition_action(action: Callable, preset: int = -1) -> void:
+func is_transitioning() -> bool:
+	return _core != null and _core.state != ScreenTransitionCore.State.IDLE
+
+
+func transition_action(action: Callable, preset: int = -1) -> bool:
 	var target_preset: int = default_preset if preset < 0 else preset
 	_prepare_preset(target_preset)
 
-	_core.start_transition(target_preset, action)
+	var started: bool = _core.start_transition(target_preset, action)
 	_sync_visuals()
+	return started
 
 
 func _prepare_preset(preset: int) -> void:
