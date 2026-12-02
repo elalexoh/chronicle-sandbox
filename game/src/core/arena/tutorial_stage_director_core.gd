@@ -163,5 +163,6 @@ func _setup_evaluators() -> void:
 	_evaluators.clear()
 	_completed_stages.clear()
 	for s in _stages:
-		_evaluators.append(StageChallengeEvaluatorCore.new(s.challenge))
-		_completed_stages.append(false)
+		var ev := StageChallengeEvaluatorCore.new(s.challenge)
+		_evaluators.append(ev)
+		_completed_stages.append(ev.is_completed())
