@@ -216,8 +216,6 @@ func _render_inventory_screen() -> void:
 	_title_label.text = "BOLSA / INVENTARIO"
 	_right_vbox.visible = false
 	var cursor: int = _start_menu_core.get_cursor_index(StartMenuCore.TAB_INVENTORY)
-	var p_count: int = _inventory_core.get_item_count(LootDropConfig.ITEM_POTION) if _inventory_core != null else 0
-	var hp_count: int = _inventory_core.get_item_count(LootDropConfig.ITEM_HI_POTION) if _inventory_core != null else 0
 	var gil_count: int = _inventory_core.get_gil() if _inventory_core != null else 0
 
 	var summary := Label.new()
