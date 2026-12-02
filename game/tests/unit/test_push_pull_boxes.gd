@@ -1,0 +1,108 @@
+extends GutTestLite
+## Suite de pruebas unitarias para Spec 139:
+## PushableBoxCore (4 ejes, pull, snap a switch, reset) y PushBoxInteractionCore (umbral 0.18s, agarre [X], acople 1:1).
+
+var _tick_60hz: float = 1.0 / 60.0
+
+
+func test_contact_push_requires_engage_delay_before_moving_box() -> void:
+	var box := PushableBoxCore.new("box_1", "Caja", Vector3(0.0, 0.0, 0.0), 0.45, 128)
+	var boxes: Array[PushableBoxCore] = [box]
+	var interaction := PushBoxInteractionCore.new()
+	interaction.push_engage_delay_sec = 0.18
+
+	var player_pos := Vector3(0.0, 0.0, 0.84) # Cara Sur (+Z), empujando hacia Norte (-Z)
+	var move_north := Vector2(0.0, -1.0)
+
+	# Durante los primeros 9 ticks (~0.15s < 0.18s), está en ENGAGING y NO mueve la caja
+	for _i in range(9):
+		var res_early: Dictionary = interaction.step(player_pos, move_north, false, true, false, boxes, _tick_60hz)
+		assert_eq(str(res_early.get("state", "")), PushBoxInteractionCore.STATE_ENGAGING, "Debe estar en ENGAGING antes del umbral")
+		assert_eq(res_early.get("displacement", Vector3.ZERO), Vector3.ZERO, "No debe desplazar la caja antes de 0.18s")
+	assert_eq(box.get_position(), Vector3.ZERO, "La caja sigue inmóvil tras roce breve")
+
+	# Al superar 0.18s (3 ticks más = 0.20s), pasa a PUSHING y mueve hacia -Z
+	var moved_after_delay: bool = false
+	for _j in range(4):
+		var res_push: Dictionary = interaction.step(player_pos, move_north, false, true, false, boxes, _tick_60hz)
+		if str(res_push.get("state", "")) == PushBoxInteractionCore.STATE_PUSHING:
+			moved_after_delay = true
+			player_pos = res_push.get("aligned_player_pos", player_pos) as Vector3
+	assert_true(moved_after_delay, "Debe pasar a PUSHING tras superar el umbral de 0.18s")
+	assert_true(box.get_position().z < -0.01, "La caja debe desplazarse hacia el Norte (-Z)")
+	assert_almost_eq(box.get_position().x, 0.0, 0.001, "El desplazamiento es estrictamente cardinal en Z")
+
+
+func test_grab_with_x_allows_immediate_pull_and_1_to_1_coupling() -> void:
+	var box := PushableBoxCore.new("box_pull", "Caja", Vector3(0.0, 0.0, -2.0), 0.45, 128)
+	var boxes: Array[PushableBoxCore] = [box]
+	var interaction := PushBoxInteractionCore.new()
+
+	var player_pos := Vector3(0.0, 0.0, -1.16) # Cara Sur (+Z) de la caja
+	var pull_south := Vector2(0.0, 1.0)
+
+	# Con [X] sostenido, el agarre y pull es inmediato sin esperar 0.18s
+	for _i in range(15):
+		var res: Dictionary = interaction.step(player_pos, pull_south, true, true, false, boxes, _tick_60hz)
+		assert_eq(str(res.get("state", "")), PushBoxInteractionCore.STATE_PULLING, "Debe entrar en PULLING inmediatamente con [X]")
+		player_pos = res.get("aligned_player_pos", player_pos) as Vector3
+
+	assert_true(box.get_position().z > -1.9, "La caja fue jalada hacia el Sur (+Z)")
+	var dist_z: float = player_pos.z - box.get_position().z
+	assert_almost_eq(dist_z, 0.45 + 0.35 + 0.04, 0.02, "Jugador y caja mantienen distancia 1:1 constante al jalar")
+
+
+func test_pull_stops_when_player_has_wall_behind() -> void:
+	var arena := ArenaLayoutConfig.new()
+	var bounds: Rect2 = arena.get_bounds_rect()
+	var south_wall_z: float = bounds.position.y + bounds.size.y
+
+	# Caja cerca del muro sur; jugador entre la caja y el muro sur
+	var box := PushableBoxCore.new("box_wall", "Caja", Vector3(0.0, 0.0, south_wall_z - 1.30), 0.45, 128)
+	var boxes: Array[PushableBoxCore] = [box]
+	var interaction := PushBoxInteractionCore.new()
+	var player_pos := Vector3(0.0, 0.0, south_wall_z - 0.40)
+
+	var any_blocked: bool = false
+	for _i in range(10):
+		var res: Dictionary = interaction.step(player_pos, Vector2(0.0, 1.0), true, true, false, boxes, _tick_60hz, arena)
+		if bool(res.get("blocked", false)):
+			any_blocked = true
+		player_pos = res.get("aligned_player_pos", player_pos) as Vector3
+
+	assert_true(any_blocked, "El jale debe bloquearse si hay un muro detrás del jugador")
+	assert_true(player_pos.z <= south_wall_z - 0.34, "El jugador no debe atravesar el muro trasero")
+
+
+func test_switch_magnetic_snap_and_reset_to_spawn() -> void:
+	var switch_pos := Vector3(2.0, 0.0, -1.0)
+	var box := PushableBoxCore.new("box_sw", "Caja", Vector3(1.75, 0.0, -1.0), 0.45, 128)
+	var switches: Array[Vector3] = [switch_pos]
+
+	var snapped: bool = false
+	for _i in range(20):
+		var snap_res: Dictionary = box.step_switch_snap(switches, 0.65, _tick_60hz, 4.0)
+		if bool(snap_res.get("snapped_now", false)):
+			snapped = true
+			break
+
+	assert_true(snapped, "La caja debe completar el snap magnético hacia el centro del switch")
+	assert_almost_eq(box.get_position().x, switch_pos.x, 0.02, "Caja centrada en X sobre switch")
+	assert_almost_eq(box.get_position().z, switch_pos.z, 0.02, "Caja centrada en Z sobre switch")
+
+	# Validar reset_to_spawn
+	box.reset_to_spawn()
+	assert_eq(box.get_position(), Vector3(1.75, 0.0, -1.0), "reset_to_spawn() devuelve la caja a su origen")
+	assert_false(box.is_snapped_to_switch(), "reset_to_spawn() limpia el estado de snap")
+
+
+func test_interaction_cancels_when_airborne_or_busy() -> void:
+	var box := PushableBoxCore.new("box_air", "Caja", Vector3(0.0, 0.0, 0.0), 0.45, 128)
+	var boxes: Array[PushableBoxCore] = [box]
+	var interaction := PushBoxInteractionCore.new()
+
+	var res_air: Dictionary = interaction.step(Vector3(0.0, 0.0, 0.84), Vector2(0.0, -1.0), true, false, false, boxes, _tick_60hz)
+	assert_eq(str(res_air.get("state", "")), PushBoxInteractionCore.STATE_IDLE, "No puede agarrar/empujar en el aire")
+
+	var res_busy: Dictionary = interaction.step(Vector3(0.0, 0.0, 0.84), Vector2(0.0, -1.0), true, true, true, boxes, _tick_60hz)
+	assert_eq(str(res_busy.get("state", "")), PushBoxInteractionCore.STATE_IDLE, "No puede agarrar/empujar mientras ataca o canaliza")

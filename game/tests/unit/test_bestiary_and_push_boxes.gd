@@ -112,7 +112,7 @@ func test_loot_system_generates_archetype_specific_drops() -> void:
 	assert_eq(skel_drops[0].get_amount(), 40, "Esqueleto Escudero suelta 40 Gil")
 
 
-func test_pushable_box_moves_in_8_quantized_directions_and_handles_zero_vector() -> void:
+func test_pushable_box_moves_in_4_cardinal_directions_and_handles_zero_vector() -> void:
 	var box := PushableBoxCore.new("box_1", "Caja", Vector3(0.0, 0.0, 0.0))
 
 	# Vector cero no debe mover ni producir NaN
@@ -120,15 +120,14 @@ func test_pushable_box_moves_in_8_quantized_directions_and_handles_zero_vector()
 	assert_false(moved_zero, "Empujar con vector nulo no mueve la caja")
 	assert_eq(box.get_position(), Vector3.ZERO, "La posición permanece intacta")
 
-	# Empujar en diagonal cercana a (+1, 0, +1) -> cuantiza a 45 grados
-	var diag_dir := Vector3(0.85, 0.0, 0.55).normalized()
-	var player_pos := Vector3(-0.5, 0.0, -0.35)
-	var moved_diag: bool = box.try_push(player_pos, diag_dir, _tick_60hz)
-	assert_true(moved_diag, "Empujar dentro del radio y alineado mueve la caja")
+	# Empujar desde la cara Oeste (-X) con ligera desviación diagonal -> cuantiza estrictamente a +X cardinal
+	var diag_dir := Vector3(0.85, 0.0, 0.35).normalized()
+	var player_pos := Vector3(-0.75, 0.0, 0.0)
+	var moved_cardinal: bool = box.try_push(player_pos, diag_dir, _tick_60hz)
+	assert_true(moved_cardinal, "Empujar dentro del radio y alineado mueve la caja")
 	var last_dir: Vector3 = box.get_last_push_dir()
-	var expected_45 := Vector3(1.0, 0.0, 1.0).normalized()
-	assert_almost_eq(last_dir.x, expected_45.x, 0.01, "Dirección cuantizada X a 45 grados")
-	assert_almost_eq(last_dir.z, expected_45.z, 0.01, "Dirección cuantizada Z a 45 grados")
+	assert_almost_eq(last_dir.x, 1.0, 0.01, "Dirección cuantizada X estrictamente cardinal (+1)")
+	assert_almost_eq(last_dir.z, 0.0, 0.01, "Dirección cuantizada Z estrictamente cardinal (0)")
 
 
 func test_pushable_box_stops_at_arena_walls_and_other_boxes() -> void:

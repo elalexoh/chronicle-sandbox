@@ -24,6 +24,10 @@ func is_button_x_just_pressed() -> bool:
 	return false
 
 
+func is_button_x_held() -> bool:
+	return false
+
+
 func is_button_y_held() -> bool:
 	return false
 

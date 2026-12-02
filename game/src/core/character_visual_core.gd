@@ -11,6 +11,8 @@ const STATE_RUN: String = CharacterVisualConfig.STATE_RUN
 const STATE_JUMP_FALL: String = CharacterVisualConfig.STATE_JUMP_FALL
 const STATE_LANDING: String = CharacterVisualConfig.STATE_LANDING
 const STATE_CASTING_STANCE: String = CharacterVisualConfig.STATE_CASTING_STANCE
+const STATE_PUSH: String = CharacterVisualConfig.STATE_PUSH
+const STATE_PULL: String = CharacterVisualConfig.STATE_PULL
 
 var _config: CharacterVisualConfig
 var _visual_port: CharacterVisualPort
