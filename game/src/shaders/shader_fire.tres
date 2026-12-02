@@ -1,0 +1,57 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bjuh8n62gpswn"]
+
+[ext_resource type="Shader" uid="uid://coxjp7uup7mgs" path="res://src/scenes/showroom/s_firestatick.tres" id="1_8xg6i"]
+[ext_resource type="Texture2D" uid="uid://c7fdt0uts1ydt" path="res://assets/textures/noise/lelu_noise_pack/T_Noise_HU85k.png" id="2_70a75"]
+
+[sub_resource type="Gradient" id="Gradient_r1xds"]
+offsets = PackedFloat32Array(0, 0.30097088, 0.5339806, 0.76375407, 1)
+colors = PackedColorArray(0, 0, 0, 0, 0.0026425733, 0.00058595696, 9.071615e-05, 0.27450982, 0.93, 0.38811997, 0.074399985, 0.53333336, 1.7810516, 0.8438179, 0.21899535, 0.7647059, 2.9289904, 2.4085598, 0.9773758, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_jiei3"]
+gradient = SubResource("Gradient_r1xds")
+use_hdr = true
+
+[sub_resource type="Gradient" id="Gradient_0n4os"]
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_47edo"]
+gradient = SubResource("Gradient_0n4os")
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="Gradient_xl0uh"]
+offsets = PackedFloat32Array(0, 0.100323625, 0.2394822, 0.61165047, 0.8446602, 0.98058254)
+colors = PackedColorArray(1, 1, 1, 1, 0.09459454, 0.09459454, 0.09459454, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4315789, 0.4315789, 0.4315789, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_vmbj0"]
+gradient = SubResource("Gradient_xl0uh")
+fill_from = Vector2(1, 1)
+
+[sub_resource type="Gradient" id="Gradient_brqwu"]
+offsets = PackedFloat32Array(0, 0.26213592, 0.57281554, 0.6796116, 0.99029124)
+colors = PackedColorArray(0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_e6pae"]
+gradient = SubResource("Gradient_brqwu")
+fill_from = Vector2(0.9529914, 0)
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="Gradient_kyhy2"]
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_4t76j"]
+gradient = SubResource("Gradient_kyhy2")
+fill_from = Vector2(1, 1)
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_8xg6i")
+shader_parameter/displacement_Speed2 = Vector2(-0.5, 1)
+shader_parameter/displacement_Scale2 = Vector2(1, 1)
+shader_parameter/displacement_texture = SubResource("GradientTexture2D_e6pae")
+shader_parameter/displacement_intensity = 0.2
+shader_parameter/Speed = Vector2(0, 1)
+shader_parameter/Scale = Vector2(2, 1)
+shader_parameter/Texture_base = ExtResource("2_70a75")
+shader_parameter/Texture_add = SubResource("GradientTexture2D_47edo")
+shader_parameter/Texture_substract = SubResource("GradientTexture2D_vmbj0")
+shader_parameter/Color_Palette = SubResource("GradientTexture1D_jiei3")
+shader_parameter/dissapear_texture = SubResource("GradientTexture2D_4t76j")
+shader_parameter/Step = 1.0

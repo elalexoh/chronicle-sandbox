@@ -1,0 +1,280 @@
+[gd_resource type="VisualShader" format=3 uid="uid://coxjp7uup7mgs"]
+
+[sub_resource type="VisualShaderNodeVec2Parameter" id="VisualShaderNodeVec2Parameter_pxvlf"]
+linked_parent_graph_frame = 14
+parameter_name = "Scale"
+default_value_enabled = true
+default_value = Vector2(1, 1)
+
+[sub_resource type="VisualShaderNodeTexture2DParameter" id="VisualShaderNodeTexture2DParameter_vmbj0"]
+parameter_name = "Texture_add"
+texture_type = 1
+color_default = 1
+texture_repeat = 2
+
+[sub_resource type="VisualShaderNodeTexture" id="VisualShaderNodeTexture_4t76j"]
+output_port_for_preview = 0
+expanded_output_ports = [0]
+source = 5
+
+[sub_resource type="VisualShaderNodeFloatOp" id="VisualShaderNodeFloatOp_fxlgg"]
+output_port_for_preview = 0
+
+[sub_resource type="VisualShaderNodeFrame" id="VisualShaderNodeFrame_pxvlf"]
+size = Vector2(1938.9999, 831)
+title = "Base"
+tint_color_enabled = true
+tint_color = Color(0.76862746, 0.6431373, 0.45882353, 0.7490196)
+attached_nodes = PackedInt32Array(5, 3, 2, 9, 10, 8, 6, 4)
+
+[sub_resource type="VisualShaderNodeTexture2DParameter" id="VisualShaderNodeTexture2DParameter_4t76j"]
+parameter_name = "Texture_substract"
+texture_type = 1
+color_default = 1
+texture_repeat = 2
+
+[sub_resource type="VisualShaderNodeTexture" id="VisualShaderNodeTexture_fxlgg"]
+output_port_for_preview = 0
+expanded_output_ports = [0]
+source = 5
+
+[sub_resource type="VisualShaderNodeFloatOp" id="VisualShaderNodeFloatOp_jiei3"]
+output_port_for_preview = 0
+operator = 1
+
+[sub_resource type="VisualShaderNodeClamp" id="VisualShaderNodeClamp_3gxkp"]
+
+[sub_resource type="VisualShaderNodeTexture" id="VisualShaderNodeTexture_pxvlf"]
+output_port_for_preview = 0
+expanded_output_ports = [0]
+source = 5
+
+[sub_resource type="VisualShaderNodeTexture2DParameter" id="VisualShaderNodeTexture2DParameter_pxvlf"]
+linked_parent_graph_frame = 14
+parameter_name = "Texture_base"
+texture_type = 1
+texture_repeat = 1
+
+[sub_resource type="VisualShaderNodeTexture2DParameter" id="VisualShaderNodeTexture2DParameter_fxlgg"]
+parameter_name = "Color_Palette"
+texture_type = 1
+color_default = 1
+texture_repeat = 2
+
+[sub_resource type="VisualShaderNodeTexture" id="VisualShaderNodeTexture_jiei3"]
+output_port_for_preview = 0
+expanded_output_ports = [0]
+source = 5
+
+[sub_resource type="VisualShaderNodeTexture2DParameter" id="VisualShaderNodeTexture2DParameter_3gxkp"]
+parameter_name = "dissapear_texture"
+texture_type = 1
+color_default = 1
+texture_repeat = 2
+
+[sub_resource type="VisualShaderNodeSmoothStep" id="VisualShaderNodeSmoothStep_47edo"]
+
+[sub_resource type="VisualShaderNodeFloatParameter" id="VisualShaderNodeFloatParameter_gsn0v"]
+parameter_name = "Step"
+
+[sub_resource type="VisualShaderNodeFloatOp" id="VisualShaderNodeFloatOp_h0flo"]
+operator = 2
+
+[sub_resource type="VisualShaderNodeTexture" id="VisualShaderNodeTexture_vmbj0"]
+output_port_for_preview = 0
+expanded_output_ports = [0]
+linked_parent_graph_frame = 14
+source = 5
+
+[sub_resource type="VisualShaderNodeUVFunc" id="VisualShaderNodeUVFunc_4t76j"]
+linked_parent_graph_frame = 14
+
+[sub_resource type="VisualShaderNodeVec2Parameter" id="VisualShaderNodeVec2Parameter_fxlgg"]
+linked_parent_graph_frame = 14
+parameter_name = "Speed"
+
+[sub_resource type="VisualShaderNodeInput" id="VisualShaderNodeInput_jiei3"]
+linked_parent_graph_frame = 14
+input_name = "time"
+
+[sub_resource type="VisualShaderNodeVectorOp" id="VisualShaderNodeVectorOp_jiei3"]
+default_input_values = [0, Vector2(0, 0), 1, Vector2(0, 0)]
+linked_parent_graph_frame = 14
+op_type = 0
+operator = 2
+
+[sub_resource type="VisualShaderNodeUVFunc" id="VisualShaderNodeUVFunc_3gxkp"]
+default_input_values = [1, Vector2(2, 1), 2, Vector2(0, 0)]
+linked_parent_graph_frame = 14
+function = 1
+
+[sub_resource type="VisualShaderNodeVectorOp" id="VisualShaderNodeVectorOp_pxvlf"]
+default_input_values = [0, Vector2(0, 0), 1, Vector2(0, 0)]
+linked_parent_graph_frame = 4
+op_type = 0
+operator = 2
+
+[sub_resource type="VisualShaderNodeUVFunc" id="VisualShaderNodeUVFunc_vmbj0"]
+default_input_values = [1, Vector2(2, 1), 2, Vector2(0, 0)]
+linked_parent_graph_frame = 4
+function = 1
+
+[sub_resource type="VisualShaderNodeVec2Parameter" id="VisualShaderNodeVec2Parameter_4t76j"]
+linked_parent_graph_frame = 4
+parameter_name = "displacement_Scale2"
+default_value_enabled = true
+default_value = Vector2(1, 1)
+
+[sub_resource type="VisualShaderNodeInput" id="VisualShaderNodeInput_fxlgg"]
+input_name = "normal"
+
+[sub_resource type="VisualShaderNodeVectorOp" id="VisualShaderNodeVectorOp_3gxkp"]
+operator = 2
+
+[sub_resource type="VisualShaderNodeFloatOp" id="VisualShaderNodeFloatOp_pxvlf"]
+output_port_for_preview = 0
+operator = 2
+
+[sub_resource type="VisualShaderNodeFloatParameter" id="VisualShaderNodeFloatParameter_vmbj0"]
+parameter_name = "displacement_intensity"
+default_value_enabled = true
+default_value = 0.2
+
+[sub_resource type="VisualShaderNodeInput" id="VisualShaderNodeInput_pxvlf"]
+input_name = "vertex"
+
+[sub_resource type="VisualShaderNodeVectorOp" id="VisualShaderNodeVectorOp_vmbj0"]
+
+[sub_resource type="VisualShaderNodeFrame" id="VisualShaderNodeFrame_47edo"]
+size = Vector2(1937, 831.00006)
+title = "Base"
+tint_color_enabled = true
+tint_color = Color(0.76862746, 0.6431373, 0.45882353, 0.7490196)
+attached_nodes = PackedInt32Array(5, 6, 7, 8, 9, 10, 11, 12)
+
+[sub_resource type="VisualShaderNodeTexture2DParameter" id="VisualShaderNodeTexture2DParameter_gsn0v"]
+linked_parent_graph_frame = 4
+parameter_name = "displacement_texture"
+texture_type = 1
+color_default = 1
+texture_repeat = 1
+
+[sub_resource type="VisualShaderNodeTexture" id="VisualShaderNodeTexture_h0flo"]
+output_port_for_preview = 0
+expanded_output_ports = [0]
+linked_parent_graph_frame = 4
+source = 5
+
+[sub_resource type="VisualShaderNodeUVFunc" id="VisualShaderNodeUVFunc_g34ai"]
+linked_parent_graph_frame = 4
+
+[sub_resource type="VisualShaderNodeVec2Parameter" id="VisualShaderNodeVec2Parameter_q56x2"]
+linked_parent_graph_frame = 4
+parameter_name = "displacement_Speed2"
+
+[sub_resource type="VisualShaderNodeInput" id="VisualShaderNodeInput_xhewx"]
+linked_parent_graph_frame = 4
+input_name = "time"
+
+[resource]
+modes/cull = 2
+flags/depth_prepass_alpha = true
+flags/unshaded = true
+preview_params/Speed = "Vector2(0, 1)"
+preview_params/Scale = "Vector2(2, 1)"
+preview_params/Texture_base = "Resource(\"uid://c7fdt0uts1ydt\", \"res://assets/textures/noise/lelu_noise_pack/T_Noise_HU85k.png\")"
+preview_params/Texture_add = "Object(GradientTexture2D,\"resource_local_to_scene\":false,\"resource_name\":\"\",\"gradient\":Object(Gradient,\"resource_local_to_scene\":false,\"resource_name\":\"\",\"interpolation_mode\":0,\"interpolation_color_space\":0,\"offsets\":PackedFloat32Array(0, 1),\"colors\":PackedColorArray(0, 0, 0, 1, 1, 1, 1, 1),\"script\":null)
+,\"width\":64,\"height\":64,\"use_hdr\":false,\"fill\":0,\"fill_from\":Vector2(0, 0),\"fill_to\":Vector2(0, 1),\"repeat\":0,\"script\":null)
+"
+preview_params/Texture_substract = "Object(GradientTexture2D,\"resource_local_to_scene\":false,\"resource_name\":\"\",\"gradient\":Object(Gradient,\"resource_local_to_scene\":false,\"resource_name\":\"\",\"interpolation_mode\":0,\"interpolation_color_space\":0,\"offsets\":PackedFloat32Array(0, 0.100323625, 0.2394822, 0.61165047, 0.8446602, 0.98058254),\"colors\":PackedColorArray(1, 1, 1, 1, 0.09459454, 0.09459454, 0.09459454, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4315789, 0.4315789, 0.4315789, 1, 1, 1, 1, 1),\"script\":null)
+,\"width\":64,\"height\":64,\"use_hdr\":false,\"fill\":0,\"fill_from\":Vector2(1, 1),\"fill_to\":Vector2(1, 0),\"repeat\":0,\"script\":null)
+"
+preview_params/Color_Palette = "Object(GradientTexture1D,\"resource_local_to_scene\":false,\"resource_name\":\"\",\"gradient\":Object(Gradient,\"resource_local_to_scene\":false,\"resource_name\":\"\",\"interpolation_mode\":0,\"interpolation_color_space\":0,\"offsets\":PackedFloat32Array(0, 0.30097088, 0.5339806, 0.76375407, 1),\"colors\":PackedColorArray(0, 0, 0, 0, 0.0026425733, 0.00058595696, 9.071615e-05, 0.27450982, 0.93, 0.38811997, 0.074399985, 0.53333336, 1.7810516, 0.8438179, 0.21899535, 0.7647059, 2.9289904, 2.4085598, 0.9773758, 1),\"script\":null)
+,\"width\":256,\"use_hdr\":true,\"script\":null)
+"
+preview_params/displacement_Speed2 = "Vector2(-0.5, 1)"
+preview_params/displacement_Scale2 = "Vector2(1, 1)"
+preview_params/displacement_texture = "Object(GradientTexture2D,\"resource_local_to_scene\":false,\"resource_name\":\"\",\"gradient\":Object(Gradient,\"resource_local_to_scene\":false,\"resource_name\":\"\",\"interpolation_mode\":0,\"interpolation_color_space\":0,\"offsets\":PackedFloat32Array(0, 0.26213592, 0.57281554, 0.6796116, 0.99029124),\"colors\":PackedColorArray(0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1),\"script\":null)
+,\"width\":64,\"height\":64,\"use_hdr\":false,\"fill\":0,\"fill_from\":Vector2(0.9529914, 0),\"fill_to\":Vector2(0, 1),\"repeat\":0,\"script\":null)
+"
+preview_params/displacement_intensity = "0.2"
+nodes/vertex/0/position = Vector2(1600, 120)
+nodes/vertex/2/node = SubResource("VisualShaderNodeInput_pxvlf")
+nodes/vertex/2/position = Vector2(900, 200)
+nodes/vertex/3/node = SubResource("VisualShaderNodeVectorOp_vmbj0")
+nodes/vertex/3/position = Vector2(1260, 160)
+nodes/vertex/4/node = SubResource("VisualShaderNodeFrame_47edo")
+nodes/vertex/4/position = Vector2(-1820, 100)
+nodes/vertex/5/node = SubResource("VisualShaderNodeTexture2DParameter_gsn0v")
+nodes/vertex/5/position = Vector2(-240, 580)
+nodes/vertex/6/node = SubResource("VisualShaderNodeTexture_h0flo")
+nodes/vertex/6/position = Vector2(-180, 140)
+nodes/vertex/7/node = SubResource("VisualShaderNodeUVFunc_g34ai")
+nodes/vertex/7/position = Vector2(-1100, 160)
+nodes/vertex/8/node = SubResource("VisualShaderNodeVec2Parameter_q56x2")
+nodes/vertex/8/position = Vector2(-1780, 320)
+nodes/vertex/9/node = SubResource("VisualShaderNodeInput_xhewx")
+nodes/vertex/9/position = Vector2(-1760, 520)
+nodes/vertex/10/node = SubResource("VisualShaderNodeVectorOp_pxvlf")
+nodes/vertex/10/position = Vector2(-1360, 400)
+nodes/vertex/11/node = SubResource("VisualShaderNodeUVFunc_vmbj0")
+nodes/vertex/11/position = Vector2(-660, 140)
+nodes/vertex/12/node = SubResource("VisualShaderNodeVec2Parameter_4t76j")
+nodes/vertex/12/position = Vector2(-700, 360)
+nodes/vertex/13/node = SubResource("VisualShaderNodeInput_fxlgg")
+nodes/vertex/13/position = Vector2(900, 540)
+nodes/vertex/14/node = SubResource("VisualShaderNodeVectorOp_3gxkp")
+nodes/vertex/14/position = Vector2(980, 320)
+nodes/vertex/15/node = SubResource("VisualShaderNodeFloatOp_pxvlf")
+nodes/vertex/15/position = Vector2(340, 160)
+nodes/vertex/16/node = SubResource("VisualShaderNodeFloatParameter_vmbj0")
+nodes/vertex/16/position = Vector2(260, 500)
+nodes/vertex/connections = PackedInt32Array(2, 0, 3, 0, 3, 0, 0, 0, 5, 0, 6, 2, 8, 0, 10, 0, 9, 0, 10, 1, 10, 0, 7, 2, 7, 0, 11, 0, 11, 0, 6, 0, 12, 0, 11, 1, 13, 0, 14, 1, 14, 0, 3, 1, 6, 1, 15, 0, 16, 0, 15, 1, 15, 0, 14, 0)
+nodes/fragment/0/position = Vector2(2920, 240)
+nodes/fragment/2/node = SubResource("VisualShaderNodeTexture2DParameter_pxvlf")
+nodes/fragment/2/position = Vector2(60, 600)
+nodes/fragment/3/node = SubResource("VisualShaderNodeTexture_vmbj0")
+nodes/fragment/3/position = Vector2(120, 160)
+nodes/fragment/4/node = SubResource("VisualShaderNodeUVFunc_4t76j")
+nodes/fragment/4/position = Vector2(-800, 180)
+nodes/fragment/5/node = SubResource("VisualShaderNodeVec2Parameter_fxlgg")
+nodes/fragment/5/position = Vector2(-1480, 340)
+nodes/fragment/6/node = SubResource("VisualShaderNodeInput_jiei3")
+nodes/fragment/6/position = Vector2(-1460, 540)
+nodes/fragment/8/node = SubResource("VisualShaderNodeVectorOp_jiei3")
+nodes/fragment/8/position = Vector2(-1060, 420)
+nodes/fragment/9/node = SubResource("VisualShaderNodeUVFunc_3gxkp")
+nodes/fragment/9/position = Vector2(-360, 160)
+nodes/fragment/10/node = SubResource("VisualShaderNodeVec2Parameter_pxvlf")
+nodes/fragment/10/position = Vector2(-400, 380)
+nodes/fragment/11/node = SubResource("VisualShaderNodeTexture2DParameter_vmbj0")
+nodes/fragment/11/position = Vector2(640, 1000)
+nodes/fragment/12/node = SubResource("VisualShaderNodeTexture_4t76j")
+nodes/fragment/12/position = Vector2(700, 560)
+nodes/fragment/13/node = SubResource("VisualShaderNodeFloatOp_fxlgg")
+nodes/fragment/13/position = Vector2(720, 180)
+nodes/fragment/14/node = SubResource("VisualShaderNodeFrame_pxvlf")
+nodes/fragment/14/position = Vector2(-1520, 120)
+nodes/fragment/15/node = SubResource("VisualShaderNodeTexture2DParameter_4t76j")
+nodes/fragment/15/position = Vector2(1180, 1020)
+nodes/fragment/16/node = SubResource("VisualShaderNodeTexture_fxlgg")
+nodes/fragment/16/position = Vector2(1240, 580)
+nodes/fragment/17/node = SubResource("VisualShaderNodeFloatOp_jiei3")
+nodes/fragment/17/position = Vector2(1260, 200)
+nodes/fragment/18/node = SubResource("VisualShaderNodeClamp_3gxkp")
+nodes/fragment/18/position = Vector2(1500, 240)
+nodes/fragment/19/node = SubResource("VisualShaderNodeTexture_pxvlf")
+nodes/fragment/19/position = Vector2(1820, 400)
+nodes/fragment/20/node = SubResource("VisualShaderNodeTexture2DParameter_fxlgg")
+nodes/fragment/20/position = Vector2(1760, 840)
+nodes/fragment/21/node = SubResource("VisualShaderNodeTexture_jiei3")
+nodes/fragment/21/position = Vector2(1820, 1220)
+nodes/fragment/22/node = SubResource("VisualShaderNodeTexture2DParameter_3gxkp")
+nodes/fragment/22/position = Vector2(1760, 1660)
+nodes/fragment/23/node = SubResource("VisualShaderNodeSmoothStep_47edo")
+nodes/fragment/23/position = Vector2(2320, 1320)
+nodes/fragment/24/node = SubResource("VisualShaderNodeFloatParameter_gsn0v")
+nodes/fragment/24/position = Vector2(2240, 1540)
+nodes/fragment/25/node = SubResource("VisualShaderNodeFloatOp_h0flo")
+nodes/fragment/25/position = Vector2(2314.3127, 797.1626)
+nodes/fragment/connections = PackedInt32Array(2, 0, 3, 2, 5, 0, 8, 0, 6, 0, 8, 1, 8, 0, 4, 2, 4, 0, 9, 0, 9, 0, 3, 0, 10, 0, 9, 1, 11, 0, 12, 2, 3, 1, 13, 0, 12, 1, 13, 1, 15, 0, 16, 2, 13, 0, 17, 0, 16, 1, 17, 1, 17, 0, 18, 0, 20, 0, 19, 2, 18, 0, 19, 0, 19, 0, 0, 0, 22, 0, 21, 2, 21, 1, 23, 0, 24, 0, 23, 2, 19, 4, 25, 0, 23, 0, 25, 1, 25, 0, 0, 1)
