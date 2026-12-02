@@ -174,6 +174,8 @@ var _hud_layer: CanvasLayer
 var _model_lbl: Label
 var _model_desc_lbl: Label
 var _footer_lbl: Label
+var _portal_prompt_lbl: Label
+var _hub_return_portal: ReturnCrystalPortal = null
 
 # Retrocompatibilidad de variables para tests existentes
 var _btn_next_model: Button = null
@@ -258,14 +260,9 @@ func _setup_environment_and_platform() -> void:
 		remove_child(legacy_platform)
 		legacy_platform.free()
 
-	var portal := get_node_or_null("HubReturnPortal") as ReturnCrystalPortal
-	if portal == null:
-		portal = ReturnCrystalPortal.new()
-		portal.name = "HubReturnPortal"
-		portal.position = Vector3(0.0, 0.0, 4.5)
-		portal.portal_color = Color(0.85, 0.3, 0.9, 1.0)
-		portal.return_requested.connect(_return_to_hub)
-		add_child(portal)
+	_hub_return_portal = get_node_or_null("HubReturnPortal") as ReturnCrystalPortal
+	if _hub_return_portal != null and not _hub_return_portal.return_requested.is_connected(_return_to_hub):
+		_hub_return_portal.return_requested.connect(_return_to_hub)
 
 
 func _setup_player() -> void:
@@ -372,6 +369,17 @@ func _setup_hud() -> void:
 	_footer_lbl.add_theme_color_override("font_color", Color(0.85, 0.88, 0.92))
 	_footer_lbl.add_theme_font_size_override("font_size", 12)
 	footer_panel.add_child(_footer_lbl)
+
+	_portal_prompt_lbl = Label.new()
+	_portal_prompt_lbl.name = "PortalPromptLabel"
+	_portal_prompt_lbl.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_portal_prompt_lbl.offset_top = -95.0
+	_portal_prompt_lbl.offset_bottom = -52.0
+	_portal_prompt_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_portal_prompt_lbl.add_theme_color_override("font_color", Color(0.92, 0.85, 1.0))
+	_portal_prompt_lbl.add_theme_font_size_override("font_size", 14)
+	_portal_prompt_lbl.visible = false
+	_hud_layer.add_child(_portal_prompt_lbl)
 
 
 func _setup_start_menu() -> void:
@@ -734,6 +742,12 @@ func _handle_gamepad_camera_input(delta: float) -> void:
 	var trigger_lt: float = Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT)
 	_process_trigger_axis(trigger_lt, trigger_rt)
 
+	if _portal_prompt_lbl != null:
+		var near_portal: bool = _hub_return_portal != null and _hub_return_portal.is_player_near()
+		_portal_prompt_lbl.visible = show_hud and near_portal
+		if near_portal:
+			_portal_prompt_lbl.text = _hub_return_portal.prompt_text
+
 
 func _process_trigger_axis(trigger_lt: float, trigger_rt: float) -> void:
 	if _start_menu_core != null and _start_menu_core.is_open():
@@ -897,13 +911,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _camera_core != null:
 			_camera_core.orbit(-mm.relative.x * 0.005, -mm.relative.y * 0.005)
 
-	# 4. Atajos de teclado en Showroom
+	# 4. Atajos de teclado y gamepad en Showroom
 	elif event is InputEventKey and event.is_pressed() and not event.is_echo():
 		var key_event := event as InputEventKey
 		match key_event.keycode:
-			KEY_E:
-				var portal := get_node_or_null("HubReturnPortal") as ReturnCrystalPortal
-				if portal != null and portal.is_player_near():
+			KEY_E, KEY_ENTER:
+				if _hub_return_portal != null and _hub_return_portal.is_player_near():
+					if get_viewport() != null:
+						get_viewport().set_input_as_handled()
 					_return_to_hub()
 			KEY_TAB:
 				_on_next_model_pressed()
@@ -922,6 +937,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				cycle_camera_mode(-1)
 			KEY_BRACKETRIGHT:
 				cycle_camera_mode(1)
+	elif event is InputEventJoypadButton and event.pressed:
+		match event.button_index:
+			JOY_BUTTON_B, JOY_BUTTON_X:
+				if _hub_return_portal != null and _hub_return_portal.is_player_near():
+					if get_viewport() != null:
+						get_viewport().set_input_as_handled()
+					_return_to_hub()
 	elif event is InputEventJoypadMotion:
 		var jm := event as InputEventJoypadMotion
 		if jm.axis == JOY_AXIS_TRIGGER_LEFT:

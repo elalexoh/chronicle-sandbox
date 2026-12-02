@@ -72,6 +72,7 @@ func test_return_crystal_portals_use_explicit_tscn_prefab() -> void:
 		"res://levels/hub_town_prototype/hub_town_prototype.tscn",
 		"res://levels/poc_sandbox/poc_sandbox.tscn",
 		"res://levels/tutorial/tutorial_level.tscn",
+		"res://src/scenes/showroom/animation_showroom_level.tscn",
 	]
 	for scene_path: String in portal_scenes:
 		var content: String = FileAccess.get_file_as_string(scene_path)
@@ -83,6 +84,11 @@ func test_return_crystal_portals_use_explicit_tscn_prefab() -> void:
 			content.contains("return_crystal_portal.gd"),
 			"%s no debe instanciar return_crystal_portal.gd como nodo script-only" % scene_path
 		)
+	var showroom_gd: String = FileAccess.get_file_as_string("res://src/scenes/showroom/animation_showroom_level.gd")
+	assert_false(
+		showroom_gd.contains("ReturnCrystalPortal.new()"),
+		"animation_showroom_level.gd no debe instanciar ReturnCrystalPortal.new() por código"
+	)
 
 
 func test_tutorial_stages_exist_and_avoid_bare_portal_scripts() -> void:

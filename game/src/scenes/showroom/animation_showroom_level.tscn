@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://dfd47cc554yqi" path="res://addons/cyclops_level_builder/resources/data_vector_int.gd" id="6_qd31o"]
 [ext_resource type="Script" uid="uid://dmot4k5n7k0w6" path="res://addons/cyclops_level_builder/resources/mesh_vector_data.gd" id="7_gi4nu"]
 [ext_resource type="Script" uid="uid://u2kq7fluf2tu" path="res://addons/cyclops_level_builder/nodes/cyclops_blocks.gd" id="8_cyclops_blocks"]
+[ext_resource type="PackedScene" path="res://src/scenes/props/return_crystal_portal.tscn" id="9_return_portal"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 sky_top_color = Color(0.4, 0.65, 0.95, 1)
@@ -166,3 +167,8 @@ script = ExtResource("8_cyclops_blocks")
 [node name="Block_0" type="Node3D" parent="CyclopsBlocks" unique_id=565791570]
 script = ExtResource("3_jkr35")
 mesh_vector_data = SubResource("Resource_jgoux")
+
+
+[node name="HubReturnPortal" parent="." instance=ExtResource("9_return_portal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.5)
+portal_color = Color(0.85, 0.3, 0.9, 1)
