@@ -242,5 +242,5 @@ func _refresh_visuals() -> void:
 				_label.text = "%s\n[Moviendo]" % display_name
 				_label.modulate = Color(0.55, 1.0, 0.65, 1.0)
 			else:
-				_label.text = "%s\n[Y / F] Agarrar / Jalar" % display_name
+				_label.text = "%s\n[Y / F] Empujar / Jalar" % display_name
 				_label.modulate = Color(1.0, 0.95, 0.55, 1.0)

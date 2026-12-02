@@ -10,6 +10,7 @@ const STATE_ENGAGING: String = "ENGAGING"
 const STATE_PUSHING: String = "PUSHING"
 const STATE_PULLING: String = "PULLING"
 
+var allow_contact_push: bool = false
 var push_engage_delay_sec: float = 0.18
 var contact_surface_margin: float = 0.62
 var grab_surface_margin: float = 0.72
@@ -115,8 +116,11 @@ func step(
 			var aligned_hold: Vector3 = _compute_aligned_player_pos(player_pos, Vector3.ZERO, delta)
 			return _build_result(aligned_hold, Vector3.ZERO, false)
 
-	## Modo contacto sin botón: requiere caminar claramente hacia la cara durante push_engage_delay_sec
+	## Modo contacto sin botón: desactivado por defecto (solo si allow_contact_push = true)
 	_is_grabbing = false
+	if not allow_contact_push:
+		release()
+		return _build_result(player_pos, Vector3.ZERO, false)
 	if dot_into >= 0.65:
 		_engage_timer_sec += delta
 		if _engage_timer_sec < push_engage_delay_sec:

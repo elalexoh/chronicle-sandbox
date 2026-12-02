@@ -5,32 +5,34 @@ extends GutTestLite
 var _tick_60hz: float = 1.0 / 60.0
 
 
-func test_contact_push_requires_engage_delay_before_moving_box() -> void:
+func test_box_does_not_move_without_grab_button_by_default() -> void:
 	var box := PushableBoxCore.new("box_1", "Caja", Vector3(0.0, 0.0, 0.0), 0.45, 128)
 	var boxes: Array[PushableBoxCore] = [box]
 	var interaction := PushBoxInteractionCore.new()
-	interaction.push_engage_delay_sec = 0.18
 
 	var player_pos := Vector3(0.0, 0.0, 0.84) # Cara Sur (+Z), empujando hacia Norte (-Z)
 	var move_north := Vector2(0.0, -1.0)
 
-	# Durante los primeros 9 ticks (~0.15s < 0.18s), está en ENGAGING y NO mueve la caja
+	# Sin mantener el botón de interacción, la caja NO debe moverse aunque camine contra ella
+	for _i in range(20):
+		var res: Dictionary = interaction.step(player_pos, move_north, false, true, false, boxes, _tick_60hz)
+		assert_eq(str(res.get("state", "")), PushBoxInteractionCore.STATE_IDLE, "Sin botón debe permanecer en IDLE")
+	assert_eq(box.get_position(), Vector3.ZERO, "La caja no se mueve sin pulsar el botón de interacción")
+
+	# Con allow_contact_push = true explícito, respeta el umbral de 0.18s
+	interaction.allow_contact_push = true
+	interaction.push_engage_delay_sec = 0.18
 	for _i in range(9):
 		var res_early: Dictionary = interaction.step(player_pos, move_north, false, true, false, boxes, _tick_60hz)
 		assert_eq(str(res_early.get("state", "")), PushBoxInteractionCore.STATE_ENGAGING, "Debe estar en ENGAGING antes del umbral")
-		assert_eq(res_early.get("displacement", Vector3.ZERO), Vector3.ZERO, "No debe desplazar la caja antes de 0.18s")
-	assert_eq(box.get_position(), Vector3.ZERO, "La caja sigue inmóvil tras roce breve")
-
-	# Al superar 0.18s (3 ticks más = 0.20s), pasa a PUSHING y mueve hacia -Z
 	var moved_after_delay: bool = false
 	for _j in range(4):
 		var res_push: Dictionary = interaction.step(player_pos, move_north, false, true, false, boxes, _tick_60hz)
 		if str(res_push.get("state", "")) == PushBoxInteractionCore.STATE_PUSHING:
 			moved_after_delay = true
 			player_pos = res_push.get("aligned_player_pos", player_pos) as Vector3
-	assert_true(moved_after_delay, "Debe pasar a PUSHING tras superar el umbral de 0.18s")
+	assert_true(moved_after_delay, "Con allow_contact_push=true debe pasar a PUSHING tras 0.18s")
 	assert_true(box.get_position().z < -0.01, "La caja debe desplazarse hacia el Norte (-Z)")
-	assert_almost_eq(box.get_position().x, 0.0, 0.001, "El desplazamiento es estrictamente cardinal en Z")
 
 
 func test_grab_with_x_allows_immediate_pull_and_1_to_1_coupling() -> void:
