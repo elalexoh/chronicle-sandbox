@@ -35,7 +35,9 @@ func set_context_suppressed(suppressed: bool) -> void:
 	_context_suppressed = suppressed
 	if _context_suppressed and _magic_caster_core != null and not _magic_caster_core.is_channeling():
 		if _magic_visual_adapter != null:
-			_magic_visual_adapter.hide_ring()
+			var ring_vfx: RetroVFXSprite3D = _magic_visual_adapter.get_active_ring_vfx()
+			if ring_vfx != null:
+				ring_vfx.visible = false
 
 
 func setup(
