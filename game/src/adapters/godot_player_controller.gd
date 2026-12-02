@@ -17,7 +17,7 @@ enum CharacterPreset {
 }
 
 const PRESET_PATHS: Dictionary = {
-	CharacterPreset.DURAZNO: "res://assets/models/characters/durazno/durazno_lowpoly.fbx",
+	CharacterPreset.DURAZNO: "res://assets/models/characters/durazno/durazno_lowpoly.glb",
 	CharacterPreset.KENNEY_CUBITO: "res://assets/models/characters/kenney_character.glb",
 	CharacterPreset.ANNIA: "res://assets/models/characters/deeply/Annia.fbx",
 	CharacterPreset.ORC_WARRIOR: "res://assets/models/characters/kenney_orc.glb",
@@ -78,14 +78,14 @@ var _player_debug_label: Label3D = null
 			if character_model_path != target_path:
 				character_model_path = target_path
 
-@export_file("*.glb", "*.fbx") var character_model_path: String = "res://assets/models/characters/durazno/durazno_lowpoly.fbx":
+@export_file("*.glb", "*.fbx") var character_model_path: String = "res://assets/models/characters/durazno/durazno_lowpoly.glb":
 	set(value):
 		if character_model_path != value:
 			character_model_path = value
 			_sync_preset_enum_from_path(value)
 			_apply_model_switch(value)
 
-@export_range(0.3, 1.5, 0.01) var durazno_model_scale: float = 0.68:
+@export_range(0.3, 1.5, 0.01) var durazno_model_scale: float = 1.0:
 	set(value):
 		durazno_model_scale = clampf(value, 0.3, 1.5)
 		if _visual_config != null:

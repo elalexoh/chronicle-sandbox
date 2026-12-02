@@ -143,13 +143,13 @@ func test_durazno_model_scale_default_and_live_propagation() -> void:
 	var player := GodotPlayerController.new()
 	player.setup(null)
 
-	assert_almost_eq(player.durazno_model_scale, 0.68, 0.001, "Escala por defecto de Durazno debe ser 0.68")
+	assert_almost_eq(player.durazno_model_scale, 1.0, 0.001, "Escala por defecto de Durazno debe ser 1.0")
 	var v_cfg := player.get_visual_config()
-	assert_almost_eq(v_cfg.durazno_model_scale, 0.68, 0.001, "CharacterVisualConfig debe recibir 0.68")
+	assert_almost_eq(v_cfg.durazno_model_scale, 1.0, 0.001, "CharacterVisualConfig debe recibir 1.0")
 
 	var model_node := player.get_visual_adapter().get_model_instance()
 	assert_not_null(model_node, "Debe instanciarse DuraznoCharacter")
-	assert_almost_eq(model_node.scale.x, 0.68, 0.001, "El nodo 3D debe iniciar con escala 0.68")
+	assert_almost_eq(model_node.scale.x, 1.0, 0.001, "El nodo 3D debe iniciar con escala 1.0")
 
 	player.durazno_model_scale = 0.74
 	assert_almost_eq(model_node.scale.y, 0.74, 0.001, "Cambiar durazno_model_scale debe actualizar el modelo en vivo")

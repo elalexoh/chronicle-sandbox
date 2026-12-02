@@ -1192,6 +1192,44 @@ func _load_external_animations_if_present() -> void:
 	var is_durazno: bool = _config.model_resource_path.to_lower().contains("durazno")
 
 	if is_durazno:
+		if _anim_player.has_animation("Durazno_Attack_1") and _anim_player.has_animation("Durazno_Idle"):
+			# Modelo unificado Model-First (durazno_lowpoly.glb): clips nativos embebidos sin remapeo de escala/FBX
+			var native_idle := _anim_player.get_animation("Durazno_Idle")
+			if native_idle != null:
+				native_idle.loop_mode = Animation.LOOP_LINEAR
+				_inject_cloned_animation(_anim_player, "Idle", native_idle, Animation.LOOP_LINEAR)
+			if _anim_player.has_animation("Durazno_Walk"):
+				var native_walk := _anim_player.get_animation("Durazno_Walk")
+				if native_walk != null:
+					native_walk.loop_mode = Animation.LOOP_LINEAR
+					_inject_cloned_animation(_anim_player, "Durazno_Walking", native_walk, Animation.LOOP_LINEAR)
+					_inject_cloned_animation(_anim_player, "Walk", native_walk, Animation.LOOP_LINEAR)
+			if _anim_player.has_animation("Durazno_Run"):
+				var native_run := _anim_player.get_animation("Durazno_Run")
+				if native_run != null:
+					native_run.loop_mode = Animation.LOOP_LINEAR
+					_inject_cloned_animation(_anim_player, "Run", native_run, Animation.LOOP_LINEAR)
+			if _anim_player.has_animation("Durazno_Jump_Full"):
+				var raw_jump := _anim_player.get_animation("Durazno_Jump_Full")
+				if raw_jump != null:
+					var trimmed_jump := _trim_animation(raw_jump, 0.54, 1.10, Animation.LOOP_NONE)
+					_ground_animation_hips_to_idle_feet(trimmed_jump, native_idle, false)
+					_inject_cloned_animation(_anim_player, "Durazno_Jump", trimmed_jump, Animation.LOOP_NONE)
+					_inject_cloned_animation(_anim_player, "Jump", trimmed_jump, Animation.LOOP_NONE)
+					if raw_jump.length > _config.landing_clip_start_t + 0.04:
+						var land_end: float = minf(raw_jump.length, _config.landing_clip_end_t)
+						var trimmed_land := _trim_animation(raw_jump, _config.landing_clip_start_t, land_end, Animation.LOOP_NONE, true, false)
+						_ground_animation_hips_to_idle_feet(trimmed_land, native_idle, true)
+						_inject_cloned_animation(_anim_player, "Durazno_Land", trimmed_land, Animation.LOOP_NONE)
+						_inject_cloned_animation(_anim_player, "Land", trimmed_land, Animation.LOOP_NONE)
+			for loop_clip_name in ["Durazno_Charge_Stance", "Durazno_Casting_Stance", "Durazno_Lift_Carry_Idle"]:
+				if _anim_player.has_animation(loop_clip_name):
+					var l_clip := _anim_player.get_animation(loop_clip_name)
+					if l_clip != null:
+						l_clip.loop_mode = Animation.LOOP_LINEAR
+			_build_durazno_charge_walk_clip()
+			return
+
 		if orig_mixamo_clip == null:
 			for candidate_name in isolated_lib.get_animation_list():
 				var cand_anim := isolated_lib.get_animation(candidate_name)
@@ -1936,7 +1974,7 @@ func _ground_animation_hips_to_idle_feet(
 	if ref_foot_y > 9000.0:
 		return
 
-	var delta_local_y: float = (idle_foot_y - ref_foot_y) / skel_scale_y
+	var delta_skel: Vector3 = skel_to_pivot.basis.inverse() * Vector3(0.0, idle_foot_y - ref_foot_y, 0.0)
 	for t in range(clip.get_track_count()):
 		if clip.track_get_type(t) != Animation.TYPE_POSITION_3D:
 			continue
@@ -1944,7 +1982,7 @@ func _ground_animation_hips_to_idle_feet(
 			continue
 		for k in range(clip.track_get_key_count(t)):
 			var v := clip.track_get_key_value(t, k) as Vector3
-			clip.track_set_key_value(t, k, Vector3(v.x, v.y + delta_local_y, v.z))
+			clip.track_set_key_value(t, k, v + delta_skel)
 
 
 func _find_skeleton_recursive(node: Node) -> Skeleton3D:
@@ -1994,6 +2032,8 @@ func _compute_animation_min_foot_y(
 		var bone_name: String = path_str.substr(colon_idx + 1)
 		var bone_idx: int = skel.find_bone(bone_name)
 		if bone_idx < 0:
+			continue
+		if anim.track_get_key_count(t) <= 0:
 			continue
 		match anim.track_get_type(t):
 			Animation.TYPE_POSITION_3D:
