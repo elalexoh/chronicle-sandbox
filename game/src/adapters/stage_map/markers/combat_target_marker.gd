@@ -76,3 +76,24 @@ func to_dict() -> Dictionary:
 		"archetype_id": "" if archetype_id == "NONE" else archetype_id,
 		"model_kind": model_kind,
 	}
+
+
+func _create_editor_preview_node() -> Node3D:
+	var scene_path: String = "res://assets/models/kenney_dungeon/character-orc.glb"
+	var scale_vec: Vector3 = Vector3.ONE
+	if archetype_id == "SHIELD_SKELETON":
+		scene_path = "res://assets/models/characters/kaykit_skeleton_warrior.glb"
+	elif archetype_id == "GOBLIN_MELEE" or archetype_id == "GOBLIN_MAGE":
+		scene_path = "res://assets/models/kenney_dungeon/character-orc.glb"
+	else:
+		match model_kind:
+			"DUMMY":
+				scene_path = "res://assets/models/props/kaykit_barrel_dummy.glb"
+			"CHEST":
+				scene_path = "res://assets/models/kenney_dungeon/chest.glb"
+			"ORC_LARGE":
+				scene_path = "res://assets/models/kenney_dungeon/character-orc.glb"
+				scale_vec = Vector3(1.35, 1.35, 1.35)
+			_:
+				scene_path = "res://assets/models/kenney_dungeon/character-orc.glb"
+	return instantiate_preview_scene(scene_path, scale_vec)

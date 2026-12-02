@@ -16,3 +16,7 @@ func _create_helper_mesh() -> Mesh:
 	if _editor_helper != null:
 		_editor_helper.position = Vector3(0.0, 0.55, 0.0)
 	return cylinder
+
+
+func _create_editor_preview_node() -> Node3D:
+	return instantiate_preview_scene("res://src/scenes/props/chronicle_prop.tscn")

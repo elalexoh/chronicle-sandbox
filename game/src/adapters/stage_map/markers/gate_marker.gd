@@ -17,6 +17,10 @@ func get_marker_color() -> Color:
 	return Color(0.2, 0.85, 0.95, 0.5) if side == "NORTH" else Color(0.95, 0.45, 0.25, 0.5)
 
 
+func _create_editor_preview_node() -> Node3D:
+	return instantiate_preview_scene("res://assets/models/kenney_dungeon/gate.glb")
+
+
 func _create_helper_mesh() -> Mesh:
 	var box := BoxMesh.new()
 	box.size = Vector3(gap_width, 2.4, 0.4)

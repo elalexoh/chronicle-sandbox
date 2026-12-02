@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://cmqsgx2hv2ake" path="res://src/scenes/player/player_character.tscn" id="8_player_char"]
 [ext_resource type="Shader" uid="uid://bifltg3r6fjhh" path="res://src/shaders/forest/ground_shader.gdshader" id="9_4u5q6"]
 [ext_resource type="Script" uid="uid://c680h318ruu4t" path="res://src/adapters/terrain/godot_terrain_splat_surface.gd" id="9_38gij"]
-[ext_resource type="Script" path="res://src/adapters/level/return_crystal_portal.gd" id="10_return_portal"]
+[ext_resource type="PackedScene" path="res://src/scenes/props/return_crystal_portal.tscn" id="10_return_portal"]
 [ext_resource type="Script" path="res://src/adapters/npc/godot_npc_interactable.gd" id="11_npc"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
@@ -592,9 +592,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, -1, -16)
 script = ExtResource("3_iph01")
 mesh_vector_data = SubResource("Resource_t7a72")
 
-[node name="HubReturnPortal" type="Node3D" parent="."]
+[node name="HubReturnPortal" parent="." instance=ExtResource("10_return_portal")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 7.5)
-script = ExtResource("10_return_portal")
 portal_color = Color(1, 0.55, 0.2, 1)
 
 [node name="NpcElder" type="Node3D" parent="."]
