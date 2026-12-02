@@ -25,6 +25,8 @@ func test_poc_sandbox_scene_loads_and_instantiates() -> void:
 
 
 func test_poc_sandbox_universal_orchestrators_and_party_parity() -> void:
+	PlayerSessionCore.reset_to_defaults()
+	PlayerSessionCore.set_ally_enabled(true)
 	var packed := load(PATH_SCENE) as PackedScene
 	var level := packed.instantiate() as PocSandbox
 	level._ready()
@@ -41,6 +43,7 @@ func test_poc_sandbox_universal_orchestrators_and_party_parity() -> void:
 	assert_true(party.switch_leader(), "Party leader switch between Durazno and El Cruzado must succeed")
 
 	level.free()
+	PlayerSessionCore.reset_to_defaults()
 
 
 func test_poc_sandbox_has_cyclops_2x2_blocks() -> void:
@@ -113,6 +116,8 @@ func test_poc_sandbox_step_and_boot_selector_registration() -> void:
 
 
 func test_poc_sandbox_ally_isolation_magic_rebind_quest_and_shop() -> void:
+	PlayerSessionCore.reset_to_defaults()
+	PlayerSessionCore.set_ally_enabled(true)
 	var packed := load(PATH_SCENE) as PackedScene
 	var level := packed.instantiate() as PocSandbox
 	level._ready()

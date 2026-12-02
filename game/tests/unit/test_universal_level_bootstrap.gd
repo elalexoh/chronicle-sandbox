@@ -60,6 +60,7 @@ func test_pause_menu_host_uniform_size_and_real_pixel_scale() -> void:
 
 func test_level_bootstrap_rebinds_magic_on_leader_switch() -> void:
 	PlayerSessionCore.reset_to_defaults()
+	PlayerSessionCore.set_ally_enabled(true)
 	var world := Node3D.new()
 	var hud := CanvasLayer.new()
 	var player := GodotPlayerController.new()

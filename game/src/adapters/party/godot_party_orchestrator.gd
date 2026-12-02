@@ -20,6 +20,8 @@ var _cruzado: GodotPlayerController
 var _camera_adapter: GodotFollowCameraAdapter
 var _combat_arena: GodotCombatArenaAdapter
 var _paused: bool = false
+var _ally_enabled: bool = false
+var _parent_node: Node = null
 
 
 func setup(
@@ -30,6 +32,7 @@ func setup(
 	roster: PartyRosterCore = null
 ) -> void:
 	_durazno = durazno_player
+	_parent_node = parent_node
 	_camera_adapter = camera_adapter
 	_combat_arena = combat_arena
 	var active_roster: PartyRosterCore = roster if roster != null else PlayerSessionCore.get_party_roster()
@@ -42,22 +45,55 @@ func setup(
 			_durazno.set_combat_arena(_combat_arena)
 
 	if spawn_ally_in_scene and parent_node != null and _durazno != null:
-		var prefab: PackedScene = load(PLAYER_PREFAB_PATH) as PackedScene
-		if prefab != null:
-			_cruzado = prefab.instantiate() as GodotPlayerController
-			_cruzado.name = "ElCruzadoCharacter"
-			_cruzado.position = _durazno.position + Vector3(-1.4, 0.0, 1.0)
-			parent_node.add_child(_cruzado)
-			_cruzado.enable_auto_physics_step(true)
-			if _combat_arena != null:
-				_cruzado.set_combat_arena(_combat_arena)
-			var profile: Dictionary = PlayerSessionCore.get_poc_character_profile(ProgressionCore.ROLE_CRUZADO)
-			var tint: Color = profile.get("tint_color", Color(0.72, 0.82, 1.0, 1.0))
-			if _cruzado.get_visual_adapter() != null:
-				_cruzado.get_visual_adapter().set_character_tint(tint)
-			_cruzado.set_ai_controlled(true)
+		_spawn_cruzado(parent_node)
 
 	_apply_leader_control_state()
+	set_ally_enabled(PlayerSessionCore.is_ally_enabled())
+
+
+func _spawn_cruzado(parent_node: Node) -> void:
+	if _cruzado != null or parent_node == null or _durazno == null:
+		return
+	var prefab: PackedScene = load(PLAYER_PREFAB_PATH) as PackedScene
+	if prefab == null:
+		return
+	_cruzado = prefab.instantiate() as GodotPlayerController
+	_cruzado.name = "ElCruzadoCharacter"
+	_cruzado.position = _durazno.position + Vector3(-1.4, 0.0, 1.0)
+	parent_node.add_child(_cruzado)
+	if not parent_node.is_inside_tree():
+		_cruzado._ready()
+	_cruzado.enable_auto_physics_step(true)
+	if _combat_arena != null:
+		_cruzado.set_combat_arena(_combat_arena)
+	var profile: Dictionary = PlayerSessionCore.get_poc_character_profile(ProgressionCore.ROLE_CRUZADO)
+	var tint: Color = profile.get("tint_color", Color(0.72, 0.82, 1.0, 1.0))
+	if _cruzado.get_visual_adapter() != null:
+		_cruzado.get_visual_adapter().set_character_tint(tint)
+	_cruzado.set_ai_controlled(true)
+
+
+func is_ally_enabled() -> bool:
+	return _ally_enabled
+
+
+func set_ally_enabled(enabled: bool) -> void:
+	_ally_enabled = enabled
+	if enabled and _cruzado == null and spawn_ally_in_scene and _parent_node != null:
+		_spawn_cruzado(_parent_node)
+	if not enabled and _party_core != null and _party_core.get_active_leader_id() != ProgressionCore.ROLE_DURAZNO:
+		_party_core.switch_leader()
+		_apply_leader_control_state()
+		if _camera_adapter != null and _durazno != null:
+			_camera_adapter.target_node = _durazno
+		leader_changed.emit(ProgressionCore.ROLE_DURAZNO, _durazno)
+
+	if _cruzado != null:
+		_cruzado.visible = enabled
+		_cruzado.process_mode = Node.PROCESS_MODE_INHERIT if enabled else Node.PROCESS_MODE_DISABLED
+		_cruzado.enable_auto_physics_step(enabled and not _paused)
+	if _durazno != null:
+		_durazno.set_has_active_party(enabled and _cruzado != null)
 
 
 func set_paused(paused: bool) -> void:
@@ -65,7 +101,7 @@ func set_paused(paused: bool) -> void:
 	if _durazno != null:
 		_durazno.enable_auto_physics_step(not paused)
 	if _cruzado != null:
-		_cruzado.enable_auto_physics_step(not paused)
+		_cruzado.enable_auto_physics_step(_ally_enabled and not paused)
 
 
 func get_party_core() -> PartyControllerCore:
@@ -89,7 +125,7 @@ func get_ally_node() -> GodotPlayerController:
 
 
 func switch_leader() -> bool:
-	if _party_core == null or not _party_core.switch_leader():
+	if not _ally_enabled or _party_core == null or not _party_core.switch_leader():
 		return false
 	_ally_ai.reset()
 	_apply_leader_control_state()
@@ -107,7 +143,7 @@ func _physics_process(delta: float) -> void:
 
 
 func step_party(delta: float) -> void:
-	if _cruzado == null:
+	if not _ally_enabled or _cruzado == null:
 		return
 	var leader_node: GodotPlayerController = get_active_leader_node()
 	var ally_node: GodotPlayerController = get_ally_node()

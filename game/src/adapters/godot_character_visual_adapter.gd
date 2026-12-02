@@ -698,8 +698,9 @@ func apply_animation_state(state_name: String, stepped_time: float) -> void:
 		if is_durazno and _model_instance != null:
 			match state_name:
 				CharacterVisualConfig.STATE_WALK, CharacterVisualConfig.STATE_RUN:
-					var cur_pos: float = _anim_player.current_animation_position
 					var anim_len: float = maxf(0.01, _anim_player.current_animation_length)
+					var use_stepped_bob: bool = (_config != null and _config.animation_fps <= 15.5)
+					var cur_pos: float = fmod(stepped_time * get_walk_animation_speed(), anim_len) if use_stepped_bob else _anim_player.current_animation_position
 					var norm_pos: float = cur_pos / anim_len
 					var step_phase: float = norm_pos * TAU * 2.0
 					var bob: float = absf(sin(step_phase)) * 0.025
@@ -934,13 +935,15 @@ func _apply_gltf_animation(state_name: String, stepped_time: float) -> void:
 			if _visual_pivot == null or not _visual_pivot.is_inside_tree():
 				_anim_player.advance(0.0)
 		elif state_name == CharacterVisualConfig.STATE_WALK or state_name == CharacterVisualConfig.STATE_RUN or clip_name == "Durazno_Charge_Walk":
-			if _visual_pivot == null or not _visual_pivot.is_inside_tree() or Engine.is_editor_hint():
+			var use_stepped_loco: bool = (_config != null and _config.animation_fps <= 15.5) or _visual_pivot == null or not _visual_pivot.is_inside_tree() or Engine.is_editor_hint()
+			if use_stepped_loco:
 				var seek_pos: float = fmod(stepped_time * target_speed, anim.length)
 				_anim_player.seek(seek_pos, true)
 				if _visual_pivot == null or not _visual_pivot.is_inside_tree():
 					_anim_player.advance(0.0)
 		elif state_name == CharacterVisualConfig.STATE_LANDING:
-			if _visual_pivot == null or not _visual_pivot.is_inside_tree() or Engine.is_editor_hint():
+			var use_stepped_land: bool = (_config != null and _config.animation_fps <= 15.5) or _visual_pivot == null or not _visual_pivot.is_inside_tree() or Engine.is_editor_hint()
+			if use_stepped_land:
 				_anim_player.seek(clampf(stepped_time * target_speed, 0.0, anim.length), true)
 				if _visual_pivot == null or not _visual_pivot.is_inside_tree():
 					_anim_player.advance(0.0)

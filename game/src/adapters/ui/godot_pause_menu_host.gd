@@ -195,6 +195,9 @@ func _rebuild_config_options() -> void:
 	elif bool(_cfg.get("show_debug_telemetry", false)):
 		_option_ids.append("debug_telemetry")
 		rows.append({"title": "Datos Técnicos (FPS)", "value": "Visibles" if _start_menu_core.is_showing_debug_telemetry() else "Ocultos", "is_action": false, "disabled": false})
+	if bool(_cfg.get("show_ally_toggle", true)):
+		_option_ids.append("ally_enabled")
+		rows.append({"title": "Aliado IA (Player 2)", "value": "Activo" if _start_menu_core.is_ally_enabled() else "Desactivado", "is_action": false, "disabled": false})
 	if bool(_cfg.get("show_return_option", true)):
 		_option_ids.append("return_hub")
 		rows.append({"title": str(_cfg.get("return_label", "Volver al Hub")), "value": "[ Regresar ]", "is_action": true, "disabled": false})
@@ -262,6 +265,9 @@ func _toggle_boolean_option(opt_id: String) -> void:
 			_start_menu_core.set_show_debug_hitbox(not _start_menu_core.is_showing_debug_hitbox())
 		"debug_telemetry":
 			_start_menu_core.set_show_debug_telemetry(not _start_menu_core.is_showing_debug_telemetry())
+		"ally_enabled":
+			_start_menu_core.set_ally_enabled(not _start_menu_core.is_ally_enabled())
+			_start_menu_core.set_last_action_message("Aliado IA (Player 2): %s" % ("Activo" if _start_menu_core.is_ally_enabled() else "Desactivado"))
 
 
 func apply_pixel_scale(scale_val: int) -> void:

@@ -27,8 +27,8 @@ func test_config_menu_opens_directly_without_legacy_tabs() -> void:
 	assert_true(panel is GodotClassicConfigMenuAdapter, "El panel debe ser GodotClassicConfigMenuAdapter")
 	var adapter: GodotClassicConfigMenuAdapter = panel as GodotClassicConfigMenuAdapter
 
-	# Verificar que tiene las 11 opciones de configuración (incluyendo Tipo de Cámara)
-	assert_eq(adapter.get_row_count(), 11, "El menú debe contar con 11 filas de opciones")
+	# Verificar que tiene las 12 opciones de configuración (incluyendo Tipo de Cámara y Aliado IA)
+	assert_eq(adapter.get_row_count(), 12, "El menú debe contar con 12 filas de opciones")
 
 	# Comprobar etiquetas canónicas
 	assert_eq(adapter.get_row_label(0), "Escala de Pixelado", "Fila 0 debe ser Escala de Pixelado")
@@ -36,7 +36,8 @@ func test_config_menu_opens_directly_without_legacy_tabs() -> void:
 	assert_eq(adapter.get_row_label(2), "Intensidad del Viento", "Fila 2 debe ser Intensidad del Viento")
 	assert_eq(adapter.get_row_label(3), "Visibilidad del Glifo", "Fila 3 debe ser Visibilidad del Glifo")
 	assert_eq(adapter.get_row_label(4), "Tipo de Cámara", "Fila 4 debe ser Tipo de Cámara")
-	assert_eq(adapter.get_row_label(10), "Volver al Hub", "Fila 10 debe ser Volver al Hub")
+	assert_eq(adapter.get_row_label(10), "Aliado IA (Player 2)", "Fila 10 debe ser Aliado IA (Player 2)")
+	assert_eq(adapter.get_row_label(11), "Volver al Hub", "Fila 11 debe ser Volver al Hub")
 
 	# Verificar que no existen cursores o sprites de mano señalando
 	var hand_cursor := panel.find_child("*Hand*", true, false)
