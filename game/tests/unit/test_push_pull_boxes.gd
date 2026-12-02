@@ -158,3 +158,22 @@ func test_box_falls_with_gravity_from_2m_platform_and_releases_grab() -> void:
 	# Reset devuelve la caja a su plataforma elevada (y = 2.0)
 	box.reset_to_spawn()
 	assert_almost_eq(box.get_position().y, 2.0, 0.001, "reset_to_spawn() restaura la altura inicial de 2.0m")
+
+
+func test_world_blocker_callback_stops_box_against_3d_walls() -> void:
+	var box := PushableBoxCore.new("box_blk", "Caja", Vector3(0.0, 0.0, 0.0), 0.45, 128)
+	var boxes: Array[PushableBoxCore] = [box]
+	var interaction := PushBoxInteractionCore.new()
+	var player_pos := Vector3(0.0, 0.0, 0.84)
+	var wall_blocker := func(pos: Vector3) -> bool:
+		return pos.z <= -0.25
+
+	var any_blocked: bool = false
+	for _i in range(20):
+		var res: Dictionary = interaction.step(player_pos, Vector2(0.0, -1.0), true, true, false, boxes, _tick_60hz, null, wall_blocker)
+		if bool(res.get("blocked", false)):
+			any_blocked = true
+		player_pos = res.get("aligned_player_pos", player_pos) as Vector3
+
+	assert_true(any_blocked, "El callback de colisión 3D debe bloquear la caja contra muros interiores")
+	assert_true(box.get_position().z > -0.26, "La caja no debe atravesar el muro en z = -0.25")

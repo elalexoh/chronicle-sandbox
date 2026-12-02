@@ -100,6 +100,13 @@ func _physics_process(delta: float) -> void:
 	if _magic_orchestrator != null:
 		_magic_orchestrator.set_context_suppressed(any_near)
 
+	var world_blocker_fn := func(candidate_pos: Vector3) -> bool:
+		var active_c: PushableBoxCore = _interaction_core.get_active_box()
+		var active_v: GodotPushableBox = view_by_core.get(active_c, null) as GodotPushableBox
+		if active_v != null and is_instance_valid(active_v):
+			return active_v.is_world_position_blocked(candidate_pos)
+		return false
+
 	var res: Dictionary = _interaction_core.step(
 		player_pos,
 		move_dir_xz,
@@ -108,7 +115,8 @@ func _physics_process(delta: float) -> void:
 		is_busy,
 		boxes,
 		delta,
-		_arena_config
+		_arena_config,
+		world_blocker_fn
 	)
 
 	var state: String = str(res.get("state", PushBoxInteractionCore.STATE_IDLE))

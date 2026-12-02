@@ -170,7 +170,8 @@ func move_along_axis(
 	other_boxes: Array[PushableBoxCore] = [],
 	player_pos: Vector3 = Vector3.ZERO,
 	check_player_back: bool = false,
-	player_radius: float = 0.35
+	player_radius: float = 0.35,
+	world_blocker_fn: Callable = Callable()
 ) -> Dictionary:
 	_is_moving = false
 	_blocked_last_step = false
@@ -201,6 +202,10 @@ func move_along_axis(
 				blocked = true
 
 		if _overlaps_other_box(step_pos, other_boxes):
+			blocked = true
+			break
+
+		if world_blocker_fn.is_valid() and bool(world_blocker_fn.call(step_pos)):
 			blocked = true
 			break
 

@@ -144,6 +144,18 @@ func trigger_land_feedback() -> void:
 		_dust_particles.emitting = true
 
 
+func _get_ray_exclude_rids() -> Array[RID]:
+	var exclude: Array[RID] = []
+	if _box_body != null and is_instance_valid(_box_body):
+		exclude.append(_box_body.get_rid())
+	var tree: SceneTree = get_tree()
+	if tree != null:
+		for p in tree.get_nodes_in_group("player"):
+			if p is CollisionObject3D:
+				exclude.append((p as CollisionObject3D).get_rid())
+	return exclude
+
+
 func query_support_ground_y() -> float:
 	if not is_inside_tree():
 		return 0.0
@@ -153,25 +165,56 @@ func query_support_ground_y() -> float:
 	var space: PhysicsDirectSpaceState3D = world_3d.direct_space_state
 	if space == null:
 		return 0.0
+
 	var pos: Vector3 = global_position
-	var from_pt := Vector3(pos.x, pos.y + 0.30, pos.z)
-	var to_pt := Vector3(pos.x, pos.y - 25.0, pos.z)
-	var query := PhysicsRayQueryParameters3D.create(from_pt, to_pt)
-	query.collision_mask = 1
-	var exclude: Array[RID] = []
-	if _box_body != null and is_instance_valid(_box_body):
-		exclude.append(_box_body.get_rid())
-	var tree: SceneTree = get_tree()
-	if tree != null:
-		for p in tree.get_nodes_in_group("player"):
-			if p is CollisionObject3D:
-				exclude.append((p as CollisionObject3D).get_rid())
-	query.exclude = exclude
-	var hit: Dictionary = space.intersect_ray(query)
-	if not hit.is_empty():
-		var hit_pos: Vector3 = hit.get("position", Vector3.ZERO) as Vector3
-		return hit_pos.y
-	return 0.0
+	var exclude: Array[RID] = _get_ray_exclude_rids()
+	var e: float = half_extent * 0.90
+	var offsets: Array[Vector2] = [
+		Vector2.ZERO,
+		Vector2(e, e),
+		Vector2(-e, e),
+		Vector2(e, -e),
+		Vector2(-e, -e),
+	]
+
+	var has_hit: bool = false
+	var highest_y: float = -INF
+	for off in offsets:
+		var from_pt := Vector3(pos.x + off.x, pos.y + 0.30, pos.z + off.y)
+		var to_pt := Vector3(pos.x + off.x, pos.y - 25.0, pos.z + off.y)
+		var query := PhysicsRayQueryParameters3D.create(from_pt, to_pt)
+		query.collision_mask = 1
+		query.exclude = exclude
+		var hit: Dictionary = space.intersect_ray(query)
+		if not hit.is_empty():
+			var hit_y: float = (hit.get("position", Vector3.ZERO) as Vector3).y
+			if hit_y <= pos.y + 0.35:
+				has_hit = true
+				highest_y = maxf(highest_y, hit_y)
+
+	return highest_y if has_hit else 0.0
+
+
+func is_world_position_blocked(candidate_pos: Vector3) -> bool:
+	if not is_inside_tree():
+		return false
+	var world_3d: World3D = get_world_3d()
+	if world_3d == null:
+		return false
+	var space: PhysicsDirectSpaceState3D = world_3d.direct_space_state
+	if space == null:
+		return false
+
+	var box_height: float = half_extent * 1.9
+	var check_shape := BoxShape3D.new()
+	check_shape.size = Vector3(half_extent * 1.94, maxf(0.2, box_height - 0.16), half_extent * 1.94)
+	var params := PhysicsShapeQueryParameters3D.new()
+	params.shape = check_shape
+	params.collision_mask = 1
+	params.exclude = _get_ray_exclude_rids()
+	params.transform = Transform3D(Basis.IDENTITY, candidate_pos + Vector3(0.0, box_height * 0.5 + 0.08, 0.0))
+	var hits: Array[Dictionary] = space.intersect_shape(params, 1)
+	return not hits.is_empty()
 
 
 func set_push_collision_disabled(disabled: bool) -> void:

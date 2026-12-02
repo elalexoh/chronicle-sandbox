@@ -62,7 +62,8 @@ func step(
 	is_busy: bool,
 	boxes: Array[PushableBoxCore],
 	delta: float,
-	arena_config: ArenaLayoutConfig = null
+	arena_config: ArenaLayoutConfig = null,
+	world_blocker_fn: Callable = Callable()
 ) -> Dictionary:
 	if not is_grounded or is_busy or delta <= 0.0 or boxes.is_empty():
 		release()
@@ -98,7 +99,7 @@ func step(
 		if dot_into >= 0.65:
 			_state = STATE_PUSHING
 			var push_res: Dictionary = _active_box.move_along_axis(
-				-_active_face, delta, arena_config, boxes, player_pos, false, player_radius
+				-_active_face, delta, arena_config, boxes, player_pos, false, player_radius, world_blocker_fn
 			)
 			var disp: Vector3 = push_res.get("displacement", Vector3.ZERO) as Vector3
 			var aligned_pos: Vector3 = _compute_aligned_player_pos(player_pos, disp, delta)
@@ -106,7 +107,7 @@ func step(
 		elif dot_into <= -0.65:
 			_state = STATE_PULLING
 			var pull_res: Dictionary = _active_box.move_along_axis(
-				_active_face, delta, arena_config, boxes, player_pos, true, player_radius
+				_active_face, delta, arena_config, boxes, player_pos, true, player_radius, world_blocker_fn
 			)
 			var disp_pull: Vector3 = pull_res.get("displacement", Vector3.ZERO) as Vector3
 			var aligned_pull: Vector3 = _compute_aligned_player_pos(player_pos, disp_pull, delta)
@@ -128,7 +129,7 @@ func step(
 			return _build_result(player_pos, Vector3.ZERO, false)
 		_state = STATE_PUSHING
 		var contact_res: Dictionary = _active_box.move_along_axis(
-			-_active_face, delta, arena_config, boxes, player_pos, false, player_radius
+			-_active_face, delta, arena_config, boxes, player_pos, false, player_radius, world_blocker_fn
 		)
 		var disp_contact: Vector3 = contact_res.get("displacement", Vector3.ZERO) as Vector3
 		var aligned_contact: Vector3 = _compute_aligned_player_pos(player_pos, disp_contact, delta)
