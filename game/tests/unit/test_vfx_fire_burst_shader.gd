@@ -26,6 +26,16 @@ func test_fire_burst_visual_shader_loads_with_expected_parameters() -> void:
 	assert_true("Texture_base" in uniform_names, "Debe exponer Texture_base")
 	assert_true("dissapear_texture" in uniform_names, "Debe exponer dissapear_texture")
 
+	var fract_node := shader.get_node(VisualShader.TYPE_FRAGMENT, 34) as VisualShaderNodeFloatFunc
+	assert_not_null(fract_node, "El nodo 34 debe ser VisualShaderNodeFloatFunc")
+	if fract_node != null:
+		assert_eq(fract_node.function, VisualShaderNodeFloatFunc.FUNC_FRACT, "El nodo 34 debe usar FUNC_FRACT")
+
+	var switch_node := shader.get_node(VisualShader.TYPE_FRAGMENT, 37) as VisualShaderNodeSwitch
+	assert_not_null(switch_node, "El nodo 37 debe ser VisualShaderNodeSwitch")
+	if switch_node != null:
+		assert_eq(switch_node.op_type, VisualShaderNodeSwitch.OP_TYPE_FLOAT, "El nodo 37 debe usar OP_TYPE_FLOAT")
+
 
 func test_fire_burst_material_loads_with_shader_and_textures() -> void:
 	var mat := load(FIRE_BURST_MATERIAL_PATH) as ShaderMaterial

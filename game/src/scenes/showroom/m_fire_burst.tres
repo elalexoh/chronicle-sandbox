@@ -1,7 +1,7 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bt04dxaaxgm8t"]
 
-[ext_resource type="Shader" path="res://src/scenes/showroom/s_fire_burst.tres" id="1_shader"]
-[ext_resource type="Texture2D" path="res://assets/textures/noise/lelu_noise_pack/T_Noise_HU85k.png" id="2_noise_base"]
+[ext_resource type="Shader" uid="uid://bkyarcx02cfsh" path="res://src/scenes/showroom/s_fire_burst.tres" id="1_shader"]
+[ext_resource type="Texture2D" uid="uid://c7fdt0uts1ydt" path="res://assets/textures/noise/lelu_noise_pack/T_Noise_HU85k.png" id="2_noise_base"]
 
 [sub_resource type="Gradient" id="Gradient_palette"]
 offsets = PackedFloat32Array(0, 0.30097088, 0.5339806, 0.76375407, 1)
@@ -12,7 +12,6 @@ gradient = SubResource("Gradient_palette")
 use_hdr = true
 
 [sub_resource type="Gradient" id="Gradient_add"]
-colors = PackedColorArray(0, 0, 0, 1, 1, 1, 1, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_add"]
 gradient = SubResource("Gradient_add")
@@ -25,7 +24,6 @@ colors = PackedColorArray(1, 1, 1, 1, 0.1, 0.1, 0.1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_sub"]
 gradient = SubResource("Gradient_sub")
 fill_from = Vector2(1, 1)
-fill_to = Vector2(1, 0)
 
 [sub_resource type="Gradient" id="Gradient_disp"]
 offsets = PackedFloat32Array(0, 0.26, 0.57, 0.68, 1)
@@ -37,7 +35,6 @@ fill_from = Vector2(0.95, 0)
 fill_to = Vector2(0, 1)
 
 [sub_resource type="Gradient" id="Gradient_dissolve"]
-colors = PackedColorArray(0, 0, 0, 1, 1, 1, 1, 1)
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_dissolve"]
 gradient = SubResource("Gradient_dissolve")
@@ -56,10 +53,10 @@ shader_parameter/Texture_base = ExtResource("2_noise_base")
 shader_parameter/Texture_add = SubResource("GradientTexture2D_add")
 shader_parameter/Texture_substract = SubResource("GradientTexture2D_sub")
 shader_parameter/Color_Palette = SubResource("GradientTexture1D_palette")
-shader_parameter/dissapear_texture = SubResource("GradientTexture2D_dissolve")
+shader_parameter/EdgeColor = Color(1, 0.45, 0.1, 1)
 shader_parameter/AutoLoop = true
 shader_parameter/BurstDuration = 1.1
 shader_parameter/BurstProgress = 0.0
 shader_parameter/EdgeWidth = 0.08
-shader_parameter/EdgeColor = Color(1, 0.45, 0.1, 1)
+shader_parameter/dissapear_texture = SubResource("GradientTexture2D_dissolve")
 shader_parameter/EdgeIntensity = 3.0
