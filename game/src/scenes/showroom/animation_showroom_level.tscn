@@ -192,7 +192,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9813592, 4.7683716e-07, 2.1
 material_override = ExtResource("10_0n4os")
 mesh = ExtResource("12_xl0uh")
 
-[node name="SmCylinderFireBurst" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.15458298, -0.8349978)
+[node name="SmCylinderFireBurst" type="MeshInstance3D" parent="." unique_id=580017490]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3046455, 0.15458298, -3.6074677)
 material_override = ExtResource("13_fire_burst")
 mesh = ExtResource("10_qd31o")
