@@ -864,9 +864,11 @@ func _has_native_attack_anim(state_name: String) -> bool:
 	var clip := _resolve_clip_name(state_name)
 	if clip == "":
 		return false
-	if _weapon_visual_profile != null and not _weapon_visual_profile.get_clip_candidates(state_name).is_empty():
-		if CharacterVisualCore.is_combat_state(state_name) or state_name == CharacterVisualConfig.STATE_CHARGING or state_name == CharacterVisualConfig.STATE_CHARGE_READY:
-			return true
+	if _weapon_visual_profile != null:
+		var weapon_candidates: PackedStringArray = _weapon_visual_profile.get_clip_candidates(state_name)
+		if not weapon_candidates.is_empty() and clip in weapon_candidates:
+			if CharacterVisualCore.is_combat_state(state_name) or state_name == CharacterVisualConfig.STATE_CHARGING or state_name == CharacterVisualConfig.STATE_CHARGE_READY:
+				return true
 	return (
 		clip.begins_with("Durazno_Attack_")
 		or clip == "Durazno_Jump_Attack"

@@ -140,7 +140,7 @@ image = SubResource("Image_mafn8")
 
 [node name="ForestLevel" type="Node3D" unique_id=301585259]
 script = ExtResource("1_forest_ctrl")
-wind_level = 1
+wind_level = 2
 
 [node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=219983935]
 texture_filter = 1
