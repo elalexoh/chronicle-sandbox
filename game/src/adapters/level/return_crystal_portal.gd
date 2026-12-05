@@ -21,6 +21,10 @@ const PATH_HUB_SCENE: String = PlayerSessionCore.SCENE_HUB
 		_sync_trigger_radius()
 
 @export_group("Visual")
+@export_enum("Arco y Cristal", "Baldosa Suelo") var portal_style: int = 0:
+	set(value):
+		portal_style = value
+		_apply_portal_style()
 @export var portal_color: Color = Color(0.3, 0.75, 1.0, 1.0):
 	set(value):
 		portal_color = value
@@ -40,10 +44,13 @@ var _crystal_mat: StandardMaterial3D
 var _screen_transition: GodotScreenTransitionAdapter
 var _is_player_near: bool = false
 var _float_time: float = 0.0
+var _near_player_body: Node3D = null
+var _saved_combat_enabled: bool = true
 
 
 func _ready() -> void:
 	_build_portal_visuals()
+	_apply_portal_style()
 	if not Engine.is_editor_hint():
 		_build_trigger_area()
 		_ensure_screen_transition()
@@ -96,6 +103,39 @@ func _build_portal_visuals() -> void:
 		add_child(_label)
 
 
+func _apply_portal_style() -> void:
+	if _frame_mesh != null:
+		if portal_style == 1:
+			var tile := BoxMesh.new()
+			tile.size = Vector3(1.1, 0.06, 1.1)
+			_frame_mesh.mesh = tile
+			_frame_mesh.rotation = Vector3.ZERO
+			_frame_mesh.position = Vector3(0.0, 0.03, 0.0)
+		else:
+			var torus := TorusMesh.new()
+			torus.inner_radius = 1.1
+			torus.outer_radius = 1.45
+			_frame_mesh.mesh = torus
+			_frame_mesh.rotation = Vector3(PI * 0.5, 0.0, 0.0)
+			_frame_mesh.position = Vector3(0.0, 1.4, 0.0)
+	if _crystal_mesh != null:
+		if portal_style == 1:
+			var disc := CylinderMesh.new()
+			disc.top_radius = 0.36
+			disc.bottom_radius = 0.42
+			disc.height = 0.04
+			_crystal_mesh.mesh = disc
+			_crystal_mesh.position = Vector3(0.0, 0.07, 0.0)
+		else:
+			var prism := BoxMesh.new()
+			prism.size = Vector3(0.35, 0.7, 0.35)
+			_crystal_mesh.mesh = prism
+			_crystal_mesh.position = Vector3(0.0, 1.3, 0.0)
+	if _label != null:
+		_label.position = Vector3(0.0, 1.35, 0.0) if portal_style == 1 else Vector3(0.0, 2.7, 0.0)
+		_label.font_size = 18 if portal_style == 1 else 24
+
+
 func _sync_visuals_live() -> void:
 	if _frame_mat != null:
 		_frame_mat.albedo_color = portal_color
@@ -124,7 +164,7 @@ func _build_trigger_area() -> void:
 	_trigger_shape = SphereShape3D.new()
 	_trigger_shape.radius = trigger_radius
 	col.shape = _trigger_shape
-	col.position = Vector3(0.0, 1.0, 0.0)
+	col.position = Vector3(0.0, 0.5, 0.0)
 	_area.add_child(col)
 
 	_area.body_entered.connect(_on_body_entered)
@@ -144,18 +184,56 @@ func _process(delta: float) -> void:
 		return
 	_float_time += delta * 2.0
 	if _crystal_mesh != null:
-		_crystal_mesh.position.y = 1.3 + sin(_float_time) * 0.08
-		_crystal_mesh.rotation.y += delta * 1.2
+		if portal_style == 1:
+			_crystal_mesh.position.y = 0.07
+			_crystal_mesh.rotation.y += delta * 0.8
+		else:
+			_crystal_mesh.position.y = 1.3 + sin(_float_time) * 0.08
+			_crystal_mesh.rotation.y += delta * 1.2
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if Engine.is_editor_hint() or not _is_player_near:
+		return
+	var triggered: bool = false
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode in [KEY_E, KEY_ENTER]:
+			triggered = true
+	elif event is InputEventJoypadButton and event.pressed:
+		if event.button_index in [JOY_BUTTON_B, JOY_BUTTON_X]:
+			triggered = true
+	if triggered:
+		var vp := get_viewport()
+		if vp != null:
+			vp.set_input_as_handled()
+		trigger_return()
 
 
 func _on_body_entered(body: Node3D) -> void:
 	if body is CharacterBody3D or body.name == "Player" or body.name == "PlayerCharacter":
 		_is_player_near = true
+		_near_player_body = body
+		if "combat_enabled" in body:
+			_saved_combat_enabled = bool(body.get("combat_enabled"))
+			if body.has_method("set_combat_enabled"):
+				body.set_combat_enabled(false)
+		if _label != null:
+			_label.text = "Pulsa [E / Enter / (B)]\n-> HUB"
+		if _crystal_mat != null:
+			_crystal_mat.emission_energy_multiplier = 3.2
 
 
 func _on_body_exited(body: Node3D) -> void:
 	if body is CharacterBody3D or body.name == "Player" or body.name == "PlayerCharacter":
 		_is_player_near = false
+		if _near_player_body == body:
+			if body.has_method("set_combat_enabled"):
+				body.set_combat_enabled(_saved_combat_enabled)
+			_near_player_body = null
+		if _label != null:
+			_label.text = label_text
+		if _crystal_mat != null:
+			_crystal_mat.emission_energy_multiplier = 1.8
 
 
 func is_player_near() -> bool:

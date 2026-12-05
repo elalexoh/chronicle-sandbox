@@ -1,7 +1,7 @@
 class_name GodotPlayerInputAdapter
 extends PlayerInputPort
 ## Adaptador de entrada que traduce Teclado y Gamepad al esquema 1:1 de Nintendo DS (Ring of Fates):
-## - Cruceta (D-Pad): WASD / Flechas / D-Pad de mando / Stick izquierdo
+## - Cruceta (D-Pad): WASD / Stick izquierdo del mando (Flechas reservadas para ajustar cámara)
 ## - Botón B (Saltar): Espacio / X / Botón Sur del mando (A en Xbox, Cruz en PS)
 ## - Botón A (Atacar): J / K / Enter / Clic Izquierdo / Botón Este del mando (B en Xbox, Círculo en PS)
 ## - Botón X (Levantar/Lanzar): F / I / Clic Derecho / Botón Norte del mando (Y en Xbox, Triángulo en PS)
@@ -295,14 +295,14 @@ func get_dpad_vector() -> Vector2:
 	var x: float = 0.0
 	var y: float = 0.0
 
-	# Locomoción en Teclado: WASD y flechas de cursor
-	if _is_key_down(KEY_D) or _is_key_down(KEY_RIGHT):
+	# Locomoción en Teclado: WASD (las flechas quedan reservadas para ajustar la cámara)
+	if _is_key_down(KEY_D):
 		x += 1.0
-	if _is_key_down(KEY_A) or _is_key_down(KEY_LEFT):
+	if _is_key_down(KEY_A):
 		x -= 1.0
-	if _is_key_down(KEY_S) or _is_key_down(KEY_DOWN):
+	if _is_key_down(KEY_S):
 		y += 1.0
-	if _is_key_down(KEY_W) or _is_key_down(KEY_UP):
+	if _is_key_down(KEY_W):
 		y -= 1.0
 
 	var digital_vec := Vector2(x, y)
@@ -461,7 +461,7 @@ func _read_button_r_down() -> bool:
 
 func _read_switch_party_down() -> bool:
 	return (
-		_is_key_down(KEY_C)
+		_is_key_down(KEY_N)
 		or _is_joy_button_down(JOY_BUTTON_RIGHT_STICK)
 		or _is_joy_button_down(JOY_BUTTON_LEFT_STICK)
 	)

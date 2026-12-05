@@ -13,6 +13,8 @@ const SCENE_TUTORIAL_DUNGEON: String = "res://levels/tutorial/tutorial_level.tsc
 const SCENE_FOREST: String = "res://levels/forest/forest_level.tscn"
 const SCENE_HUB_TOWN_PROTOTYPE: String = "res://levels/hub_town_prototype/hub_town_prototype.tscn"
 const SCENE_POC_SANDBOX: String = "res://levels/poc_sandbox/poc_sandbox.tscn"
+const SCENE_ROOM_DURAZNO: String = "res://levels/poc_sandbox/room_durazno.tscn"
+const SCENE_VILLAGE_DIORAMA: String = "res://levels/village_diorama/village_diorama_level.tscn"
 const SCENE_SHOWROOM: String = "res://src/scenes/showroom/animation_showroom_level.tscn"
 const SCENE_MAIN: String = "res://src/scenes/main.tscn"
 

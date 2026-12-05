@@ -10,6 +10,7 @@ extends MagicFeedbackPort
 
 signal spell_cast_occurred(spell_data: Dictionary, position: Vector3, stacked_count: int)
 signal magic_impact_detonated(pos: Vector3, stacked_count: int, element: String)
+signal modular_spell_cast_requested(cast_state: CastState, origin_pos: Vector3, target_pos: Vector3, aim_direction: Vector3)
 
 enum GlyphVisibilityMode {
 	OVERLAY = 0,
@@ -193,11 +194,7 @@ func is_hitstop_active() -> bool:
 func _get_active_camera() -> Camera3D:
 	if _custom_camera != null and is_instance_valid(_custom_camera):
 		return _custom_camera
-	if _world_root != null and is_instance_valid(_world_root) and _world_root.is_inside_tree():
-		var vp := _world_root.get_viewport()
-		if vp != null:
-			return vp.get_camera_3d()
-	return null
+	return GodotFollowCameraAdapter.resolve_active_camera_for_node(_world_root)
 
 
 ## Retorna los datos estructurados de anillos (activo + fijados) para shaders de interacción (pasto, agua, etc.)
@@ -922,3 +919,12 @@ func _create_floor_ring_mesh(ring_name: String, color: Color) -> MeshInstance3D:
 	mat.albedo_color = color
 	inst.material_override = mat
 	return inst
+
+
+func on_modular_spell_cast(
+	cast_state: CastState,
+	origin_pos: Vector3,
+	target_pos: Vector3,
+	aim_direction: Vector3
+) -> void:
+	modular_spell_cast_requested.emit(cast_state, origin_pos, target_pos, aim_direction)

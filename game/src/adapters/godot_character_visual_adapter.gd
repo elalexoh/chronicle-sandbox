@@ -2127,6 +2127,14 @@ func _apply_retro_shader_to_hierarchy(node: Node) -> void:
 					var base_mat := orig_mat as BaseMaterial3D
 					assigned_tex = base_mat.albedo_texture
 					assigned_color = base_mat.albedo_color
+				elif orig_mat is ShaderMaterial:
+					var prev_shader := orig_mat as ShaderMaterial
+					assigned_tex = prev_shader.get_shader_parameter("albedo_texture") as Texture2D
+					var prev_col: Variant = prev_shader.get_shader_parameter("albedo_color")
+					if prev_col is Color:
+						assigned_color = prev_col
+				if orig_mat != null and not orig_mat.resource_name.is_empty():
+					shader_mat.resource_name = orig_mat.resource_name
 
 				var is_kaykit_model: bool = (_config != null and _config.model_resource_path.contains("kaykit"))
 				var is_mixamo_model: bool = (_config != null and (_config.model_resource_path.to_lower().contains("annia") or _config.model_resource_path.to_lower().contains("mixamo")))
@@ -2922,17 +2930,15 @@ func trigger_impact_shake(amplitude: float = 0.12, duration: float = 0.12) -> vo
 				dispatched = true
 		if dispatched:
 			return
-	var vp := _character_root.get_viewport()
-	if vp != null:
-		var cam := vp.get_camera_3d()
-		if cam != null:
-			var tween := cam.create_tween()
-			var orig_h: float = cam.h_offset
-			var orig_v: float = cam.v_offset
-			tween.tween_property(cam, "h_offset", orig_h + amplitude * 0.35, duration * 0.3)
-			tween.tween_property(cam, "v_offset", orig_v - amplitude * 0.5, duration * 0.3)
-			tween.tween_property(cam, "h_offset", orig_h, duration * 0.4)
-			tween.tween_property(cam, "v_offset", orig_v, duration * 0.4)
+	var cam := GodotFollowCameraAdapter.resolve_active_camera_for_node(_character_root)
+	if cam != null:
+		var tween := cam.create_tween()
+		var orig_h: float = cam.h_offset
+		var orig_v: float = cam.v_offset
+		tween.tween_property(cam, "h_offset", orig_h + amplitude * 0.35, duration * 0.3)
+		tween.tween_property(cam, "v_offset", orig_v - amplitude * 0.5, duration * 0.3)
+		tween.tween_property(cam, "h_offset", orig_h, duration * 0.4)
+		tween.tween_property(cam, "v_offset", orig_v, duration * 0.4)
 
 
 func trigger_combat_squash(target_scale: Vector3, duration: float = 0.14) -> void:

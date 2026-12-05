@@ -31,11 +31,11 @@ func test_input_adapter_key_mappings_no_collision() -> void:
 	adapter.clear_simulated_inputs()
 	adapter.poll_frame()
 
-	adapter.set_simulated_key(KEY_C, true)
+	adapter.set_simulated_key(KEY_N, true)
 	adapter.poll_frame()
-	assert_true(adapter.is_switch_party_just_pressed(), "KEY_C debe activar cambio de personaje")
-	assert_false(adapter.is_camera_preset_next_just_pressed(), "KEY_C NO debe activar cámara siguiente")
-	assert_false(adapter.is_button_x_just_pressed(), "KEY_C NO debe activar Lift & Carry (Button X)")
+	assert_true(adapter.is_switch_party_just_pressed(), "KEY_N debe activar cambio de personaje")
+	assert_false(adapter.is_camera_preset_next_just_pressed(), "KEY_N NO debe activar cámara siguiente")
+	assert_false(adapter.is_button_x_just_pressed(), "KEY_N NO debe activar Lift & Carry (Button X)")
 
 	adapter.clear_simulated_inputs()
 	adapter.poll_frame()

@@ -16,7 +16,10 @@ const PATH_FOREST_SCENE: String = PlayerSessionCore.SCENE_FOREST
 const PATH_HUB_TOWN_SCENE: String = PlayerSessionCore.SCENE_HUB_TOWN_PROTOTYPE
 const PATH_SHOWROOM_SCENE: String = PlayerSessionCore.SCENE_SHOWROOM
 const PATH_TOON_HATCHING_SCENE: String = "res://src/scenes/sandbox_toon_hatching.tscn"
+const PATH_SPELL_COMPILER_SCENE: String = "res://src/scenes/magic/TestArena.tscn"
 const PATH_POC_SANDBOX_SCENE: String = PlayerSessionCore.SCENE_POC_SANDBOX
+const PATH_ROOM_DURAZNO_SCENE: String = PlayerSessionCore.SCENE_ROOM_DURAZNO
+const PATH_VILLAGE_DIORAMA_SCENE: String = PlayerSessionCore.SCENE_VILLAGE_DIORAMA
 const PATH_BOOT_SELECTOR: String = PlayerSessionCore.SCENE_BOOT_SELECTOR
 const PATH_PSX_GROUND_TEX: String = "res://assets/models/psx_dungeon/TEX_Ground_04.png"
 
@@ -280,6 +283,27 @@ func _setup_portals() -> void:
 			"pos": Vector3(-6.5, 0.0, -6.5),
 			"dest": PATH_POC_SANDBOX_SCENE,
 			"color": Color(1.0, 0.85, 0.2, 1.0)
+		},
+		{
+			"id": "spell_compiler",
+			"name": "ARENA DE HECHIZOS (NOITA)",
+			"pos": Vector3(6.5, 0.0, 6.5),
+			"dest": PATH_SPELL_COMPILER_SCENE,
+			"color": Color(0.25, 0.9, 1.0, 1.0)
+		},
+		{
+			"id": "village_diorama",
+			"name": "DIORAMA ALDEA (BLENDER)",
+			"pos": Vector3(-6.5, 0.0, 6.5),
+			"dest": PATH_VILLAGE_DIORAMA_SCENE,
+			"color": Color(0.95, 0.5, 0.3, 1.0)
+		},
+		{
+			"id": "room_durazno",
+			"name": "HABITACION DURAZNO",
+			"pos": Vector3(3.5, 0.0, -8.5),
+			"dest": PATH_ROOM_DURAZNO_SCENE,
+			"color": Color(1.0, 0.65, 0.45, 1.0)
 		}
 	]
 

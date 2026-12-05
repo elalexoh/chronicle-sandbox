@@ -88,7 +88,7 @@ func is_transitioning() -> bool:
 		absf(distance - _target_distance) > 0.01
 		or absf(fov - _target_fov) > 0.01
 		or absf(pitch_deg - _target_pitch_deg) > 0.05
-		or absf(yaw_deg - _target_yaw_deg) > 0.05
+		or absf(wrapf(yaw_deg - _target_yaw_deg, -180.0, 180.0)) > 0.05
 		or look_offset.distance_squared_to(_target_look_offset) > 0.0001
 	)
 
@@ -110,6 +110,12 @@ func snap_yaw_by_steps(steps: int) -> void:
 
 func snap_pitch_by_steps(steps: int) -> void:
 	set_spherical_angles_deg(yaw_deg, pitch_deg + (float(steps) * SNAP_STEP_DEG))
+
+
+## Orbita la cámara de forma continua y suave (ideal para mantener presionadas las flechas).
+func orbit_continuous(yaw_delta_deg: float, pitch_delta_deg: float) -> void:
+	_target_yaw_deg = wrapf(_target_yaw_deg + yaw_delta_deg, -180.0, 180.0)
+	_target_pitch_deg = clampf(_target_pitch_deg + pitch_delta_deg, MIN_PITCH_DEG, MAX_PITCH_DEG)
 
 
 func get_yaw_deg() -> float:
@@ -156,7 +162,8 @@ func step_camera(current_cam_pos: Vector3, target_pos: Vector3, delta: float) ->
 		distance = lerpf(distance, _target_distance, t_weight)
 		fov = lerpf(fov, _target_fov, t_weight)
 		pitch_deg = lerpf(pitch_deg, _target_pitch_deg, t_weight)
-		yaw_deg = lerpf(yaw_deg, _target_yaw_deg, t_weight)
+		var yaw_diff: float = wrapf(_target_yaw_deg - yaw_deg, -180.0, 180.0)
+		yaw_deg = wrapf(yaw_deg + yaw_diff * t_weight, -180.0, 180.0)
 		look_offset = look_offset.lerp(_target_look_offset, t_weight)
 		_recompute_offset_from_angles()
 

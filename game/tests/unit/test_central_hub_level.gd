@@ -43,7 +43,7 @@ func test_central_hub_instantiates_and_has_universal_camera() -> void:
 
 	# 4. Portales de viaje físicos
 	var portals: Array[Dictionary] = hub.get_portals()
-	assert_eq(portals.size(), 6, "El Hub debe contener los 6 portales de viaje")
+	assert_eq(portals.size(), 9, "El Hub debe contener los 9 portales de viaje")
 
 	var dests: Array[String] = []
 	for p in portals:
@@ -53,8 +53,11 @@ func test_central_hub_instantiates_and_has_universal_camera() -> void:
 	assert_true(dests.has("res://levels/forest/forest_level.tscn"), "Debe existir portal al Bosque")
 	assert_true(dests.has("res://levels/hub_town_prototype/hub_town_prototype.tscn"), "Debe existir portal al Hub Town Prototype")
 	assert_true(dests.has("res://src/scenes/showroom/animation_showroom_level.tscn"), "Debe existir portal al Showroom")
+	assert_true(dests.has(PlayerSessionCore.SCENE_ROOM_DURAZNO), "Debe existir portal a RoomDurazno")
 	assert_true(dests.has("res://src/scenes/sandbox_toon_hatching.tscn"), "Debe existir portal a la Sala Toon Hatching")
 	assert_true(dests.has("res://levels/poc_sandbox/poc_sandbox.tscn"), "Debe existir portal al PoC Sandbox Cyclops")
+	assert_true(dests.has("res://src/scenes/magic/TestArena.tscn"), "Debe existir portal a la Arena de Hechizos (Noita)")
+	assert_true(dests.has("res://levels/village_diorama/village_diorama_level.tscn"), "Debe existir portal al Diorama Aldea")
 
 	# 5. Limpieza
 	hub.clean_up()

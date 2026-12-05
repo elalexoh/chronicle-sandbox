@@ -286,3 +286,32 @@ func _apply_active_preset(immediate: bool = false) -> void:
 	if Engine.is_editor_hint() and camera_node != null:
 		var preview_target := target_node.position if target_node != null else Vector3.ZERO
 		snap_to_target(preview_target)
+
+
+## Resuelve la Camera3D activa para un nodo, soportando tanto el Viewport directo
+## como SubViewports de pixelado retro bajo la escena actual o su árbol propietario.
+static func resolve_active_camera_for_node(node: Node) -> Camera3D:
+	if node == null or not is_instance_valid(node) or not node.is_inside_tree():
+		return null
+	var vp: Viewport = node.get_viewport()
+	if vp != null:
+		var direct_cam: Camera3D = vp.get_camera_3d()
+		if direct_cam != null:
+			return direct_cam
+	var tree: SceneTree = node.get_tree()
+	var search_roots: Array[Node] = []
+	if tree != null and tree.current_scene != null:
+		search_roots.append(tree.current_scene)
+	if node.owner != null and not search_roots.has(node.owner):
+		search_roots.append(node.owner)
+	for root_node: Node in search_roots:
+		var stack: Array[Node] = [root_node]
+		while not stack.is_empty():
+			var cur: Node = stack.pop_back()
+			if cur is SubViewport:
+				var sub_cam: Camera3D = (cur as SubViewport).get_camera_3d()
+				if sub_cam != null:
+					return sub_cam
+			for child: Node in cur.get_children():
+				stack.push_back(child)
+	return null
