@@ -36,11 +36,19 @@ El **objetivo mínimo jugable (PoC)** es un ciclo cerrado:
 
 ---
 
-## 3. Personajes y Party *(Prioridad Alta de Definición)*
-- **Protagonista principal (`Durazno`):** aún pendiente de definición completa. **Su arma oficial es una daga (no una espada)** — actualmente usa temporalmente la espada *Executioner* en pruebas; requiere redefinir su arma, animaciones/alcance de combate y ficha de stats. Modelo base normalizado en Blender (`1.0x`, `~1.17 m`).
-- **Segundo miembro del Party (`El Cruzado`):** pendiente definir su modelo visual final, arma, rol diferencial en stats/equipo y botón exclusivo de cambio de líder sin colisión (`C-01` / `C-02`).
-- **Postura contextual:** en zonas pacíficas (Aldea/Hub) las armas en mano se ocultan y el avatar usa pose relajada; en zonas hostiles se muestran arma/escudo y postura alerta.
-- *(Regla de orden: el Bestiario de mazmorra se definirá una vez que `Durazno` y `El Cruzado` estén completamente definidos).*
+## 3. Personajes y Party *(Definición Base Cerrada)*
+- **Protagonista principal (`Durazno`):**
+  - **Arma oficial:** **Daga** (reemplaza a la espada temporal *Executioner*).
+  - **Estilo de combate:** combo rápido y corto (menor alcance, mayor velocidad de ataque) + **Embestida / Doble corte** como ataque cargado.
+  - **Especialidad mágica:** **mayor daño mágico del grupo**. Controla los elementos ofensivos **`Pyra`**, **`Crio`** y **`Fulgor`** *(y desbloquea **`Gravitas`** al combinar dos elementos ofensivos distintos)*.
+  - **Modelo:** base normalizado en Blender (`1.0x`, `~1.17 m`), pendiente modelar/equipar el asset oficial de daga y ajustar alcance/timings.
+- **Segundo miembro del Party (`El Cruzado`):**
+  - **Rol y arma oficial:** **Paladín con martillo de guerra** (ataques contundentes de mayor daño físico/impacto y resistencia frontal).
+  - **Especialidad mágica:** soporte, control y sagrado. Controla **`Vita`**, **`Céfiro`** y **`Lumen`** *(al hacer Spell Stacking cooperativo con `Pyra/Crio/Fulgor` de Durazno + `Vita` de El Cruzado generan `Lumen`)*.
+  - **Modelo:** temporal `KayKit Knight` hasta modelar su asset propio en Blender.
+- **Cambio de Líder (`C-01`):** `L3` (clic del stick izquierdo) en mando + tecla libre sin colisión en teclado *(a verificar en `GodotPlayerInputAdapter`, ej. `Tab` o `V`)*.
+- **Postura contextual:** en zonas pacíficas (Aldea/Hub) las armas en mano se ocultan y el avatar usa pose relajada; en zonas hostiles se muestran arma y postura alerta.
+- *(Regla de orden: el Bestiario de mazmorra se definirá una vez implementada/validada la ficha jugable de `Durazno` y `El Cruzado`).*
 
 ---
 
@@ -107,9 +115,9 @@ El **objetivo mínimo jugable (PoC)** es un ciclo cerrado:
 ## 7. Brechas por Definir y Desvíos de Scope (Priorizadas)
 | Prioridad | Área | Qué falta definir o corregir | Decisión / Siguiente Paso |
 | :--- | :--- | :--- | :--- |
-| **1 (Inmediata)** | **Higiene SDD y Git** | Rama `feature/100-modular-spell-compiler` con trabajo acumulado; 6 IDs duplicados ya renumerados a `172..177`. | Validar `.\test.cmd`, commitear bloques limpios e integrar a `development`. |
-| **2 (Alta)** | **Diseño: Durazno (Daga)** | Durazno usa espada temporal; su arma oficial es una **daga** y falta definir su ficha/alcance/animaciones. | Definir ficha de Durazno con daga antes de avanzar con enemigos. |
-| **2 (Alta)** | **Diseño: El Cruzado** | Falta modelo 3D, arma, stats diferenciales y botón de cambio de líder (`C-01`/`C-02`). | Cerrar ficha de El Cruzado junto con Durazno. |
+| **1 (Hecho)** | **Higiene SDD y Git + Tests en Verde** | Rama consolidada y 3 tests preexistentes corregidos en `development` (`656/656` pasando). | Completado (`feature/178`). |
+| **2 (Definido)** | **Diseño: Durazno (Daga)** | Definido: Daga, combo rápido/corto + Embestida/Doble corte cargado. | Pendiente spec `179-...` para asset de daga, timings y stats. |
+| **2 (Definido)** | **Diseño: El Cruzado (Paladín)** | Definido: Paladín con martillo de guerra; cambio de líder con `L3` + tecla libre. | Pendiente spec para asset de martillo, stats y binding `L3`. |
 | **3 (Media)** | **Diseño: Bestiario de Mazmorra** | Faltan los 2–3 arquetipos definitivos (comportamiento, XP y drops). | **Se trabajará después** de terminar de definir a los personajes principales. |
 | **3 (Media)** | **Terreno Reutilizable** | Sistema `terrain_splat_brush` listo funcionalmente; pendiente iteración visual del pasto (*cozy/toon*) y definir mapa canónico donde aplicarlo. | Iterar shader/pasto en `ForestSplatSandbox` tras higiene Git. |
 | **Congelado** | **Roguelike Noita × FFCC** | Prototipo de cartas modulares y oleadas (`specs/172..174`). | **Congelado hasta cerrar el PoC.** |
