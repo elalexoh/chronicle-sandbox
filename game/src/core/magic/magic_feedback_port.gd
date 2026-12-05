@@ -31,3 +31,12 @@ func on_spell_cast(
 
 func on_empty_magicite_feedback(_selected_name: String, _world_position: Vector3) -> void:
 	pass
+
+
+func on_modular_spell_cast(
+	_cast_state: CastState,
+	_origin_pos: Vector3,
+	_target_pos: Vector3,
+	_aim_direction: Vector3
+) -> void:
+	pass

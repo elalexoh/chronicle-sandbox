@@ -11,6 +11,7 @@ signal magic_impact_detonated(pos: Vector3, stacked_count: int, element: String)
 @export_group("Magic System")
 @export var magic_enabled: bool = true
 @export var infinite_magicite_for_testing: bool = true
+@export var default_spell_deck: Array[SpellCard] = []
 @export_range(0.2, 3.0, 0.02) var prototype_ring_radius: float = 0.48:
 	set(value):
 		prototype_ring_radius = value
@@ -24,6 +25,7 @@ signal magic_impact_detonated(pos: Vector3, stacked_count: int, element: String)
 
 var _magic_caster_core: MagicCasterCore
 var _magic_visual_adapter: GodotMagicVisualAdapter
+var _spell_spawner: SpellSpawner
 var _player_input: PlayerInputPort
 var _camera: Camera3D
 var _combat_arena: GodotCombatArenaAdapter
@@ -89,7 +91,19 @@ func setup(
 		_magic_visual_adapter,
 		_combat_arena
 	)
+	if not default_spell_deck.is_empty():
+		_magic_caster_core.set_spell_deck(default_spell_deck)
 	_magic_visual_adapter.set_magic_caster(_magic_caster_core)
+
+	_spell_spawner = SpellSpawner.new()
+	_spell_spawner.name = "SpellSpawner"
+	_spell_spawner.combat_arena = _combat_arena
+	target_root.add_child(_spell_spawner)
+	_magic_visual_adapter.modular_spell_cast_requested.connect(
+		func(cast_state: CastState, origin_pos: Vector3, _target_pos: Vector3, aim_direction: Vector3) -> void:
+			if _spell_spawner != null:
+				_spell_spawner.spawn_cast_state(cast_state, origin_pos, aim_direction)
+	)
 
 	if player != null:
 		player.set_magic_caster(_magic_caster_core)
@@ -194,6 +208,9 @@ func get_magic_rings_shader_data() -> Dictionary:
 
 
 func clean_up() -> void:
+	if _spell_spawner != null and is_instance_valid(_spell_spawner):
+		_spell_spawner.queue_free()
+		_spell_spawner = null
 	if _magic_visual_adapter != null:
 		_magic_visual_adapter.clean_up()
 		_magic_visual_adapter = null

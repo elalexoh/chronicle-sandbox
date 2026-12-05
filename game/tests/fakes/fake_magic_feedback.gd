@@ -7,6 +7,7 @@ var selected_events: Array[Dictionary] = []
 var ring_locked_events: Array[Dictionary] = []
 var spell_cast_events: Array[Dictionary] = []
 var empty_feedback_events: Array[Dictionary] = []
+var modular_cast_events: Array[Dictionary] = []
 
 
 func on_magicite_selected(
@@ -49,4 +50,18 @@ func on_empty_magicite_feedback(selected_name: String, world_position: Vector3) 
 	empty_feedback_events.append({
 		"selected_name": selected_name,
 		"world_position": world_position
+	})
+
+
+func on_modular_spell_cast(
+	cast_state: CastState,
+	origin_pos: Vector3,
+	target_pos: Vector3,
+	aim_direction: Vector3
+) -> void:
+	modular_cast_events.append({
+		"cast_state": cast_state,
+		"origin_pos": origin_pos,
+		"target_pos": target_pos,
+		"aim_direction": aim_direction
 	})

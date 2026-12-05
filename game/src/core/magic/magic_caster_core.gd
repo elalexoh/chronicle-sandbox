@@ -19,6 +19,11 @@ var _altar_active_element: String = "NONE"
 var _altar_last_spell_name: String = "Ninguno"
 var _spell_swing_counter: int = 9000
 var _empty_feedback_emitted_for_hold: bool = false
+var _spell_deck: Array[SpellCard] = []
+var _spell_deck_tuning: SpellDeckTuning = null
+var _instant_cast_mode: bool = false
+var _prev_instant_y_held: bool = false
+var _allow_button_a_instant_cast: bool = true
 
 
 func _init(
@@ -36,6 +41,37 @@ func _init(
 
 func set_input_port(input_port: PlayerInputPort) -> void:
 	_input = input_port
+
+
+func set_spell_deck(deck: Array[SpellCard]) -> void:
+	_spell_deck = deck.duplicate()
+
+
+func get_spell_deck() -> Array[SpellCard]:
+	return _spell_deck
+
+
+func has_modular_spell_deck() -> bool:
+	return not _spell_deck.is_empty() or (_spell_deck_tuning != null and not _spell_deck_tuning.build_effective_deck().is_empty())
+
+
+func set_instant_cast_mode(enabled: bool, allow_button_a: bool = true) -> void:
+	_instant_cast_mode = enabled
+	_allow_button_a_instant_cast = allow_button_a
+	if enabled:
+		cancel_channeling()
+
+
+func is_instant_cast_mode() -> bool:
+	return _instant_cast_mode
+
+
+func set_spell_deck_tuning(tuning: SpellDeckTuning) -> void:
+	_spell_deck_tuning = tuning
+
+
+func get_spell_deck_tuning() -> SpellDeckTuning:
+	return _spell_deck_tuning
 
 
 func get_selected_magicite_id() -> String:
@@ -129,6 +165,16 @@ func step_magic(
 	if _input.is_button_r_just_pressed():
 		_cycle_next_magicite(inventory)
 
+	## 2b. Modo Casteo Libre Instantáneo (sin detenerse, sin bloqueo y funciona saltando)
+	if _instant_cast_mode and has_modular_spell_deck():
+		var raw_y_held: bool = _input.is_button_y_held()
+		var y_just_pressed: bool = raw_y_held and not _prev_instant_y_held
+		_prev_instant_y_held = raw_y_held
+		var a_just_pressed: bool = _allow_button_a_instant_cast and _input.is_button_a_just_pressed()
+		if y_just_pressed or a_just_pressed:
+			_fire_instant_modular_spell(player_pos, facing_rad)
+		return
+
 	var y_held: bool = _input.is_button_y_held() and is_on_floor and not is_busy_attack_or_carry
 	if not y_held:
 		_empty_feedback_emitted_for_hold = false
@@ -138,14 +184,15 @@ func step_magic(
 
 	## 3. Inicio o continuación de canalización manteniendo [Y]
 	if not _is_channeling:
-		var selected_id: String = get_selected_magicite_id()
-		var available: int = inventory.get_magicite_count(selected_id) if inventory != null else 0
-		if available <= 0:
-			if not _empty_feedback_emitted_for_hold:
-				_empty_feedback_emitted_for_hold = true
-				if _feedback_port != null:
-					_feedback_port.on_empty_magicite_feedback(get_selected_magicite_name(), player_pos)
-			return
+		if not has_modular_spell_deck():
+			var selected_id: String = get_selected_magicite_id()
+			var available: int = inventory.get_magicite_count(selected_id) if inventory != null else 0
+			if available <= 0:
+				if not _empty_feedback_emitted_for_hold:
+					_empty_feedback_emitted_for_hold = true
+					if _feedback_port != null:
+						_feedback_port.on_empty_magicite_feedback(get_selected_magicite_name(), player_pos)
+				return
 
 		_is_channeling = true
 		_has_active_ring = true
@@ -267,6 +314,21 @@ func _release_and_cast_spell(
 	clavat_stats: ClavatStatsCore = null
 ) -> void:
 	var cast_center: Vector3 = _active_ring_pos
+
+	if has_modular_spell_deck():
+		_is_channeling = false
+		_has_active_ring = false
+		_locked_rings.clear()
+		var cast_state: CastState = _compile_active_modular_deck()
+		var aim_dir := Vector3(cast_center.x - _caster_position.x, 0.0, cast_center.z - _caster_position.z)
+		if aim_dir.length_squared() > 0.0001:
+			aim_dir = aim_dir.normalized()
+		else:
+			aim_dir = Vector3.BACK
+		if _feedback_port != null:
+			_feedback_port.on_modular_spell_cast(cast_state, _caster_position, cast_center, aim_dir)
+		return
+
 	var include_active: bool = false
 
 	if _has_active_ring and inventory != null:
@@ -290,6 +352,28 @@ func _release_and_cast_spell(
 
 	if _feedback_port != null:
 		_feedback_port.on_spell_cast(spell_data, cast_center, stacked_items.size())
+
+
+func _fire_instant_modular_spell(player_pos: Vector3, facing_rad: float) -> void:
+	var cast_state: CastState = _compile_active_modular_deck()
+	var forward := Vector3(sin(facing_rad), 0.0, cos(facing_rad))
+	if forward.length_squared() < 0.0001:
+		forward = Vector3.BACK
+	else:
+		forward = forward.normalized()
+	var target_pos: Vector3 = player_pos + forward * 3.0
+	if _feedback_port != null:
+		_feedback_port.on_modular_spell_cast(cast_state, player_pos, target_pos, forward)
+
+
+func _compile_active_modular_deck() -> CastState:
+	var effective_deck: Array[SpellCard] = _spell_deck
+	if _spell_deck_tuning != null:
+		effective_deck = _spell_deck_tuning.build_effective_deck()
+	var state: CastState = SpellCompiler.compile(effective_deck)
+	if _spell_deck_tuning != null:
+		_spell_deck_tuning.apply_to_cast_state(state)
+	return state
 
 
 func _collect_stacked_item_ids(center_pos: Vector3, include_active: bool) -> Array[String]:
