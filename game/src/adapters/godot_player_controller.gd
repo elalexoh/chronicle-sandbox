@@ -1291,7 +1291,8 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 
 	var on_floor_before := is_on_floor() or _force_floor_for_testing or simulate_walk_in_place
 	var suppress_magic_for_box: bool = _push_box_near or _push_box_active
-	var holding_y := on_floor_before and _input_adapter.is_button_y_held() and combat_enabled and not suppress_magic_for_box
+	var instant_magic: bool = _magic_caster_core != null and _magic_caster_core.is_instant_cast_mode()
+	var holding_y := (not instant_magic) and on_floor_before and _input_adapter.is_button_y_held() and combat_enabled and not suppress_magic_for_box
 	var next_facing_rad: float = _locomotion_core.get_facing_angle_rad()
 	if combat_enabled and _combat_core != null:
 		next_facing_rad = _combat_core.step_combat(
@@ -1618,12 +1619,7 @@ func _bind_editor_top_animation_player() -> void:
 
 
 func _sync_camera_yaw_from_viewport() -> void:
-	if not is_inside_tree():
-		return
-	var viewport := get_viewport()
-	if viewport == null:
-		return
-	var cam := viewport.get_camera_3d()
+	var cam := GodotFollowCameraAdapter.resolve_active_camera_for_node(self)
 	if cam == null:
 		return
 	var basis_z := cam.global_transform.basis.z

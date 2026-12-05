@@ -139,6 +139,26 @@ static func create_ai_core(
 	return EnemyAICore.new(cfg, spawn_position, initial_facing_rad)
 
 
+static func build_horde_ai_config(archetype_id: String) -> EnemyAIConfig:
+	var cfg: EnemyAIConfig = build_ai_config(archetype_id)
+	cfg.aggro_radius = 999.0
+	cfg.leash_radius = 999.0
+	cfg.windup_sec = clampf(cfg.windup_sec * 0.45, 0.18, 0.35)
+	cfg.attack_cooldown_sec = clampf(cfg.attack_cooldown_sec * 0.65, 0.45, 0.95)
+	cfg.move_speed_mps = cfg.move_speed_mps * 1.25
+	cfg.turn_speed_rad = 12.0
+	return cfg
+
+
+static func create_horde_ai_core(
+	archetype_id: String,
+	spawn_position: Vector3 = Vector3.ZERO,
+	initial_facing_rad: float = 0.0
+) -> EnemyAICore:
+	var cfg: EnemyAIConfig = build_horde_ai_config(archetype_id)
+	return EnemyAICore.new(cfg, spawn_position, initial_facing_rad)
+
+
 static func create_combat_target(
 	archetype_id: String,
 	target_id: String,

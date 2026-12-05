@@ -18,6 +18,8 @@ const PATH_HUB_TOWN_LEVEL: String = PlayerSessionCore.SCENE_HUB_TOWN_PROTOTYPE
 const PATH_INICIO_LEVEL: String = PATH_HUB_TOWN_LEVEL
 const PATH_TOON_HATCHING_SANDBOX: String = "res://src/scenes/sandbox_toon_hatching.tscn"
 const PATH_POC_SANDBOX: String = PlayerSessionCore.SCENE_POC_SANDBOX
+const PATH_VILLAGE_DIORAMA: String = PlayerSessionCore.SCENE_VILLAGE_DIORAMA
+const PATH_FOREST_SPLAT_SANDBOX: String = "res://levels/forest_splat/forest_splat_sandbox.tscn"
 
 var _btn_hub: Button
 var _btn_tutorial: Button
@@ -27,6 +29,8 @@ var _btn_showroom: Button
 var _btn_inicio: Button
 var _btn_toon_hatching: Button
 var _btn_poc_sandbox: Button
+var _btn_village_diorama: Button
+var _btn_forest_splat_sandbox: Button
 var _btn_transitions: Button
 var _btn_sky: Button
 var _btn_painted_sky: Button
@@ -155,6 +159,24 @@ func _build_ui() -> void:
 	_btn_poc_sandbox.pressed.connect(_on_select_poc_sandbox)
 	vbox.add_child(_btn_poc_sandbox)
 
+	# Botón 7: Village Diorama (Blender Diorama + Durazno)
+	_btn_village_diorama = Button.new()
+	_btn_village_diorama.text = " [ 7 ]  🏘️  Village Diorama (Escena Blender + Durazno)\n        Diorama completo con iluminación de Bosque, Cámara Isométrica y Colisiones"
+	_btn_village_diorama.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_btn_village_diorama.custom_minimum_size = Vector2(0, 60)
+	_btn_village_diorama.focus_mode = FOCUS_ALL
+	_btn_village_diorama.pressed.connect(_on_select_village_diorama)
+	vbox.add_child(_btn_village_diorama)
+
+	# Botón 8: Forest Splat Sandbox (Terreno Splatmap + Follaje Block_0)
+	_btn_forest_splat_sandbox = Button.new()
+	_btn_forest_splat_sandbox.text = " [ 8 ]  🌿  Forest Splat Sandbox (Pincel Cyclops & Follaje)\n        Escena de prueba aislada con Block_0, TerrainSplatManager y TerrainFoliageManager"
+	_btn_forest_splat_sandbox.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_btn_forest_splat_sandbox.custom_minimum_size = Vector2(0, 60)
+	_btn_forest_splat_sandbox.focus_mode = FOCUS_ALL
+	_btn_forest_splat_sandbox.pressed.connect(_on_select_forest_splat_sandbox)
+	vbox.add_child(_btn_forest_splat_sandbox)
+
 	_nav_buttons = [
 		_btn_hub,
 		_btn_tutorial,
@@ -163,6 +185,8 @@ func _build_ui() -> void:
 		_btn_inicio,
 		_btn_toon_hatching,
 		_btn_poc_sandbox,
+		_btn_village_diorama,
+		_btn_forest_splat_sandbox,
 	]
 	for idx_nav in range(_nav_buttons.size()):
 		var nav_btn: Button = _nav_buttons[idx_nav]
@@ -323,6 +347,13 @@ func _on_select_transitions() -> void:
 		get_tree().change_scene_to_file(PATH_TRANSITIONS_SANDBOX)
 
 
+func _on_select_forest_splat_sandbox() -> void:
+	if _screen_transition != null:
+		_screen_transition.transition_to_scene(PATH_FOREST_SPLAT_SANDBOX, ScreenTransitionCore.Preset.CIRCLE_IRIS)
+	else:
+		get_tree().change_scene_to_file(PATH_FOREST_SPLAT_SANDBOX)
+
+
 func _on_select_sky() -> void:
 	if _screen_transition != null:
 		_screen_transition.transition_to_scene(PATH_SKY_SANDBOX, ScreenTransitionCore.Preset.CIRCLE_IRIS)
@@ -438,5 +469,16 @@ func _on_select_poc_sandbox() -> void:
 
 func get_poc_sandbox_button() -> Button:
 	return _btn_poc_sandbox
+
+
+func _on_select_village_diorama() -> void:
+	if _screen_transition != null:
+		_screen_transition.transition_to_scene(PATH_VILLAGE_DIORAMA, ScreenTransitionCore.Preset.CIRCLE_IRIS)
+	else:
+		get_tree().change_scene_to_file(PATH_VILLAGE_DIORAMA)
+
+
+func get_village_diorama_button() -> Button:
+	return _btn_village_diorama
 
 

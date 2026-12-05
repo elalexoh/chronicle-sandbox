@@ -1,4 +1,4 @@
-[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dbp87lsscf3hv"]
 
 [ext_resource type="Shader" uid="uid://c0dy1aqj1b4q3" path="res://src/shaders/forest/trunk_shader.gdshader" id="1_trunk_shader"]
 [ext_resource type="Texture2D" uid="uid://bwltl8sdtwkm8" path="res://assets/textures/forest/tree_bark.png" id="2_bark"]

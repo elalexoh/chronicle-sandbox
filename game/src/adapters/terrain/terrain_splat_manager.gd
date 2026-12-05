@@ -5,6 +5,7 @@ extends Node3D
 
 const GROUP_NAME: String = "terrain_splat_manager"
 const SHADER_PATH: String = "res://src/shaders/terrain/cyclops_terrain_splat.gdshader"
+const DEFAULT_DIRT_ROAD_TEXTURE_PATH: String = "res://assets/textures/terrain/dirt_road_dummy.png"
 
 @export_group("Chunks y Región")
 @export var splat_enabled: bool = true:
@@ -59,6 +60,11 @@ const SHADER_PATH: String = "res://src/shaders/terrain/cyclops_terrain_splat.gds
 		use_textures = value
 		apply_to_material()
 
+@export var use_layer_1_texture: bool = true:
+	set(value):
+		use_layer_1_texture = value
+		apply_to_material()
+
 @export_range(0.05, 4.0, 0.05) var triplanar_scale: float = 0.5:
 	set(value):
 		triplanar_scale = value
@@ -91,39 +97,55 @@ const SHADER_PATH: String = "res://src/shaders/terrain/cyclops_terrain_splat.gds
 		layer_4_texture = value
 		apply_to_material()
 
-@export var base_tint: Color = Color(0.102, 0.690, 0.212, 1.0):
+@export var base_tint: Color = Color(0.30, 0.39, 0.30, 1.0):
 	set(value):
 		base_tint = value
 		apply_to_material()
-@export var layer_1_tint: Color = Color(0.49, 0.36, 0.22, 1.0):
+@export var layer_1_tint: Color = Color(0.42, 0.36, 0.30, 1.0):
 	set(value):
 		layer_1_tint = value
 		apply_to_material()
-@export var layer_2_tint: Color = Color(0.48, 0.50, 0.54, 1.0):
+@export var layer_2_tint: Color = Color(0.44, 0.45, 0.47, 1.0):
 	set(value):
 		layer_2_tint = value
 		apply_to_material()
-@export var layer_3_tint: Color = Color(0.68, 0.60, 0.24, 1.0):
+@export var layer_3_tint: Color = Color(0.50, 0.46, 0.34, 1.0):
 	set(value):
 		layer_3_tint = value
 		apply_to_material()
-@export var layer_4_tint: Color = Color(0.80, 0.72, 0.48, 1.0):
+@export var layer_4_tint: Color = Color(0.60, 0.57, 0.47, 1.0):
 	set(value):
 		layer_4_tint = value
 		apply_to_material()
 
 @export_group("Acabado de Bordes (NDS)")
-@export_range(0.01, 1.0, 0.01) var edge_noise_scale: float = 0.08:
+@export_range(0.01, 1.0, 0.01) var edge_noise_scale: float = 0.16:
 	set(value):
 		edge_noise_scale = value
 		apply_to_material()
-@export_range(0.0, 0.8, 0.01) var edge_noise_strength: float = 0.22:
+@export_range(0.0, 0.8, 0.01) var edge_noise_strength: float = 0.28:
 	set(value):
 		edge_noise_strength = value
 		apply_to_material()
-@export_range(0.01, 0.49, 0.01) var edge_softness: float = 0.18:
+@export_range(0.0, 0.75, 0.05) var edge_detail_weight: float = 0.35:
+	set(value):
+		edge_detail_weight = value
+		apply_to_material()
+@export_range(0.01, 0.50, 0.01) var edge_softness: float = 0.42:
 	set(value):
 		edge_softness = value
+		apply_to_material()
+@export_range(0.1, 6.0, 0.1) var edge_filter_scale: float = 1.4:
+	set(value):
+		edge_filter_scale = value
+		apply_to_material()
+@export_range(0.02, 0.45, 0.01) var edge_filter_spread: float = 0.12:
+	set(value):
+		edge_filter_spread = value
+		apply_to_material()
+@export_range(0.0, 1.0, 0.05) var edge_texture_influence: float = 0.35:
+	set(value):
+		edge_texture_influence = value
 		apply_to_material()
 @export_range(0.0, 16.0, 1.0) var nds_quantize_steps: float = 0.0:
 	set(value):
@@ -147,21 +169,49 @@ const SHADER_PATH: String = "res://src/shaders/terrain/cyclops_terrain_splat.gds
 	set(value):
 		voronoi_smoothness = value
 		apply_to_material()
-@export var voronoi_tint_a: Color = Color(0.075, 0.56, 0.16, 1.0):
+@export var voronoi_tint_a: Color = Color(0.26, 0.34, 0.27, 1.0):
 	set(value):
 		voronoi_tint_a = value
 		apply_to_material()
-@export var voronoi_tint_b: Color = Color(0.17, 0.77, 0.22, 1.0):
+@export var voronoi_tint_b: Color = Color(0.35, 0.43, 0.32, 1.0):
 	set(value):
 		voronoi_tint_b = value
 		apply_to_material()
+@export var apply_muted_palette_now: bool = false:
+	set(value):
+		if value:
+			base_tint = Color(0.30, 0.39, 0.30, 1.0)
+			layer_1_tint = Color(0.42, 0.36, 0.30, 1.0)
+			layer_2_tint = Color(0.44, 0.45, 0.47, 1.0)
+			layer_3_tint = Color(0.50, 0.46, 0.34, 1.0)
+			layer_4_tint = Color(0.60, 0.57, 0.47, 1.0)
+			voronoi_tint_a = Color(0.26, 0.34, 0.27, 1.0)
+			voronoi_tint_b = Color(0.35, 0.43, 0.32, 1.0)
+			apply_to_material()
+		apply_muted_palette_now = false
 @export_range(0.0, 12.0, 1.0) var voronoi_quantize_steps: float = 0.0:
 	set(value):
 		voronoi_quantize_steps = value
 		apply_to_material()
 
+@export_group("Paridad con Pasto")
+@export var sync_colors_from_foliage: bool = true:
+	set(value):
+		sync_colors_from_foliage = value
+		if sync_colors_from_foliage:
+			_request_foliage_sync()
+@export var sync_from_foliage_now: bool = false:
+	set(value):
+		if value:
+			_request_foliage_sync()
+		sync_from_foliage_now = false
+
 var _chunk_images: Dictionary = {} # Vector2i -> Image
 var _chunk_array_tex: Texture2DArray = null
+var _dry_influence_strength: float = 1.0
+var _dry_edge_softness: float = 0.45
+var _foliage_noise_origin_xz: Vector2 = Vector2.ZERO
+var _is_syncing_from_foliage: bool = false
 
 
 func _enter_tree() -> void:
@@ -170,12 +220,19 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	if layer_1_texture == null and ResourceLoader.exists(DEFAULT_DIRT_ROAD_TEXTURE_PATH):
+		var dt: Resource = ResourceLoader.load(DEFAULT_DIRT_ROAD_TEXTURE_PATH)
+		if dt is Texture2D:
+			layer_1_texture = dt as Texture2D
 	ensure_master_material()
 	_load_existing_chunks()
 	_rebuild_texture_array()
 	apply_to_material()
 	if auto_bind_cyclops_blocks:
 		bind_cyclops_blocks()
+		call_deferred(&"bind_cyclops_blocks")
+	if sync_colors_from_foliage:
+		_request_foliage_sync()
 
 
 func ensure_master_material() -> ShaderMaterial:
@@ -402,9 +459,14 @@ func apply_to_material() -> void:
 	master_material.set_shader_parameter(&"max_y", max_y)
 	master_material.set_shader_parameter(&"edge_noise_scale", edge_noise_scale)
 	master_material.set_shader_parameter(&"edge_noise_strength", edge_noise_strength)
+	master_material.set_shader_parameter(&"edge_detail_weight", edge_detail_weight)
 	master_material.set_shader_parameter(&"edge_softness", edge_softness)
+	master_material.set_shader_parameter(&"edge_filter_scale", edge_filter_scale)
+	master_material.set_shader_parameter(&"edge_filter_spread", edge_filter_spread)
+	master_material.set_shader_parameter(&"edge_texture_influence", edge_texture_influence)
 	master_material.set_shader_parameter(&"nds_pixel_steps", nds_quantize_steps)
 	master_material.set_shader_parameter(&"use_textures", use_textures)
+	master_material.set_shader_parameter(&"use_layer_1_texture", use_layer_1_texture)
 	master_material.set_shader_parameter(&"triplanar_scale", triplanar_scale)
 	master_material.set_shader_parameter(&"triplanar_sharpness", triplanar_sharpness)
 	master_material.set_shader_parameter(&"base_texture", base_texture)
@@ -424,3 +486,46 @@ func apply_to_material() -> void:
 	master_material.set_shader_parameter(&"voronoi_tint_a", voronoi_tint_a)
 	master_material.set_shader_parameter(&"voronoi_tint_b", voronoi_tint_b)
 	master_material.set_shader_parameter(&"voronoi_quantize_steps", voronoi_quantize_steps)
+	master_material.set_shader_parameter(&"foliage_noise_origin_xz", _foliage_noise_origin_xz)
+	master_material.set_shader_parameter(&"dry_influence_strength", _dry_influence_strength)
+	master_material.set_shader_parameter(&"dry_edge_softness", _dry_edge_softness)
+	if not _is_syncing_from_foliage and is_inside_tree() and get_tree() != null:
+		get_tree().call_group("terrain_foliage_manager", "sync_from_splat_manager", self)
+
+
+func sync_from_foliage_manager(foliage_mgr: Node) -> void:
+	if not sync_colors_from_foliage or _is_syncing_from_foliage:
+		return
+	if foliage_mgr == null or not is_instance_valid(foliage_mgr) or not foliage_mgr.has_method("get_ground_parity_params"):
+		return
+	var params_var: Variant = foliage_mgr.call("get_ground_parity_params")
+	if not (params_var is Dictionary):
+		return
+	var params: Dictionary = params_var as Dictionary
+	_is_syncing_from_foliage = true
+	base_tint = params.get("base_tint", base_tint)
+	layer_3_tint = params.get("layer_3_tint", layer_3_tint)
+	voronoi_enabled = bool(params.get("voronoi_enabled", voronoi_enabled))
+	voronoi_scale = float(params.get("voronoi_scale", voronoi_scale))
+	voronoi_strength = float(params.get("voronoi_strength", voronoi_strength))
+	voronoi_smoothness = float(params.get("voronoi_smoothness", voronoi_smoothness))
+	voronoi_tint_a = params.get("voronoi_tint_a", voronoi_tint_a)
+	voronoi_tint_b = params.get("voronoi_tint_b", voronoi_tint_b)
+	voronoi_quantize_steps = float(params.get("voronoi_quantize_steps", voronoi_quantize_steps))
+	_dry_influence_strength = float(params.get("dry_influence_strength", _dry_influence_strength))
+	_dry_edge_softness = float(params.get("dry_edge_softness", _dry_edge_softness))
+	_foliage_noise_origin_xz = params.get("foliage_noise_origin_xz", _foliage_noise_origin_xz)
+	apply_to_material()
+	_is_syncing_from_foliage = false
+
+
+func _request_foliage_sync() -> void:
+	if not is_inside_tree() or get_tree() == null:
+		return
+	var foliage_nodes := get_tree().get_nodes_in_group("terrain_foliage_manager")
+	if not foliage_nodes.is_empty():
+		sync_from_foliage_manager(foliage_nodes[0])
+
+
+func get_chunk_array_texture() -> Texture2DArray:
+	return _chunk_array_tex

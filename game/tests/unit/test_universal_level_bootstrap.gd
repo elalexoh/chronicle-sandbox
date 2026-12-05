@@ -96,7 +96,7 @@ func test_level_bootstrap_rebinds_magic_on_leader_switch() -> void:
 func test_boot_selector_routes_tutorial_to_canonical_level_and_nav_covers_all() -> void:
 	var selector := BootSelector.new()
 	selector._ready()
-	assert_eq(selector._nav_buttons.size(), 7, "Debe incluir los 7 botones principales en _nav_buttons")
+	assert_eq(selector._nav_buttons.size(), 9, "Debe incluir los 9 botones principales en _nav_buttons")
 	assert_eq(BootSelector.PATH_TUTORIAL_SCENE, PlayerSessionCore.SCENE_TUTORIAL_DUNGEON, "Tutorial debe apuntar a tutorial_level.tscn")
 	selector.free()
 
@@ -117,6 +117,53 @@ func test_level_bootstrap_handles_camera_shortcuts_and_pause_p() -> void:
 	key_c.pressed = true
 	assert_true(bootstrap.handle_unhandled_input(key_c), "KEY_C debe ciclar cámara en Bootstrap")
 	assert_eq(int(bootstrap.get_start_menu_core().get_camera_preset()), int(FollowCameraConfig.Preset.PANORAMIC), "Debe avanzar a PANORAMIC")
+
+	var yaw_before: float = cam.get_camera_core().get_yaw_deg()
+	bootstrap.step_camera_orbit_input(1.0, 0.0, 0.1)
+	cam.get_camera_core().step_camera(Vector3.ZERO, Vector3.ZERO, 0.1)
+	assert_ne(cam.get_camera_core().get_yaw_deg(), yaw_before, "Flechas deben orbitar yaw de cámara suavemente")
+
+	var input_adapter: GodotPlayerInputAdapter = player.get_input_adapter()
+	if input_adapter != null:
+		input_adapter.set_ignore_hardware_inputs(true)
+		input_adapter.set_simulated_key(KEY_RIGHT, true)
+		input_adapter.poll_frame()
+		assert_eq(input_adapter.get_dpad_vector(), Vector2.ZERO, "Las flechas no deben mover al personaje")
+		input_adapter.clear_simulated_inputs()
+
+	var key_3 := InputEventKey.new()
+	key_3.keycode = KEY_3
+	key_3.pressed = true
+	assert_true(bootstrap.handle_unhandled_input(key_3), "KEY_3 debe cambiar escala de pixelado en Bootstrap")
+	assert_eq(PlayerSessionCore.get_active_pixel_scale(), 3, "KEY_3 debe activar pixelado 3x")
+
+	var body := StaticBody3D.new()
+	var col := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	col.shape = box
+	body.add_child(col)
+	world.add_child(body)
+
+	var key_tab := InputEventKey.new()
+	key_tab.keycode = KEY_TAB
+	key_tab.pressed = true
+	assert_false(bootstrap.is_debug_mode_enabled(), "Modo debug debe iniciar desactivado por defecto")
+	assert_null(col.get_node_or_null("_DebugColMesh"), "No debe crear mallas debug de colisión hasta activar debug")
+	assert_true(bootstrap.handle_unhandled_input(key_tab), "KEY_TAB debe alternar modo debug")
+	assert_true(bootstrap.is_debug_mode_enabled(), "Modo debug debe activarse con KEY_TAB")
+	var dbg_col_mesh := col.get_node_or_null("_DebugColMesh") as MeshInstance3D
+	assert_not_null(dbg_col_mesh, "Debe generar _DebugColMesh al activar modo debug in-game")
+	assert_true(dbg_col_mesh.visible, "_DebugColMesh debe quedar visible al activar debug")
+	var badge := hud.get_node_or_null("DebugModeBadge") as Label
+	assert_not_null(badge, "Debe crear DebugModeBadge en HUD")
+	assert_true(badge.visible, "DebugModeBadge debe ser visible al activar debug")
+
+	var joy_select := InputEventJoypadButton.new()
+	joy_select.button_index = JOY_BUTTON_BACK
+	joy_select.pressed = true
+	assert_true(bootstrap.handle_unhandled_input(joy_select), "JOY_BUTTON_BACK (Select) debe alternar modo debug")
+	assert_false(bootstrap.is_debug_mode_enabled(), "Modo debug debe desactivarse con Select")
+	assert_false(badge.visible, "DebugModeBadge debe ocultarse al desactivar debug")
 
 	var key_p := InputEventKey.new()
 	key_p.keycode = KEY_P

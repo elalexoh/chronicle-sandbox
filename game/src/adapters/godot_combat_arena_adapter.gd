@@ -161,6 +161,7 @@ var _retro_shader: Shader
 var _metal_sparks: CPUParticles3D = null
 var _metal_sparks_mat: StandardMaterial3D = null
 var _targets: Array[CombatTargetCore] = []
+var suppress_standard_loot: bool = false
 var _target_model_kinds: Dictionary = {}
 var _target_tints: Dictionary = {}
 var _target_archetypes: Dictionary = {}
@@ -327,6 +328,34 @@ func get_targets() -> Array[CombatTargetCore]:
 	return _targets
 
 
+func get_target_by_id(target_id: String) -> CombatTargetCore:
+	for t in _targets:
+		if t != null and t.get_target_id() == target_id:
+			return t
+	return null
+
+
+func apply_modular_spell_hit(
+	target_id: String,
+	damage: int,
+	hit_dir: Vector3,
+	is_heavy: bool = false
+) -> void:
+	var target: CombatTargetCore = get_target_by_id(target_id)
+	if target == null or target.is_defeated():
+		return
+	var swing_id: int = int(Time.get_ticks_msec()) + randi_range(1, 999)
+	var kb_fx32: int = 1600 if is_heavy else 900
+	var hitstop: int = 3 if is_heavy else 0
+	var applied: int = target.apply_hit(swing_id, maxi(1, damage), hit_dir, kb_fx32, hitstop, 8)
+	if applied > 0:
+		if is_heavy:
+			target.mark_heavy_hit()
+		on_hit_landed(target_id, applied, target.get_current_position(), is_heavy)
+		if target.is_defeated():
+			on_target_defeated(target_id, target.get_current_position())
+
+
 func spawn_bestiary_enemy(
 	archetype_id: String,
 	target_id: String,
@@ -353,12 +382,43 @@ func spawn_bestiary_enemy(
 	}
 
 
+func spawn_horde_enemy(
+	archetype_id: String,
+	target_id: String,
+	spawn_pos: Vector3,
+	respawn_seconds: float = 9999.0
+) -> Dictionary:
+	var data: Dictionary = EnemyBestiaryCatalog.get_archetype_data(archetype_id)
+	var core_target: CombatTargetCore = EnemyBestiaryCatalog.create_combat_target(
+		archetype_id,
+		target_id,
+		spawn_pos,
+		respawn_seconds
+	)
+	var ai_core: EnemyAICore = EnemyBestiaryCatalog.create_horde_ai_core(archetype_id, spawn_pos)
+	_target_archetypes[target_id] = str(data.get("archetype_id", archetype_id))
+	_target_model_kinds[target_id] = str(data.get("model_kind", "ORC"))
+	_target_tints[target_id] = data.get("tint_color", Color.WHITE)
+	_bestiary_ai[target_id] = ai_core
+	_targets.append(core_target)
+	_build_target_view(core_target)
+	return {
+		"target": core_target,
+		"ai": ai_core,
+	}
+
+
 func get_bestiary_ai(target_id: String) -> EnemyAICore:
 	return _bestiary_ai.get(target_id) as EnemyAICore
 
 
 func step_bestiary_ai(delta: float, player_pos: Vector3, player_alive: bool) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
+	var alive_positions: Array[Vector3] = []
+	for t in _targets:
+		if t != null and not t.is_defeated() and _bestiary_ai.has(t.get_target_id()):
+			alive_positions.append(t.get_current_position())
+
 	for target in _targets:
 		if target == null:
 			continue
@@ -370,7 +430,15 @@ func step_bestiary_ai(delta: float, player_pos: Vector3, player_alive: bool) -> 
 			ai_core.set_current_position(target.get_current_position())
 		var tick_res: Dictionary = ai_core.tick(delta, player_pos, player_alive, not target.is_defeated())
 		if not target.is_defeated():
-			target.set_current_position(ai_core.get_current_position())
+			var next_pos: Vector3 = ai_core.get_current_position()
+			var neighbors: Array[Vector3] = []
+			for ap in alive_positions:
+				if ap.distance_squared_to(next_pos) > 0.0001:
+					neighbors.append(ap)
+			var sep: Vector3 = HordeSteeringCore.compute_separation_offset(next_pos, neighbors, 1.25, 2.6)
+			next_pos += sep * delta
+			ai_core.set_current_position(next_pos)
+			target.set_current_position(next_pos)
 		if bool(tick_res.get("spawn_projectile", false)):
 			events.append({
 				"target_id": tid,
@@ -652,7 +720,7 @@ func _build_arena_metal_sparks() -> void:
 
 func on_target_defeated(target_id: String, world_position: Vector3) -> void:
 	var ls: LootSystemCore = _get_loot_system()
-	if ls != null:
+	if ls != null and not suppress_standard_loot:
 		ls.spawn_loot_burst_for_source(target_id, world_position, 0.0)
 	for target in _targets:
 		if target != null and target.get_target_id() == target_id:
@@ -878,6 +946,22 @@ func _build_target_view(target: CombatTargetCore) -> void:
 	root.add_child(label)
 
 	_arena_root.add_child(root)
+	if not is_chest:
+		var hurtbox := Area3D.new()
+		hurtbox.name = "SpellHurtbox"
+		hurtbox.monitoring = true
+		hurtbox.monitorable = true
+		hurtbox.add_to_group("enemies")
+		hurtbox.set_meta("combat_target_id", target_id)
+		var hshape := CollisionShape3D.new()
+		var hcap := CapsuleShape3D.new()
+		hcap.radius = 0.55
+		hcap.height = 1.4
+		hshape.shape = hcap
+		hshape.position = Vector3(0.0, 0.75, 0.0)
+		hurtbox.add_child(hshape)
+		root.add_child(hurtbox)
+
 	_target_views[target_id] = {
 		"root": root,
 		"materials": collected_materials,

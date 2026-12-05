@@ -1,0 +1,10 @@
+﻿[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/adapters/props/godot_meadow_prop.gd" id="1_scr"]
+[ext_resource type="PackedScene" path="res://assets/models/terrain_meadow_props/apple_single.glb" id="2_glb"]
+
+[node name="apple_single" type="Node3D"]
+script = ExtResource("1_scr")
+
+[node name="Model" parent="." instance=ExtResource("2_glb")]
+

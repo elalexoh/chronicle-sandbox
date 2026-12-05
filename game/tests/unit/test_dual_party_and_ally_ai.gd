@@ -91,11 +91,18 @@ func test_input_adapter_maps_dpad_and_c_to_switch_party() -> void:
 	adapter.set_simulated_button(JOY_BUTTON_LEFT_STICK, false)
 	adapter.poll_frame()
 
-	# Tecla C en teclado dispara cambio de líder sin disparar cámara
+	# Tecla C no debe disparar cambio de líder (reservada para cámara en niveles)
 	adapter.set_simulated_key(KEY_C, true)
 	adapter.poll_frame()
-	assert_true(adapter.is_switch_party_just_pressed(), "Tecla C debe disparar cambio de líder")
-	assert_false(adapter.is_camera_preset_next_just_pressed(), "Tecla C no debe disparar cámara")
+	assert_false(adapter.is_switch_party_just_pressed(), "Tecla C no debe colisionar con cambio de líder")
+	adapter.set_simulated_key(KEY_C, false)
+	adapter.poll_frame()
+
+	# Tecla N en teclado dispara cambio de líder sin disparar cámara
+	adapter.set_simulated_key(KEY_N, true)
+	adapter.poll_frame()
+	assert_true(adapter.is_switch_party_just_pressed(), "Tecla N debe disparar cambio de líder")
+	assert_false(adapter.is_camera_preset_next_just_pressed(), "Tecla N no debe disparar cámara")
 
 
 func test_combat_arena_get_living_target_positions_filters_defeated() -> void:

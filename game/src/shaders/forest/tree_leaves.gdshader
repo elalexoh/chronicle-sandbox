@@ -11,6 +11,7 @@ global uniform sampler2D wind_noise : filter_linear_mipmap;
 uniform vec4 color: source_color;
 uniform sampler2D alpha;
 uniform float leaves_scale = 1.0;
+uniform float alpha_cutout : hint_range(0.1, 0.95, 0.01) = 0.5;
 uniform float leaf_bend_amount = 0.7;
 uniform float light_steps = 5.0;
 
@@ -44,7 +45,7 @@ void vertex() {
 void fragment() {
 	ALBEDO = color.rgb;
 	ALPHA = texture(alpha, UV).r;
-	ALPHA_SCISSOR_THRESHOLD = 0.5;
+	ALPHA_SCISSOR_THRESHOLD = alpha_cutout;
 	ROUGHNESS = 0.0;
 	SPECULAR = 0.0;
 	LIGHT_VERTEX = view_pos.xyz;

@@ -5,6 +5,7 @@ extends Node3D
 
 const GROUP_NAME: String = "terrain_foliage_manager"
 const SHADER_PATH: String = "res://src/shaders/terrain/grass_foliage_nds.gdshader"
+const FOREST_GRASS_MESH_PATH: String = "res://assets/models/forest/grass_plane_mesh.res"
 
 @export_group("Chunks y Visibilidad")
 @export_range(4.0, 64.0, 2.0) var chunk_size_m: float = TerrainBrushConfig.DEFAULT_FOLIAGE_CHUNK_SIZE
@@ -43,11 +44,11 @@ const SHADER_PATH: String = "res://src/shaders/terrain/grass_foliage_nds.gdshade
 	set(value):
 		voronoi_smoothness = value
 		_sync_voronoi_to_materials()
-@export var voronoi_tint_a: Color = Color(0.075, 0.56, 0.16, 1.0):
+@export var voronoi_tint_a: Color = Color(0.26, 0.34, 0.27, 1.0):
 	set(value):
 		voronoi_tint_a = value
 		_sync_voronoi_to_materials()
-@export var voronoi_tint_b: Color = Color(0.17, 0.77, 0.22, 1.0):
+@export var voronoi_tint_b: Color = Color(0.35, 0.43, 0.32, 1.0):
 	set(value):
 		voronoi_tint_b = value
 		_sync_voronoi_to_materials()
@@ -56,10 +57,40 @@ const SHADER_PATH: String = "res://src/shaders/terrain/grass_foliage_nds.gdshade
 		voronoi_quantize_steps = value
 		_sync_voronoi_to_materials()
 
+@export_group("Influencia de Pasto Seco")
+@export_enum("green_grass", "dry_grass", "tall_billboard") var active_ground_sync_preset: String = "green_grass":
+	set(value):
+		active_ground_sync_preset = value
+		_notify_splat_managers_parity()
+@export var dry_grass_color: Color = Color(0.50, 0.46, 0.34, 1.0):
+	set(value):
+		dry_grass_color = value
+		_sync_voronoi_to_materials()
+@export var apply_muted_palette_now: bool = false:
+	set(value):
+		if value:
+			voronoi_tint_a = Color(0.26, 0.34, 0.27, 1.0)
+			voronoi_tint_b = Color(0.35, 0.43, 0.32, 1.0)
+			dry_grass_color = Color(0.50, 0.46, 0.34, 1.0)
+			_sync_voronoi_to_materials()
+		apply_muted_palette_now = false
+@export_range(0.0, 1.0, 0.05) var dry_influence_strength: float = 1.0:
+	set(value):
+		dry_influence_strength = value
+		_sync_voronoi_to_materials()
+@export_range(0.05, 1.0, 0.05) var dry_edge_softness: float = 0.45:
+	set(value):
+		dry_edge_softness = value
+		_sync_voronoi_to_materials()
+@export_range(0.0, 1.0, 0.02) var flower_height_offset: float = 0.38
+
 var _chunk_transforms: Dictionary = {} # String ("cx,cz|preset_id") -> Array[Transform3D]
 var _chunk_nodes: Dictionary = {}      # String -> MultiMeshInstance3D
-var _preset_materials: Dictionary = {} # preset_id -> ShaderMaterial
+var _preset_materials: Dictionary = {} # preset_id -> Material
+var _preset_meshes: Dictionary = {}    # preset_id -> Mesh
+var _custom_material_presets: Dictionary = {} # preset_id -> bool
 var _stroke_seed: int = 1
+var _linked_splat_manager: Node = null
 
 
 func _enter_tree() -> void:
@@ -70,6 +101,16 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	_ensure_default_meshes_and_shader()
 	load_foliage_data()
+	if is_inside_tree() and get_tree() != null:
+		var splat_nodes := get_tree().get_nodes_in_group("terrain_splat_manager")
+		if not splat_nodes.is_empty():
+			sync_from_splat_manager(splat_nodes[0])
+		_notify_splat_managers_parity()
+
+
+func sync_from_splat_manager(splat_mgr: Node) -> void:
+	_linked_splat_manager = splat_mgr
+	_sync_voronoi_to_materials()
 
 
 func _ensure_default_meshes_and_shader() -> void:
@@ -80,7 +121,12 @@ func _ensure_default_meshes_and_shader() -> void:
 	if cross_quad_mesh == null:
 		cross_quad_mesh = _build_cross_quad_mesh()
 	if billboard_mesh == null:
-		billboard_mesh = _build_billboard_mesh()
+		if ResourceLoader.exists(FOREST_GRASS_MESH_PATH):
+			var fm: Resource = ResourceLoader.load(FOREST_GRASS_MESH_PATH)
+			if fm is Mesh:
+				billboard_mesh = fm as Mesh
+		if billboard_mesh == null:
+			billboard_mesh = _build_billboard_mesh()
 
 
 func make_chunk_key(coord: Vector2i, preset_id: String) -> String:
@@ -133,6 +179,7 @@ func paint_foliage_dab(
 	var preset: Dictionary = TerrainBrushConfig.get_foliage_preset(preset_id)
 	var min_scale: float = float(preset.get("min_scale", 0.75))
 	var max_scale: float = float(preset.get("max_scale", 1.25))
+	var height_offset: float = flower_height_offset if preset_id == "flowers" else float(preset.get("height_offset", 0.0))
 
 	var center_xz := Vector2(hit_pos.x, hit_pos.z)
 	var candidates: Array[Vector2] = FoliageBrushCore.generate_candidate_offsets(center_xz, radius, spacing, _stroke_seed)
@@ -161,6 +208,7 @@ func paint_foliage_dab(
 
 		var pos: Vector3 = inv_xform * pos_world
 		var norm: Vector3 = (inv_xform.basis * norm_world).normalized()
+		pos += norm * height_offset
 		var coord: Vector2i = TerrainBrushCore.world_to_chunk_coord(pt_xz, chunk_size_m)
 		var key: String = make_chunk_key(coord, preset_id)
 		var list: Array[Transform3D] = get_chunk_transforms_by_key(key)
@@ -182,7 +230,7 @@ func paint_foliage_dab(
 	return result_keys
 
 
-func erase_foliage_dab(hit_pos: Vector3, radius: float, preset_filter: String = "") -> Array[String]:
+func erase_foliage_dab(hit_pos: Vector3, radius: float, preset_filter: String = "", road_erase_only: bool = false) -> Array[String]:
 	var local_hit: Vector3 = (global_transform.affine_inverse() * hit_pos) if is_inside_tree() else hit_pos
 	var center_xz := Vector2(hit_pos.x, hit_pos.z)
 	var coords: Array[Vector2i] = TerrainBrushCore.get_overlapping_chunk_coords(center_xz, radius, chunk_size_m)
@@ -191,6 +239,8 @@ func erase_foliage_dab(hit_pos: Vector3, radius: float, preset_filter: String = 
 
 	for coord: Vector2i in coords:
 		for pid: String in preset_ids:
+			if road_erase_only and not bool(TerrainBrushConfig.get_foliage_preset(pid).get("erase_on_road", true)):
+				continue
 			var key: String = make_chunk_key(coord, pid)
 			if not _chunk_transforms.has(key):
 				continue
@@ -219,16 +269,18 @@ func reproject_with_sampler(sampler: Callable) -> int:
 	for k: Variant in keys:
 		var key_str: String = str(k)
 		var meta: Dictionary = parse_chunk_key(key_str)
-		var preset: Dictionary = TerrainBrushConfig.get_foliage_preset(str(meta["preset_id"]))
+		var pid_str: String = str(meta["preset_id"])
+		var preset: Dictionary = TerrainBrushConfig.get_foliage_preset(pid_str)
 		var align_strength: float = float(preset.get("normal_align", TerrainBrushConfig.DEFAULT_NORMAL_ALIGN))
+		var height_offset: float = flower_height_offset if pid_str == "flowers" else float(preset.get("height_offset", 0.0))
 		var list: Array[Transform3D] = get_chunk_transforms_by_key(key_str)
 		var next_list: Array[Transform3D] = []
 		for xform: Transform3D in list:
 			var pt_xz := Vector2(xform.origin.x, xform.origin.z)
 			var hit: Dictionary = sampler.call(pt_xz, xform.origin.y)
 			if bool(hit.get("hit", false)):
-				var new_pos: Vector3 = hit.get("position", xform.origin)
 				var new_norm: Vector3 = hit.get("normal", Vector3.UP)
+				var new_pos: Vector3 = (hit.get("position", xform.origin) as Vector3) + new_norm.normalized() * height_offset
 				var sc: float = xform.basis.get_scale().x
 				var yaw: float = xform.basis.get_euler().y
 				next_list.append(FoliageBrushCore.compute_instance_transform(new_pos, new_norm, align_strength, yaw, sc))
@@ -335,17 +387,36 @@ func _refresh_all_visibility_ranges() -> void:
 
 
 func _get_mesh_for_preset(preset_id: String) -> Mesh:
+	if _preset_meshes.has(preset_id):
+		return _preset_meshes[preset_id] as Mesh
 	_ensure_default_meshes_and_shader()
 	var preset: Dictionary = TerrainBrushConfig.get_foliage_preset(preset_id)
+	var mesh_path: String = str(preset.get("mesh_resource_path", ""))
+	if not mesh_path.is_empty() and ResourceLoader.exists(mesh_path):
+		var res: Resource = ResourceLoader.load(mesh_path)
+		if res is MultiMesh and (res as MultiMesh).mesh != null:
+			var mm_mesh: Mesh = (res as MultiMesh).mesh
+			_preset_meshes[preset_id] = mm_mesh
+			return mm_mesh
+		if res is Mesh:
+			_preset_meshes[preset_id] = res as Mesh
+			return res as Mesh
 	var mode: int = int(preset.get("mesh_mode", TerrainBrushConfig.FoliageMeshMode.CROSS_QUAD))
 	return billboard_mesh if mode == TerrainBrushConfig.FoliageMeshMode.BILLBOARD else cross_quad_mesh
 
 
-func _get_material_for_preset(preset_id: String) -> ShaderMaterial:
+func _get_material_for_preset(preset_id: String) -> Material:
 	if _preset_materials.has(preset_id):
-		return _preset_materials[preset_id] as ShaderMaterial
+		return _preset_materials[preset_id] as Material
 	_ensure_default_meshes_and_shader()
 	var preset: Dictionary = TerrainBrushConfig.get_foliage_preset(preset_id)
+	var mat_path: String = str(preset.get("material_path", ""))
+	if not mat_path.is_empty() and ResourceLoader.exists(mat_path):
+		var custom_res: Resource = ResourceLoader.load(mat_path)
+		if custom_res is Material:
+			_preset_materials[preset_id] = custom_res
+			_custom_material_presets[preset_id] = true
+			return custom_res as Material
 	var mat := ShaderMaterial.new()
 	if foliage_shader != null:
 		mat.shader = foliage_shader
@@ -370,9 +441,42 @@ func _get_material_for_preset(preset_id: String) -> ShaderMaterial:
 
 func _sync_voronoi_to_materials() -> void:
 	for k: Variant in _preset_materials.keys():
+		var preset_id: String = str(k)
+		if _custom_material_presets.has(preset_id):
+			continue
 		var mat: Variant = _preset_materials[k]
 		if mat is ShaderMaterial:
-			_apply_voronoi_params(mat as ShaderMaterial)
+			var sm := mat as ShaderMaterial
+			var preset: Dictionary = TerrainBrushConfig.get_foliage_preset(preset_id)
+			sm.set_shader_parameter(&"base_color", preset.get("base_color", Color(0.30, 0.39, 0.30)))
+			sm.set_shader_parameter(&"tip_color", preset.get("tip_color", Color(0.34, 0.43, 0.32)))
+			_apply_voronoi_params(sm)
+	_notify_splat_managers_parity()
+
+
+func get_ground_parity_params() -> Dictionary:
+	var preset: Dictionary = TerrainBrushConfig.get_foliage_preset(active_ground_sync_preset)
+	var base_col: Color = preset.get("base_color", Color(0.30, 0.39, 0.30, 1.0)) as Color
+	var origin_xz: Vector2 = Vector2(global_position.x, global_position.z) if is_inside_tree() else Vector2.ZERO
+	return TerrainColorParityCore.build_parity_params_from_foliage(
+		base_col,
+		voronoi_enabled,
+		voronoi_scale,
+		voronoi_strength,
+		voronoi_smoothness,
+		voronoi_tint_a,
+		voronoi_tint_b,
+		voronoi_quantize_steps,
+		dry_grass_color,
+		dry_influence_strength,
+		dry_edge_softness,
+		origin_xz
+	)
+
+
+func _notify_splat_managers_parity() -> void:
+	if is_inside_tree() and get_tree() != null:
+		get_tree().call_group("terrain_splat_manager", "sync_from_foliage_manager", self)
 
 
 func _apply_voronoi_params(mat: ShaderMaterial) -> void:
@@ -383,6 +487,22 @@ func _apply_voronoi_params(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter(&"voronoi_tint_a", voronoi_tint_a)
 	mat.set_shader_parameter(&"voronoi_tint_b", voronoi_tint_b)
 	mat.set_shader_parameter(&"voronoi_quantize_steps", voronoi_quantize_steps)
+	mat.set_shader_parameter(&"dry_grass_color", dry_grass_color)
+	mat.set_shader_parameter(&"dry_influence_strength", dry_influence_strength)
+	mat.set_shader_parameter(&"dry_edge_softness", dry_edge_softness)
+	if _linked_splat_manager != null and is_instance_valid(_linked_splat_manager) and _linked_splat_manager.has_method("get_chunk_array_texture"):
+		var arr_tex: Variant = _linked_splat_manager.call("get_chunk_array_texture")
+		var splat_on: bool = bool(_linked_splat_manager.get("splat_enabled")) and arr_tex != null
+		var chunk_m: float = float(_linked_splat_manager.get("chunk_size_m"))
+		var origin_c: Vector2i = _linked_splat_manager.get("grid_origin_chunk")
+		var g_size: Vector2i = _linked_splat_manager.get("grid_size")
+		mat.set_shader_parameter(&"cyclops_splat_enabled", splat_on)
+		mat.set_shader_parameter(&"cyclops_splat_array", arr_tex)
+		mat.set_shader_parameter(&"cyclops_grid_origin", Vector2(float(origin_c.x) * chunk_m, float(origin_c.y) * chunk_m))
+		mat.set_shader_parameter(&"cyclops_grid_size", g_size)
+		mat.set_shader_parameter(&"cyclops_chunk_size", chunk_m)
+	else:
+		mat.set_shader_parameter(&"cyclops_splat_enabled", false)
 
 
 static func _build_cross_quad_mesh() -> ArrayMesh:

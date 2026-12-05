@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ProjectileSpellCard" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/core/magic/projectile_spell_card.gd" id="1_proj"]
+
+[resource]
+script = ExtResource("1_proj")
+base_damage = 38.0
+base_speed = 9.0
+base_lifetime = 3.0
+base_gravity_scale = 1.0
+projectile_radius = 0.36
+base_color = Color(0.55, 0.45, 0.9, 1)
+override_color_if_default = true
+card_name = "Esfera Pesada"
+type = 0
+mana_cost = 22.0
+cast_delay = 0.35

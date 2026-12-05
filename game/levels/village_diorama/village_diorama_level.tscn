@@ -1,0 +1,110 @@
+[gd_scene format=3 uid="uid://c54odia34aflm"]
+
+[ext_resource type="Script" uid="uid://dcnjerm7noht" path="res://levels/village_diorama/village_diorama_level.gd" id="1_vd_ctrl"]
+[ext_resource type="Script" uid="uid://brcimd12tx3dm" path="res://src/shaders/forest/edge_detection_compositor.gd" id="2_edge_comp"]
+[ext_resource type="PackedScene" uid="uid://cmqsgx2hv2ake" path="res://src/scenes/player/player_character.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://src/scenes/props/return_crystal_portal.tscn" id="4_portal"]
+[ext_resource type="PackedScene" uid="uid://0c7rcq8xavx5" path="res://assets/models/buildings/village_diorama/village_diorama.glb" id="5_diorama"]
+[ext_resource type="Material" uid="uid://cudoptcrtgl7u" path="res://assets/materials/forest/grass.tres" id="6_grass_mat"]
+[ext_resource type="ArrayMesh" uid="uid://dii43dejxwbal" path="res://assets/models/forest/grass_plane_mesh.res" id="7_grass_mesh"]
+
+[sub_resource type="MultiMesh" id="MultiMesh_vd_grass"]
+transform_format = 1
+instance_count = 25
+mesh = ExtResource("7_grass_mesh")
+buffer = PackedFloat32Array(1.45, 0, 0, -4.8, 0, 1.45, 0, 0.22, 0, 0, 1.45, 2.8, 1.45, 0, 0, -4.2, 0, 1.45, 0, 0.22, 0, 0, 1.45, 2.8, 1.45, 0, 0, -3.6, 0, 1.45, 0, 0.22, 0, 0, 1.45, 2.8, 1.45, 0, 0, -3, 0, 1.45, 0, 0.22, 0, 0, 1.45, 2.8, 1.45, 0, 0, -2.4, 0, 1.45, 0, 0.22, 0, 0, 1.45, 2.8, 1.45, 0, 0, -4.8, 0, 1.45, 0, 0.22, 0, 0, 1.45, 3.4, 1.45, 0, 0, -4.2, 0, 1.45, 0, 0.22, 0, 0, 1.45, 3.4, 1.45, 0, 0, -3.6, 0, 1.45, 0, 0.22, 0, 0, 1.45, 3.4, 1.45, 0, 0, -3, 0, 1.45, 0, 0.22, 0, 0, 1.45, 3.4, 1.45, 0, 0, -2.4, 0, 1.45, 0, 0.22, 0, 0, 1.45, 3.4, 1.45, 0, 0, -4.8, 0, 1.45, 0, 0.22, 0, 0, 1.45, 4, 1.45, 0, 0, -4.2, 0, 1.45, 0, 0.22, 0, 0, 1.45, 4, 1.45, 0, 0, -3.6, 0, 1.45, 0, 0.22, 0, 0, 1.45, 4, 1.45, 0, 0, -3, 0, 1.45, 0, 0.22, 0, 0, 1.45, 4, 1.45, 0, 0, -2.4, 0, 1.45, 0, 0.22, 0, 0, 1.45, 4, 1.45, 0, 0, -4.8, 0, 1.45, 0, 0.22, 0, 0, 1.45, 4.6, 1.45, 0, 0, -4.2, 0, 1.45, 0, 0.22, 0, 0, 1.45, 4.6, 1.45, 0, 0, -3.6, 0, 1.45, 0, 0.22, 0, 0, 1.45, 4.6, 1.45, 0, 0, -3, 0, 1.45, 0, 0.22, 0, 0, 1.45, 4.6, 1.45, 0, 0, -2.4, 0, 1.45, 0, 0.22, 0, 0, 1.45, 4.6, 1.45, 0, 0, -4.8, 0, 1.45, 0, 0.22, 0, 0, 1.45, 5.2, 1.45, 0, 0, -4.2, 0, 1.45, 0, 0.22, 0, 0, 1.45, 5.2, 1.45, 0, 0, -3.6, 0, 1.45, 0, 0.22, 0, 0, 1.45, 5.2, 1.45, 0, 0, -3, 0, 1.45, 0, 0.22, 0, 0, 1.45, 5.2, 1.45, 0, 0, -2.4, 0, 1.45, 0, 0.22, 0, 0, 1.45, 5.2)
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_vd"]
+sky_top_color = Color(0.035, 0.25, 0.62, 1)
+sky_horizon_color = Color(0.38, 0.7, 0.84, 1)
+ground_bottom_color = Color(0.18, 0.28, 0.16, 1)
+ground_horizon_color = Color(0.38, 0.7, 0.84, 1)
+
+[sub_resource type="Sky" id="Sky_vd"]
+sky_material = SubResource("ProceduralSkyMaterial_vd")
+
+[sub_resource type="Environment" id="Environment_vd"]
+background_mode = 2
+sky = SubResource("Sky_vd")
+ambient_light_source = 2
+ambient_light_color = Color(0.3, 0.47, 0.82, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+tonemap_exposure = 1.2
+ssil_radius = 8.61
+fog_enabled = true
+fog_light_color = Color(0.4, 0.67, 0.85, 1)
+fog_density = 0.007
+
+[sub_resource type="CompositorEffect" id="CompositorEffect_vd"]
+resource_local_to_scene = false
+resource_name = ""
+enabled = true
+effect_callback_type = 1
+access_resolved_color = false
+access_resolved_depth = false
+needs_motion_vectors = false
+needs_normal_roughness = true
+script = ExtResource("2_edge_comp")
+
+[sub_resource type="Compositor" id="Compositor_vd"]
+compositor_effects = Array[CompositorEffect]([SubResource("CompositorEffect_vd")])
+
+[node name="VillageDioramaLevel" type="Node3D" unique_id=762767677]
+script = ExtResource("1_vd_ctrl")
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=5320525]
+texture_filter = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch = true
+stretch_shrink = 2
+mouse_target = true
+
+[node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=1093945032]
+handle_input_locally = false
+size = Vector2i(640, 360)
+render_target_update_mode = 4
+
+[node name="World" type="Node3D" parent="SubViewportContainer/SubViewport" unique_id=984887912]
+
+[node name="VillageDiorama" parent="SubViewportContainer/SubViewport/World" unique_id=113572262 instance=ExtResource("5_diorama")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -55)
+
+[node name="MultiMeshGrass" type="MultiMeshInstance3D" parent="SubViewportContainer/SubViewport/World" unique_id=1761239801]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3154955, 0, 2.6135077)
+material_override = ExtResource("6_grass_mat")
+cast_shadow = 0
+lod_bias = 0.001
+multimesh = SubResource("MultiMesh_vd_grass")
+
+[node name="PlayerCharacter" parent="SubViewportContainer/SubViewport/World" unique_id=1812755424 instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3143806, 0.22530723, 4.25351)
+durazno_model_scale = 0.75
+
+[node name="HubReturnPortal" parent="SubViewportContainer/SubViewport/World" unique_id=1493936913 instance=ExtResource("4_portal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6358986, 0.26945743, 11.463422)
+portal_color = Color(0.2, 0.85, 0.35, 1)
+
+[node name="Camera3D" type="Camera3D" parent="SubViewportContainer/SubViewport" unique_id=1966701485]
+transform = Transform3D(1, 0, 0, 0, 0.766044, 0.642788, 0, -0.642788, 0.766044, -1.8, 10, 16)
+fov = 32.0
+far = 150.0
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="SubViewportContainer/SubViewport" unique_id=1588466390]
+transform = Transform3D(0.819152, 0.439385, -0.368688, 0, 0.642788, 0.766044, 0.573576, -0.627507, 0.526541, 0, 4.54012, -5.94112)
+light_color = Color(1, 0.94, 0.81, 1)
+light_energy = 2.0
+shadow_enabled = true
+shadow_bias = 0.12
+shadow_blur = 1.5
+directional_shadow_mode = 0
+directional_shadow_max_distance = 55.0
+directional_shadow_pancake_size = 400.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewportContainer/SubViewport" unique_id=950012208]
+environment = SubResource("Environment_vd")
+compositor = SubResource("Compositor_vd")

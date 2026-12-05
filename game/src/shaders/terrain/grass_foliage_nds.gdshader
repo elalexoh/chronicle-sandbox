@@ -10,26 +10,42 @@ global uniform sampler2D wind_noise : filter_linear_mipmap;
 uniform bool is_billboard = false;
 uniform vec4 base_color : source_color = vec4(0.18, 0.45, 0.16, 1.0);
 uniform vec4 tip_color : source_color = vec4(0.38, 0.76, 0.28, 1.0);
-uniform sampler2D grass_alpha : source_color, filter_nearest;
+uniform sampler2D grass_alpha : source_color;
 uniform bool use_alpha_texture = false;
 
 uniform float grass_bend_amount = 1.0;
-uniform float sway_back : hint_range(0.0, 1.0, 0.01) = 0.65;
+uniform float sway_back : hint_range(0.0, 1.0, 0.01) = 1.0;
 uniform float distance_fade_start = 28.0;
 uniform float distance_fade_end = 36.0;
+
+#include "res://src/shaders/forest/dry_grass_common.gdshaderinc"
+#include "res://src/shaders/forest/terrain_splat_common.gdshaderinc"
+
+// Influencia de pasto seco sobre pasto circundante
+uniform vec4 dry_grass_color : source_color = vec4(0.50, 0.46, 0.34, 1.0);
+uniform float dry_influence_strength : hint_range(0.0, 1.0, 0.05) = 1.0;
+uniform float dry_edge_softness : hint_range(0.05, 1.0, 0.05) = 0.45;
+
+// Splatmap por chunks de TerrainSplatManager (opcional)
+uniform bool cyclops_splat_enabled = false;
+uniform sampler2DArray cyclops_splat_array : filter_linear, repeat_disable;
+uniform vec2 cyclops_grid_origin = vec2(-64.0, -64.0);
+uniform ivec2 cyclops_grid_size = ivec2(4, 4);
+uniform float cyclops_chunk_size = 32.0;
 
 // Variación orgánica por celdas Voronoi en World-Space XZ
 uniform bool voronoi_enabled = true;
 uniform float voronoi_scale = 0.22;
 uniform float voronoi_strength : hint_range(0.0, 1.0, 0.01) = 0.38;
 uniform float voronoi_smoothness : hint_range(0.0, 1.0, 0.02) = 0.65;
-uniform vec4 voronoi_tint_a : source_color = vec4(0.075, 0.56, 0.16, 1.0);
-uniform vec4 voronoi_tint_b : source_color = vec4(0.17, 0.77, 0.22, 1.0);
+uniform vec4 voronoi_tint_a : source_color = vec4(0.26, 0.34, 0.27, 1.0);
+uniform vec4 voronoi_tint_b : source_color = vec4(0.35, 0.43, 0.32, 1.0);
 uniform float voronoi_quantize_steps = 0.0;
 
 varying vec3 v_world_pos;
 varying float v_cam_dist;
 varying vec3 v_node_pos_view;
+varying vec3 v_node_pos_world;
 
 vec2 _voronoi_hash22(vec2 p) {
 	p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
@@ -70,14 +86,16 @@ float _sample_voronoi_cell(vec2 xz) {
 
 void vertex() {
 	v_node_pos_view = NODE_POSITION_VIEW;
+	v_node_pos_world = NODE_POSITION_WORLD;
 	vec4 world_pos = MODEL_MATRIX * vec4(VERTEX, 1.0);
 	float tip_mask = 1.0 - UV.y;
 
-	// Viento global NDS
+	// Viento global NDS (paridad con grass_billboard.gdshader)
 	vec2 wind_uv = (world_pos.xz * max(wind_scale, 0.001)) - (TIME * wind_speed * wind_direction.xz);
-	float w_noise = textureLod(wind_noise, wind_uv, 1.0).r;
+	float w_noise = textureLod(wind_noise, wind_uv, 2.0).r;
 	w_noise = w_noise * (1.0 + sway_back) - sway_back;
-	vec3 wind_offset = wind_direction * (w_noise * wind_strength * grass_bend_amount * tip_mask);
+	vec3 wind_dir_local = is_billboard ? normalize(VIEW_MATRIX * vec4(wind_direction, 0.0)).xyz : wind_direction;
+	vec3 wind_offset = wind_dir_local * (w_noise * wind_strength * grass_bend_amount * tip_mask);
 
 	if (is_billboard) {
 		MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
@@ -116,18 +134,44 @@ void fragment() {
 
 	float dist_fade = 1.0 - smoothstep(distance_fade_start, max(distance_fade_end, distance_fade_start + 0.1), v_cam_dist);
 
-	vec3 grass_albedo = mix(base_color.rgb, tip_color.rgb, tip_mask);
+	float noise = texture(wind_noise, v_node_pos_world.xz * 0.04).r;
+	noise = (noise + 2.5) / 3.5;
+	noise = ceil(noise * 5.0) / 5.0;
+
+	vec3 grass_albedo = mix(base_color.rgb, tip_color.rgb, tip_mask) * noise;
 	if (voronoi_enabled && voronoi_strength > 0.001) {
 		float v_cell = _sample_voronoi_cell(v_world_pos.xz * max(voronoi_scale, 0.005));
 		vec3 v_tint = mix(voronoi_tint_a.rgb, voronoi_tint_b.rgb, v_cell);
 		grass_albedo = mix(grass_albedo, v_tint, voronoi_strength);
 	}
 
+	// Impacto de color del pasto seco (parches + splatmap global + splatmap Cyclops) + supresión en camino de tierra
+	float cyclops_dry = 0.0;
+	float cyclops_road = 0.0;
+	if (cyclops_splat_enabled && cyclops_chunk_size > 0.001) {
+		vec2 rel = (v_world_pos.xz - cyclops_grid_origin) / cyclops_chunk_size;
+		ivec2 cell = ivec2(floor(rel));
+		if (cell.x >= 0 && cell.y >= 0 && cell.x < cyclops_grid_size.x && cell.y < cyclops_grid_size.y) {
+			vec2 c_uv = fract(rel);
+			int layer_idx = cell.y * cyclops_grid_size.x + cell.x;
+			vec4 raw_splat = textureLod(cyclops_splat_array, vec3(c_uv, float(layer_idx)), 0.0);
+			cyclops_dry = smoothstep(0.04, clamp(0.15 + dry_edge_softness * 0.85, 0.15, 1.0), raw_splat.b);
+			cyclops_road = raw_splat.r;
+		}
+	}
+	vec4 global_splat = sample_terrain_splat(v_world_pos.xz);
+	if (max(cyclops_road, global_splat.r) > 0.35) {
+		discard;
+	}
+	float dryness = max(max(compute_dryness(v_world_pos.xz), global_splat.b), cyclops_dry);
+	grass_albedo = mix(grass_albedo, dry_grass_color.rgb * noise, clamp(dryness * dry_influence_strength, 0.0, 1.0));
+
 	ALBEDO = grass_albedo;
 	ALPHA = blade_alpha * dist_fade;
 	ALPHA_SCISSOR_THRESHOLD = 0.75;
 	SPECULAR = 0.0;
-	ROUGHNESS = 1.0;
+	ROUGHNESS = 0.0;
+	LIGHT_VERTEX = v_node_pos_view;
 }
 
 void light() {
