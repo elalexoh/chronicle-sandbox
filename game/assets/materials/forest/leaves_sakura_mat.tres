@@ -1,13 +1,14 @@
-[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b4q1hlx8jiyb"]
 
-[ext_resource type="Shader" path="res://src/shaders/forest/tree_leaves.gdshader" id="1_fsj3v"]
-[ext_resource type="Texture2D" path="res://assets/textures/forest/leaf_alpha.png" id="2_ll40k"]
+[ext_resource type="Shader" uid="uid://co2jw3fnyc6aa" path="res://src/shaders/forest/tree_leaves.gdshader" id="1_fsj3v"]
+[ext_resource type="Texture2D" uid="uid://qpktklffdmbm" path="res://assets/textures/forest/leaf_alpha.png" id="2_ll40k"]
 
 [resource]
 render_priority = 0
 shader = ExtResource("1_fsj3v")
 shader_parameter/color = Color(0.98, 0.62, 0.76, 1)
 shader_parameter/alpha = ExtResource("2_ll40k")
-shader_parameter/leaves_scale = 1.05
+shader_parameter/leaves_scale = 1.25
+shader_parameter/alpha_cutout = 0.1
 shader_parameter/leaf_bend_amount = 0.7
 shader_parameter/light_steps = 5.0
