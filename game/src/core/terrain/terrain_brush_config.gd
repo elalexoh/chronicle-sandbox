@@ -53,11 +53,11 @@ const BRUSH_LABELS: Dictionary = {
 }
 
 const BRUSH_PREVIEW_COLORS: Dictionary = {
-	BrushType.GRASS: Color(0.28, 0.65, 0.26, 1.0),
-	BrushType.DIRT_ROAD: Color(0.56, 0.40, 0.24, 1.0),
-	BrushType.STONE_PATH: Color(0.54, 0.56, 0.60, 1.0),
-	BrushType.DRY_GRASS: Color(0.75, 0.64, 0.24, 1.0),
-	BrushType.SAND_SHORE: Color(0.84, 0.77, 0.54, 1.0),
+	BrushType.GRASS: Color(0.30, 0.39, 0.30, 1.0),
+	BrushType.DIRT_ROAD: Color(0.42, 0.36, 0.30, 1.0),
+	BrushType.STONE_PATH: Color(0.44, 0.45, 0.47, 1.0),
+	BrushType.DRY_GRASS: Color(0.50, 0.46, 0.34, 1.0),
+	BrushType.SAND_SHORE: Color(0.60, 0.57, 0.47, 1.0),
 }
 
 
@@ -79,48 +79,65 @@ const FOLIAGE_PRESETS: Dictionary = {
 		"label": "Pasto Forest (Redondo)",
 		"mesh_mode": FoliageMeshMode.BILLBOARD,
 		"alpha_texture_path": "res://assets/textures/forest/grass_round.png",
-		"base_color": Color(0.102, 0.690, 0.212, 1.0),
-		"tip_color": Color(0.102, 0.690, 0.212, 1.0),
+		"base_color": Color(0.30, 0.39, 0.30, 1.0),
+		"tip_color": Color(0.34, 0.43, 0.32, 1.0),
 		"min_scale": 0.85,
 		"max_scale": 1.25,
 		"spacing": 0.45,
 		"normal_align": 0.35,
 		"min_up_dot": 0.55,
-		"preview_color": Color(0.102, 0.690, 0.212, 1.0),
+		"preview_color": Color(0.30, 0.39, 0.30, 1.0),
 	},
 	"dry_grass": {
 		"id": "dry_grass",
 		"label": "Pasto Seco Forest",
 		"mesh_mode": FoliageMeshMode.BILLBOARD,
 		"alpha_texture_path": "res://assets/textures/forest/grass_round.png",
-		"base_color": Color(0.56, 0.50, 0.19, 1.0),
-		"tip_color": Color(0.56, 0.50, 0.19, 1.0),
+		"base_color": Color(0.50, 0.46, 0.34, 1.0),
+		"tip_color": Color(0.54, 0.50, 0.37, 1.0),
 		"min_scale": 0.80,
 		"max_scale": 1.20,
 		"spacing": 0.50,
 		"normal_align": 0.35,
 		"min_up_dot": 0.55,
-		"preview_color": Color(0.56, 0.50, 0.19, 1.0),
+		"preview_color": Color(0.50, 0.46, 0.34, 1.0),
 	},
 	"tall_billboard": {
 		"id": "tall_billboard",
 		"label": "Pasto Alto Forest (Fino)",
 		"mesh_mode": FoliageMeshMode.BILLBOARD,
 		"alpha_texture_path": "res://assets/textures/forest/grass_thin.png",
-		"base_color": Color(0.102, 0.690, 0.212, 1.0),
-		"tip_color": Color(0.102, 0.690, 0.212, 1.0),
+		"base_color": Color(0.30, 0.39, 0.30, 1.0),
+		"tip_color": Color(0.35, 0.44, 0.33, 1.0),
 		"min_scale": 0.95,
 		"max_scale": 1.40,
 		"spacing": 0.55,
 		"normal_align": 0.35,
 		"min_up_dot": 0.60,
-		"preview_color": Color(0.102, 0.690, 0.212, 1.0),
+		"preview_color": Color(0.32, 0.41, 0.31, 1.0),
+	},
+	"flowers": {
+		"id": "flowers",
+		"label": "Flores Forest",
+		"mesh_mode": FoliageMeshMode.CROSS_QUAD,
+		"mesh_resource_path": "res://assets/models/forest/forest_flower_multimesh.res",
+		"material_path": "res://assets/materials/forest/flower.tres",
+		"erase_on_road": false,
+		"base_color": Color(0.75, 0.65, 0.42, 1.0),
+		"tip_color": Color(0.85, 0.76, 0.52, 1.0),
+		"min_scale": 0.85,
+		"max_scale": 1.25,
+		"height_offset": 0.38,
+		"spacing": 0.85,
+		"normal_align": 0.35,
+		"min_up_dot": 0.55,
+		"preview_color": Color(0.88, 0.72, 0.35, 1.0),
 	},
 }
 
 
 static func get_foliage_preset_ids() -> Array[String]:
-	return ["green_grass", "dry_grass", "tall_billboard"]
+	return ["green_grass", "dry_grass", "tall_billboard", "flowers"]
 
 
 static func get_foliage_preset(preset_id: String) -> Dictionary:

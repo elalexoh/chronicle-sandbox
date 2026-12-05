@@ -149,6 +149,18 @@ func _apply_stroke_step(hit_pos: Vector3, erase_now: bool, world_3d: World3D) ->
 		)
 		if not mod_coords.is_empty():
 			_stroke_modified = true
+		if brush == TerrainBrushConfig.BrushType.DIRT_ROAD and _foliage_manager != null:
+			var f_coords: Array[Vector2i] = TerrainBrushCore.get_overlapping_chunk_coords(to_xz, _brush_radius, _foliage_manager.chunk_size_m)
+			for fc: Vector2i in f_coords:
+				for pid: String in TerrainBrushConfig.get_foliage_preset_ids():
+					if not bool(TerrainBrushConfig.get_foliage_preset(pid).get("erase_on_road", true)):
+						continue
+					var fk: String = _foliage_manager.make_chunk_key(fc, pid)
+					if not _stroke_before_foliage.has(fk):
+						_stroke_before_foliage[fk] = _foliage_manager.get_chunk_transforms_by_key(fk).duplicate()
+			var erased_keys: Array[String] = _foliage_manager.erase_foliage_dab(hit_pos, _brush_radius, "", true)
+			if not erased_keys.is_empty():
+				_stroke_modified = true
 	else:
 		if _foliage_manager == null:
 			return
@@ -173,6 +185,18 @@ func _apply_stroke_step(hit_pos: Vector3, erase_now: bool, world_3d: World3D) ->
 			mod_keys = _foliage_manager.paint_foliage_dab(
 				hit_pos, _selected_preset, _brush_radius, _foliage_spacing, _foliage_align, min_up, sampler
 			)
+			if _selected_preset == "dry_grass" and _splat_manager != null and _splat_manager.is_height_in_range(hit_pos.y):
+				var bleed_r: float = _brush_radius * 1.35
+				var bleed_touched: Array[Vector2i] = TerrainBrushCore.get_overlapping_chunk_coords(to_xz, bleed_r, _splat_manager.chunk_size_m)
+				var bleed_from: Array[Vector2i] = TerrainBrushCore.get_overlapping_chunk_coords(_last_paint_xz, bleed_r, _splat_manager.chunk_size_m)
+				for bc: Vector2i in bleed_touched + bleed_from:
+					if _splat_manager.is_chunk_in_grid(bc) and not _stroke_before_chunks.has(bc):
+						_stroke_before_chunks[bc] = _splat_manager.get_chunk_image(bc).duplicate()
+				var bleed_mods: Array[Vector2i] = _splat_manager.paint_stroke_segment(
+					_last_paint_xz, to_xz, TerrainBrushConfig.BrushType.DRY_GRASS, bleed_r, _brush_strength * 0.45, 0.15
+				)
+				if not bleed_mods.is_empty():
+					_stroke_modified = true
 		if not mod_keys.is_empty():
 			_stroke_modified = true
 	_last_paint_xz = to_xz
@@ -190,6 +214,13 @@ func _commit_stroke_undo_redo() -> void:
 		ur.create_action("Pintar Splatmap Cyclops")
 		ur.add_do_method(self, &"_apply_undo_redo_splat", _splat_manager, after_chunks)
 		ur.add_undo_method(self, &"_apply_undo_redo_splat", _splat_manager, _stroke_before_chunks.duplicate())
+		if not _stroke_before_foliage.is_empty() and _foliage_manager != null:
+			var after_erased: Dictionary = {}
+			for fk_var: Variant in _stroke_before_foliage.keys():
+				var fk_str: String = str(fk_var)
+				after_erased[fk_str] = _foliage_manager.get_chunk_transforms_by_key(fk_str).duplicate()
+			ur.add_do_method(self, &"_apply_undo_redo_foliage", _foliage_manager, after_erased)
+			ur.add_undo_method(self, &"_apply_undo_redo_foliage", _foliage_manager, _stroke_before_foliage.duplicate())
 		ur.commit_action(false)
 	elif _active_mode == TerrainBrushConfig.PaintMode.FOLIAGE and _foliage_manager != null:
 		var after_foliage: Dictionary = {}
@@ -199,6 +230,13 @@ func _commit_stroke_undo_redo() -> void:
 		ur.create_action("Pintar Follaje Cyclops")
 		ur.add_do_method(self, &"_apply_undo_redo_foliage", _foliage_manager, after_foliage)
 		ur.add_undo_method(self, &"_apply_undo_redo_foliage", _foliage_manager, _stroke_before_foliage.duplicate())
+		if not _stroke_before_chunks.is_empty() and _splat_manager != null:
+			var after_bleed: Dictionary = {}
+			for bc_key: Variant in _stroke_before_chunks.keys():
+				var b_coord: Vector2i = bc_key as Vector2i
+				after_bleed[b_coord] = _splat_manager.get_chunk_image(b_coord).duplicate()
+			ur.add_do_method(self, &"_apply_undo_redo_splat", _splat_manager, after_bleed)
+			ur.add_undo_method(self, &"_apply_undo_redo_splat", _splat_manager, _stroke_before_chunks.duplicate())
 		ur.commit_action(false)
 
 

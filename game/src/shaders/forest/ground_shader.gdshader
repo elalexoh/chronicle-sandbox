@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode specular_disabled;
+render_mode specular_disabled, cull_disabled;
 
 uniform vec4 ground_color : source_color;
 uniform vec4 dry_ground_color : source_color = vec4(0.56, 0.50, 0.19, 1.0);
@@ -58,6 +58,10 @@ void fragment() {
 		}
 	}
 
+	vec3 world_n = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+	if (world_n.y < 0.0) {
+		NORMAL = -NORMAL;
+	}
 	ALBEDO = mix(base_color, ring_glow_accum, clamp(ring_blend_strength * 0.85, 0.0, 0.90));
 	EMISSION = ring_glow_accum * 0.50;
 	SPECULAR = 0.0;
