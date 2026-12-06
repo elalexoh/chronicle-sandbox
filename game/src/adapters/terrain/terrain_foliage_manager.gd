@@ -7,6 +7,8 @@ const GROUP_NAME: String = "terrain_foliage_manager"
 const SHADER_PATH: String = "res://src/shaders/terrain/grass_foliage_nds.gdshader"
 const LEGACY_SHADER_PATH: String = "res://src/shaders/terrain/grass_foliage_nds_legacy.gdshader"
 const FOREST_GRASS_MESH_PATH: String = "res://assets/models/forest/grass_plane_mesh.res"
+const TerrainColorPresetCoreScript := preload("res://src/core/terrain/terrain_color_preset_core.gd")
+const TerrainColorPresetScript := preload("res://src/adapters/terrain/terrain_color_preset.gd")
 
 @export_group("Chunks y Visibilidad")
 @export_range(4.0, 64.0, 2.0) var chunk_size_m: float = TerrainBrushConfig.DEFAULT_FOLIAGE_CHUNK_SIZE
@@ -28,6 +30,16 @@ const FOREST_GRASS_MESH_PATH: String = "res://assets/models/forest/grass_plane_m
 @export var billboard_mesh: Mesh = null
 @export var foliage_shader: Shader = null
 @export var legacy_foliage_shader: Shader = null
+
+@export_group("Presets de Colorimetría")
+@export var color_preset: TerrainColorPreset = null:
+	set(value):
+		color_preset = value
+		if color_preset != null:
+			apply_color_preset(color_preset)
+@export var preset_save_name: String = "custom_preset"
+@export_tool_button("Guardar Preset Como... (.tres)", "Save") var save_preset_action: Callable = _on_save_preset_button_pressed
+@export_tool_button("Reaplicar Preset", "Reload") var reapply_preset_action: Callable = apply_assigned_color_preset
 
 @export_group("Color General")
 @export_range(-0.5, 0.5, 0.01) var global_hue_shift: float = TerrainColorParityCore.DEFAULT_COZY_GLOBAL_HUE:
@@ -249,6 +261,7 @@ var _preset_meshes: Dictionary = {}    # preset_id -> Mesh
 var _custom_material_presets: Dictionary = {} # preset_id -> bool
 var _stroke_seed: int = 1
 var _linked_splat_manager: Node = null
+var _applying_preset: bool = false
 
 
 func _enter_tree() -> void:
@@ -605,6 +618,8 @@ func _get_material_for_preset(preset_id: String) -> Material:
 
 
 func _sync_voronoi_to_materials() -> void:
+	if _applying_preset:
+		return
 	for k: Variant in _preset_materials.keys():
 		var preset_id: String = str(k)
 		if _custom_material_presets.has(preset_id):
@@ -633,6 +648,8 @@ func _resolve_preset_tip_color(preset_id: String, preset: Dictionary) -> Color:
 
 
 func _refresh_biome_master_palette() -> void:
+	if _applying_preset:
+		return
 	if biome_master_enabled:
 		var pal: Dictionary = TerrainColorParityCore.compute_biome_palette(
 			biome_color,
@@ -792,3 +809,133 @@ static func _build_billboard_mesh() -> QuadMesh:
 	qm.size = Vector2(0.85, 0.75)
 	qm.center_offset = Vector3(0.0, 0.375, 0.0)
 	return qm
+
+
+func apply_assigned_color_preset() -> void:
+	apply_color_preset(color_preset)
+
+
+func apply_color_preset(preset: TerrainColorPreset) -> void:
+	if preset == null:
+		return
+	var data: Dictionary = TerrainColorPresetCoreScript.sanitize_preset_dict(preset.to_dictionary())
+	_applying_preset = true
+	for key: Variant in data.keys():
+		set(str(key), data[key])
+	_applying_preset = false
+	_sync_voronoi_to_materials()
+
+
+func export_color_preset(target: TerrainColorPreset = null) -> TerrainColorPreset:
+	var preset: TerrainColorPreset = target if target != null else TerrainColorPresetScript.new()
+	preset.apply_from_dictionary({
+		"global_hue_shift": global_hue_shift,
+		"global_saturation": global_saturation,
+		"biome_master_enabled": biome_master_enabled,
+		"biome_color": biome_color,
+		"biome_tip_value_offset": biome_tip_value_offset,
+		"biome_tip_hue_shift": biome_tip_hue_shift,
+		"biome_dark_value_scale": biome_dark_value_scale,
+		"biome_dark_sat_scale": biome_dark_sat_scale,
+		"biome_dark_hue_shift": biome_dark_hue_shift,
+		"biome_bright_value_scale": biome_bright_value_scale,
+		"biome_bright_sat_scale": biome_bright_sat_scale,
+		"biome_bright_hue_shift": biome_bright_hue_shift,
+		"voronoi_enabled": voronoi_enabled,
+		"grass_base_color": grass_base_color,
+		"grass_tip_color": grass_tip_color,
+		"voronoi_scale": voronoi_scale,
+		"voronoi_strength": voronoi_strength,
+		"voronoi_smoothness": voronoi_smoothness,
+		"voronoi_tint_a": voronoi_tint_a,
+		"voronoi_tint_b": voronoi_tint_b,
+		"voronoi_quantize_steps": voronoi_quantize_steps,
+		"dry_grass_color": dry_grass_color,
+		"dry_influence_strength": dry_influence_strength,
+		"dry_edge_softness": dry_edge_softness,
+		"cozy_toon_enabled": cozy_toon_enabled,
+		"organic_fbm_enabled": organic_fbm_enabled,
+		"cozy_variation_scale": cozy_variation_scale,
+		"cozy_variation_strength": cozy_variation_strength,
+		"cozy_base_color": cozy_base_color,
+		"cozy_tip_color": cozy_tip_color,
+		"cozy_tint_a": cozy_tint_a,
+		"cozy_tint_b": cozy_tint_b,
+		"hue_shift_root": hue_shift_root,
+		"hue_shift_tip": hue_shift_tip,
+		"root_ao_strength": root_ao_strength,
+		"root_ao_height": root_ao_height,
+		"root_ao_color": root_ao_color,
+		"normal_blend_up": normal_blend_up,
+		"backlight_color": backlight_color,
+		"backlight_strength": backlight_strength,
+		"toon_light_steps": toon_light_steps,
+		"toon_smoothness": toon_smoothness,
+		"toon_shadow_tint": toon_shadow_tint,
+		"gust_highlight_color": gust_highlight_color,
+		"gust_highlight_strength": gust_highlight_strength,
+		"gust_scale": gust_scale,
+		"gust_threshold": gust_threshold,
+	})
+	return preset
+
+
+func _on_save_preset_button_pressed() -> void:
+	if Engine.is_editor_hint() and Engine.has_singleton("EditorInterface") and ClassDB.can_instantiate(&"EditorFileDialog"):
+		var dlg_obj: Object = ClassDB.instantiate(&"EditorFileDialog")
+		var dlg := dlg_obj as FileDialog
+		if dlg != null:
+			dlg.file_mode = FileDialog.FILE_MODE_SAVE_FILE
+			dlg.access = FileDialog.ACCESS_RESOURCES
+			dlg.title = "Guardar Preset de Colorimetría (.tres)"
+			dlg.clear_filters()
+			dlg.add_filter("*.tres", "TerrainColorPreset Resource")
+			var presets_dir: String = TerrainColorPresetCoreScript.PRESETS_DIR
+			if not DirAccess.dir_exists_absolute(presets_dir):
+				DirAccess.make_dir_recursive_absolute(presets_dir)
+			dlg.current_dir = presets_dir
+			var default_file: String = "%s.tres" % TerrainColorPresetCoreScript.sanitize_preset_filename(preset_save_name)
+			if color_preset != null and not color_preset.resource_path.is_empty():
+				dlg.current_dir = color_preset.resource_path.get_base_dir()
+				default_file = color_preset.resource_path.get_file()
+			dlg.current_file = default_file
+			dlg.file_selected.connect(func(selected_path: String) -> void:
+				save_color_preset_to_path(selected_path)
+				dlg.queue_free()
+			)
+			dlg.canceled.connect(func() -> void:
+				dlg.queue_free()
+			)
+			var editor_if: Object = Engine.get_singleton("EditorInterface")
+			if editor_if != null and editor_if.has_method("popup_dialog_centered"):
+				editor_if.call("popup_dialog_centered", dlg, Vector2i(760, 520))
+				return
+			dlg.free()
+	save_current_color_preset()
+
+
+func save_color_preset_to_path(target_path: String) -> Error:
+	var clean_path: String = target_path.strip_edges()
+	if not clean_path.ends_with(".tres"):
+		clean_path += ".tres"
+	var dir_path: String = clean_path.get_base_dir()
+	if not DirAccess.dir_exists_absolute(dir_path):
+		DirAccess.make_dir_recursive_absolute(dir_path)
+	var existing_target: TerrainColorPreset = color_preset if (color_preset != null and color_preset.resource_path == clean_path) else null
+	var preset: TerrainColorPreset = export_color_preset(existing_target)
+	var err: Error = ResourceSaver.save(preset, clean_path)
+	if err == OK:
+		preset.take_over_path(clean_path)
+		_applying_preset = true
+		color_preset = preset
+		_applying_preset = false
+	return err
+
+
+func save_current_color_preset(override_dir: String = "") -> Error:
+	var target_path: String = ""
+	if override_dir.is_empty() and color_preset != null and not color_preset.resource_path.is_empty() and color_preset.resource_path.ends_with(".tres"):
+		target_path = color_preset.resource_path
+	else:
+		target_path = TerrainColorPresetCoreScript.build_preset_path(preset_save_name, override_dir)
+	return save_color_preset_to_path(target_path)
