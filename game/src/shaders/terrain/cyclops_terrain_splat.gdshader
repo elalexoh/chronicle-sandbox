@@ -56,6 +56,18 @@ uniform vec2 foliage_noise_origin_xz = vec2(0.0, 0.0);
 uniform float dry_influence_strength : hint_range(0.0, 1.0, 0.05) = 1.0;
 uniform float dry_edge_softness : hint_range(0.05, 1.0, 0.05) = 0.45;
 
+// Micro-variación cuantizada de suelo (Incremento 2)
+uniform float micro_variation_strength : hint_range(0.0, 0.5, 0.01) = 0.14;
+uniform float micro_variation_scale : hint_range(0.05, 4.0, 0.05) = 0.45;
+uniform float micro_variation_steps : hint_range(2.0, 8.0, 1.0) = 4.0;
+uniform bool organic_fbm_enabled = true;
+uniform float cozy_variation_scale : hint_range(0.02, 2.0, 0.02) = 0.28;
+uniform float cozy_variation_strength : hint_range(0.0, 1.0, 0.02) = 0.35;
+uniform vec4 cozy_tint_a : source_color = vec4(0.24, 0.38, 0.25, 1.0);
+uniform vec4 cozy_tint_b : source_color = vec4(0.42, 0.56, 0.30, 1.0);
+uniform float global_hue_shift : hint_range(-0.5, 0.5, 0.01) = 0.0;
+uniform float global_saturation : hint_range(0.0, 2.0, 0.02) = 1.0;
+
 varying vec3 v_world_pos;
 varying vec3 v_world_normal;
 
@@ -111,6 +123,34 @@ float _tri_value_noise(vec2 p) {
 	float c = _tri_hash21(i + vec2(0.0, 1.0));
 	float d = _tri_hash21(i + vec2(1.0, 1.0));
 	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+float _gnd_quintic_noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+	float a = _tri_hash21(i);
+	float b = _tri_hash21(i + vec2(1.0, 0.0));
+	float c = _tri_hash21(i + vec2(0.0, 1.0));
+	float d = _tri_hash21(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+float _gnd_sample_organic_fbm(vec2 xz) {
+	float macro = _gnd_quintic_noise(xz * 0.35);
+	float detail = _gnd_quintic_noise(xz * 1.15 + vec2(19.7, 7.3));
+	return clamp(macro * 0.72 + detail * 0.28, 0.0, 1.0);
+}
+
+vec3 _gnd_shift_hue(vec3 col, float shift) {
+	if (abs(shift) < 0.0001) {
+		return col;
+	}
+	float angle = shift * 6.2831853;
+	const vec3 k = vec3(0.57735, 0.57735, 0.57735);
+	float cos_a = cos(angle);
+	vec3 rotated = col * cos_a + cross(k, col) * sin(angle) + k * dot(k, col) * (1.0 - cos_a);
+	return clamp(rotated, 0.0, 1.0);
 }
 
 float _tri_organic_noise(vec2 p) {
@@ -208,7 +248,15 @@ void fragment() {
 
 	vec3 base_tex = use_textures ? sample_triplanar(base_texture, v_world_pos, blend_w) : vec3(1.0);
 	vec3 c_base = base_tint.rgb * grass_noise * base_tex;
-	if (voronoi_enabled && voronoi_strength > 0.001) {
+	if (organic_fbm_enabled && cozy_variation_strength > 0.001) {
+		float fbm_val = _gnd_sample_organic_fbm(v_world_pos.xz * max(cozy_variation_scale, 0.005));
+		float dark_w = (1.0 - smoothstep(0.18, 0.42, fbm_val)) * cozy_variation_strength;
+		float bright_w = smoothstep(0.58, 0.82, fbm_val) * cozy_variation_strength;
+		vec3 dark_col = mix(c_base * 0.66, cozy_tint_a.rgb * base_tex, 0.30);
+		vec3 bright_col = mix(c_base * 1.28, cozy_tint_b.rgb * base_tex, 0.30);
+		c_base = mix(c_base, dark_col, clamp(dark_w, 0.0, 1.0));
+		c_base = mix(c_base, bright_col, clamp(bright_w, 0.0, 1.0));
+	} else if (voronoi_enabled && voronoi_strength > 0.001) {
 		float v_cell = _gnd_sample_voronoi(v_world_pos.xz * max(voronoi_scale, 0.005));
 		vec3 v_tint = mix(voronoi_tint_a.rgb, voronoi_tint_b.rgb, v_cell);
 		c_base = mix(c_base, v_tint * base_tex, voronoi_strength);
@@ -222,6 +270,26 @@ void fragment() {
 	vec3 c_2 = layer_2_tint.rgb * (use_textures ? c_2_tex : vec3(1.0));
 	vec3 c_3 = layer_3_tint.rgb * grass_noise * (use_textures ? c_3_tex : vec3(1.0));
 	vec3 c_4 = layer_4_tint.rgb * (use_textures ? c_4_tex : vec3(1.0));
+
+	if (micro_variation_strength > 0.001) {
+		float mv_raw = _tri_organic_noise(v_world_pos.xz * max(micro_variation_scale, 0.05));
+		float mv_steps = max(micro_variation_steps, 2.0);
+		float mv_q = floor(mv_raw * mv_steps + 0.5) / mv_steps;
+		float mv_factor = 1.0 + (mv_q - 0.5) * 2.0 * micro_variation_strength;
+		c_base *= mv_factor;
+		c_1 *= mv_factor;
+	}
+
+	if (abs(global_hue_shift) > 0.0001) {
+		c_base = _gnd_shift_hue(c_base, global_hue_shift);
+		c_3 = _gnd_shift_hue(c_3, global_hue_shift);
+	}
+	if (abs(global_saturation - 1.0) > 0.0001) {
+		float luma = dot(c_base, vec3(0.299, 0.587, 0.114));
+		c_base = clamp(mix(vec3(luma), c_base, global_saturation), 0.0, 1.0);
+		float luma3 = dot(c_3, vec3(0.299, 0.587, 0.114));
+		c_3 = clamp(mix(vec3(luma3), c_3, global_saturation), 0.0, 1.0);
+	}
 
 	vec4 splat = sample_chunk_splat(v_world_pos);
 	float bleed = _tri_bleed_field(v_world_pos.xz);

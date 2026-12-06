@@ -1,4 +1,4 @@
-# Contexto Técnico y Constitución del Proyecto: clone-ffcc
+# Contexto Técnico y Constitución del Proyecto: CoralBone (`clone-ffcc`)
 
 > **Separación de Documentos:**  
 > - **Diseño de juego, mecánicas, estética y scope:** ver [GDD.md](file:///e:/www/Deeply/clone-ffcc/docs/GDD.md).  
@@ -153,3 +153,8 @@ flowchart TB
   1. **Chunking para *Frustum Culling*:** mantener el pasto dividido en sectores/chunks para descartar bloques fuera de cámara.
   2. **Pase de Sombras (`cast_shadow`):** desactivar `cast_shadow` en briznas de pasto instanciadas para evitar re-evaluar miles de vértices en la luz direccional.
   3. **Overdraw por *Alpha Scissor*:** controlar densidad a distancia o LOD si aumenta el área visible.
+
+### 5.3 Herramientas de Debug, Sandboxes y Editor (Excluidas del Build Final)
+- **Escenas Sandbox / Inspección:** `boot_selector.tscn`, `animation_showroom_level.tscn`, `forest_splat_sandbox.tscn`, `poc_sandbox.tscn`, `room_durazno.tscn`, `hub_town_prototype.tscn`, `village_diorama_level.tscn`, `TestArena.tscn`, `sandbox_toon_hatching.tscn`, `sandbox_painted_valley.tscn`, `sandbox_transitions.tscn`, `sandbox_sky.tscn`, `sandbox_painted_sky.tscn`, `sandbox_anime_sky_2d.tscn`, `sandbox_ghibli_clouds_3d.tscn`.
+- **Overlays y calibración en runtime:** `show_debug_hitbox`, `PerformanceMonitorCore` (`[TAB]`/`[Back]`), `BossResetDebugLayer`, control manual de sol/colorimetría (`7/8/9/0/G`), ciclo de viento (`[V]`/`R3`), pixelado en vivo (`1–6`, `+`/`-`) y opciones técnicas en menú (`15/60 FPS`, hitbox, telemetría).
+- **Exclusivos de Editor (`@tool`):** plugin `terrain_splat_brush`, nodos `__EditorPreview` en `StageMarkerBase`, gizmos de `GodotDryGrassPatchMarker` / `GodotCloudShadowCaster` y `preview_jump_collider_in_editor`.

@@ -5,6 +5,7 @@ extends Node3D
 
 const GROUP_NAME: String = "terrain_foliage_manager"
 const SHADER_PATH: String = "res://src/shaders/terrain/grass_foliage_nds.gdshader"
+const LEGACY_SHADER_PATH: String = "res://src/shaders/terrain/grass_foliage_nds_legacy.gdshader"
 const FOREST_GRASS_MESH_PATH: String = "res://assets/models/forest/grass_plane_mesh.res"
 
 @export_group("Chunks y Visibilidad")
@@ -26,11 +27,74 @@ const FOREST_GRASS_MESH_PATH: String = "res://assets/models/forest/grass_plane_m
 @export var cross_quad_mesh: Mesh = null
 @export var billboard_mesh: Mesh = null
 @export var foliage_shader: Shader = null
+@export var legacy_foliage_shader: Shader = null
+
+@export_group("Color General")
+@export_range(-0.5, 0.5, 0.01) var global_hue_shift: float = TerrainColorParityCore.DEFAULT_COZY_GLOBAL_HUE:
+	set(value):
+		global_hue_shift = value
+		_sync_voronoi_to_materials()
+@export_range(0.0, 2.0, 0.02) var global_saturation: float = TerrainColorParityCore.DEFAULT_COZY_GLOBAL_SATURATION:
+	set(value):
+		global_saturation = value
+		_sync_voronoi_to_materials()
+
+@export_group("Bioma Maestro (Legacy)")
+@export var biome_master_enabled: bool = false:
+	set(value):
+		biome_master_enabled = value
+		_refresh_biome_master_palette()
+@export var biome_color: Color = TerrainColorParityCore.DEFAULT_BIOME_COLOR:
+	set(value):
+		biome_color = value
+		if is_inside_tree() and Engine.is_editor_hint() and not biome_master_enabled:
+			biome_master_enabled = true
+		_refresh_biome_master_palette()
+@export_range(-0.4, 0.4, 0.01) var biome_tip_value_offset: float = TerrainColorParityCore.DEFAULT_BIOME_TIP_VALUE_OFFSET:
+	set(value):
+		biome_tip_value_offset = value
+		_refresh_biome_master_palette()
+@export_range(-0.2, 0.2, 0.01) var biome_tip_hue_shift: float = TerrainColorParityCore.DEFAULT_BIOME_TIP_HUE_SHIFT:
+	set(value):
+		biome_tip_hue_shift = value
+		_refresh_biome_master_palette()
+@export_range(0.2, 1.0, 0.02) var biome_dark_value_scale: float = TerrainColorParityCore.DEFAULT_BIOME_DARK_VALUE_SCALE:
+	set(value):
+		biome_dark_value_scale = value
+		_refresh_biome_master_palette()
+@export_range(0.5, 1.5, 0.02) var biome_dark_sat_scale: float = TerrainColorParityCore.DEFAULT_BIOME_DARK_SAT_SCALE:
+	set(value):
+		biome_dark_sat_scale = value
+		_refresh_biome_master_palette()
+@export_range(-0.2, 0.2, 0.01) var biome_dark_hue_shift: float = TerrainColorParityCore.DEFAULT_BIOME_DARK_HUE_SHIFT:
+	set(value):
+		biome_dark_hue_shift = value
+		_refresh_biome_master_palette()
+@export_range(1.0, 1.8, 0.02) var biome_bright_value_scale: float = TerrainColorParityCore.DEFAULT_BIOME_BRIGHT_VALUE_SCALE:
+	set(value):
+		biome_bright_value_scale = value
+		_refresh_biome_master_palette()
+@export_range(0.5, 1.5, 0.02) var biome_bright_sat_scale: float = TerrainColorParityCore.DEFAULT_BIOME_BRIGHT_SAT_SCALE:
+	set(value):
+		biome_bright_sat_scale = value
+		_refresh_biome_master_palette()
+@export_range(-0.2, 0.2, 0.01) var biome_bright_hue_shift: float = TerrainColorParityCore.DEFAULT_BIOME_BRIGHT_HUE_SHIFT:
+	set(value):
+		biome_bright_hue_shift = value
+		_refresh_biome_master_palette()
 
 @export_group("Variación Voronoi")
 @export var voronoi_enabled: bool = true:
 	set(value):
 		voronoi_enabled = value
+		_sync_voronoi_to_materials()
+@export var grass_base_color: Color = Color(0.30, 0.39, 0.30, 1.0):
+	set(value):
+		grass_base_color = value
+		_sync_voronoi_to_materials()
+@export var grass_tip_color: Color = Color(0.34, 0.43, 0.32, 1.0):
+	set(value):
+		grass_tip_color = value
 		_sync_voronoi_to_materials()
 @export_range(0.02, 2.0, 0.02) var voronoi_scale: float = 0.22:
 	set(value):
@@ -84,6 +148,100 @@ const FOREST_GRASS_MESH_PATH: String = "res://assets/models/forest/grass_plane_m
 		_sync_voronoi_to_materials()
 @export_range(0.0, 1.0, 0.02) var flower_height_offset: float = 0.38
 
+@export_group("Estilo Cozy Toon")
+@export var cozy_toon_enabled: bool = false:
+	set(value):
+		cozy_toon_enabled = value
+		_sync_voronoi_to_materials()
+@export var organic_fbm_enabled: bool = true:
+	set(value):
+		organic_fbm_enabled = value
+		_sync_voronoi_to_materials()
+@export_range(0.02, 2.0, 0.02) var cozy_variation_scale: float = TerrainColorParityCore.DEFAULT_COZY_VARIATION_SCALE:
+	set(value):
+		cozy_variation_scale = value
+		_sync_voronoi_to_materials()
+@export_range(0.0, 1.0, 0.02) var cozy_variation_strength: float = TerrainColorParityCore.DEFAULT_COZY_VARIATION_STRENGTH:
+	set(value):
+		cozy_variation_strength = value
+		_sync_voronoi_to_materials()
+@export var cozy_base_color: Color = TerrainColorParityCore.DEFAULT_COZY_BASE_COLOR:
+	set(value):
+		cozy_base_color = value
+		_sync_voronoi_to_materials()
+@export var cozy_tip_color: Color = TerrainColorParityCore.DEFAULT_COZY_TIP_COLOR:
+	set(value):
+		cozy_tip_color = value
+		_sync_voronoi_to_materials()
+@export var cozy_tint_a: Color = TerrainColorParityCore.DEFAULT_COZY_TINT_A:
+	set(value):
+		cozy_tint_a = value
+		_sync_voronoi_to_materials()
+@export var cozy_tint_b: Color = TerrainColorParityCore.DEFAULT_COZY_TINT_B:
+	set(value):
+		cozy_tint_b = value
+		_sync_voronoi_to_materials()
+@export_range(-0.5, 0.5, 0.01) var hue_shift_root: float = TerrainColorParityCore.DEFAULT_COZY_HUE_SHIFT_ROOT:
+	set(value):
+		hue_shift_root = value
+		_sync_voronoi_to_materials()
+@export_range(-0.5, 0.5, 0.01) var hue_shift_tip: float = TerrainColorParityCore.DEFAULT_COZY_HUE_SHIFT_TIP:
+	set(value):
+		hue_shift_tip = value
+		_sync_voronoi_to_materials()
+@export_range(0.0, 1.0, 0.02) var root_ao_strength: float = TerrainColorParityCore.DEFAULT_COZY_ROOT_AO_STRENGTH:
+	set(value):
+		root_ao_strength = value
+		_sync_voronoi_to_materials()
+@export_range(0.05, 1.0, 0.02) var root_ao_height: float = TerrainColorParityCore.DEFAULT_COZY_ROOT_AO_HEIGHT:
+	set(value):
+		root_ao_height = value
+		_sync_voronoi_to_materials()
+@export var root_ao_color: Color = TerrainColorParityCore.DEFAULT_COZY_ROOT_AO_COLOR:
+	set(value):
+		root_ao_color = value
+		_sync_voronoi_to_materials()
+@export_range(0.0, 1.0, 0.05) var normal_blend_up: float = TerrainColorParityCore.DEFAULT_COZY_NORMAL_BLEND_UP:
+	set(value):
+		normal_blend_up = value
+		_sync_voronoi_to_materials()
+@export var backlight_color: Color = TerrainColorParityCore.DEFAULT_COZY_BACKLIGHT_COLOR:
+	set(value):
+		backlight_color = value
+		_sync_voronoi_to_materials()
+@export_range(0.0, 2.0, 0.05) var backlight_strength: float = TerrainColorParityCore.DEFAULT_COZY_BACKLIGHT_STRENGTH:
+	set(value):
+		backlight_strength = value
+		_sync_voronoi_to_materials()
+@export_range(2.0, 6.0, 1.0) var toon_light_steps: float = TerrainColorParityCore.DEFAULT_COZY_TOON_LIGHT_STEPS:
+	set(value):
+		toon_light_steps = value
+		_sync_voronoi_to_materials()
+@export_range(0.01, 0.35, 0.01) var toon_smoothness: float = TerrainColorParityCore.DEFAULT_COZY_TOON_SMOOTHNESS:
+	set(value):
+		toon_smoothness = value
+		_sync_voronoi_to_materials()
+@export var toon_shadow_tint: Color = TerrainColorParityCore.DEFAULT_COZY_TOON_SHADOW_TINT:
+	set(value):
+		toon_shadow_tint = value
+		_sync_voronoi_to_materials()
+@export var gust_highlight_color: Color = TerrainColorParityCore.DEFAULT_COZY_GUST_HIGHLIGHT_COLOR:
+	set(value):
+		gust_highlight_color = value
+		_sync_voronoi_to_materials()
+@export_range(0.0, 1.0, 0.05) var gust_highlight_strength: float = TerrainColorParityCore.DEFAULT_COZY_GUST_HIGHLIGHT_STRENGTH:
+	set(value):
+		gust_highlight_strength = value
+		_sync_voronoi_to_materials()
+@export_range(0.01, 0.25, 0.01) var gust_scale: float = TerrainColorParityCore.DEFAULT_COZY_GUST_SCALE:
+	set(value):
+		gust_scale = value
+		_sync_voronoi_to_materials()
+@export_range(0.2, 0.9, 0.05) var gust_threshold: float = TerrainColorParityCore.DEFAULT_COZY_GUST_THRESHOLD:
+	set(value):
+		gust_threshold = value
+		_sync_voronoi_to_materials()
+
 var _chunk_transforms: Dictionary = {} # String ("cx,cz|preset_id") -> Array[Transform3D]
 var _chunk_nodes: Dictionary = {}      # String -> MultiMeshInstance3D
 var _preset_materials: Dictionary = {} # preset_id -> Material
@@ -118,6 +276,10 @@ func _ensure_default_meshes_and_shader() -> void:
 		var sh: Resource = ResourceLoader.load(SHADER_PATH)
 		if sh is Shader:
 			foliage_shader = sh as Shader
+	if legacy_foliage_shader == null and ResourceLoader.exists(LEGACY_SHADER_PATH):
+		var lsh: Resource = ResourceLoader.load(LEGACY_SHADER_PATH)
+		if lsh is Shader:
+			legacy_foliage_shader = lsh as Shader
 	if cross_quad_mesh == null:
 		cross_quad_mesh = _build_cross_quad_mesh()
 	if billboard_mesh == null:
@@ -422,8 +584,10 @@ func _get_material_for_preset(preset_id: String) -> Material:
 		mat.shader = foliage_shader
 	var is_bb: bool = int(preset.get("mesh_mode", 0)) == TerrainBrushConfig.FoliageMeshMode.BILLBOARD
 	mat.set_shader_parameter(&"is_billboard", is_bb)
-	mat.set_shader_parameter(&"base_color", preset.get("base_color", Color(0.085, 0.58, 0.18)))
-	mat.set_shader_parameter(&"tip_color", preset.get("tip_color", Color(0.12, 0.74, 0.24)))
+	var b_col: Color = _resolve_preset_base_color(preset_id, preset)
+	var t_col: Color = _resolve_preset_tip_color(preset_id, preset)
+	mat.set_shader_parameter(&"base_color", b_col)
+	mat.set_shader_parameter(&"tip_color", t_col)
 	mat.set_shader_parameter(&"distance_fade_start", maxf(visibility_range_end - visibility_range_fade, 4.0))
 	mat.set_shader_parameter(&"distance_fade_end", visibility_range_end)
 
@@ -435,6 +599,7 @@ func _get_material_for_preset(preset_id: String) -> Material:
 			mat.set_shader_parameter(&"use_alpha_texture", true)
 
 	_apply_voronoi_params(mat)
+	_apply_cozy_toon_params(mat)
 	_preset_materials[preset_id] = mat
 	return mat
 
@@ -448,15 +613,48 @@ func _sync_voronoi_to_materials() -> void:
 		if mat is ShaderMaterial:
 			var sm := mat as ShaderMaterial
 			var preset: Dictionary = TerrainBrushConfig.get_foliage_preset(preset_id)
-			sm.set_shader_parameter(&"base_color", preset.get("base_color", Color(0.30, 0.39, 0.30)))
-			sm.set_shader_parameter(&"tip_color", preset.get("tip_color", Color(0.34, 0.43, 0.32)))
+			sm.set_shader_parameter(&"base_color", _resolve_preset_base_color(preset_id, preset))
+			sm.set_shader_parameter(&"tip_color", _resolve_preset_tip_color(preset_id, preset))
 			_apply_voronoi_params(sm)
+			_apply_cozy_toon_params(sm)
 	_notify_splat_managers_parity()
+
+
+func _resolve_preset_base_color(preset_id: String, preset: Dictionary) -> Color:
+	if preset_id == "green_grass" or preset_id == "tall_billboard":
+		return cozy_base_color if cozy_toon_enabled else grass_base_color
+	return preset.get("base_color", Color(0.30, 0.39, 0.30, 1.0)) as Color
+
+
+func _resolve_preset_tip_color(preset_id: String, preset: Dictionary) -> Color:
+	if preset_id == "green_grass" or preset_id == "tall_billboard":
+		return cozy_tip_color if cozy_toon_enabled else grass_tip_color
+	return preset.get("tip_color", Color(0.34, 0.43, 0.32, 1.0)) as Color
+
+
+func _refresh_biome_master_palette() -> void:
+	if biome_master_enabled:
+		var pal: Dictionary = TerrainColorParityCore.compute_biome_palette(
+			biome_color,
+			biome_tip_value_offset,
+			biome_tip_hue_shift,
+			biome_dark_value_scale,
+			biome_dark_sat_scale,
+			biome_dark_hue_shift,
+			biome_bright_value_scale,
+			biome_bright_sat_scale,
+			biome_bright_hue_shift
+		)
+		grass_base_color = pal["base"] as Color
+		grass_tip_color = pal["tip"] as Color
+		voronoi_tint_a = pal["tint_a"] as Color
+		voronoi_tint_b = pal["tint_b"] as Color
+	_sync_voronoi_to_materials()
 
 
 func get_ground_parity_params() -> Dictionary:
 	var preset: Dictionary = TerrainBrushConfig.get_foliage_preset(active_ground_sync_preset)
-	var base_col: Color = preset.get("base_color", Color(0.30, 0.39, 0.30, 1.0)) as Color
+	var base_col: Color = _resolve_preset_base_color(active_ground_sync_preset, preset)
 	var origin_xz: Vector2 = Vector2(global_position.x, global_position.z) if is_inside_tree() else Vector2.ZERO
 	return TerrainColorParityCore.build_parity_params_from_foliage(
 		base_col,
@@ -470,7 +668,15 @@ func get_ground_parity_params() -> Dictionary:
 		dry_grass_color,
 		dry_influence_strength,
 		dry_edge_softness,
-		origin_xz
+		origin_xz,
+		organic_fbm_enabled,
+		cozy_toon_enabled,
+		cozy_variation_scale,
+		cozy_variation_strength,
+		cozy_tint_a,
+		cozy_tint_b,
+		global_hue_shift,
+		global_saturation
 	)
 
 
@@ -490,6 +696,9 @@ func _apply_voronoi_params(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter(&"dry_grass_color", dry_grass_color)
 	mat.set_shader_parameter(&"dry_influence_strength", dry_influence_strength)
 	mat.set_shader_parameter(&"dry_edge_softness", dry_edge_softness)
+	var grade_clamped: Dictionary = TerrainColorParityCore.clamp_global_color_grade_params(global_hue_shift, global_saturation)
+	mat.set_shader_parameter(&"global_hue_shift", float(grade_clamped["global_hue_shift"]))
+	mat.set_shader_parameter(&"global_saturation", float(grade_clamped["global_saturation"]))
 	if _linked_splat_manager != null and is_instance_valid(_linked_splat_manager) and _linked_splat_manager.has_method("get_chunk_array_texture"):
 		var arr_tex: Variant = _linked_splat_manager.call("get_chunk_array_texture")
 		var splat_on: bool = bool(_linked_splat_manager.get("splat_enabled")) and arr_tex != null
@@ -503,6 +712,57 @@ func _apply_voronoi_params(mat: ShaderMaterial) -> void:
 		mat.set_shader_parameter(&"cyclops_chunk_size", chunk_m)
 	else:
 		mat.set_shader_parameter(&"cyclops_splat_enabled", false)
+
+
+func _apply_cozy_toon_params(mat: ShaderMaterial) -> void:
+	_ensure_default_meshes_and_shader()
+	var target_shader: Shader = foliage_shader if cozy_toon_enabled else legacy_foliage_shader
+	if target_shader != null and mat.shader != target_shader:
+		mat.shader = target_shader
+	if not cozy_toon_enabled:
+		return
+	var clamped: Dictionary = TerrainColorParityCore.clamp_cozy_toon_params(
+		hue_shift_root,
+		hue_shift_tip,
+		root_ao_strength,
+		root_ao_height,
+		root_ao_color,
+		normal_blend_up,
+		backlight_color,
+		backlight_strength
+	)
+	mat.set_shader_parameter(&"organic_fbm_enabled", organic_fbm_enabled)
+	mat.set_shader_parameter(&"cozy_variation_scale", cozy_variation_scale)
+	mat.set_shader_parameter(&"cozy_variation_strength", cozy_variation_strength)
+	mat.set_shader_parameter(&"cozy_tint_a", cozy_tint_a)
+	mat.set_shader_parameter(&"cozy_tint_b", cozy_tint_b)
+	var grade_clamped: Dictionary = TerrainColorParityCore.clamp_global_color_grade_params(global_hue_shift, global_saturation)
+	mat.set_shader_parameter(&"global_hue_shift", float(grade_clamped["global_hue_shift"]))
+	mat.set_shader_parameter(&"global_saturation", float(grade_clamped["global_saturation"]))
+	mat.set_shader_parameter(&"hue_shift_root", float(clamped["hue_shift_root"]))
+	mat.set_shader_parameter(&"hue_shift_tip", float(clamped["hue_shift_tip"]))
+	mat.set_shader_parameter(&"root_ao_strength", float(clamped["root_ao_strength"]))
+	mat.set_shader_parameter(&"root_ao_height", float(clamped["root_ao_height"]))
+	mat.set_shader_parameter(&"root_ao_color", clamped["root_ao_color"])
+	mat.set_shader_parameter(&"normal_blend_up", float(clamped["normal_blend_up"]))
+	mat.set_shader_parameter(&"backlight_color", clamped["backlight_color"])
+	mat.set_shader_parameter(&"backlight_strength", float(clamped["backlight_strength"]))
+	var clamped_inc2: Dictionary = TerrainColorParityCore.clamp_cozy_toon_lighting_and_gust_params(
+		toon_light_steps,
+		toon_smoothness,
+		toon_shadow_tint,
+		gust_highlight_color,
+		gust_highlight_strength,
+		gust_scale,
+		gust_threshold
+	)
+	mat.set_shader_parameter(&"toon_light_steps", float(clamped_inc2["toon_light_steps"]))
+	mat.set_shader_parameter(&"toon_smoothness", float(clamped_inc2["toon_smoothness"]))
+	mat.set_shader_parameter(&"toon_shadow_tint", clamped_inc2["toon_shadow_tint"])
+	mat.set_shader_parameter(&"gust_highlight_color", clamped_inc2["gust_highlight_color"])
+	mat.set_shader_parameter(&"gust_highlight_strength", float(clamped_inc2["gust_highlight_strength"]))
+	mat.set_shader_parameter(&"gust_scale", float(clamped_inc2["gust_scale"]))
+	mat.set_shader_parameter(&"gust_threshold", float(clamped_inc2["gust_threshold"]))
 
 
 static func _build_cross_quad_mesh() -> ArrayMesh:
