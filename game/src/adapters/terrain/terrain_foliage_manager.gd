@@ -39,6 +39,50 @@ const FOREST_GRASS_MESH_PATH: String = "res://assets/models/forest/grass_plane_m
 		global_saturation = value
 		_sync_voronoi_to_materials()
 
+@export_group("Bioma Maestro (Legacy)")
+@export var biome_master_enabled: bool = false:
+	set(value):
+		biome_master_enabled = value
+		_refresh_biome_master_palette()
+@export var biome_color: Color = TerrainColorParityCore.DEFAULT_BIOME_COLOR:
+	set(value):
+		biome_color = value
+		if is_inside_tree() and Engine.is_editor_hint() and not biome_master_enabled:
+			biome_master_enabled = true
+		_refresh_biome_master_palette()
+@export_range(-0.4, 0.4, 0.01) var biome_tip_value_offset: float = TerrainColorParityCore.DEFAULT_BIOME_TIP_VALUE_OFFSET:
+	set(value):
+		biome_tip_value_offset = value
+		_refresh_biome_master_palette()
+@export_range(-0.2, 0.2, 0.01) var biome_tip_hue_shift: float = TerrainColorParityCore.DEFAULT_BIOME_TIP_HUE_SHIFT:
+	set(value):
+		biome_tip_hue_shift = value
+		_refresh_biome_master_palette()
+@export_range(0.2, 1.0, 0.02) var biome_dark_value_scale: float = TerrainColorParityCore.DEFAULT_BIOME_DARK_VALUE_SCALE:
+	set(value):
+		biome_dark_value_scale = value
+		_refresh_biome_master_palette()
+@export_range(0.5, 1.5, 0.02) var biome_dark_sat_scale: float = TerrainColorParityCore.DEFAULT_BIOME_DARK_SAT_SCALE:
+	set(value):
+		biome_dark_sat_scale = value
+		_refresh_biome_master_palette()
+@export_range(-0.2, 0.2, 0.01) var biome_dark_hue_shift: float = TerrainColorParityCore.DEFAULT_BIOME_DARK_HUE_SHIFT:
+	set(value):
+		biome_dark_hue_shift = value
+		_refresh_biome_master_palette()
+@export_range(1.0, 1.8, 0.02) var biome_bright_value_scale: float = TerrainColorParityCore.DEFAULT_BIOME_BRIGHT_VALUE_SCALE:
+	set(value):
+		biome_bright_value_scale = value
+		_refresh_biome_master_palette()
+@export_range(0.5, 1.5, 0.02) var biome_bright_sat_scale: float = TerrainColorParityCore.DEFAULT_BIOME_BRIGHT_SAT_SCALE:
+	set(value):
+		biome_bright_sat_scale = value
+		_refresh_biome_master_palette()
+@export_range(-0.2, 0.2, 0.01) var biome_bright_hue_shift: float = TerrainColorParityCore.DEFAULT_BIOME_BRIGHT_HUE_SHIFT:
+	set(value):
+		biome_bright_hue_shift = value
+		_refresh_biome_master_palette()
+
 @export_group("Variación Voronoi")
 @export var voronoi_enabled: bool = true:
 	set(value):
@@ -586,6 +630,26 @@ func _resolve_preset_tip_color(preset_id: String, preset: Dictionary) -> Color:
 	if preset_id == "green_grass" or preset_id == "tall_billboard":
 		return cozy_tip_color if cozy_toon_enabled else grass_tip_color
 	return preset.get("tip_color", Color(0.34, 0.43, 0.32, 1.0)) as Color
+
+
+func _refresh_biome_master_palette() -> void:
+	if biome_master_enabled:
+		var pal: Dictionary = TerrainColorParityCore.compute_biome_palette(
+			biome_color,
+			biome_tip_value_offset,
+			biome_tip_hue_shift,
+			biome_dark_value_scale,
+			biome_dark_sat_scale,
+			biome_dark_hue_shift,
+			biome_bright_value_scale,
+			biome_bright_sat_scale,
+			biome_bright_hue_shift
+		)
+		grass_base_color = pal["base"] as Color
+		grass_tip_color = pal["tip"] as Color
+		voronoi_tint_a = pal["tint_a"] as Color
+		voronoi_tint_b = pal["tint_b"] as Color
+	_sync_voronoi_to_materials()
 
 
 func get_ground_parity_params() -> Dictionary:

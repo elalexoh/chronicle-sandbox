@@ -2,7 +2,7 @@
 
 ## 1. Arquitectura y Archivos Afectados
 - **Core Puro (`RefCounted`):**
-  - [terrain_color_parity_core.gd](file:///e:/www/Deeply/clone-ffcc/game/src/core/terrain/terrain_color_parity_core.gd): añadir valores por defecto / presets y helpers de validación para los nuevos parámetros *Cozy Toon* (sin acoplamiento a `SceneTree`).
+  - [terrain_color_parity_core.gd](file:///e:/www/Deeply/clone-ffcc/game/src/core/terrain/terrain_color_parity_core.gd): añadir valores por defecto / presets y helpers de validación para los nuevos parámetros *Cozy Toon* y `compute_biome_palette(...)` con compensación de luminancia perceptual para Legacy (`Opción C`).
 - **Shaders (Sistema Reutilizable `terrain/`):**
   - [grass_foliage_nds_legacy.gdshader](file:///e:/www/Deeply/clone-ffcc/game/src/shaders/terrain/grass_foliage_nds_legacy.gdshader) y [cyclops_terrain_splat_legacy.gdshader](file:///e:/www/Deeply/clone-ffcc/game/src/shaders/terrain/cyclops_terrain_splat_legacy.gdshader): copias exactas de `development` sin código *Cozy Toon*, intercambiadas dinámicamente cuando `cozy_toon_enabled == false`.
   - [grass_foliage_nds.gdshader](file:///e:/www/Deeply/clone-ffcc/game/src/shaders/terrain/grass_foliage_nds.gdshader): shader dedicado *Cozy Toon* (gradiente hue-shift, Root AO, `normal_blend_up`, `BACKLIGHT`, toon banding, FBM orgánico con `cozy_variation_*` propios).

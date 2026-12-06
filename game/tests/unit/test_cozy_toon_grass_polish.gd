@@ -321,3 +321,34 @@ func test_cyclops_splat_shaders_apply_global_hue_saturation_to_dry_grass() -> vo
 		var code: String = FileAccess.get_file_as_string(path)
 		assert_true(code.contains("c_3 ="), "Debe ajustar c_3 (pasto seco) con global_hue_shift/global_saturation en %s" % path)
 		assert_true(code.contains("luma3"), "Debe aplicar saturación global a c_3 en %s" % path)
+
+
+func test_biome_master_palette_preserves_luminance_hierarchy_and_syncs_legacy() -> void:
+	for master_col: Color in [
+		Color(0.102, 0.690, 0.212, 1.0), # Verde bosque
+		Color(0.76, 0.42, 0.14, 1.0),    # Otoño cálido
+		Color(0.24, 0.40, 0.72, 1.0),    # Crepúsculo frío
+	]:
+		var pal: Dictionary = TerrainColorParityCore.compute_biome_palette(master_col)
+		var l_base: float = TerrainColorParityCore._perceptual_luma(pal["base"] as Color)
+		var l_dark: float = TerrainColorParityCore._perceptual_luma(pal["tint_a"] as Color)
+		var l_bright: float = TerrainColorParityCore._perceptual_luma(pal["tint_b"] as Color)
+		assert_true(l_dark < l_base, "La zona oscura debe tener menor luminancia que la base")
+		assert_true(l_bright > l_base, "La zona brillante debe tener mayor luminancia que la base")
+
+	var fol_mgr := TerrainFoliageManager.new()
+	var splat_mgr := TerrainSplatManager.new()
+	splat_mgr.ensure_master_material()
+	var sm := fol_mgr._get_material_for_preset("green_grass") as ShaderMaterial
+
+	fol_mgr.biome_master_enabled = true
+	fol_mgr.biome_color = Color(0.76, 0.42, 0.14, 1.0)
+	splat_mgr.sync_from_foliage_manager(fol_mgr)
+
+	assert_eq(sm.get_shader_parameter(&"base_color"), Color(0.76, 0.42, 0.14, 1.0))
+	assert_eq(splat_mgr.base_tint, Color(0.76, 0.42, 0.14, 1.0))
+	assert_eq(splat_mgr.voronoi_tint_a, fol_mgr.voronoi_tint_a)
+	assert_eq(splat_mgr.voronoi_tint_b, fol_mgr.voronoi_tint_b)
+
+	splat_mgr.free()
+	fol_mgr.free()

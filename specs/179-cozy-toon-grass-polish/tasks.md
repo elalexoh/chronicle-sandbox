@@ -21,6 +21,7 @@
 - [x] **T2.6:** Aislar completamente modos Legacy y Cozy Toon: crear `grass_foliage_nds_legacy.gdshader` y `cyclops_terrain_splat_legacy.gdshader` desde `development`, intercambiar `Shader` en `TerrainFoliageManager`/`TerrainSplatManager` según `cozy_toon_enabled`, y separar los parámetros `cozy_variation_*` de `voronoi_*`.
 - [x] **T2.7:** Mejorar Voronoi en Legacy (`grass_foliage_nds_legacy.gdshader` y `cyclops_terrain_splat_legacy.gdshader`) con *Domain Warping* suave y re-normalización de contraste (`smoothstep(0.24, 0.76, val)`), manteniendo paridad suelo-pasto.
 - [x] **T2.8:** Separar controles globales de **Hue** (`global_hue_shift`) y **Saturación** (`global_saturation`) en `TerrainColorParityCore`, `grass_foliage_nds.gdshader`, `cyclops_terrain_splat.gdshader`, `TerrainFoliageManager` y `TerrainSplatManager` con tests.
+- [x] **T2.9:** Implementar **Bioma Maestro (`biome_color`) con Compensación de Luminancia Perceptual (`Opción C`)** para Legacy en `TerrainColorParityCore`, `TerrainFoliageManager`, `TerrainSplatManager` y `forest_splat_sandbox.tscn`, con tests unitarios.
 
 ## Fase 3 — Incremento 3: Interacción del Jugador y Cierre SDD
 - [ ] **T3.1:** Registrar `terrain_player_world_pos` como `shader_globals` en `project.godot` y emitirlo desde `GodotPlayerController` (solo en runtime).

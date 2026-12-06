@@ -159,6 +159,18 @@ const DEFAULT_DIRT_ROAD_TEXTURE_PATH: String = "res://assets/textures/terrain/di
 		global_saturation = value
 		apply_to_material()
 
+@export_group("Bioma Maestro (Legacy)")
+@export var biome_master_enabled: bool = false:
+	set(value):
+		biome_master_enabled = value
+		_refresh_biome_master_palette()
+@export var biome_color: Color = TerrainColorParityCore.DEFAULT_BIOME_COLOR:
+	set(value):
+		biome_color = value
+		if is_inside_tree() and Engine.is_editor_hint() and not biome_master_enabled:
+			biome_master_enabled = true
+		_refresh_biome_master_palette()
+
 @export_group("Variación Voronoi")
 @export var voronoi_enabled: bool = true:
 	set(value):
@@ -618,6 +630,15 @@ func _request_foliage_sync() -> void:
 	var foliage_nodes := get_tree().get_nodes_in_group("terrain_foliage_manager")
 	if not foliage_nodes.is_empty():
 		sync_from_foliage_manager(foliage_nodes[0])
+
+
+func _refresh_biome_master_palette() -> void:
+	if biome_master_enabled:
+		var pal: Dictionary = TerrainColorParityCore.compute_biome_palette(biome_color)
+		base_tint = pal["base"] as Color
+		voronoi_tint_a = pal["tint_a"] as Color
+		voronoi_tint_b = pal["tint_b"] as Color
+	apply_to_material()
 
 
 func get_chunk_array_texture() -> Texture2DArray:

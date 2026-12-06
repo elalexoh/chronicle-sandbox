@@ -30,6 +30,8 @@ La entrega se diseña de forma **incremental en 3 fases** para que cada mejora s
    - Añadir variación sutil multi-escala cuantizada (`micro_variation_strength`, `micro_variation_scale`, `micro_variation_steps`) sobre la capa base y tierra para integrar las briznas con el terreno.
 7. **Ruido Orgánico Multi-Escala (FBM 2 Octavas + Modulación de Tono) como Alternativa a Voronoi:**
    - Reemplazar las celdas poligonales de Voronoi cuando `organic_fbm_enabled = true` (y `cozy_toon_enabled = true`) por ruido continuo de 2 octavas con interpolación quintica y modulación multiplicativa/hue-shift que preserve el gradiente raíz→punta en pasto y suelo.
+8. **Bioma Maestro con Compensación de Luminancia Perceptual en Legacy (`Opción C`):**
+   - Exponer un solo `Color` maestro (`biome_color`) + *sliders* relativos de valor, saturación y *hue-shift* para derivar automáticamente `base`, `tip`, `voronoi_tint_a` (oscura) y `voronoi_tint_b` (brillante) preservando la jerarquía de luminancia perceptual (`0.299R + 0.587G + 0.114B`) en pasto y suelo Legacy.
 
 ### Incremento 3 — Interacción Física del Jugador al Caminar
 7. **Apartado Radial de Briznas (`grass_foliage_nds.gdshader` + Adaptador):**

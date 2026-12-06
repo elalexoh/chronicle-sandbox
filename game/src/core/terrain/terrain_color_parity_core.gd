@@ -28,6 +28,15 @@ const DEFAULT_COZY_TINT_A: Color = Color(0.065, 0.44, 0.18, 1.0)
 const DEFAULT_COZY_TINT_B: Color = Color(0.26, 0.84, 0.18, 1.0)
 const DEFAULT_COZY_GLOBAL_HUE: float = 0.0
 const DEFAULT_COZY_GLOBAL_SATURATION: float = 1.0
+const DEFAULT_BIOME_COLOR: Color = Color(0.102, 0.690, 0.212, 1.0)
+const DEFAULT_BIOME_TIP_VALUE_OFFSET: float = 0.08
+const DEFAULT_BIOME_TIP_HUE_SHIFT: float = 0.03
+const DEFAULT_BIOME_DARK_VALUE_SCALE: float = 0.68
+const DEFAULT_BIOME_DARK_SAT_SCALE: float = 1.05
+const DEFAULT_BIOME_DARK_HUE_SHIFT: float = -0.04
+const DEFAULT_BIOME_BRIGHT_VALUE_SCALE: float = 1.24
+const DEFAULT_BIOME_BRIGHT_SAT_SCALE: float = 0.92
+const DEFAULT_BIOME_BRIGHT_HUE_SHIFT: float = 0.04
 
 
 static func build_cozy_toon_defaults() -> Dictionary:
@@ -101,6 +110,53 @@ static func clamp_global_color_grade_params(hue_shift: float, saturation: float)
 	return {
 		"global_hue_shift": clampf(hue_shift, -0.5, 0.5),
 		"global_saturation": clampf(saturation, 0.0, 2.0),
+	}
+
+
+static func _perceptual_luma(col: Color) -> float:
+	return col.r * 0.299 + col.g * 0.587 + col.b * 0.114
+
+
+static func _derive_luminance_compensated_color(
+	master_col: Color,
+	hue_shift: float,
+	sat_scale: float,
+	val_scale: float,
+	val_offset: float
+) -> Color:
+	var base_luma: float = maxf(_perceptual_luma(master_col), 0.02)
+	var h: float = fposmod(master_col.h + hue_shift, 1.0)
+	var s: float = clampf(master_col.s * sat_scale, 0.0, 1.0)
+	var v: float = clampf(master_col.v * val_scale + val_offset, 0.02, 1.0)
+	var candidate: Color = Color.from_hsv(h, s, v, 1.0)
+	var target_luma: float = clampf(base_luma * val_scale + val_offset * 0.5, 0.02, 0.96)
+	var cand_luma: float = maxf(_perceptual_luma(candidate), 0.001)
+	var luma_ratio: float = clampf(target_luma / cand_luma, 0.45, 1.85)
+	return Color(
+		clampf(candidate.r * luma_ratio, 0.0, 1.0),
+		clampf(candidate.g * luma_ratio, 0.0, 1.0),
+		clampf(candidate.b * luma_ratio, 0.0, 1.0),
+		1.0
+	)
+
+
+static func compute_biome_palette(
+	biome_color: Color,
+	tip_value_offset: float = DEFAULT_BIOME_TIP_VALUE_OFFSET,
+	tip_hue_shift: float = DEFAULT_BIOME_TIP_HUE_SHIFT,
+	dark_value_scale: float = DEFAULT_BIOME_DARK_VALUE_SCALE,
+	dark_sat_scale: float = DEFAULT_BIOME_DARK_SAT_SCALE,
+	dark_hue_shift: float = DEFAULT_BIOME_DARK_HUE_SHIFT,
+	bright_value_scale: float = DEFAULT_BIOME_BRIGHT_VALUE_SCALE,
+	bright_sat_scale: float = DEFAULT_BIOME_BRIGHT_SAT_SCALE,
+	bright_hue_shift: float = DEFAULT_BIOME_BRIGHT_HUE_SHIFT
+) -> Dictionary:
+	var safe_base := Color(biome_color.r, biome_color.g, biome_color.b, 1.0)
+	return {
+		"base": safe_base,
+		"tip": _derive_luminance_compensated_color(safe_base, tip_hue_shift, 1.0, 1.0, tip_value_offset),
+		"tint_a": _derive_luminance_compensated_color(safe_base, dark_hue_shift, dark_sat_scale, dark_value_scale, 0.0),
+		"tint_b": _derive_luminance_compensated_color(safe_base, bright_hue_shift, bright_sat_scale, bright_value_scale, 0.0),
 	}
 
 
