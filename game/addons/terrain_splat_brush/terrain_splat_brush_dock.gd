@@ -16,9 +16,11 @@ signal normal_align_changed(value: float)
 signal save_requested()
 signal reproject_foliage_requested()
 signal clear_requested()
+signal grass_style_toggled(cozy_enabled: bool)
 
 var _toggle_paint_btn: Button = null
 var _eraser_btn: Button = null
+var _grass_style_btn: Button = null
 var _status_label: Label = null
 
 var _mode_tex_btn: Button = null
@@ -86,6 +88,16 @@ func _build_ui() -> void:
 		eraser_toggled.emit(active)
 	)
 	col_main.add_child(_eraser_btn)
+
+	_grass_style_btn = Button.new()
+	_grass_style_btn.text = "Estilo Pasto: Cozy Toon"
+	_grass_style_btn.toggle_mode = true
+	_grass_style_btn.button_pressed = true
+	_grass_style_btn.toggled.connect(func(cozy_on: bool) -> void:
+		_grass_style_btn.text = "Estilo Pasto: Cozy Toon" if cozy_on else "Estilo Pasto: Legacy"
+		grass_style_toggled.emit(cozy_on)
+	)
+	col_main.add_child(_grass_style_btn)
 
 	_status_label = Label.new()
 	_status_label.text = "Añade TerrainSplatManager / TerrainFoliageManager"
@@ -313,3 +325,12 @@ func set_surface_status(status_text: String) -> void:
 func set_paint_mode_ui(active: bool) -> void:
 	if _toggle_paint_btn != null and _toggle_paint_btn.button_pressed != active:
 		_toggle_paint_btn.button_pressed = active
+
+
+func set_grass_style_enabled(cozy_enabled: bool) -> void:
+	if _grass_style_btn == null:
+		return
+	_grass_style_btn.set_block_signals(true)
+	_grass_style_btn.button_pressed = cozy_enabled
+	_grass_style_btn.text = "Estilo Pasto: Cozy Toon" if cozy_enabled else "Estilo Pasto: Legacy"
+	_grass_style_btn.set_block_signals(false)

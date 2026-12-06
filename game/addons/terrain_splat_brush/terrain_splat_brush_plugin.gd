@@ -44,6 +44,7 @@ func _enter_tree() -> void:
 	_dock.save_requested.connect(_on_save_requested)
 	_dock.reproject_foliage_requested.connect(_on_reproject_foliage_requested)
 	_dock.clear_requested.connect(_on_clear_requested)
+	_dock.grass_style_toggled.connect(_on_grass_style_toggled)
 	add_control_to_bottom_panel(_dock, "Pincel Cyclops")
 	_create_cursor_ring()
 
@@ -418,7 +419,16 @@ func _resolve_managers() -> void:
 			parts.append("Splat: %s" % _splat_manager.name)
 		if _foliage_manager != null:
 			parts.append("Follaje: %s" % _foliage_manager.name)
+			_dock.set_grass_style_enabled(_foliage_manager.cozy_toon_enabled)
 		_dock.set_surface_status("\n".join(parts))
+
+
+func _on_grass_style_toggled(cozy_enabled: bool) -> void:
+	_resolve_managers()
+	if _foliage_manager != null:
+		_foliage_manager.cozy_toon_enabled = cozy_enabled
+	if _dock != null:
+		_dock.set_grass_style_enabled(_foliage_manager.cozy_toon_enabled if _foliage_manager != null else cozy_enabled)
 
 
 func _find_node_of_type(node: Node, target_type: Variant) -> Node:

@@ -5,6 +5,7 @@ extends Node3D
 
 const GROUP_NAME: String = "terrain_splat_manager"
 const SHADER_PATH: String = "res://src/shaders/terrain/cyclops_terrain_splat.gdshader"
+const LEGACY_SHADER_PATH: String = "res://src/shaders/terrain/cyclops_terrain_splat_legacy.gdshader"
 const DEFAULT_DIRT_ROAD_TEXTURE_PATH: String = "res://assets/textures/terrain/dirt_road_dummy.png"
 
 @export_group("Chunks y Región")
@@ -194,6 +195,50 @@ const DEFAULT_DIRT_ROAD_TEXTURE_PATH: String = "res://assets/textures/terrain/di
 		voronoi_quantize_steps = value
 		apply_to_material()
 
+@export_group("Color General")
+@export_range(-0.5, 0.5, 0.01) var global_hue_shift: float = TerrainColorParityCore.DEFAULT_COZY_GLOBAL_HUE:
+	set(value):
+		global_hue_shift = value
+		apply_to_material()
+@export_range(0.0, 2.0, 0.02) var global_saturation: float = TerrainColorParityCore.DEFAULT_COZY_GLOBAL_SATURATION:
+	set(value):
+		global_saturation = value
+		apply_to_material()
+
+@export_group("Micro-Variación Suelo")
+@export_range(0.0, 0.5, 0.01) var micro_variation_strength: float = TerrainColorParityCore.DEFAULT_GROUND_MICRO_VARIATION_STRENGTH:
+	set(value):
+		micro_variation_strength = value
+		apply_to_material()
+@export_range(0.05, 4.0, 0.05) var micro_variation_scale: float = TerrainColorParityCore.DEFAULT_GROUND_MICRO_VARIATION_SCALE:
+	set(value):
+		micro_variation_scale = value
+		apply_to_material()
+@export_range(2.0, 8.0, 1.0) var micro_variation_steps: float = TerrainColorParityCore.DEFAULT_GROUND_MICRO_VARIATION_STEPS:
+	set(value):
+		micro_variation_steps = value
+		apply_to_material()
+@export var organic_fbm_enabled: bool = true:
+	set(value):
+		organic_fbm_enabled = value
+		apply_to_material()
+@export_range(0.02, 2.0, 0.02) var cozy_variation_scale: float = TerrainColorParityCore.DEFAULT_COZY_VARIATION_SCALE:
+	set(value):
+		cozy_variation_scale = value
+		apply_to_material()
+@export_range(0.0, 1.0, 0.02) var cozy_variation_strength: float = TerrainColorParityCore.DEFAULT_COZY_VARIATION_STRENGTH:
+	set(value):
+		cozy_variation_strength = value
+		apply_to_material()
+@export var cozy_tint_a: Color = TerrainColorParityCore.DEFAULT_COZY_TINT_A:
+	set(value):
+		cozy_tint_a = value
+		apply_to_material()
+@export var cozy_tint_b: Color = TerrainColorParityCore.DEFAULT_COZY_TINT_B:
+	set(value):
+		cozy_tint_b = value
+		apply_to_material()
+
 @export_group("Paridad con Pasto")
 @export var sync_colors_from_foliage: bool = true:
 	set(value):
@@ -211,6 +256,9 @@ var _chunk_array_tex: Texture2DArray = null
 var _dry_influence_strength: float = 1.0
 var _dry_edge_softness: float = 0.45
 var _foliage_noise_origin_xz: Vector2 = Vector2.ZERO
+var _cozy_toon_enabled: bool = true
+var _cozy_shader_cache: Shader = null
+var _legacy_shader_cache: Shader = null
 var _is_syncing_from_foliage: bool = false
 
 
@@ -448,6 +496,18 @@ func _rebuild_texture_array() -> void:
 func apply_to_material() -> void:
 	if master_material == null:
 		return
+	var target_path: String = SHADER_PATH if _cozy_toon_enabled else LEGACY_SHADER_PATH
+	if master_material.shader == null or master_material.shader.resource_path != target_path:
+		if _cozy_toon_enabled:
+			if _cozy_shader_cache == null and ResourceLoader.exists(SHADER_PATH):
+				_cozy_shader_cache = ResourceLoader.load(SHADER_PATH) as Shader
+			if _cozy_shader_cache != null:
+				master_material.shader = _cozy_shader_cache
+		else:
+			if _legacy_shader_cache == null and ResourceLoader.exists(LEGACY_SHADER_PATH):
+				_legacy_shader_cache = ResourceLoader.load(LEGACY_SHADER_PATH) as Shader
+			if _legacy_shader_cache != null:
+				master_material.shader = _legacy_shader_cache
 	var origin_world := Vector2(float(grid_origin_chunk.x) * chunk_size_m, float(grid_origin_chunk.y) * chunk_size_m)
 	master_material.set_shader_parameter(&"splat_chunks_array", _chunk_array_tex)
 	master_material.set_shader_parameter(&"splat_grid_origin", origin_world)
@@ -489,6 +549,23 @@ func apply_to_material() -> void:
 	master_material.set_shader_parameter(&"foliage_noise_origin_xz", _foliage_noise_origin_xz)
 	master_material.set_shader_parameter(&"dry_influence_strength", _dry_influence_strength)
 	master_material.set_shader_parameter(&"dry_edge_softness", _dry_edge_softness)
+	var grade_clamped: Dictionary = TerrainColorParityCore.clamp_global_color_grade_params(global_hue_shift, global_saturation)
+	master_material.set_shader_parameter(&"global_hue_shift", float(grade_clamped["global_hue_shift"]))
+	master_material.set_shader_parameter(&"global_saturation", float(grade_clamped["global_saturation"]))
+	if _cozy_toon_enabled:
+		var mv_clamped: Dictionary = TerrainColorParityCore.clamp_ground_micro_variation_params(
+			micro_variation_strength,
+			micro_variation_scale,
+			micro_variation_steps
+		)
+		master_material.set_shader_parameter(&"micro_variation_strength", float(mv_clamped["micro_variation_strength"]))
+		master_material.set_shader_parameter(&"micro_variation_scale", float(mv_clamped["micro_variation_scale"]))
+		master_material.set_shader_parameter(&"micro_variation_steps", float(mv_clamped["micro_variation_steps"]))
+		master_material.set_shader_parameter(&"organic_fbm_enabled", organic_fbm_enabled)
+		master_material.set_shader_parameter(&"cozy_variation_scale", cozy_variation_scale)
+		master_material.set_shader_parameter(&"cozy_variation_strength", cozy_variation_strength)
+		master_material.set_shader_parameter(&"cozy_tint_a", cozy_tint_a)
+		master_material.set_shader_parameter(&"cozy_tint_b", cozy_tint_b)
 	if not _is_syncing_from_foliage and is_inside_tree() and get_tree() != null:
 		get_tree().call_group("terrain_foliage_manager", "sync_from_splat_manager", self)
 
@@ -512,6 +589,14 @@ func sync_from_foliage_manager(foliage_mgr: Node) -> void:
 	voronoi_tint_a = params.get("voronoi_tint_a", voronoi_tint_a)
 	voronoi_tint_b = params.get("voronoi_tint_b", voronoi_tint_b)
 	voronoi_quantize_steps = float(params.get("voronoi_quantize_steps", voronoi_quantize_steps))
+	organic_fbm_enabled = bool(params.get("organic_fbm_enabled", organic_fbm_enabled))
+	_cozy_toon_enabled = bool(params.get("cozy_toon_enabled", _cozy_toon_enabled))
+	cozy_variation_scale = float(params.get("cozy_variation_scale", cozy_variation_scale))
+	cozy_variation_strength = float(params.get("cozy_variation_strength", cozy_variation_strength))
+	cozy_tint_a = params.get("cozy_tint_a", cozy_tint_a)
+	cozy_tint_b = params.get("cozy_tint_b", cozy_tint_b)
+	global_hue_shift = float(params.get("global_hue_shift", global_hue_shift))
+	global_saturation = float(params.get("global_saturation", global_saturation))
 	_dry_influence_strength = float(params.get("dry_influence_strength", _dry_influence_strength))
 	_dry_edge_softness = float(params.get("dry_edge_softness", _dry_edge_softness))
 	_foliage_noise_origin_xz = params.get("foliage_noise_origin_xz", _foliage_noise_origin_xz)
