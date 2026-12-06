@@ -90,9 +90,9 @@ func _build_ui() -> void:
 	col_main.add_child(_eraser_btn)
 
 	_grass_style_btn = Button.new()
-	_grass_style_btn.text = "Estilo Pasto: Cozy Toon"
+	_grass_style_btn.text = "Estilo Pasto: Legacy"
 	_grass_style_btn.toggle_mode = true
-	_grass_style_btn.button_pressed = true
+	_grass_style_btn.button_pressed = false
 	_grass_style_btn.toggled.connect(func(cozy_on: bool) -> void:
 		_grass_style_btn.text = "Estilo Pasto: Cozy Toon" if cozy_on else "Estilo Pasto: Legacy"
 		grass_style_toggled.emit(cozy_on)

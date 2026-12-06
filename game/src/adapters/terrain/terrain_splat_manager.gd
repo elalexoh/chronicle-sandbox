@@ -98,10 +98,6 @@ const DEFAULT_DIRT_ROAD_TEXTURE_PATH: String = "res://assets/textures/terrain/di
 		layer_4_texture = value
 		apply_to_material()
 
-@export var base_tint: Color = Color(0.30, 0.39, 0.30, 1.0):
-	set(value):
-		base_tint = value
-		apply_to_material()
 @export var layer_1_tint: Color = Color(0.42, 0.36, 0.30, 1.0):
 	set(value):
 		layer_1_tint = value
@@ -153,10 +149,24 @@ const DEFAULT_DIRT_ROAD_TEXTURE_PATH: String = "res://assets/textures/terrain/di
 		nds_quantize_steps = value
 		apply_to_material()
 
-@export_group("Variación Voronoi (Base)")
+@export_group("Color General")
+@export_range(-0.5, 0.5, 0.01) var global_hue_shift: float = TerrainColorParityCore.DEFAULT_COZY_GLOBAL_HUE:
+	set(value):
+		global_hue_shift = value
+		apply_to_material()
+@export_range(0.0, 2.0, 0.02) var global_saturation: float = TerrainColorParityCore.DEFAULT_COZY_GLOBAL_SATURATION:
+	set(value):
+		global_saturation = value
+		apply_to_material()
+
+@export_group("Variación Voronoi")
 @export var voronoi_enabled: bool = true:
 	set(value):
 		voronoi_enabled = value
+		apply_to_material()
+@export var base_tint: Color = Color(0.30, 0.39, 0.30, 1.0):
+	set(value):
+		base_tint = value
 		apply_to_material()
 @export_range(0.02, 2.0, 0.02) var voronoi_scale: float = 0.22:
 	set(value):
@@ -195,29 +205,7 @@ const DEFAULT_DIRT_ROAD_TEXTURE_PATH: String = "res://assets/textures/terrain/di
 		voronoi_quantize_steps = value
 		apply_to_material()
 
-@export_group("Color General")
-@export_range(-0.5, 0.5, 0.01) var global_hue_shift: float = TerrainColorParityCore.DEFAULT_COZY_GLOBAL_HUE:
-	set(value):
-		global_hue_shift = value
-		apply_to_material()
-@export_range(0.0, 2.0, 0.02) var global_saturation: float = TerrainColorParityCore.DEFAULT_COZY_GLOBAL_SATURATION:
-	set(value):
-		global_saturation = value
-		apply_to_material()
-
-@export_group("Micro-Variación Suelo")
-@export_range(0.0, 0.5, 0.01) var micro_variation_strength: float = TerrainColorParityCore.DEFAULT_GROUND_MICRO_VARIATION_STRENGTH:
-	set(value):
-		micro_variation_strength = value
-		apply_to_material()
-@export_range(0.05, 4.0, 0.05) var micro_variation_scale: float = TerrainColorParityCore.DEFAULT_GROUND_MICRO_VARIATION_SCALE:
-	set(value):
-		micro_variation_scale = value
-		apply_to_material()
-@export_range(2.0, 8.0, 1.0) var micro_variation_steps: float = TerrainColorParityCore.DEFAULT_GROUND_MICRO_VARIATION_STEPS:
-	set(value):
-		micro_variation_steps = value
-		apply_to_material()
+@export_group("Estilo Cozy Toon")
 @export var organic_fbm_enabled: bool = true:
 	set(value):
 		organic_fbm_enabled = value
@@ -230,6 +218,10 @@ const DEFAULT_DIRT_ROAD_TEXTURE_PATH: String = "res://assets/textures/terrain/di
 	set(value):
 		cozy_variation_strength = value
 		apply_to_material()
+@export var cozy_base_color: Color = TerrainColorParityCore.DEFAULT_COZY_BASE_COLOR:
+	set(value):
+		cozy_base_color = value
+		apply_to_material()
 @export var cozy_tint_a: Color = TerrainColorParityCore.DEFAULT_COZY_TINT_A:
 	set(value):
 		cozy_tint_a = value
@@ -237,6 +229,18 @@ const DEFAULT_DIRT_ROAD_TEXTURE_PATH: String = "res://assets/textures/terrain/di
 @export var cozy_tint_b: Color = TerrainColorParityCore.DEFAULT_COZY_TINT_B:
 	set(value):
 		cozy_tint_b = value
+		apply_to_material()
+@export_range(0.0, 0.5, 0.01) var micro_variation_strength: float = TerrainColorParityCore.DEFAULT_GROUND_MICRO_VARIATION_STRENGTH:
+	set(value):
+		micro_variation_strength = value
+		apply_to_material()
+@export_range(0.05, 4.0, 0.05) var micro_variation_scale: float = TerrainColorParityCore.DEFAULT_GROUND_MICRO_VARIATION_SCALE:
+	set(value):
+		micro_variation_scale = value
+		apply_to_material()
+@export_range(2.0, 8.0, 1.0) var micro_variation_steps: float = TerrainColorParityCore.DEFAULT_GROUND_MICRO_VARIATION_STEPS:
+	set(value):
+		micro_variation_steps = value
 		apply_to_material()
 
 @export_group("Paridad con Pasto")
@@ -256,7 +260,7 @@ var _chunk_array_tex: Texture2DArray = null
 var _dry_influence_strength: float = 1.0
 var _dry_edge_softness: float = 0.45
 var _foliage_noise_origin_xz: Vector2 = Vector2.ZERO
-var _cozy_toon_enabled: bool = true
+var _cozy_toon_enabled: bool = false
 var _cozy_shader_cache: Shader = null
 var _legacy_shader_cache: Shader = null
 var _is_syncing_from_foliage: bool = false
@@ -534,7 +538,7 @@ func apply_to_material() -> void:
 	master_material.set_shader_parameter(&"layer_2_texture", layer_2_texture)
 	master_material.set_shader_parameter(&"layer_3_texture", layer_3_texture)
 	master_material.set_shader_parameter(&"layer_4_texture", layer_4_texture)
-	master_material.set_shader_parameter(&"base_tint", base_tint)
+	master_material.set_shader_parameter(&"base_tint", cozy_base_color if _cozy_toon_enabled else base_tint)
 	master_material.set_shader_parameter(&"layer_1_tint", layer_1_tint)
 	master_material.set_shader_parameter(&"layer_2_tint", layer_2_tint)
 	master_material.set_shader_parameter(&"layer_3_tint", layer_3_tint)
@@ -580,7 +584,11 @@ func sync_from_foliage_manager(foliage_mgr: Node) -> void:
 		return
 	var params: Dictionary = params_var as Dictionary
 	_is_syncing_from_foliage = true
-	base_tint = params.get("base_tint", base_tint)
+	var synced_base: Color = params.get("base_tint", base_tint)
+	if bool(params.get("cozy_toon_enabled", _cozy_toon_enabled)):
+		cozy_base_color = synced_base
+	else:
+		base_tint = synced_base
 	layer_3_tint = params.get("layer_3_tint", layer_3_tint)
 	voronoi_enabled = bool(params.get("voronoi_enabled", voronoi_enabled))
 	voronoi_scale = float(params.get("voronoi_scale", voronoi_scale))

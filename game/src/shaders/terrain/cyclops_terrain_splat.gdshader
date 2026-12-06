@@ -282,10 +282,13 @@ void fragment() {
 
 	if (abs(global_hue_shift) > 0.0001) {
 		c_base = _gnd_shift_hue(c_base, global_hue_shift);
+		c_3 = _gnd_shift_hue(c_3, global_hue_shift);
 	}
 	if (abs(global_saturation - 1.0) > 0.0001) {
 		float luma = dot(c_base, vec3(0.299, 0.587, 0.114));
 		c_base = clamp(mix(vec3(luma), c_base, global_saturation), 0.0, 1.0);
+		float luma3 = dot(c_3, vec3(0.299, 0.587, 0.114));
+		c_3 = clamp(mix(vec3(luma3), c_3, global_saturation), 0.0, 1.0);
 	}
 
 	vec4 splat = sample_chunk_splat(v_world_pos);

@@ -105,7 +105,7 @@ const FOREST_GRASS_MESH_PATH: String = "res://assets/models/forest/grass_plane_m
 @export_range(0.0, 1.0, 0.02) var flower_height_offset: float = 0.38
 
 @export_group("Estilo Cozy Toon")
-@export var cozy_toon_enabled: bool = true:
+@export var cozy_toon_enabled: bool = false:
 	set(value):
 		cozy_toon_enabled = value
 		_sync_voronoi_to_materials()

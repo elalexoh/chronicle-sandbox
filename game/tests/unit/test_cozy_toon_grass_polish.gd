@@ -45,6 +45,7 @@ func test_grass_foliage_shader_has_cozy_toon_increment1_uniforms_and_backlight()
 
 func test_foliage_manager_propagates_cozy_toon_params_to_grass_material() -> void:
 	var fol_mgr := TerrainFoliageManager.new()
+	fol_mgr.cozy_toon_enabled = true
 	var mat: Material = fol_mgr._get_material_for_preset("green_grass")
 	assert_true(mat is ShaderMaterial, "green_grass debe usar ShaderMaterial")
 	var sm := mat as ShaderMaterial
@@ -89,17 +90,17 @@ func test_cozy_toon_switch_toggles_shader_param_without_overwriting_exports() ->
 
 	fol_mgr.hue_shift_root = -0.15
 	fol_mgr.root_ao_strength = 0.68
-	assert_eq(sm.shader.resource_path, TerrainFoliageManager.SHADER_PATH)
+	assert_eq(sm.shader.resource_path, TerrainFoliageManager.LEGACY_SHADER_PATH, "Por defecto debe iniciar en Legacy")
+
+	fol_mgr.cozy_toon_enabled = true
+	assert_eq(sm.shader.resource_path, TerrainFoliageManager.SHADER_PATH, "Cozy Toon debe activar grass_foliage_nds.gdshader")
+	assert_almost_eq(float(sm.get_shader_parameter(&"hue_shift_root")), -0.15, 0.0001)
+	assert_almost_eq(float(sm.get_shader_parameter(&"root_ao_strength")), 0.68, 0.0001)
 
 	fol_mgr.cozy_toon_enabled = false
 	assert_eq(sm.shader.resource_path, TerrainFoliageManager.LEGACY_SHADER_PATH, "Legacy debe usar grass_foliage_nds_legacy.gdshader")
 	assert_almost_eq(fol_mgr.hue_shift_root, -0.15, 0.0001, "Legacy no debe sobrescribir exports")
 	assert_almost_eq(fol_mgr.root_ao_strength, 0.68, 0.0001, "Legacy no debe sobrescribir exports")
-
-	fol_mgr.cozy_toon_enabled = true
-	assert_eq(sm.shader.resource_path, TerrainFoliageManager.SHADER_PATH, "Cozy Toon debe restaurar grass_foliage_nds.gdshader")
-	assert_almost_eq(float(sm.get_shader_parameter(&"hue_shift_root")), -0.15, 0.0001)
-	assert_almost_eq(float(sm.get_shader_parameter(&"root_ao_strength")), 0.68, 0.0001)
 
 	fol_mgr.free()
 
@@ -180,6 +181,7 @@ func test_shaders_have_cozy_toon_increment2_uniforms() -> void:
 
 func test_foliage_and_splat_managers_propagate_increment2_params() -> void:
 	var fol_mgr := TerrainFoliageManager.new()
+	fol_mgr.cozy_toon_enabled = true
 	var sm := fol_mgr._get_material_for_preset("green_grass") as ShaderMaterial
 	fol_mgr.toon_light_steps = 4.0
 	fol_mgr.toon_smoothness = 0.12
@@ -200,6 +202,7 @@ func test_foliage_and_splat_managers_propagate_increment2_params() -> void:
 
 	var splat_mgr := TerrainSplatManager.new()
 	splat_mgr.ensure_master_material()
+	splat_mgr._cozy_toon_enabled = true
 	splat_mgr.micro_variation_strength = 0.22
 	splat_mgr.micro_variation_scale = 0.75
 	splat_mgr.micro_variation_steps = 5.0
@@ -219,6 +222,7 @@ func test_organic_fbm_replaces_voronoi_when_enabled_and_syncs_parity() -> void:
 	assert_true(splat_code.contains("_gnd_sample_organic_fbm("), "Debe existir _gnd_sample_organic_fbm en suelo")
 
 	var fol_mgr := TerrainFoliageManager.new()
+	fol_mgr.cozy_toon_enabled = true
 	var splat_mgr := TerrainSplatManager.new()
 	splat_mgr.ensure_master_material()
 	var sm := fol_mgr._get_material_for_preset("green_grass") as ShaderMaterial
@@ -257,6 +261,7 @@ func test_global_hue_and_saturation_propagate_and_clamp() -> void:
 	assert_almost_eq(float(c_grade["global_saturation"]), 2.0, 0.0001)
 
 	var fol_mgr := TerrainFoliageManager.new()
+	fol_mgr.cozy_toon_enabled = true
 	var splat_mgr := TerrainSplatManager.new()
 	splat_mgr.ensure_master_material()
 	var sm := fol_mgr._get_material_for_preset("green_grass") as ShaderMaterial
@@ -287,6 +292,7 @@ func test_legacy_shaders_use_domain_warped_smooth_voronoi() -> void:
 
 func test_three_tints_base_dark_bright_are_exposed_and_isolated_per_mode() -> void:
 	var fol_mgr := TerrainFoliageManager.new()
+	fol_mgr.cozy_toon_enabled = true
 	var splat_mgr := TerrainSplatManager.new()
 	splat_mgr.ensure_master_material()
 	var sm := fol_mgr._get_material_for_preset("green_grass") as ShaderMaterial
@@ -296,7 +302,7 @@ func test_three_tints_base_dark_bright_are_exposed_and_isolated_per_mode() -> vo
 	fol_mgr.cozy_toon_enabled = true
 	splat_mgr.sync_from_foliage_manager(fol_mgr)
 	assert_eq(sm.get_shader_parameter(&"base_color"), Color(0.38, 0.68, 0.34, 1.0))
-	assert_eq(splat_mgr.base_tint, Color(0.38, 0.68, 0.34, 1.0))
+	assert_eq(splat_mgr.cozy_base_color, Color(0.38, 0.68, 0.34, 1.0))
 
 	fol_mgr.cozy_toon_enabled = false
 	splat_mgr.sync_from_foliage_manager(fol_mgr)
@@ -305,3 +311,13 @@ func test_three_tints_base_dark_bright_are_exposed_and_isolated_per_mode() -> vo
 
 	splat_mgr.free()
 	fol_mgr.free()
+
+
+func test_cyclops_splat_shaders_apply_global_hue_saturation_to_dry_grass() -> void:
+	for path: String in [
+		"res://src/shaders/terrain/cyclops_terrain_splat.gdshader",
+		"res://src/shaders/terrain/cyclops_terrain_splat_legacy.gdshader",
+	]:
+		var code: String = FileAccess.get_file_as_string(path)
+		assert_true(code.contains("c_3 ="), "Debe ajustar c_3 (pasto seco) con global_hue_shift/global_saturation en %s" % path)
+		assert_true(code.contains("luma3"), "Debe aplicar saturación global a c_3 en %s" % path)
