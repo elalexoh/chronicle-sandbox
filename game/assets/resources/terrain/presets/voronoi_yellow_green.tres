@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TerrainColorPreset" format=3 uid="uid://mxkkadnfj0n5"]
+
+[ext_resource type="Script" uid="uid://bhtx76wtq0tfq" path="res://src/adapters/terrain/terrain_color_preset.gd" id="1_preset"]
+
+[resource]
+script = ExtResource("1_preset")
+global_saturation = 0.84
+grass_base_color = Color(0.46829396, 0.59810424, 0.6236458, 1)
+grass_tip_color = Color(0.35519996, 0.74, 0.16280003, 1)
+voronoi_scale = 0.2
+voronoi_smoothness = 1.0
+voronoi_tint_a = Color(0.075, 0.25, 0.24125001, 1)
+voronoi_tint_b = Color(0.49714, 0.84, 0.17639998, 1)

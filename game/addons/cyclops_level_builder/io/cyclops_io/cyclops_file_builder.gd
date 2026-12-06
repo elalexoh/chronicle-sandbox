@@ -26,7 +26,7 @@ class_name CyclopsFileBuilder
 extends RefCounted
 
 		
-var plugin:CyclopsLevelBuilder
+var plugin
 var buffer_archive:BufferArchive = BufferArchive.new()
 
 var document:Dictionary
@@ -37,7 +37,7 @@ var buffer_region_indexer:ItemIndexer = ItemIndexer.new()
 var buffer_region_map:Dictionary
 
 
-func _init(plugin:CyclopsLevelBuilder):
+func _init(plugin = null):
 	self.plugin = plugin
 
 func should_include_branch(node:Node3D)->bool:

@@ -73,7 +73,7 @@ var settings:CyclopsSettings = CyclopsSettings.new()
 			#xray_mode_changed.emit(value)
 
 var unit_sphere:GeometryMesh
-var builder:CyclopsLevelBuilder
+var builder
 
 
 # Called when the node enters the scene tree for the first time.
