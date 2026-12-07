@@ -27,6 +27,13 @@ func test_ui_control_profile_has_zero_conflicts() -> void:
 	assert_true(bool(validation.get("ok", false)), "UiControlProfileCore no debe tener conflictos: %s" % str(validation.get("conflicts", [])))
 	assert_eq(UiControlProfileCore.JOY_CONFIRM, JOY_BUTTON_A, "Confirmar unificado debe ser JOY_BUTTON_A")
 	assert_eq(UiControlProfileCore.JOY_CANCEL, JOY_BUTTON_B, "Cancelar unificado debe ser JOY_BUTTON_B")
+	assert_eq(UiControlProfileCore.resolve_key_action(KEY_SPACE), UiControlProfileCore.UiAction.CONFIRM, "Espacio debe confirmar en UI")
+	assert_eq(UiControlProfileCore.resolve_key_action(KEY_ENTER), UiControlProfileCore.UiAction.CONFIRM, "Enter debe confirmar en UI")
+	assert_eq(UiControlProfileCore.resolve_key_action(KEY_ESCAPE), UiControlProfileCore.UiAction.CANCEL, "Esc debe cancelar en UI")
+	assert_eq(UiControlProfileCore.resolve_key_action(KEY_BACKSPACE), UiControlProfileCore.UiAction.CANCEL, "Backspace debe cancelar en UI")
+	assert_eq(UiControlProfileCore.resolve_key_action(KEY_Q), UiControlProfileCore.UiAction.TAB_PREV, "Q debe ir a pestaña anterior")
+	assert_eq(UiControlProfileCore.resolve_key_action(KEY_E), UiControlProfileCore.UiAction.TAB_NEXT, "E debe ir a pestaña siguiente")
+	assert_eq(UiControlProfileCore.resolve_key_action(KEY_TAB), UiControlProfileCore.UiAction.NONE, "TAB debe estar libre para telemetría")
 
 
 func test_all_ui_adapters_adopt_ssot_and_have_no_inverted_joypad_bindings() -> void:

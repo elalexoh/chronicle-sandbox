@@ -50,13 +50,13 @@ func test_forest_splat_sandbox_supports_pixel_scale_camera_and_colorimetry() -> 
 	assert_not_null(inst._player, "Debe inicializar PlayerCharacter")
 	assert_true(inst._player.auto_physics_step, "Debe habilitar auto_physics_step en el jugador como ForestLevel")
 
-	var key_c := InputEventKey.new()
-	key_c.keycode = KEY_C
-	key_c.pressed = true
+	var key_x := InputEventKey.new()
+	key_x.keycode = KEY_X
+	key_x.pressed = true
 	var cam_adapter := inst.find_child("FollowCamera", true, false) as GodotFollowCameraAdapter
 	var initial_preset: int = int(cam_adapter.preset)
-	assert_true(boot.handle_unhandled_input(key_c), "Debe manejar atajo de cámara KEY_C")
-	assert_ne(int(cam_adapter.preset), initial_preset, "KEY_C debe cambiar el preset en GodotFollowCameraAdapter")
+	assert_true(boot.handle_unhandled_input(key_x), "Debe manejar atajo de cámara KEY_X")
+	assert_ne(int(cam_adapter.preset), initial_preset, "KEY_X debe cambiar el preset en GodotFollowCameraAdapter")
 
 	var sub_cam := inst.get_node_or_null("SubViewportContainer/SubViewport/MainCamera3D") as Camera3D
 	assert_not_null(sub_cam, "Debe usar la cámara dentro de SubViewport")

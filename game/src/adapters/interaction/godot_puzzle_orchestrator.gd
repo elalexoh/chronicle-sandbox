@@ -266,7 +266,7 @@ func _physics_process(delta: float) -> void:
 				if ent.get_stack_level() > 1:
 					lbl.text = "%s (Torre Nv.%d)" % [ent.get_display_name(), ent.get_stack_level()]
 				else:
-					lbl.text = "%s\n[X: Levantar]" % ent.get_display_name()
+					lbl.text = "%s\n%s" % [ent.get_display_name(), InputDeviceCore.get_shared().format_action_prompt("lift", "Levantar")]
 
 	_enforce_anti_softlock()
 	evaluate_now()
@@ -312,7 +312,7 @@ func _create_carryable_blockout_view(entity: CarryableEntityCore) -> Node3D:
 	lbl.font_size = 22
 	lbl.outline_size = 6
 	lbl.position = Vector3(0.0, box.size.y + 0.35, 0.0)
-	lbl.text = "%s\n[X: Levantar]" % entity.get_display_name()
+	lbl.text = "%s\n%s" % [entity.get_display_name(), InputDeviceCore.get_shared().format_action_prompt("lift", "Levantar")]
 	lbl.modulate = mat.albedo_color
 	root.add_child(lbl)
 	return root

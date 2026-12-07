@@ -112,10 +112,10 @@ func test_level_bootstrap_handles_camera_shortcuts_and_pause_p() -> void:
 	world.add_child(bootstrap)
 	bootstrap.setup(world, player, cam, null, InventoryCore.new(), hud, {"allow_party": false})
 
-	var key_c := InputEventKey.new()
-	key_c.keycode = KEY_C
-	key_c.pressed = true
-	assert_true(bootstrap.handle_unhandled_input(key_c), "KEY_C debe ciclar cámara en Bootstrap")
+	var key_x := InputEventKey.new()
+	key_x.keycode = KEY_X
+	key_x.pressed = true
+	assert_true(bootstrap.handle_unhandled_input(key_x), "KEY_X debe ciclar cámara en Bootstrap")
 	assert_eq(int(bootstrap.get_start_menu_core().get_camera_preset()), int(FollowCameraConfig.Preset.PANORAMIC), "Debe avanzar a PANORAMIC")
 
 	var yaw_before: float = cam.get_camera_core().get_yaw_deg()

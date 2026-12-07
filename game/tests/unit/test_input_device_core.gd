@@ -72,7 +72,7 @@ func test_action_prompts_for_devices() -> void:
 	assert_eq(core.get_prompt("toggle_hud"), "[TAB]")
 	assert_eq(core.get_prompt("wind"), "[V]")
 	assert_eq(core.get_prompt("jump"), "Espacio")
-	assert_eq(core.get_prompt("confirm"), "[Enter]")
+	assert_eq(core.get_prompt("confirm"), "[Enter / Espacio]")
 
 	# Pruebas en Gamepad
 	core.set_active_device(InputDeviceCore.DEVICE_GAMEPAD)

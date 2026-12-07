@@ -499,9 +499,9 @@ func _update_footer_label() -> void:
 	if _footer_label == null or _input_device == null:
 		return
 	if _input_device.is_gamepad():
-		_footer_label.text = "[Stick L] Move | [D-Pad ◄/►] Camera | (A) Jump | (B) / [E] HUB Crystal | [Start] Configuración"
+		_footer_label.text = "[Stick L] Move | [D-Pad ◄/►] Camera | (A) Jump | (B) HUB Crystal | [Start] Configuración"
 	else:
-		_footer_label.text = "[WASD] Move | [Z/C] Camera | [Space] Jump | [E / Enter] HUB Crystal | [ESC] Configuración"
+		_footer_label.text = "[WASD] Move | [Z/X] Camera | [Space] Jump | [Clic Izq / J] HUB Crystal | [ESC] Configuración"
 
 
 func get_cyclops_root() -> Node3D:

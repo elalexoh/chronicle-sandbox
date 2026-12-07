@@ -234,7 +234,7 @@ func _update_footer_text() -> void:
 	if _is_gamepad:
 		_footer_shortcuts_label.text = "[D-Pad ↑/↓: Elegir | D-Pad ←/→: Ajustar | (A): Confirmar | (B) o [Start]: Cerrar]"
 	else:
-		_footer_shortcuts_label.text = "[Flechas ↑/↓: Elegir | Flechas ←/→: Ajustar | Enter/J: Confirmar | ESC o B: Cerrar]"
+		_footer_shortcuts_label.text = "[WASD / Flechas: Elegir | Flechas ←/→: Ajustar | Enter/Espacio: Confirmar | ESC: Cerrar]"
 
 
 func _rebuild_table_rows() -> void:

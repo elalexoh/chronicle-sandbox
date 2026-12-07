@@ -1094,7 +1094,7 @@ func _update_hud_text() -> void:
 		]
 	else:
 		# HUD Detallado: Telemetría completa, datos de sol, controles y atajos
-		var move_prompt: String = "Stick: Mover | (A): Salto | (B): Combo | (Y): Levantar | (X): Magia" if _input_device.is_gamepad() else "WASD: Mover | Espacio: Salto | J: Combo | F: Levantar | Shift: Magia"
+		var move_prompt: String = _input_device.format_gameplay_controls()
 		_hud_label.text = "[FOREST LEVEL - 3D PIXEL ART & SHADERS SHOWCASE]\n" + \
 			"Telemetría: %s\n" % _last_perf_line + \
 			"Pixelado: %s | Colorimetría: %s (Sol a %.0f°)\n" % [desc, preset_name, elevation] + \

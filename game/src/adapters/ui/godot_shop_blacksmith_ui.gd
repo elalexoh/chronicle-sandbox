@@ -355,13 +355,14 @@ func _refresh_ui() -> void:
 
 		var sel: Dictionary = _shop_core.get_selected_item()
 		_detail_label.text = str(sel.get("description", ""))
-		_footer_label.text = "[W/S] Navegar  |  [Enter/E] Comprar  |  [Esc] Cerrar"
+		_footer_label.text = InputDeviceCore.get_shared().format_ui_footer(false, "Comprar", "Cerrar")
 
 	elif _active_mode == Mode.BLACKSMITH and _blacksmith_core != null:
 		_title_label.text = "FORJA DEL HERRERO"
 		var member_id: String = _blacksmith_core.get_target_member_id()
 		_member_label.visible = true
-		_member_label.text = "Destinatario: ◀ %s ▶  ([Q/E] o [L/R] cambiar)" % _format_member_name(member_id)
+		var tab_hint: String = "[LB/RB]" if InputDeviceCore.get_shared().is_gamepad() else "[Q/E]"
+		_member_label.text = "Destinatario: ◀ %s ▶  (%s cambiar)" % [_format_member_name(member_id), tab_hint]
 
 		var recipes: Array[Dictionary] = _blacksmith_core.get_recipes()
 		var cursor: int = _blacksmith_core.get_cursor_index()
@@ -385,7 +386,7 @@ func _refresh_ui() -> void:
 		var sel_rec: Dictionary = _blacksmith_core.get_selected_recipe()
 		var sel_data: Dictionary = sel_rec.get("item_data", {})
 		_detail_label.text = str(sel_data.get("description", ""))
-		_footer_label.text = "[W/S] Navegar  |  [Q/E] Personaje  |  [Enter] Forjar/Equipar  |  [Esc] Cerrar"
+		_footer_label.text = InputDeviceCore.get_shared().format_ui_footer(true, "Forjar/Equipar", "Cerrar")
 
 
 func _format_materials(materials: Dictionary) -> String:

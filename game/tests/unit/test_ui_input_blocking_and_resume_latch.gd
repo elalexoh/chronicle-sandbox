@@ -11,7 +11,7 @@ func test_input_adapter_blocks_all_inputs_and_supports_nested_tokens() -> void:
 	adapter.set_simulated_key(KEY_W, true)
 	adapter.set_simulated_key(KEY_SPACE, true)
 	adapter.set_simulated_key(KEY_J, true)
-	adapter.set_simulated_key(KEY_Y, true)
+	adapter.set_simulated_key(KEY_SHIFT, true)
 
 	adapter.acquire_input_block(&"dialogue")
 	adapter.acquire_input_block(&"shop_blacksmith")
@@ -89,11 +89,11 @@ func test_magic_caster_cancel_channeling_aborts_without_casting() -> void:
 	var inv := InventoryCore.new()
 	inv.ensure_minimum_magicite_for_testing(5, true)
 
-	# Iniciar canalización con [Y]
-	adapter.set_simulated_key(KEY_Y, true)
+	# Iniciar canalización con [Y] (Shift en teclado)
+	adapter.set_simulated_key(KEY_SHIFT, true)
 	adapter.poll_frame()
 	caster.step_magic(Vector3.ZERO, 0.0, true, false, inv, [], 1.0 / 60.0)
-	assert_true(caster.is_channeling(), "Debe estar canalizando con Y pulsado")
+	assert_true(caster.is_channeling(), "Debe estar canalizando con Shift pulsado")
 
 	# Cancelar canalización al abrir UI
 	caster.cancel_channeling()
@@ -115,7 +115,7 @@ func test_player_controller_cancels_active_actions_on_ui_pause() -> void:
 	inv.ensure_minimum_magicite_for_testing(5, true)
 	player.set_magic_caster(caster)
 
-	adapter.set_simulated_key(KEY_Y, true)
+	adapter.set_simulated_key(KEY_SHIFT, true)
 	adapter.poll_frame()
 	caster.step_magic(Vector3.ZERO, 0.0, true, false, inv, [], 1.0 / 60.0)
 	assert_true(caster.is_channeling())
@@ -167,9 +167,9 @@ func test_bootstrap_composite_ui_blocking_and_camera_shortcuts() -> void:
 	assert_false(player.auto_physics_step, "Físicas del jugador deben pausarse")
 	assert_true(player.get_input_adapter().is_input_blocked(), "InputAdapter debe bloquearse")
 
-	# Atajo de cámara KEY_C debe ser ignorado mientras hay UI modal abierta
+	# Atajo de cámara KEY_X debe ser ignorado mientras hay UI modal abierta
 	var cam_ev := InputEventKey.new()
-	cam_ev.keycode = KEY_C
+	cam_ev.keycode = KEY_X
 	cam_ev.pressed = true
 	assert_false(bootstrap.handle_unhandled_input(cam_ev), "Atajo de cámara no debe dispararse en diálogo")
 
