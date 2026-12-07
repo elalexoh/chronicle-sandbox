@@ -174,11 +174,11 @@ flowchart TB
 | :--- | :--- | :--- | :--- |
 | **Mover (D-Pad 8 dir.)** | `W` `A` `S` `D` | Stick Izquierdo (`JOY_AXIS_LEFT_*`) | `Flechas` y `D-Pad` desacoplados para cámara |
 | **Saltar (B)** | `Espacio` | Botón Sur (`JOY_BUTTON_A`) | Con *input latch* al cerrar UI con `Espacio` |
-| **Atacar / Hablar (A)** | `Clic Izquierdo`, `J` | Botón Este (`JOY_BUTTON_B`) | `ReturnCrystalPortal` también acepta `E` / `Enter` |
-| **Levantar / Lanzar (X)** | `F`, `Clic Derecho` | Botón Norte (`JOY_BUTTON_Y`) | Empujar/jalar cajas y cargar objetos |
-| **Target Ring / Magia (Y)** | `Shift` (mantener) | Botón Oeste (`JOY_BUTTON_X`) | Eliminadas `U` e `Y` |
-| **Ring Lock (L)** | `Q` | `LB` (`JOY_BUTTON_LEFT_SHOULDER`) | `Tab` libre para telemetría |
-| **Ciclar Magia (R)** | `E` | `RB` (`JOY_BUTTON_RIGHT_SHOULDER`) | — |
+| **Atacar (A)** | `Clic Izquierdo`, `J` | Botón Este (`JOY_BUTTON_B`) | También avanza/habla con NPCs (`J`) |
+| **Interactuar Objetos & NPCs / Levantar (X)** | `E` | Botón Norte (`JOY_BUTTON_Y`) | Levantar/Lanzar, Cajas, Portales y NPCs (`E` + `(A)`/`(B)` en mando) |
+| **Target Ring / Magia (Y)** | `Clic Derecho` (mantener) | Botón Oeste (`JOY_BUTTON_X`) | Eliminadas `U`, `Y` y `Shift` para magia |
+| **Ring Lock (L)** | `Shift` | `LB` (`JOY_BUTTON_LEFT_SHOULDER`) | — |
+| **Ciclar Magia (R)** | `Q`, `Rueda del Ratón` (`↑`/`↓`) | `RB` (`JOY_BUTTON_RIGHT_SHOULDER`) | — |
 | **Cambiar Miembro Party** | `C` | `L3` / `R3` (`JOY_BUTTON_LEFT/RIGHT_STICK`) | Reemplaza a `N`; no usar `C` para cámara |
 | **Cámara (Snap / Órbita)** | `Flechas` (`↑ ↓ ← →`) | Stick Derecho (`JOY_AXIS_RIGHT_*`) | — |
 | **Cámara (Presets)** | `Z` (anterior) / `X` (siguiente) | `D-Pad ◄` / `D-Pad ►` | Alineado en `GodotPlayerInputAdapter` y `Bootstrap` |
@@ -194,7 +194,10 @@ flowchart TB
 | **Pestaña Anterior / Siguiente** | `Q` / `E` | `LB` / `RB` (`JOY_BUTTON_LEFT/RIGHT_SHOULDER`) |
 | **Toggle Pausa** | `P` *(y `Esc` en Bootstrap)* | `Start` (`JOY_BUTTON_START`) |
 
-### 6.3 Teclas Reservadas de Sistema / Debug (No Solapar)
+### 6.3 Teclas Reservadas de Sistema / Debug (Deshabilitadas en Modo Demo `itch.io`)
+
+> [!NOTE]
+> Cuando `PlayerSessionCore.is_demo_mode()` es `true` (activado automáticamente mediante `custom_features="demo"` en el preset `"PoC Dungeon (Windows)"` de `export_presets.cfg`), todos los atajos y overlays de esta tabla quedan deshabilitados en runtime.
 
 | Tecla / Botón | Uso Reservado |
 | :--- | :--- |

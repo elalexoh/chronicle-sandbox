@@ -11,7 +11,7 @@ func test_input_adapter_blocks_all_inputs_and_supports_nested_tokens() -> void:
 	adapter.set_simulated_key(KEY_W, true)
 	adapter.set_simulated_key(KEY_SPACE, true)
 	adapter.set_simulated_key(KEY_J, true)
-	adapter.set_simulated_key(KEY_SHIFT, true)
+	adapter.set_simulated_mouse_button(MOUSE_BUTTON_RIGHT, true)
 
 	adapter.acquire_input_block(&"dialogue")
 	adapter.acquire_input_block(&"shop_blacksmith")
@@ -40,11 +40,11 @@ func test_resume_input_latch_blocks_held_actions_until_released_but_allows_movem
 	adapter.set_ignore_hardware_inputs(true)
 
 	adapter.acquire_input_block(&"pause_menu")
-	# El jugador mantiene B (Espacio), A (J), X (F), Y (Shift) y dirección W al cerrar menú
+	# El jugador mantiene B (Espacio), A (J), X (E), Y (Clic Der) y dirección W al cerrar menú
 	adapter.set_simulated_key(KEY_SPACE, true)
 	adapter.set_simulated_key(KEY_J, true)
-	adapter.set_simulated_key(KEY_F, true)
-	adapter.set_simulated_key(KEY_SHIFT, true)
+	adapter.set_simulated_key(KEY_E, true)
+	adapter.set_simulated_mouse_button(MOUSE_BUTTON_RIGHT, true)
 	adapter.set_simulated_key(KEY_W, true)
 	adapter.poll_frame()
 
@@ -89,11 +89,11 @@ func test_magic_caster_cancel_channeling_aborts_without_casting() -> void:
 	var inv := InventoryCore.new()
 	inv.ensure_minimum_magicite_for_testing(5, true)
 
-	# Iniciar canalización con [Y] (Shift en teclado)
-	adapter.set_simulated_key(KEY_SHIFT, true)
+	# Iniciar canalización con [Y] (Clic Derecho en ratón)
+	adapter.set_simulated_mouse_button(MOUSE_BUTTON_RIGHT, true)
 	adapter.poll_frame()
 	caster.step_magic(Vector3.ZERO, 0.0, true, false, inv, [], 1.0 / 60.0)
-	assert_true(caster.is_channeling(), "Debe estar canalizando con Shift pulsado")
+	assert_true(caster.is_channeling(), "Debe estar canalizando con Clic Derecho pulsado")
 
 	# Cancelar canalización al abrir UI
 	caster.cancel_channeling()
@@ -115,7 +115,7 @@ func test_player_controller_cancels_active_actions_on_ui_pause() -> void:
 	inv.ensure_minimum_magicite_for_testing(5, true)
 	player.set_magic_caster(caster)
 
-	adapter.set_simulated_key(KEY_SHIFT, true)
+	adapter.set_simulated_mouse_button(MOUSE_BUTTON_RIGHT, true)
 	adapter.poll_frame()
 	caster.step_magic(Vector3.ZERO, 0.0, true, false, inv, [], 1.0 / 60.0)
 	assert_true(caster.is_channeling())

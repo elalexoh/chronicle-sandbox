@@ -296,8 +296,9 @@ func _update_magic_hud() -> void:
 	var crio_c: int = _inventory_core.get_magicite_count(LootDropConfig.ITEM_MAGICITE_CRIO)
 	var fulgor_c: int = _inventory_core.get_magicite_count(LootDropConfig.ITEM_MAGICITE_FULGOR)
 	var total_c: int = _inventory_core.get_total_magicite_count()
-	var next_text: String = "▶ [R] %s (%d)\nPyra:%d  Crio:%d  Fulgor:%d  [%d/10]" % [
-		selected_name, selected_count, pyra_c, crio_c, fulgor_c, total_c
+	var cycle_prompt: String = InputDeviceCore.get_shared().get_prompt("cycle_magic")
+	var next_text: String = "▶ [%s] %s (%d)\nPyra:%d  Crio:%d  Fulgor:%d  [%d/10]" % [
+		cycle_prompt, selected_name, selected_count, pyra_c, crio_c, fulgor_c, total_c
 	]
 	if next_text != _last_magic_hud_text:
 		_last_magic_hud_text = next_text
@@ -320,7 +321,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _is_prop_interact_event(event: InputEvent) -> bool:
 	if event is InputEventKey:
 		var key_ev := event as InputEventKey
-		return key_ev.pressed and not key_ev.echo and key_ev.keycode in [KEY_E, KEY_F, KEY_I]
+		return key_ev.pressed and not key_ev.echo and key_ev.keycode == KEY_E
 	if event is InputEventJoypadButton:
 		var joy_ev := event as InputEventJoypadButton
 		return joy_ev.pressed and not joy_ev.is_echo() and joy_ev.button_index in [
@@ -515,7 +516,8 @@ func _apply_optional_chest_visual(is_open: bool) -> void:
 				lbl.text = "Cofre Opcional\n[ABIERTO]"
 				lbl.modulate = Color(0.65, 0.85, 0.95, 1.0)
 			else:
-				lbl.text = "Cofre Opcional\n([E / RB] ABRIR)" if is_open else "Cofre Opcional\n(CERRADO)"
+				var open_prompt: String = InputDeviceCore.get_shared().format_action_prompt("interact", "ABRIR")
+				lbl.text = "Cofre Opcional\n(%s)" % open_prompt if is_open else "Cofre Opcional\n(CERRADO)"
 				lbl.modulate = Color(0.45, 1.0, 0.55, 1.0) if is_open else Color(0.95, 0.85, 0.45, 1.0)
 
 

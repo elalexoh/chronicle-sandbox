@@ -255,3 +255,18 @@ static func reset_to_defaults() -> void:
 	_show_debug_telemetry = false
 	_ally_enabled = false
 	_party_roster = null
+	_demo_mode_override = -1
+
+
+static var _demo_mode_override: int = -1
+
+
+static func is_demo_mode() -> bool:
+	if _demo_mode_override >= 0:
+		return _demo_mode_override == 1
+	return OS.has_feature("demo")
+
+
+static func set_demo_mode_override(mode: int) -> void:
+	## -1 = automático (OS.has_feature("demo")), 0 = forzar desactivado, 1 = forzar activado.
+	_demo_mode_override = clampi(mode, -1, 1)

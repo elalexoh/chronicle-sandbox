@@ -40,12 +40,12 @@ func test_input_adapter_key_mappings_no_collision() -> void:
 	adapter.clear_simulated_inputs()
 	adapter.poll_frame()
 
-	# 3. Probar que KEY_F activa Lift & Carry y NO altera presets de cámara
-	adapter.set_simulated_key(KEY_F, true)
+	# 3. Probar que KEY_E activa Lift & Carry y NO altera presets de cámara
+	adapter.set_simulated_key(KEY_E, true)
 	adapter.poll_frame()
-	assert_true(adapter.is_button_x_just_pressed(), "KEY_F debe activar Lift & Carry (Button X)")
-	assert_false(adapter.is_camera_preset_next_just_pressed(), "KEY_F NO debe alterar cámara siguiente")
-	assert_false(adapter.is_camera_preset_prev_just_pressed(), "KEY_F NO debe alterar cámara anterior")
+	assert_true(adapter.is_button_x_just_pressed(), "KEY_E debe activar Lift & Carry (Button X)")
+	assert_false(adapter.is_camera_preset_next_just_pressed(), "KEY_E NO debe alterar cámara siguiente")
+	assert_false(adapter.is_camera_preset_prev_just_pressed(), "KEY_E NO debe alterar cámara anterior")
 
 	# 4. Probar que KEY_J sigue activando ataque
 	adapter.clear_simulated_inputs()
