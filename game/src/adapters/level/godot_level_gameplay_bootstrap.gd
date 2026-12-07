@@ -85,7 +85,7 @@ func setup(
 		if auto_svc is SubViewportContainer:
 			host_cfg["subviewport_container"] = auto_svc
 	_subviewport_container = host_cfg.get("subviewport_container", null) as SubViewportContainer
-	if _allow_colorimetry_shortcuts and _sun_colorimetry_core != null:
+	if not PlayerSessionCore.is_demo_mode() and _allow_colorimetry_shortcuts and _sun_colorimetry_core != null:
 		host_cfg["has_colorimetry"] = true
 		host_cfg["colorimetry_value"] = str(_sun_colorimetry_core.get_active_preset().get("name", "Día"))
 		if not host_cfg.has("on_environment_adjusted"):
@@ -341,21 +341,23 @@ func handle_unhandled_input(event: InputEvent, input_device: InputDeviceCore = n
 	if input_device != null and input_device != shared_device:
 		input_device.process_input_event(event)
 
+	var demo_mode: bool = PlayerSessionCore.is_demo_mode()
+
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_F1:
+		if not demo_mode and event.keycode == KEY_F1:
 			transition_to(PlayerSessionCore.SCENE_BOOT_SELECTOR)
 			return true
 		if event.keycode == KEY_ESCAPE or event.keycode == KEY_P:
 			toggle_pause_menu()
 			return true
-		if event.keycode == KEY_TAB:
+		if not demo_mode and event.keycode == KEY_TAB:
 			toggle_debug_mode()
 			return not _owner_handles_debug_hud_toggle()
 	elif event is InputEventJoypadButton and event.pressed:
 		if event.button_index == JOY_BUTTON_START:
 			toggle_pause_menu()
 			return true
-		if event.button_index == JOY_BUTTON_BACK:
+		if not demo_mode and event.button_index == JOY_BUTTON_BACK:
 			toggle_debug_mode()
 			return not _owner_handles_debug_hud_toggle()
 
@@ -367,7 +369,13 @@ func handle_unhandled_input(event: InputEvent, input_device: InputDeviceCore = n
 	if is_ui_blocked():
 		return false
 
-	if event is InputEventKey and event.pressed and not event.echo:
+	if _player != null:
+		var p_input: PlayerInputPort = _player.get_input_adapter()
+		if p_input != null and p_input.has_method("notify_mouse_wheel_event"):
+			if p_input.call("notify_mouse_wheel_event", event):
+				return true
+
+	if not demo_mode and event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode >= KEY_1 and event.keycode <= KEY_6:
 			set_pixel_scale_index(event.keycode - KEY_1)
 			return true
@@ -388,7 +396,7 @@ func handle_unhandled_input(event: InputEvent, input_device: InputDeviceCore = n
 				cycle_camera_preset(-1)
 				return true
 
-	if _allow_colorimetry_shortcuts and _sun_colorimetry_core != null:
+	if not PlayerSessionCore.is_demo_mode() and _allow_colorimetry_shortcuts and _sun_colorimetry_core != null:
 		if event is InputEventKey and event.pressed and not event.echo:
 			if event.keycode == KEY_PAGEUP:
 				cycle_colorimetry_preset(1)
@@ -431,10 +439,15 @@ func _owner_handles_debug_hud_toggle() -> bool:
 
 
 func toggle_debug_mode() -> void:
+	if PlayerSessionCore.is_demo_mode():
+		set_debug_mode(false)
+		return
 	set_debug_mode(not _debug_mode_enabled)
 
 
 func set_debug_mode(enabled: bool) -> void:
+	if PlayerSessionCore.is_demo_mode():
+		enabled = false
 	_debug_mode_enabled = enabled
 	var tree: SceneTree = get_tree()
 	if tree != null:

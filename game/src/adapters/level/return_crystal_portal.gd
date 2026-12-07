@@ -209,10 +209,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var triggered: bool = false
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode in [KEY_E, KEY_ENTER, KEY_J]:
+		if event.keycode in [KEY_E, KEY_ENTER]:
 			triggered = true
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		triggered = true
 	elif event is InputEventJoypadButton and event.pressed:
 		if event.button_index in [JOY_BUTTON_B, JOY_BUTTON_X]:
 			triggered = true

@@ -451,7 +451,7 @@ func test_infinite_magicite_and_player_facing_towards_target_ring() -> void:
 	# Simular en el adaptador del jugador que la tecla Y (Botón Y) está sostenida
 	var player_input := player.get_input_adapter()
 	assert_not_null(player_input, "Debe tener GodotPlayerInputAdapter")
-	player_input.set_simulated_key(KEY_SHIFT, true)
+	player_input.set_simulated_mouse_button(MOUSE_BUTTON_RIGHT, true)
 
 	# Ejecutar física del jugador (sondeando el frame para registrar la tecla simulada)
 	player.step_physics(0.016, false)

@@ -3,10 +3,10 @@ extends PlayerInputPort
 ## Adaptador de entrada que traduce Teclado/Ratón (Opción A: Action-RPG PC) y Gamepad (1:1 NDS):
 ## - Cruceta (D-Pad): WASD / Stick izquierdo del mando (Flechas reservadas para ajustar cámara)
 ## - Botón B (Saltar): Espacio / Botón Sur del mando (A en Xbox, Cruz en PS)
-## - Botón A (Atacar / Hablar): Clic Izquierdo / J / Botón Este del mando (B en Xbox, Círculo en PS)
-## - Botón X (Levantar / Lanzar): F / Clic Derecho / Botón Norte del mando (Y en Xbox, Triángulo en PS)
-## - Botón Y (Target Ring Hold): Shift / Botón Oeste del mando (X en Xbox, Cuadrado en PS)
-## - Botones L / R: Q / E / Bumpers LB / RB (Tab queda libre para telemetría)
+## - Botón A (Atacar): Clic Izquierdo / J / Botón Este del mando (B en Xbox, Círculo en PS)
+## - Botón X (Interactuar objetos/NPCs, Levantar/Lanzar): E / Botón Norte del mando (Y en Xbox, Triángulo en PS)
+## - Botón Y (Target Ring Hold): Clic Derecho / Botón Oeste del mando (X en Xbox, Cuadrado en PS)
+## - Botones L / R: Shift (Ring Lock) / Q o Rueda del Ratón (Ciclar Magia) / Bumpers LB / RB
 ## - Cambiar Party: C / L3 / R3 | Cámara Presets: Z / X / D-Pad ◄/► | Pausa: Esc / P / Start
 
 var _prev_b_down: bool = false
@@ -48,8 +48,10 @@ var _curr_switch_party_just_pressed: bool = false
 # Soporte para inyección/simulación de eventos en tests o dispositivos virtuales
 var _simulated_keys: Dictionary = {}
 var _simulated_buttons: Dictionary = {}
+var _simulated_mouse_buttons: Dictionary = {}
 var _simulated_axes: Dictionary = {}
 var _ignore_hardware_inputs: bool = false
+var _pending_wheel_r_pulse: bool = false
 
 # Bloqueo modal por tokens e Input Latch al reanudar
 var _block_sources: Dictionary = {}
@@ -123,6 +125,7 @@ func _clear_transient_frame_states() -> void:
 	_curr_cam_preset_prev_just_pressed = false
 	_curr_switch_party_just_pressed = false
 	_curr_camera_snap_step = Vector2i.ZERO
+	_pending_wheel_r_pulse = false
 
 
 func _latch_held_actions() -> void:
@@ -172,6 +175,21 @@ func set_simulated_button(button: JoyButton, pressed: bool) -> void:
 	_simulated_buttons[button] = pressed
 
 
+func set_simulated_mouse_button(button: MouseButton, pressed: bool) -> void:
+	_simulated_mouse_buttons[button] = pressed
+
+
+func notify_mouse_wheel_event(event: InputEvent) -> bool:
+	if is_input_blocked():
+		return false
+	if event is InputEventMouseButton and event.pressed:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_pending_wheel_r_pulse = true
+			return true
+	return false
+
+
 func set_simulated_axis(axis: JoyAxis, val: float) -> void:
 	_simulated_axes[axis] = val
 
@@ -179,11 +197,17 @@ func set_simulated_axis(axis: JoyAxis, val: float) -> void:
 func clear_simulated_inputs() -> void:
 	_simulated_keys.clear()
 	_simulated_buttons.clear()
+	_simulated_mouse_buttons.clear()
 	_simulated_axes.clear()
+	_pending_wheel_r_pulse = false
 
 
 func _is_key_down(key: Key) -> bool:
 	return _simulated_keys.get(key, false) or (not _ignore_hardware_inputs and Input.is_physical_key_pressed(key))
+
+
+func _is_mouse_button_down(button: MouseButton) -> bool:
+	return _simulated_mouse_buttons.get(button, false) or (not _ignore_hardware_inputs and Input.is_mouse_button_pressed(button))
 
 
 func poll_frame() -> void:
@@ -195,8 +219,10 @@ func poll_frame() -> void:
 	var a_down: bool = _resolve_latched_action(&"a", _read_button_a_down())
 	var x_down: bool = _resolve_latched_action(&"x", _read_button_x_down())
 	var _y_down: bool = _resolve_latched_action(&"y", _read_button_y_down())
+	var wheel_r_pulse: bool = _pending_wheel_r_pulse
+	_pending_wheel_r_pulse = false
 	var l_down: bool = _resolve_latched_action(&"l", _read_button_l_down())
-	var r_down: bool = _resolve_latched_action(&"r", _read_button_r_down())
+	var r_down: bool = _resolve_latched_action(&"r", _read_button_r_down() or wheel_r_pulse)
 	var start_down: bool = _resolve_latched_action(&"start", _read_button_start_down())
 	var dpad: Vector2 = get_dpad_vector()
 	var menu_up_down: bool = (
@@ -244,7 +270,7 @@ func poll_frame() -> void:
 	_curr_a_just_pressed = a_down and not _prev_a_down
 	_curr_x_just_pressed = x_down and not _prev_x_down
 	_curr_l_just_pressed = l_down and not _prev_l_down
-	_curr_r_just_pressed = r_down and not _prev_r_down
+	_curr_r_just_pressed = r_down and (not _prev_r_down or wheel_r_pulse)
 	_curr_start_just_pressed = start_down and not _prev_start_down
 	_curr_menu_up_just_pressed = menu_up_down and not _prev_menu_up_down
 	_curr_menu_down_just_pressed = menu_down_down and not _prev_menu_down_down
@@ -420,36 +446,35 @@ func _read_button_b_down() -> bool:
 func _read_button_a_down() -> bool:
 	return (
 		_is_key_down(KEY_J)
-		or (not _ignore_hardware_inputs and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
+		or _is_mouse_button_down(MOUSE_BUTTON_LEFT)
 		or _is_joy_button_down(JOY_BUTTON_B)
 	)
 
 
 func _read_button_x_down() -> bool:
 	return (
-		_is_key_down(KEY_F)
-		or (not _ignore_hardware_inputs and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))
+		_is_key_down(KEY_E)
 		or _is_joy_button_down(JOY_BUTTON_Y)
 	)
 
 
 func _read_button_y_down() -> bool:
 	return (
-		_is_key_down(KEY_SHIFT)
+		_is_mouse_button_down(MOUSE_BUTTON_RIGHT)
 		or _is_joy_button_down(JOY_BUTTON_X)
 	)
 
 
 func _read_button_l_down() -> bool:
 	return (
-		_is_key_down(KEY_Q)
+		_is_key_down(KEY_SHIFT)
 		or _is_joy_button_down(JOY_BUTTON_LEFT_SHOULDER)
 	)
 
 
 func _read_button_r_down() -> bool:
 	return (
-		_is_key_down(KEY_E)
+		_is_key_down(KEY_Q)
 		or _is_joy_button_down(JOY_BUTTON_RIGHT_SHOULDER)
 	)
 

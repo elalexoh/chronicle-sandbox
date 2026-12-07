@@ -32,11 +32,11 @@ const ACTION_PROMPTS: Dictionary = {
 		"move": "WASD",
 		"jump": "Espacio",
 		"attack": "Clic Izq / J",
-		"interact": "Clic Izq / J",
-		"lift": "F / Clic Der",
-		"magic": "Shift",
-		"ring_lock": "[Q]",
-		"cycle_magic": "[E]",
+		"interact": "[E]",
+		"lift": "[E]",
+		"magic": "Clic Der",
+		"ring_lock": "[Shift]",
+		"cycle_magic": "Q / Rueda",
 		"switch_party": "[C]",
 		"tab_prev": "[Q]",
 		"tab_next": "[E]",
@@ -149,7 +149,7 @@ func format_action_prompt(action_id: String, verb: String) -> String:
 func format_gameplay_controls() -> String:
 	if is_gamepad():
 		return "Stick L: Mover | (A) Salto | (B) Combo | (Y) Levantar | (X) Magia | [LB] Lock | [RB] Ciclar"
-	return "WASD: Mover | Espacio: Salto | Clic Izq / J: Combo | F / Clic Der: Levantar | Shift: Magia | Q: Lock | E: Ciclar"
+	return "WASD: Mover | Espacio: Salto | Clic Izq: Atacar | E: Interactuar | Clic Der: Magia | Shift: Lock | Q/Rueda: Ciclar"
 
 
 ## Genera el pie de atajos unificado para menús UI (Pausa, Tienda, Forja, Config).
