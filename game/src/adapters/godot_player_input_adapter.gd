@@ -1,12 +1,13 @@
 class_name GodotPlayerInputAdapter
 extends PlayerInputPort
-## Adaptador de entrada que traduce Teclado y Gamepad al esquema 1:1 de Nintendo DS (Ring of Fates):
+## Adaptador de entrada que traduce Teclado/Ratón (Opción A: Action-RPG PC) y Gamepad (1:1 NDS):
 ## - Cruceta (D-Pad): WASD / Stick izquierdo del mando (Flechas reservadas para ajustar cámara)
-## - Botón B (Saltar): Espacio / X / Botón Sur del mando (A en Xbox, Cruz en PS)
-## - Botón A (Atacar): J / K / Enter / Clic Izquierdo / Botón Este del mando (B en Xbox, Círculo en PS)
-## - Botón X (Levantar/Lanzar): F / I / Clic Derecho / Botón Norte del mando (Y en Xbox, Triángulo en PS)
-## - Botón Y (Target Ring Hold): Shift / U / Botón Oeste del mando (X en Xbox, Cuadrado en PS)
-## - Botones L / R: Q / E / Bumpers LB / RB
+## - Botón B (Saltar): Espacio / Botón Sur del mando (A en Xbox, Cruz en PS)
+## - Botón A (Atacar / Hablar): Clic Izquierdo / J / Botón Este del mando (B en Xbox, Círculo en PS)
+## - Botón X (Levantar / Lanzar): F / Clic Derecho / Botón Norte del mando (Y en Xbox, Triángulo en PS)
+## - Botón Y (Target Ring Hold): Shift / Botón Oeste del mando (X en Xbox, Cuadrado en PS)
+## - Botones L / R: Q / E / Bumpers LB / RB (Tab queda libre para telemetría)
+## - Cambiar Party: C / L3 / R3 | Cámara Presets: Z / X / D-Pad ◄/► | Pausa: Esc / P / Start
 
 var _prev_b_down: bool = false
 var _prev_a_down: bool = false
@@ -230,12 +231,12 @@ func poll_frame() -> void:
 	var menu_confirm_down: bool = (
 		_is_key_down(KEY_ENTER)
 		or _is_key_down(KEY_KP_ENTER)
-		or _is_key_down(KEY_J)
+		or _is_key_down(KEY_SPACE)
 		or _is_joy_button_down(JOY_BUTTON_A)
 	)
 	var menu_cancel_down: bool = (
 		_is_key_down(KEY_ESCAPE)
-		or _is_key_down(KEY_B)
+		or _is_key_down(KEY_BACKSPACE)
 		or _is_joy_button_down(JOY_BUTTON_B)
 	)
 
@@ -419,8 +420,6 @@ func _read_button_b_down() -> bool:
 func _read_button_a_down() -> bool:
 	return (
 		_is_key_down(KEY_J)
-		or _is_key_down(KEY_K)
-		or _is_key_down(KEY_ENTER)
 		or (not _ignore_hardware_inputs and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
 		or _is_joy_button_down(JOY_BUTTON_B)
 	)
@@ -429,7 +428,6 @@ func _read_button_a_down() -> bool:
 func _read_button_x_down() -> bool:
 	return (
 		_is_key_down(KEY_F)
-		or _is_key_down(KEY_I)
 		or (not _ignore_hardware_inputs and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))
 		or _is_joy_button_down(JOY_BUTTON_Y)
 	)
@@ -438,8 +436,6 @@ func _read_button_x_down() -> bool:
 func _read_button_y_down() -> bool:
 	return (
 		_is_key_down(KEY_SHIFT)
-		or _is_key_down(KEY_U)
-		or _is_key_down(KEY_Y)
 		or _is_joy_button_down(JOY_BUTTON_X)
 	)
 
@@ -447,7 +443,6 @@ func _read_button_y_down() -> bool:
 func _read_button_l_down() -> bool:
 	return (
 		_is_key_down(KEY_Q)
-		or _is_key_down(KEY_TAB)
 		or _is_joy_button_down(JOY_BUTTON_LEFT_SHOULDER)
 	)
 
@@ -461,7 +456,7 @@ func _read_button_r_down() -> bool:
 
 func _read_switch_party_down() -> bool:
 	return (
-		_is_key_down(KEY_N)
+		_is_key_down(KEY_C)
 		or _is_joy_button_down(JOY_BUTTON_RIGHT_STICK)
 		or _is_joy_button_down(JOY_BUTTON_LEFT_STICK)
 	)

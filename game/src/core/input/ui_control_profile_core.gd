@@ -44,12 +44,11 @@ const KEY_ACTION_BINDINGS: Dictionary = {
 	KEY_D: UiAction.NAV_RIGHT,
 	KEY_ENTER: UiAction.CONFIRM,
 	KEY_KP_ENTER: UiAction.CONFIRM,
-	KEY_J: UiAction.CONFIRM,
-	KEY_E: UiAction.CONFIRM,
+	KEY_SPACE: UiAction.CONFIRM,
 	KEY_ESCAPE: UiAction.CANCEL,
-	KEY_B: UiAction.CANCEL,
 	KEY_BACKSPACE: UiAction.CANCEL,
-	KEY_TAB: UiAction.TAB_NEXT,
+	KEY_Q: UiAction.TAB_PREV,
+	KEY_E: UiAction.TAB_NEXT,
 	KEY_P: UiAction.START_TOGGLE,
 }
 
@@ -72,12 +71,18 @@ static func validate_no_conflicts() -> Dictionary:
 		conflicts.append("JOY_CANCEL no resuelve a UiAction.CANCEL")
 
 	# Verificar que ninguna tecla o botón mapea a dos acciones distintas (en Dictionary ya es 1:1,
-	# pero validamos que acciones opuestas no compartan grupos de entrada)
-	var confirm_keys: Array[int] = [KEY_ENTER, KEY_KP_ENTER, KEY_J, KEY_E]
-	var cancel_keys: Array[int] = [KEY_ESCAPE, KEY_B, KEY_BACKSPACE]
+	# pero validamos que acciones opuestas no compartan grupos de entrada ni colisionen con TAB)
+	var confirm_keys: Array[int] = [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
+	var cancel_keys: Array[int] = [KEY_ESCAPE, KEY_BACKSPACE]
+	var tab_keys: Array[int] = [KEY_Q, KEY_E]
 	for ck: int in confirm_keys:
-		if cancel_keys.has(ck):
-			conflicts.append("Conflicto teclado Confirm/Cancel en keycode %d" % ck)
+		if cancel_keys.has(ck) or tab_keys.has(ck):
+			conflicts.append("Conflicto teclado Confirm con Cancel/Tab en keycode %d" % ck)
+	for xk: int in cancel_keys:
+		if tab_keys.has(xk):
+			conflicts.append("Conflicto teclado Cancel con Tab en keycode %d" % xk)
+	if KEY_ACTION_BINDINGS.has(KEY_TAB):
+		conflicts.append("KEY_TAB debe permanecer libre en UiControlProfileCore para telemetría")
 
 	return {
 		"ok": conflicts.is_empty(),

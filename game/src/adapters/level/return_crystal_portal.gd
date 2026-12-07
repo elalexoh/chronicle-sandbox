@@ -209,8 +209,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var triggered: bool = false
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode in [KEY_E, KEY_ENTER]:
+		if event.keycode in [KEY_E, KEY_ENTER, KEY_J]:
 			triggered = true
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		triggered = true
 	elif event is InputEventJoypadButton and event.pressed:
 		if event.button_index in [JOY_BUTTON_B, JOY_BUTTON_X]:
 			triggered = true
@@ -230,7 +232,7 @@ func _on_body_entered(body: Node3D) -> void:
 			if body.has_method("set_combat_enabled"):
 				body.set_combat_enabled(false)
 		if _label != null:
-			_label.text = "Pulsa [E / Enter / (B)]\n-> HUB"
+			_label.text = "Pulsa %s\n-> HUB" % InputDeviceCore.get_shared().format_action_prompt("interact", "").strip_edges()
 		if _crystal_mat != null:
 			_crystal_mat.emission_energy_multiplier = 3.2
 

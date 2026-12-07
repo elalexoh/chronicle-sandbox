@@ -25,16 +25,24 @@ const ACTION_PROMPTS: Dictionary = {
 		"color_select": "[7-0 / G]",
 		"wind": "[V]",
 		"exit": "[ESC]",
-		"confirm": "[Enter]",
-		"navigate": "[Flechas]",
+		"confirm": "[Enter / Espacio]",
+		"cancel": "[ESC / Backspace]",
+		"navigate": "[WASD / Flechas]",
+		"adjust": "[Flechas ◀/▶]",
 		"move": "WASD",
 		"jump": "Espacio",
-		"attack": "J / Clic Izq",
+		"attack": "Clic Izq / J",
+		"interact": "Clic Izq / J",
 		"lift": "F / Clic Der",
-		"magic": "Shift / U",
+		"magic": "Shift",
+		"ring_lock": "[Q]",
+		"cycle_magic": "[E]",
+		"switch_party": "[C]",
+		"tab_prev": "[Q]",
+		"tab_next": "[E]",
 		"menu": "[ESC / P]",
-		"camera_preset": "[Z/C]",
-		"camera_next": "[C]",
+		"camera_preset": "[Z/X]",
+		"camera_next": "[X]",
 		"camera_prev": "[Z]",
 	},
 	DEVICE_GAMEPAD: {
@@ -47,10 +55,14 @@ const ACTION_PROMPTS: Dictionary = {
 		"move": "Stick L",
 		"jump": "(A)",
 		"attack": "(B)",
+		"interact": "(B)",
 		"lift": "(Y)",
 		"magic": "(X)",
 		"ring_lock": "[LB]",
 		"cycle_magic": "[RB]",
+		"switch_party": "[R3]",
+		"tab_prev": "[LB]",
+		"tab_next": "[RB]",
 		"menu": "[Start]",
 		"camera_preset": "[D-Pad ◄/►]",
 		"camera_next": "[D-Pad ►]",
@@ -58,7 +70,15 @@ const ACTION_PROMPTS: Dictionary = {
 	}
 }
 
+static var _shared_instance: InputDeviceCore = null
+
 var _active_device: int = DEVICE_KEYBOARD
+
+
+static func get_shared() -> InputDeviceCore:
+	if _shared_instance == null:
+		_shared_instance = InputDeviceCore.new()
+	return _shared_instance
 
 
 func get_active_device() -> int:
@@ -115,6 +135,34 @@ func get_prompt(action_id: String) -> String:
 	return str(table.get(action_id, ""))
 
 
+## Formatea una etiqueta de interacción contextual ("[Tecla] Verbo" o "(Botón) Verbo").
+func format_action_prompt(action_id: String, verb: String) -> String:
+	var prompt: String = get_prompt(action_id)
+	if prompt.is_empty():
+		return verb
+	if prompt.begins_with("[") or prompt.begins_with("("):
+		return "%s %s" % [prompt, verb]
+	return "[%s] %s" % [prompt, verb]
+
+
+## Genera el resumen unificado de controles de gameplay para HUDs y sandboxes.
+func format_gameplay_controls() -> String:
+	if is_gamepad():
+		return "Stick L: Mover | (A) Salto | (B) Combo | (Y) Levantar | (X) Magia | [LB] Lock | [RB] Ciclar"
+	return "WASD: Mover | Espacio: Salto | Clic Izq / J: Combo | F / Clic Der: Levantar | Shift: Magia | Q: Lock | E: Ciclar"
+
+
+## Genera el pie de atajos unificado para menús UI (Pausa, Tienda, Forja, Config).
+func format_ui_footer(include_tabs: bool = false, confirm_verb: String = "Confirmar", cancel_verb: String = "Cerrar") -> String:
+	var nav: String = get_prompt("navigate")
+	var conf: String = get_prompt("confirm")
+	var canc: String = "(B)" if is_gamepad() else "[ESC]"
+	if include_tabs:
+		var tabs: String = "[LB/RB]" if is_gamepad() else "[Q/E]"
+		return "%s Navegar  |  %s Personaje  |  %s %s  |  %s %s" % [nav, tabs, conf, confirm_verb, canc, cancel_verb]
+	return "%s Navegar  |  %s %s  |  %s %s" % [nav, conf, confirm_verb, canc, cancel_verb]
+
+
 ## Genera la línea de atajos para el Nivel Bosque.
 func format_forest_shortcuts(is_detailed: bool = false) -> String:
 	if is_gamepad():
@@ -124,8 +172,8 @@ func format_forest_shortcuts(is_detailed: bool = false) -> String:
 
 	# Teclado
 	if is_detailed:
-		return "[TAB] Ocultar HUD | [Z/C] Cámara | [1-6 / +/-] Pixel | [7-0 / G] Colorimetría | [V] Viento | [ESC] Menú"
-	return "[TAB] Ocultar HUD | [Z/C] Cámara | [1-6] Pixel | [G] Color | [V] Viento | [ESC] Menú"
+		return "[TAB] Ocultar HUD | [Z/X] Cámara | [1-6 / +/-] Pixel | [7-0 / G] Colorimetría | [V] Viento | [ESC] Menú"
+	return "[TAB] Ocultar HUD | [Z/X] Cámara | [1-6] Pixel | [G] Color | [V] Viento | [ESC] Menú"
 
 
 ## Genera la línea de atajos para la Mazmorra Tutorial.
@@ -137,8 +185,8 @@ func format_tutorial_shortcuts(is_detailed: bool = false) -> String:
 
 	# Teclado
 	if is_detailed:
-		return "[TAB] Ocultar Telemetría | [Z/C] Cámara | [1-6 / +/-] Pixel | [ESC] Menú START"
-	return "[TAB] Telemetría | [Z/C] Cámara | [1-6] Pixel | [ESC] Menú START"
+		return "[TAB] Ocultar Telemetría | [Z/X] Cámara | [1-6 / +/-] Pixel | [ESC] Menú START"
+	return "[TAB] Telemetría | [Z/X] Cámara | [1-6] Pixel | [ESC] Menú START"
 
 
 ## Genera el pie de ayuda para el Selector de Escenas.

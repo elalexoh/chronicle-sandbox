@@ -134,7 +134,10 @@ func refresh() -> void:
 		_:
 			_render_root_screen()
 
-	_footer_label.text = "%s\n[Arriba/Abajo: Elegir  |  A/Enter: Abrir/Confirmar  |  B/Esc: Volver/Cerrar]" % _start_menu_core.get_last_action_message()
+	_footer_label.text = "%s\n[%s]" % [
+		_start_menu_core.get_last_action_message(),
+		InputDeviceCore.get_shared().format_ui_footer(false, "Abrir/Confirmar", "Volver/Cerrar"),
+	]
 
 
 func _render_root_screen() -> void:

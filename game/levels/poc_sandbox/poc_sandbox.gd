@@ -727,10 +727,8 @@ func _update_perf_label() -> void:
 func _update_footer_label() -> void:
 	if _footer_label == null or _input_device == null:
 		return
-	if _input_device.is_gamepad():
-		_footer_label.text = "[Stick L] Mover | [A] Atacar | [B] Saltar | [X] Cargar | [Y] Magia | [Start] Menú"
-	else:
-		_footer_label.text = "[WASD] Mover | [J] Atacar | [Espacio] Saltar | [F] Cargar | [U] Magia | [ESC] Menú"
+	var menu_prompt: String = _input_device.get_prompt("menu")
+	_footer_label.text = "%s | %s Menú" % [_input_device.format_gameplay_controls(), menu_prompt]
 
 
 func get_cyclops_root() -> Node3D:

@@ -133,7 +133,7 @@ flowchart TB
 | **Diálogo, Misiones, Tienda y Forja** | `dialogue/dialogue_core.gd`<br>`quest/quest_journal_core.gd`<br>`economy/shop_core.gd`<br>`economy/blacksmith_core.gd` | `adapters/npc/godot_npc_interactable.gd`<br>`adapters/ui/godot_dialogue_floating_ui.gd`<br>`adapters/ui/godot_quest_journal_hud.gd`<br>`adapters/ui/godot_shop_blacksmith_ui.gd` | `test_dialogue_core_and_npcs.gd`<br>`test_quest_journal.gd`<br>`test_shop_and_blacksmith.gd` |
 | **Party Dual y Progresión RPG** | `party/party_controller_core.gd`<br>`party/ally_ai_core.gd`<br>`rpg/clavat_stats_core.gd`<br>`rpg/clavat_equipment_catalog.gd`<br>`rpg/progression_core.gd`, `skill_tree_core.gd`, `party_roster_core.gd` | `adapters/party/godot_party_orchestrator.gd`<br>`godot_player_controller.gd` | `test_dual_party_and_ally_ai.gd`<br>`test_multi_character_progression.gd`<br>`test_clavat_equipment.gd` |
 | **Jefe Wyvern y Bestiario** | `boss/wyvern_boss_core.gd`, `wyvern_projectile_core.gd`<br>`enemy/enemy_ai_core.gd`, `enemy_ai_config.gd`, `enemy_bestiary_catalog.gd` | `adapters/boss/godot_wyvern_boss.gd`, `godot_wyvern_projectile.gd`<br>`adapters/ui/godot_boss_health_bar.gd`, `godot_player_health_hud.gd`<br>`src/scenes/bosses/wyvern_boss.tscn` | `test_wyvern_boss.gd`<br>`test_enemy_ai_core.gd`<br>`test_bestiary_and_push_boxes.gd` |
-| **Menús, UI, Input y Bootstrap** | `ui/start_menu_core.gd`<br>`input/input_device_core.gd`<br>`input/ui_control_profile_core.gd`<br>`player/player_session_core.gd`<br>`transition/screen_transition_core.gd` | `adapters/level/godot_level_gameplay_bootstrap.gd`<br>`adapters/ui/godot_pause_menu_host.gd`, `godot_ff_pause_menu_adapter.gd`, `godot_classic_config_menu_adapter.gd`, `hud_viewport_host_helper.gd`<br>`godot_player_input_adapter.gd`<br>`godot_screen_transition_adapter.gd` | `test_universal_level_bootstrap.gd`<br>`test_ui_input_blocking_and_resume_latch.gd`<br>`test_unified_ui_control_profile_and_all_levels_audit.gd`<br>`test_hud_pixel_scale_independence.gd`<br>`test_global_session_parity.gd` |
+| **Menús, UI, Input y Bootstrap** | `ui/start_menu_core.gd`<br>`input/input_device_core.gd`<br>`input/ui_control_profile_core.gd`<br>`player/player_session_core.gd`<br>`transition/screen_transition_core.gd` | `adapters/level/godot_level_gameplay_bootstrap.gd`<br>`adapters/ui/godot_pause_menu_host.gd`, `godot_ff_pause_menu_adapter.gd`, `godot_classic_config_menu_adapter.gd`, `hud_viewport_host_helper.gd`<br>`godot_player_input_adapter.gd`<br>`godot_screen_transition_adapter.gd` | `test_universal_level_bootstrap.gd`<br>`test_ui_input_blocking_and_resume_latch.gd`<br>`test_unified_ui_control_profile_and_all_levels_audit.gd`<br>`test_keyboard_controls_redesign.gd`<br>`test_hud_pixel_scale_independence.gd`<br>`test_global_session_parity.gd` |
 | **Cámara y Minimapa** | `camera/follow_camera_core.gd`, `follow_camera_config.gd`, `contextual_camera_core.gd`, `global_camera_profile.gd`, `orbit_inspection_camera_core.gd`<br>`ui/minimap_core.gd` | `adapters/camera/godot_follow_camera_adapter.gd`<br>`src/scenes/main.gd` (`MinimapHolder`) | `test_follow_camera.gd`<br>`test_contextual_camera.gd`<br>`test_dpad_camera_shortcuts.gd`<br>`test_minimap_core.gd` |
 | **Stages Editables Cyclops y Tutorial** | `stage/stage_box.gd`, `stage_geometry_math.gd`, `stage_definition.gd`, `stage_challenge_evaluator_core.gd`<br>`arena/tutorial_stage_director_core.gd`, `arena_director.gd` | `stage_map/stage_map_root.gd`, `godot_stage_map_reader.gd`, `godot_stage_loader.gd`<br>`levels/tutorial/tutorial_level.gd`, `stage_01..05.tscn`<br>`levels/poc_dungeon/poc_dungeon_level.gd`, `stages/stage_01..04.tscn`<br>`adapters/level/return_crystal_portal.gd` | `test_stage_definition.gd`<br>`test_tutorial_stages.gd`<br>`test_poc_dungeon_stages.gd`<br>`test_cyclops_geometry_editor_friendly.gd`<br>`test_cyclops_stage_gates_and_challenges.gd`<br>`test_stage_portal_transition_guard.gd` |
 | **Terreno Splatmap, Foliaje y Props de Prado** | `terrain/terrain_brush_core.gd`<br>`terrain/terrain_brush_config.gd`<br>`terrain/foliage_brush_core.gd`<br>`terrain/terrain_color_parity_core.gd`<br>`terrain/terrain_color_preset_core.gd`<br>`forest/forest_colorimetry_core.gd`<br>`forest/dry_grass_patches_core.gd`<br>`props/meadow_prop_foliage_config.gd` | `adapters/terrain/godot_terrain_splat_surface.gd`, `terrain_splat_manager.gd`, `terrain_foliage_manager.gd`, `terrain_color_preset.gd`, `foliage_chunk_data.gd`<br>`addons/terrain_splat_brush/`<br>`adapters/props/godot_meadow_prop.gd`<br>`src/shaders/terrain/cyclops_terrain_splat.gdshader`, `grass_foliage_nds.gdshader`<br>`src/shaders/forest/ground_shader.gdshader`, `grass_billboard.gdshader`, `dry_grass_common.gdshaderinc`, `terrain_splat_common.gdshaderinc`<br>`levels/forest_splat/forest_splat_sandbox.tscn`<br>`levels/forest/forest_level.tscn` | `test_terrain_brush_core.gd`<br>`test_foliage_brush_core.gd`<br>`test_foliage_brush_multimesh_parity.gd`<br>`test_dry_grass_color_bleed.gd`<br>`test_dirt_road_texture_and_foliage_erase.gd`<br>`test_muted_terrain_palette.gd`<br>`test_ground_grass_color_parity.gd`<br>`test_flower_foliage_brush.gd`<br>`test_soft_terrain_splat_transitions.gd`<br>`test_forest_splat_sandbox.gd`<br>`test_meadow_props_import.gd`<br>`test_meadow_prop_foliage_style_controls.gd`<br>`test_terrain_color_presets.gd` |
@@ -160,3 +160,46 @@ flowchart TB
 - **Escenas Sandbox / Inspección:** `boot_selector.tscn`, `animation_showroom_level.tscn`, `forest_splat_sandbox.tscn`, `poc_sandbox.tscn`, `room_durazno.tscn`, `hub_town_prototype.tscn`, `village_diorama_level.tscn`, `TestArena.tscn`, `sandbox_toon_hatching.tscn`, `sandbox_painted_valley.tscn`, `sandbox_transitions.tscn`, `sandbox_sky.tscn`, `sandbox_painted_sky.tscn`, `sandbox_anime_sky_2d.tscn`, `sandbox_ghibli_clouds_3d.tscn`.
 - **Overlays y calibración en runtime:** `show_debug_hitbox`, `PerformanceMonitorCore` (`[TAB]`/`[Back]`), `BossResetDebugLayer`, control manual de sol/colorimetría (`7/8/9/0/G`), ciclo de viento (`[V]`/`R3`), pixelado en vivo (`1–6`, `+`/`-`) y opciones técnicas en menú (`15/60 FPS`, hitbox, telemetría).
 - **Exclusivos de Editor (`@tool`):** plugin `terrain_splat_brush`, nodos `__EditorPreview` en `StageMarkerBase`, gizmos de `GodotDryGrassPatchMarker` / `GodotCloudShadowCaster` y `preview_jump_collider_in_editor`.
+
+---
+
+## 6. Tabla Canónica de Controles (Teclado/Ratón y Gamepad 1:1 NDS)
+
+> [!IMPORTANT]
+> **Regla de No Regresión de Controles:** Queda **prohibido** agregar, mover o reasignar teclas/botones en `GodotPlayerInputAdapter`, `UiControlProfileCore`, `GodotLevelGameplayBootstrap` o `InputDeviceCore` sin **revisar esta tabla primero** para evitar colisiones, y sin mantener sincronizados los prompts dinámicos de `InputDeviceCore` y `test_keyboard_controls_redesign.gd`.
+
+### 6.1 Gameplay (`GodotPlayerInputAdapter`)
+
+| Acción / Botón NDS | Teclado + Ratón (Opción A) | Gamepad (1:1 NDS) | Notas / Restricciones |
+| :--- | :--- | :--- | :--- |
+| **Mover (D-Pad 8 dir.)** | `W` `A` `S` `D` | Stick Izquierdo (`JOY_AXIS_LEFT_*`) | `Flechas` y `D-Pad` desacoplados para cámara |
+| **Saltar (B)** | `Espacio` | Botón Sur (`JOY_BUTTON_A`) | Con *input latch* al cerrar UI con `Espacio` |
+| **Atacar / Hablar (A)** | `Clic Izquierdo`, `J` | Botón Este (`JOY_BUTTON_B`) | `ReturnCrystalPortal` también acepta `E` / `Enter` |
+| **Levantar / Lanzar (X)** | `F`, `Clic Derecho` | Botón Norte (`JOY_BUTTON_Y`) | Empujar/jalar cajas y cargar objetos |
+| **Target Ring / Magia (Y)** | `Shift` (mantener) | Botón Oeste (`JOY_BUTTON_X`) | Eliminadas `U` e `Y` |
+| **Ring Lock (L)** | `Q` | `LB` (`JOY_BUTTON_LEFT_SHOULDER`) | `Tab` libre para telemetría |
+| **Ciclar Magia (R)** | `E` | `RB` (`JOY_BUTTON_RIGHT_SHOULDER`) | — |
+| **Cambiar Miembro Party** | `C` | `L3` / `R3` (`JOY_BUTTON_LEFT/RIGHT_STICK`) | Reemplaza a `N`; no usar `C` para cámara |
+| **Cámara (Snap / Órbita)** | `Flechas` (`↑ ↓ ← →`) | Stick Derecho (`JOY_AXIS_RIGHT_*`) | — |
+| **Cámara (Presets)** | `Z` (anterior) / `X` (siguiente) | `D-Pad ◄` / `D-Pad ►` | Alineado en `GodotPlayerInputAdapter` y `Bootstrap` |
+| **Menú / Pausa (Start)** | `Esc`, `P` | `Start` (`JOY_BUTTON_START`) | — |
+
+### 6.2 Menús y UI (`UiControlProfileCore`)
+
+| Acción UI | Teclado | Gamepad |
+| :--- | :--- | :--- |
+| **Navegar** | `W` `A` `S` `D`, `Flechas` (`↑ ↓ ← →`) | `D-Pad` (`↑ ↓ ← →`) |
+| **Confirmar / Seleccionar** | `Enter`, `KP_Enter`, `Espacio` | Botón Sur (`JOY_BUTTON_A`) |
+| **Cancelar / Volver** | `Esc`, `Backspace` | Botón Este (`JOY_BUTTON_B`) |
+| **Pestaña Anterior / Siguiente** | `Q` / `E` | `LB` / `RB` (`JOY_BUTTON_LEFT/RIGHT_SHOULDER`) |
+| **Toggle Pausa** | `P` *(y `Esc` en Bootstrap)* | `Start` (`JOY_BUTTON_START`) |
+
+### 6.3 Teclas Reservadas de Sistema / Debug (No Solapar)
+
+| Tecla / Botón | Uso Reservado |
+| :--- | :--- |
+| `Tab` / `Back` | Alternar telemetría y modo debug (`PerformanceMonitorCore` / `Bootstrap`) |
+| `F1` | Volver al `BootSelector` (`GodotLevelGameplayBootstrap`) |
+| `1`–`6`, `+`/`-` | Escala de pixelado en tiempo real |
+| `7`–`0`, `G`, `RePág`/`AvPág` | Presets de sol / colorimetría |
+| `V` / `R3` | Ciclo de viento en sandboxes/bosque |

@@ -336,7 +336,9 @@ func step_camera_orbit_input(yaw_dir: float, pitch_dir: float, delta: float) -> 
 func handle_unhandled_input(event: InputEvent, input_device: InputDeviceCore = null) -> bool:
 	if Engine.is_editor_hint():
 		return false
-	if input_device != null:
+	var shared_device: InputDeviceCore = InputDeviceCore.get_shared()
+	shared_device.process_input_event(event)
+	if input_device != null and input_device != shared_device:
 		input_device.process_input_event(event)
 
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -372,7 +374,7 @@ func handle_unhandled_input(event: InputEvent, input_device: InputDeviceCore = n
 
 	if _allow_camera_shortcuts and _camera_adapter != null:
 		if event is InputEventKey and event.pressed and not event.echo:
-			if event.keycode == KEY_C:
+			if event.keycode == KEY_X:
 				cycle_camera_preset(1)
 				return true
 			if event.keycode == KEY_Z:

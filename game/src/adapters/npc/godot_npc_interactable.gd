@@ -68,9 +68,17 @@ var _active_choice_cursor: int = 0
 
 
 func _ready() -> void:
-	if not Engine.is_editor_hint() and not is_in_group("npc_interactable"):
-		add_to_group("npc_interactable")
+	if not Engine.is_editor_hint():
+		if not is_in_group("npc_interactable"):
+			add_to_group("npc_interactable")
+		var shared_dev: InputDeviceCore = InputDeviceCore.get_shared()
+		if not shared_dev.device_changed.is_connected(_on_input_device_changed):
+			shared_dev.device_changed.connect(_on_input_device_changed)
 	_ensure_structure()
+	_refresh_label()
+
+
+func _on_input_device_changed(_new_device: int) -> void:
 	_refresh_label()
 
 
@@ -271,9 +279,12 @@ func get_npc_label() -> Label3D:
 func _refresh_label() -> void:
 	if _npc_label == null:
 		return
+	var dev: InputDeviceCore = InputDeviceCore.get_shared()
+	var continue_prompt: String = dev.format_action_prompt("confirm", "Continuar")
+	var talk_prompt: String = dev.format_action_prompt("interact", "Hablar")
 	if _is_interacting and not _active_dialogue_text.is_empty():
 		if _active_choices.is_empty():
-			_npc_label.text = "%s\n\"%s\"\n[E / B: Continuar]" % [npc_name, _active_dialogue_text]
+			_npc_label.text = "%s\n\"%s\"\n%s" % [npc_name, _active_dialogue_text, continue_prompt]
 		else:
 			var lines: PackedStringArray = [npc_name, "\"%s\"" % _active_dialogue_text]
 			for i in range(_active_choices.size()):
@@ -283,10 +294,10 @@ func _refresh_label() -> void:
 		_npc_label.modulate = Color(0.55, 0.95, 1.0, 1.0)
 	elif _is_interacting and not dialogue_lines.is_empty():
 		var idx: int = clampi(_dialogue_index, 0, dialogue_lines.size() - 1)
-		_npc_label.text = "%s\n\"%s\"\n[E / B: Continuar]" % [npc_name, dialogue_lines[idx]]
+		_npc_label.text = "%s\n\"%s\"\n%s" % [npc_name, dialogue_lines[idx], continue_prompt]
 		_npc_label.modulate = Color(0.55, 0.95, 1.0, 1.0)
 	elif _is_player_near:
-		_npc_label.text = "%s\n[E / B] Hablar" % npc_name
+		_npc_label.text = "%s\n%s" % [npc_name, talk_prompt]
 		_npc_label.modulate = label_color
 	else:
 		_npc_label.text = npc_name
