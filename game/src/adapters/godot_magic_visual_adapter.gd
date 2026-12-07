@@ -284,12 +284,13 @@ func sync_visuals(delta: float) -> void:
 	var is_channeling: bool = mc.is_channeling()
 	var has_active: bool = mc.has_active_ring()
 
+	var cpos: Vector3 = mc.get_caster_position()
+
 	# 1. Aura de Canalización bajo los pies del Clavat
 	if _player_aura_vfx != null:
 		_player_aura_vfx.visible = is_channeling
 		if is_channeling:
-			var cpos: Vector3 = mc.get_caster_position()
-			_player_aura_vfx.position = Vector3(cpos.x, aura_y, cpos.z)
+			_player_aura_vfx.position = Vector3(cpos.x, cpos.y + aura_y, cpos.z)
 			_player_aura_vfx.advance(delta)
 
 	# 2. Glifo Móvil Activo (Target Ring)
@@ -297,7 +298,8 @@ func sync_visuals(delta: float) -> void:
 		_active_ring_root.visible = has_active
 		if has_active:
 			var rpos: Vector3 = mc.get_active_ring_position()
-			_active_ring_root.position = Vector3(rpos.x, active_y, rpos.z)
+			var ring_ground_y: float = _resolve_ring_ground_y(rpos, cpos.y)
+			_active_ring_root.position = Vector3(rpos.x, ring_ground_y + active_y, rpos.z)
 			_active_ring_root.rotation.y = fmod(_active_ring_root.rotation.y + (delta * 2.8), TAU)
 
 			if _active_ring_vfx != null:
@@ -355,8 +357,9 @@ func sync_visuals(delta: float) -> void:
 			var lcol: Color = resolve_element_color(lid)
 
 			var locked_y: float = (0.58 + sin(_levitate_timer * 3.5 + float(i)) * 0.09) if is_levitating else 0.04
+			var locked_ground_y: float = _resolve_ring_ground_y(lpos, cpos.y)
 			lroot.visible = true
-			lroot.position = Vector3(lpos.x, locked_y, lpos.z)
+			lroot.position = Vector3(lpos.x, locked_ground_y + locked_y, lpos.z)
 
 			var lbmat: StandardMaterial3D = v.get("beam_mat") as StandardMaterial3D
 			if lbmat != null:
@@ -469,6 +472,33 @@ func on_ring_locked(item_id: String, pos: Vector3, locked_index: int) -> void:
 	)
 
 
+func _resolve_ring_ground_y(pos_xz: Vector3, base_y: float) -> float:
+	if _world_root == null or not _world_root.is_inside_tree():
+		return base_y
+	var world_3d: World3D = _world_root.get_world_3d()
+	if world_3d == null:
+		return base_y
+	var space: PhysicsDirectSpaceState3D = world_3d.direct_space_state
+	if space == null:
+		return base_y
+
+	var max_step_height: float = 3.2
+	var ray_q := PhysicsRayQueryParameters3D.create(
+		Vector3(pos_xz.x, base_y + max_step_height, pos_xz.z),
+		Vector3(pos_xz.x, base_y - 6.0, pos_xz.z)
+	)
+	var hit: Dictionary = space.intersect_ray(ray_q)
+	if hit.is_empty():
+		return base_y
+	var collider: Object = hit.get("collider", null)
+	if collider is CharacterBody3D:
+		return base_y
+	var hit_y: float = float((hit["position"] as Vector3).y)
+	if hit_y <= (base_y + max_step_height):
+		return hit_y
+	return base_y
+
+
 func on_empty_magicite_feedback(selected_name: String, world_pos: Vector3) -> void:
 	spawn_floating_text(
 		"¡Sin %s Magicite!" % selected_name,
@@ -478,16 +508,17 @@ func on_empty_magicite_feedback(selected_name: String, world_pos: Vector3) -> vo
 
 
 func on_spell_cast(spell_data: Dictionary, pos: Vector3, stacked_count: int) -> void:
-	spell_cast_occurred.emit(spell_data, pos, stacked_count)
+	var resolved_pos := Vector3(pos.x, _resolve_ring_ground_y(pos, pos.y), pos.z)
+	spell_cast_occurred.emit(spell_data, resolved_pos, stacked_count)
 	var sname: String = str(spell_data.get("display_name", "Fire"))
 	var elem: String = str(spell_data.get("element", "FIRE"))
 	var col: Color = resolve_element_color(elem)
 
 	var tag: String = ("¡SPELL STACK x%d: %s!" % [stacked_count, sname.to_upper()]) if stacked_count >= 2 else ("¡%s!" % sname.to_upper())
-	spawn_floating_text(tag, pos + Vector3(0.0, 1.85, 0.0), col.lightened(0.25))
+	spawn_floating_text(tag, resolved_pos + Vector3(0.0, 1.85, 0.0), col.lightened(0.25))
 
 	# Señal dedicada para screen shake y onda de choque en niveles/entorno
-	magic_impact_detonated.emit(pos, stacked_count, elem)
+	magic_impact_detonated.emit(resolved_pos, stacked_count, elem)
 
 	# Impact Frame de Anime y micro-hitstop en Stack máximo (Stack 3x+)
 	if stacked_count >= 3:
@@ -511,13 +542,13 @@ func on_spell_cast(spell_data: Dictionary, pos: Vector3, stacked_count: int) -> 
 		return
 
 	if explosion_style == MagicExplosionStyle.PROTOTYPE_WHITE_AURA:
-		_spawn_prototype_white_aura_burst(spell_data, pos, stacked_count)
+		_spawn_prototype_white_aura_burst(spell_data, resolved_pos, stacked_count)
 		return
 
 	# Instanciar detonación mágica 3D contenida estilo FFCC (Billboard Vertical + Chispas Radiales 3D sin pilar)
 	var burst_root := Node3D.new()
 	burst_root.name = "SpellBurstEffect"
-	burst_root.position = pos
+	burst_root.position = resolved_pos
 
 	# Escala progresiva contenida: 1x (~1.0m), 2x (~1.6m), 3x+ (~2.4m)
 	var p_size: float = 0.009

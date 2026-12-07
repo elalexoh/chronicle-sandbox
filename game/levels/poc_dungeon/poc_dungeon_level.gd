@@ -1,0 +1,643 @@
+@tool
+class_name PocDungeonLevel
+extends Node3D
+## Controlador @tool de la Maqueta de Mazmorra PoC (4 Stages Cyclops enlazados por puertas y puzzles).
+## Sigue el estándar level-creation-and-parity con GodotLevelGameplayBootstrap y GodotPuzzleOrchestrator.
+
+const PATH_POC_DUNGEON_SEQ: String = "res://levels/poc_dungeon/poc_dungeon.tres"
+const PATH_PLAYER_SCENE: String = "res://src/scenes/player/player_character.tscn"
+
+@export_group("Fondo de Escena")
+@export_enum("Color Sólido", "Cielo") var background_style: int = 0:
+	set(value):
+		background_style = value
+		_apply_environment_settings()
+@export var background_color: Color = Color(0.04, 0.04, 0.06, 1.0):
+	set(value):
+		background_color = value
+		_apply_environment_settings()
+@export var fog_enabled_in_scene: bool = false:
+	set(value):
+		fog_enabled_in_scene = value
+		_apply_environment_settings()
+
+@onready var _subviewport_container: SubViewportContainer = get_node_or_null("SubViewportContainer") as SubViewportContainer
+@onready var _world_env: WorldEnvironment = get_node_or_null("WorldEnvironment") as WorldEnvironment
+@onready var _sun_light: DirectionalLight3D = get_node_or_null("DirectionalLight3D") as DirectionalLight3D
+@onready var _camera_adapter: GodotFollowCameraAdapter = get_node_or_null("FollowCamera") as GodotFollowCameraAdapter
+@onready var _hub_return_portal: ReturnCrystalPortal = get_node_or_null("HubReturnPortal") as ReturnCrystalPortal
+
+var _player: GodotPlayerController = null
+var _arena_root: Node3D = null
+var _clock_adapter: GodotClockAdapter = null
+var _stage_map_reader: GodotStageMapReader = null
+var _stage_loader: GodotStageLoader = null
+var _stages: Array[StageDefinition] = []
+var _current_stage_idx: int = 0
+var _layout_config: ArenaLayoutConfig = null
+var _builder_adapter: GodotArenaBuilderAdapter = null
+var _arena_director: ArenaDirector = null
+var _inventory_core: InventoryCore = null
+var _bootstrap_gameplay: GodotLevelGameplayBootstrap = null
+var _puzzle_orchestrator: GodotPuzzleOrchestrator = null
+
+var _hud_layer: CanvasLayer = null
+var _stage_info_label: Label = null
+var _magic_hud_label: Label = null
+var _last_magic_hud_text: String = ""
+var _is_stage_transitioning: bool = false
+var _stage_puzzle_states: Dictionary = {} ## stage_idx: int -> Dictionary
+var _pixel_scales: Array[int] = [1, 2, 3, 4, 6, 8]
+
+
+func _ready() -> void:
+	_apply_environment_settings()
+	if Engine.is_editor_hint():
+		return
+
+	_clock_adapter = GodotClockAdapter.new()
+	_stage_map_reader = GodotStageMapReader.new()
+	_arena_root = get_node_or_null("ArenaGeometry") as Node3D
+	if _arena_root == null:
+		_arena_root = Node3D.new()
+		_arena_root.name = "ArenaGeometry"
+		add_child(_arena_root)
+	_stage_loader = GodotStageLoader.new(_arena_root)
+
+	if _stages.is_empty() and ResourceLoader.exists(PATH_POC_DUNGEON_SEQ):
+		var seq: StageSequence = load(PATH_POC_DUNGEON_SEQ) as StageSequence
+		if seq != null:
+			_stages = _stage_map_reader.read_sequence(seq)
+
+	if _stages.is_empty():
+		push_error("PocDungeonLevel: No se pudieron cargar los stages de %s" % PATH_POC_DUNGEON_SEQ)
+		return
+
+	_current_stage_idx = 0
+	_layout_config = ArenaLayoutConfig.new()
+	_layout_config.apply_stage_definition(_get_current_definition(), false)
+
+	_setup_hud()
+	_setup_player()
+	_setup_camera()
+
+	_builder_adapter = GodotArenaBuilderAdapter.new(_arena_root, null, null, _layout_config)
+	_arena_director = ArenaDirector.new(_layout_config, _builder_adapter, _clock_adapter)
+	_arena_director.build_arena()
+	_stage_loader.load_decor(_stage_map_reader.take_decor(0))
+
+	_setup_inventory_and_bootstrap()
+	_setup_puzzle_orchestrator()
+	_apply_stage_state(0, true)
+
+
+func _setup_hud() -> void:
+	_hud_layer = get_node_or_null("GameplayHud") as CanvasLayer
+	if _hud_layer == null:
+		_hud_layer = CanvasLayer.new()
+		_hud_layer.name = "GameplayHud"
+		add_child(_hud_layer)
+
+	_stage_info_label = Label.new()
+	_stage_info_label.name = "StageInfoLabel"
+	_stage_info_label.position = Vector2(18, 16)
+	_stage_info_label.add_theme_font_size_override("font_size", 18)
+	_stage_info_label.add_theme_color_override("font_color", Color(0.98, 0.96, 0.88, 1.0))
+	_stage_info_label.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.08, 0.92))
+	_stage_info_label.add_theme_constant_override("outline_size", 4)
+	_hud_layer.add_child(_stage_info_label)
+
+	var magic_panel := PanelContainer.new()
+	magic_panel.name = "MagicHudPanel"
+	magic_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	magic_panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	magic_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	magic_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	magic_panel.offset_left = -250.0
+	magic_panel.offset_top = -78.0
+	magic_panel.offset_right = -16.0
+	magic_panel.offset_bottom = -14.0
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.08, 0.12, 0.78)
+	style.border_color = Color(0.35, 0.45, 0.62, 0.85)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	style.content_margin_left = 10.0
+	style.content_margin_right = 10.0
+	style.content_margin_top = 6.0
+	style.content_margin_bottom = 6.0
+	magic_panel.add_theme_stylebox_override("panel", style)
+	_hud_layer.add_child(magic_panel)
+
+	_magic_hud_label = Label.new()
+	_magic_hud_label.name = "MagicHudLabel"
+	_magic_hud_label.add_theme_font_size_override("font_size", 14)
+	_magic_hud_label.add_theme_color_override("font_color", Color(0.95, 0.96, 1.0, 1.0))
+	magic_panel.add_child(_magic_hud_label)
+
+
+func _setup_player() -> void:
+	_player = get_node_or_null("PlayerCharacter") as GodotPlayerController
+	if _player == null and ResourceLoader.exists(PATH_PLAYER_SCENE):
+		var packed: PackedScene = load(PATH_PLAYER_SCENE) as PackedScene
+		if packed != null:
+			_player = packed.instantiate() as GodotPlayerController
+			_player.name = "PlayerCharacter"
+			add_child(_player)
+
+	if _player != null:
+		_player.setup(null, 1.4, 0.35)
+		var session_path: String = PlayerSessionCore.get_active_model_path()
+		if session_path != "":
+			_player.switch_model(session_path)
+		_player.enable_auto_physics_step(true)
+
+
+func _setup_camera() -> void:
+	var cam_node: Camera3D = find_child("MainCamera3D", true, false) as Camera3D
+	if _camera_adapter != null and _player != null and cam_node != null:
+		_camera_adapter.preset = PlayerSessionCore.get_active_camera_preset() as FollowCameraConfig.Preset
+		_camera_adapter.setup(_player, cam_node)
+		_camera_adapter.snap_to_target(_player.global_position)
+
+
+func _setup_inventory_and_bootstrap() -> void:
+	_inventory_core = InventoryCore.new()
+	NacarFountainCore.refill_element(_inventory_core, LootDropConfig.ITEM_MAGICITE_PYRA, 3)
+	NacarFountainCore.refill_element(_inventory_core, LootDropConfig.ITEM_MAGICITE_CRIO, 3)
+	NacarFountainCore.refill_element(_inventory_core, LootDropConfig.ITEM_MAGICITE_FULGOR, 3)
+
+	_bootstrap_gameplay = GodotLevelGameplayBootstrap.new()
+	_bootstrap_gameplay.name = "GodotLevelGameplayBootstrap"
+	add_child(_bootstrap_gameplay)
+	_bootstrap_gameplay.setup(
+		self,
+		_player,
+		_camera_adapter,
+		null,
+		_inventory_core,
+		_hud_layer,
+		{
+			"allow_party": true,
+			"spawn_ally_in_scene": true,
+			"allow_magic": true,
+			"return_scene_path": PlayerSessionCore.SCENE_HUB,
+			"allow_camera_shortcuts": true,
+			"allow_sun_control": false,
+			"allow_colorimetry_shortcuts": true,
+			"sun_light_node": _sun_light,
+			"world_environment_node": _world_env
+		}
+	)
+	_bootstrap_gameplay.leader_changed.connect(_on_leader_changed)
+	_bootstrap_gameplay.pause_state_changed.connect(_on_pause_state_changed)
+
+
+func _setup_puzzle_orchestrator() -> void:
+	_puzzle_orchestrator = GodotPuzzleOrchestrator.new()
+	_puzzle_orchestrator.name = "GodotPuzzleOrchestrator"
+	add_child(_puzzle_orchestrator)
+	_puzzle_orchestrator.gate_output_changed.connect(_on_gate_output_changed)
+	_puzzle_orchestrator.puzzle_summary_changed.connect(_on_puzzle_summary_changed)
+
+	var magic_orch: GodotMagicSystemOrchestrator = _bootstrap_gameplay.get_magic_orchestrator() if _bootstrap_gameplay.has_method("get_magic_orchestrator") else find_child("GodotMagicSystemOrchestrator", true, false) as GodotMagicSystemOrchestrator
+	if magic_orch != null:
+		magic_orch.infinite_magicite_for_testing = false
+	_puzzle_orchestrator.setup(_arena_root, _player, _inventory_core, magic_orch, null)
+
+
+func _apply_stage_state(stage_idx: int, is_forward: bool) -> void:
+	var def: StageDefinition = _get_current_definition()
+	if def == null:
+		return
+
+	if _player != null:
+		var spawn_pos: Vector3 = def.entry_spawn if is_forward else def.return_spawn
+		_player.global_position = spawn_pos + Vector3(0.0, 0.15, 0.0)
+		_player.velocity = Vector3.ZERO
+		if _camera_adapter != null:
+			_camera_adapter.snap_to_target(_player.global_position)
+
+	var stage_portal: ReturnCrystalPortal = _arena_root.find_child("HubReturnPortal", true, false) as ReturnCrystalPortal if _arena_root != null else null
+	if _hub_return_portal != null:
+		_hub_return_portal.set_portal_enabled(stage_idx == 0 and stage_portal == null)
+
+	if _puzzle_orchestrator != null:
+		_puzzle_orchestrator.set_arena_layout_config(_layout_config)
+		_puzzle_orchestrator.refresh_stage_elements()
+		for carry_def in def.carryable_spawns:
+			var kind_str: String = str(carry_def.get("kind", LiftCarryConfig.KIND_BARREL))
+			var id_str: String = str(carry_def.get("id", "carry_item"))
+			var name_str: String = str(carry_def.get("display_name", "Objeto"))
+			var pos_v: Vector3 = carry_def.get("position", Vector3.ZERO)
+			var ent := CarryableEntityCore.new(id_str, name_str, kind_str, pos_v)
+			_puzzle_orchestrator.register_carryable(ent, pos_v)
+
+		if _stage_puzzle_states.has(stage_idx):
+			_puzzle_orchestrator.import_stage_state(_stage_puzzle_states[stage_idx] as Dictionary)
+
+		var north_open: bool = _puzzle_orchestrator.is_output_open("north_gate")
+		_apply_north_gate_visual(north_open)
+		_apply_optional_chest_visual(_puzzle_orchestrator.is_output_open("optional_chest"))
+	if _bootstrap_gameplay != null:
+		var push_orch: GodotPushBoxOrchestrator = _bootstrap_gameplay.get("_push_box_orchestrator") as GodotPushBoxOrchestrator
+		if push_orch != null:
+			push_orch.refresh_scene_elements()
+	_ensure_south_gate_visual(def)
+	_ensure_perimeter_walls_visual(def)
+
+	_update_stage_banner("")
+
+
+func _physics_process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
+	if _player == null or _stages.is_empty():
+		return
+	if _bootstrap_gameplay != null and _bootstrap_gameplay.is_ui_blocked():
+		return
+
+	if _camera_adapter != null:
+		_camera_adapter.step(delta, _player.global_position)
+
+	if _bootstrap_gameplay != null:
+		var magic_orch: GodotMagicSystemOrchestrator = _bootstrap_gameplay.get_magic_orchestrator()
+		if magic_orch != null:
+			var empty_targets: Array[CombatTargetCore] = []
+			var is_carrying: bool = _puzzle_orchestrator != null and _puzzle_orchestrator.is_carrying()
+			magic_orch.step_for_player(_player, delta, _inventory_core, null, empty_targets, false, is_carrying)
+
+	if not _is_stage_transitioning:
+		_check_gate_transitions()
+
+
+func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
+	if _bootstrap_gameplay != null:
+		_bootstrap_gameplay.step_frame(delta)
+	_update_magic_hud()
+
+
+func _update_magic_hud() -> void:
+	if _magic_hud_label == null or _inventory_core == null:
+		return
+	var selected_name: String = "Pyra"
+	var selected_count: int = _inventory_core.get_magicite_count(LootDropConfig.ITEM_MAGICITE_PYRA)
+	if _bootstrap_gameplay != null:
+		var magic_orch: GodotMagicSystemOrchestrator = _bootstrap_gameplay.get_magic_orchestrator()
+		if magic_orch != null:
+			var caster: MagicCasterCore = magic_orch.get_magic_caster_core()
+			if caster != null:
+				selected_name = caster.get_selected_magicite_name()
+				selected_count = _inventory_core.get_magicite_count(caster.get_selected_magicite_id())
+
+	var pyra_c: int = _inventory_core.get_magicite_count(LootDropConfig.ITEM_MAGICITE_PYRA)
+	var crio_c: int = _inventory_core.get_magicite_count(LootDropConfig.ITEM_MAGICITE_CRIO)
+	var fulgor_c: int = _inventory_core.get_magicite_count(LootDropConfig.ITEM_MAGICITE_FULGOR)
+	var total_c: int = _inventory_core.get_total_magicite_count()
+	var next_text: String = "▶ [R] %s (%d)\nPyra:%d  Crio:%d  Fulgor:%d  [%d/10]" % [
+		selected_name, selected_count, pyra_c, crio_c, fulgor_c, total_c
+	]
+	if next_text != _last_magic_hud_text:
+		_last_magic_hud_text = next_text
+		_magic_hud_label.text = next_text
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if Engine.is_editor_hint():
+		return
+	if _is_prop_interact_event(event):
+		if _try_interact_stage_props():
+			var vp := get_viewport()
+			if vp != null:
+				vp.set_input_as_handled()
+			return
+	if _bootstrap_gameplay != null:
+		_bootstrap_gameplay.handle_unhandled_input(event)
+
+
+func _is_prop_interact_event(event: InputEvent) -> bool:
+	if event is InputEventKey:
+		var key_ev := event as InputEventKey
+		return key_ev.pressed and not key_ev.echo and key_ev.keycode in [KEY_E, KEY_F, KEY_I]
+	if event is InputEventJoypadButton:
+		var joy_ev := event as InputEventJoypadButton
+		return joy_ev.pressed and not joy_ev.is_echo() and joy_ev.button_index in [
+			JOY_BUTTON_RIGHT_SHOULDER,
+			JOY_BUTTON_Y,
+			JOY_BUTTON_B
+		]
+	return false
+
+
+func _check_gate_transitions() -> void:
+	var def: StageDefinition = _get_current_definition()
+	if def == null:
+		return
+	var p_pos: Vector3 = _player.global_position
+
+	## Puerta Norte -> siguiente stage
+	if def.has_north_gate and _puzzle_orchestrator != null and _puzzle_orchestrator.is_output_open("north_gate"):
+		var n_pos: Vector3 = def.north_gate.get("position", Vector3.ZERO)
+		var n_gap: float = float(def.north_gate.get("gap_width", StageDefinition.DEFAULT_GATE_GAP_WIDTH))
+		var dist_n: float = Vector2(p_pos.x - n_pos.x, p_pos.z - n_pos.z).length()
+		if dist_n <= (n_gap * 0.5 + 0.35) and (_current_stage_idx + 1) < _stages.size():
+			_transition_to_stage(_current_stage_idx + 1, true)
+			return
+
+	## Puerta Sur -> stage anterior
+	if def.has_south_gate and _current_stage_idx > 0:
+		var s_pos: Vector3 = def.south_gate.get("position", Vector3.ZERO)
+		var s_gap: float = float(def.south_gate.get("gap_width", StageDefinition.DEFAULT_GATE_GAP_WIDTH))
+		var dist_s: float = Vector2(p_pos.x - s_pos.x, p_pos.z - s_pos.z).length()
+		if dist_s <= (s_gap * 0.5 + 0.35):
+			_transition_to_stage(_current_stage_idx - 1, false)
+			return
+
+
+func _transition_to_stage(next_idx: int, is_forward: bool) -> void:
+	_is_stage_transitioning = true
+	if _puzzle_orchestrator != null:
+		_stage_puzzle_states[_current_stage_idx] = _puzzle_orchestrator.export_stage_state()
+	_current_stage_idx = clampi(next_idx, 0, maxi(0, _stages.size() - 1))
+	var next_def: StageDefinition = _get_current_definition()
+	_layout_config.apply_stage_definition(next_def, false)
+	_arena_director.build_arena()
+	_stage_loader.load_decor(_stage_map_reader.take_decor(_current_stage_idx))
+	_apply_stage_state(_current_stage_idx, is_forward)
+	_is_stage_transitioning = false
+
+
+func _get_current_definition() -> StageDefinition:
+	if _current_stage_idx >= 0 and _current_stage_idx < _stages.size():
+		return _stages[_current_stage_idx]
+	return null
+
+
+func _on_gate_output_changed(output_id: String, is_open: bool) -> void:
+	if output_id == "north_gate":
+		_apply_north_gate_visual(is_open)
+	elif output_id == "optional_chest":
+		_apply_optional_chest_visual(is_open)
+
+
+func _apply_north_gate_visual(is_open: bool) -> void:
+	if _builder_adapter != null and _builder_adapter.has_method("set_north_gate_open"):
+		_builder_adapter.set_north_gate_open(is_open)
+	if _arena_root == null:
+		return
+	var def: StageDefinition = _get_current_definition()
+	if def == null or not def.has_north_gate:
+		return
+	var n_pos: Vector3 = def.north_gate.get("position", Vector3(0.0, 0.0, -4.9))
+	var n_gap: float = float(def.north_gate.get("gap_width", 1.8))
+	var gate_node: Node3D = _arena_root.get_node_or_null("PocNorthGateVisual") as Node3D
+	if gate_node == null:
+		gate_node = _create_gate_visual_node("PocNorthGateVisual", n_gap)
+		_arena_root.add_child(gate_node)
+	gate_node.position = n_pos
+
+	var barrier_mesh: MeshInstance3D = gate_node.get_node_or_null("BarrierMesh") as MeshInstance3D
+	var barrier_col: CollisionShape3D = gate_node.get_node_or_null("BarrierBody/CollisionShape3D") as CollisionShape3D
+	var lbl: Label3D = gate_node.get_node_or_null("GateLabel") as Label3D
+	if barrier_mesh != null:
+		barrier_mesh.visible = not is_open
+	if barrier_col != null:
+		barrier_col.disabled = is_open
+	if lbl != null:
+		if _current_stage_idx == _stages.size() - 1:
+			lbl.text = "FIN DE MAQUETA\n[ARENA WYVERN PRÓXIMAMENTE]"
+			lbl.modulate = Color(0.95, 0.82, 0.35, 1.0)
+		else:
+			lbl.text = "PUERTA NORTE\n[ABIERTA]" if is_open else "PUERTA NORTE\n[CERRADA]"
+			lbl.modulate = Color(0.35, 1.0, 0.55, 1.0) if is_open else Color(1.0, 0.35, 0.35, 1.0)
+
+
+func _ensure_south_gate_visual(def: StageDefinition) -> void:
+	if _arena_root == null:
+		return
+	var existing: Node3D = _arena_root.get_node_or_null("PocSouthGateVisual") as Node3D
+	if def == null or not def.has_south_gate:
+		if existing != null:
+			existing.visible = false
+		return
+	if existing == null:
+		var s_gap: float = float(def.south_gate.get("gap_width", 1.8))
+		existing = _create_gate_visual_node("PocSouthGateVisual", s_gap)
+		_arena_root.add_child(existing)
+	existing.visible = true
+	existing.position = def.south_gate.get("position", Vector3(0.0, 0.0, 4.9))
+	var barrier_mesh: MeshInstance3D = existing.get_node_or_null("BarrierMesh") as MeshInstance3D
+	var barrier_col: CollisionShape3D = existing.get_node_or_null("BarrierBody/CollisionShape3D") as CollisionShape3D
+	var lbl: Label3D = existing.get_node_or_null("GateLabel") as Label3D
+	if barrier_mesh != null:
+		barrier_mesh.visible = false
+	if barrier_col != null:
+		barrier_col.disabled = true
+	if lbl != null:
+		lbl.text = "PUERTA SUR\n[REGRESO]"
+		lbl.modulate = Color(0.55, 0.85, 1.0, 1.0)
+
+
+func _create_gate_visual_node(node_name: String, gap_width: float) -> Node3D:
+	var root := Node3D.new()
+	root.name = node_name
+
+	var mat_frame := StandardMaterial3D.new()
+	mat_frame.albedo_color = Color(0.35, 0.38, 0.44, 1.0)
+	mat_frame.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+
+	var pillar_mesh := BoxMesh.new()
+	pillar_mesh.size = Vector3(0.45, 2.6, 0.45)
+	for side_sign in [-1.0, 1.0]:
+		var p := MeshInstance3D.new()
+		p.mesh = pillar_mesh
+		p.material_override = mat_frame
+		p.position = Vector3(side_sign * (gap_width * 0.5 + 0.25), 1.3, 0.0)
+		root.add_child(p)
+
+	var beam_mesh := BoxMesh.new()
+	beam_mesh.size = Vector3(gap_width + 0.95, 0.4, 0.5)
+	var beam := MeshInstance3D.new()
+	beam.mesh = beam_mesh
+	beam.material_override = mat_frame
+	beam.position = Vector3(0.0, 2.6, 0.0)
+	root.add_child(beam)
+
+	var mat_barrier := StandardMaterial3D.new()
+	mat_barrier.albedo_color = Color(0.9, 0.22, 0.22, 0.72)
+	mat_barrier.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat_barrier.emission_enabled = true
+	mat_barrier.emission = Color(0.85, 0.18, 0.18, 1.0)
+	var barrier_mesh := MeshInstance3D.new()
+	barrier_mesh.name = "BarrierMesh"
+	var b_box := BoxMesh.new()
+	b_box.size = Vector3(gap_width, 2.2, 0.25)
+	barrier_mesh.mesh = b_box
+	barrier_mesh.material_override = mat_barrier
+	barrier_mesh.position = Vector3(0.0, 1.1, 0.0)
+	root.add_child(barrier_mesh)
+
+	var body := StaticBody3D.new()
+	body.name = "BarrierBody"
+	root.add_child(body)
+	var col := CollisionShape3D.new()
+	col.name = "CollisionShape3D"
+	var col_box := BoxShape3D.new()
+	col_box.size = Vector3(gap_width, 2.2, 0.35)
+	col.shape = col_box
+	col.position = Vector3(0.0, 1.1, 0.0)
+	body.add_child(col)
+
+	var lbl := Label3D.new()
+	lbl.name = "GateLabel"
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.no_depth_test = true
+	lbl.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	lbl.pixel_size = 0.005
+	lbl.font_size = 22
+	lbl.outline_size = 6
+	lbl.position = Vector3(0.0, 3.25, 0.0)
+	root.add_child(lbl)
+
+	return root
+
+
+func _apply_optional_chest_visual(is_open: bool) -> void:
+	if _arena_root == null:
+		return
+	var chest: Node3D = _arena_root.find_child("OptionalChest", true, false) as Node3D
+	if chest != null:
+		var lbl: Label3D = chest.get_node_or_null("DebugLabel") as Label3D
+		if lbl != null:
+			if bool(chest.get_meta("looted", false)):
+				lbl.text = "Cofre Opcional\n[ABIERTO]"
+				lbl.modulate = Color(0.65, 0.85, 0.95, 1.0)
+			else:
+				lbl.text = "Cofre Opcional\n([E / RB] ABRIR)" if is_open else "Cofre Opcional\n(CERRADO)"
+				lbl.modulate = Color(0.45, 1.0, 0.55, 1.0) if is_open else Color(0.95, 0.85, 0.45, 1.0)
+
+
+func _try_interact_stage_props() -> bool:
+	if _player == null or _arena_root == null:
+		return false
+	var p_pos: Vector3 = _player.global_position
+
+	var reset_pt: Node3D = _arena_root.find_child("ResetBoxesPoint", true, false) as Node3D
+	if reset_pt != null and Vector2(p_pos.x - reset_pt.global_position.x, p_pos.z - reset_pt.global_position.z).length() <= 1.65:
+		if _bootstrap_gameplay != null:
+			var push_orch: GodotPushBoxOrchestrator = _bootstrap_gameplay.get("_push_box_orchestrator") as GodotPushBoxOrchestrator
+			if push_orch != null:
+				push_orch.reset_all_boxes()
+				return true
+
+	var chest: Node3D = _arena_root.find_child("OptionalChest", true, false) as Node3D
+	if chest != null and _puzzle_orchestrator != null and _puzzle_orchestrator.is_output_open("optional_chest"):
+		if Vector2(p_pos.x - chest.global_position.x, p_pos.z - chest.global_position.z).length() <= 1.65:
+			chest.set_meta("looted", true)
+			_apply_optional_chest_visual(true)
+			return true
+	return false
+
+
+func _ensure_perimeter_walls_visual(def: StageDefinition) -> void:
+	if _arena_root == null or def == null or def.floors.is_empty():
+		return
+	var existing: Node3D = _arena_root.get_node_or_null("PocPerimeterWalls") as Node3D
+	if existing != null:
+		existing.queue_free()
+
+	var floor_box: StageBox = def.floors[0]
+	var half_w: float = floor_box.size.x * 0.5
+	var half_d: float = floor_box.size.z * 0.5
+	var wall_h: float = 1.6
+	var wall_t: float = 0.6
+
+	var walls_root := Node3D.new()
+	walls_root.name = "PocPerimeterWalls"
+	_arena_root.add_child(walls_root)
+
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.24, 0.27, 0.32, 1.0)
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+
+	## Muros Oeste y Este
+	_add_wall_segment(walls_root, "WallWest", Vector3(-half_w - wall_t * 0.5, wall_h * 0.5, 0.0), Vector3(wall_t, wall_h, half_d * 2.0 + wall_t * 2.0), mat)
+	_add_wall_segment(walls_root, "WallEast", Vector3(half_w + wall_t * 0.5, wall_h * 0.5, 0.0), Vector3(wall_t, wall_h, half_d * 2.0 + wall_t * 2.0), mat)
+
+	## Muro Norte (dejando hueco para NorthGate si existe)
+	if def.has_north_gate:
+		var n_gap: float = float(def.north_gate.get("gap_width", 1.8))
+		var seg_w: float = maxf(0.5, half_w - n_gap * 0.5)
+		_add_wall_segment(walls_root, "WallNorthL", Vector3(-(n_gap * 0.5 + seg_w * 0.5), wall_h * 0.5, -half_d - wall_t * 0.5), Vector3(seg_w, wall_h, wall_t), mat)
+		_add_wall_segment(walls_root, "WallNorthR", Vector3(n_gap * 0.5 + seg_w * 0.5, wall_h * 0.5, -half_d - wall_t * 0.5), Vector3(seg_w, wall_h, wall_t), mat)
+	else:
+		_add_wall_segment(walls_root, "WallNorth", Vector3(0.0, wall_h * 0.5, -half_d - wall_t * 0.5), Vector3(half_w * 2.0, wall_h, wall_t), mat)
+
+	## Muro Sur (dejando hueco para SouthGate si existe)
+	if def.has_south_gate:
+		var s_gap: float = float(def.south_gate.get("gap_width", 1.8))
+		var seg_w_s: float = maxf(0.5, half_w - s_gap * 0.5)
+		_add_wall_segment(walls_root, "WallSouthL", Vector3(-(s_gap * 0.5 + seg_w_s * 0.5), wall_h * 0.5, half_d + wall_t * 0.5), Vector3(seg_w_s, wall_h, wall_t), mat)
+		_add_wall_segment(walls_root, "WallSouthR", Vector3(s_gap * 0.5 + seg_w_s * 0.5, wall_h * 0.5, half_d + wall_t * 0.5), Vector3(seg_w_s, wall_h, wall_t), mat)
+	else:
+		_add_wall_segment(walls_root, "WallSouth", Vector3(0.0, wall_h * 0.5, half_d + wall_t * 0.5), Vector3(half_w * 2.0, wall_h, wall_t), mat)
+
+
+func _add_wall_segment(parent: Node3D, seg_name: String, pos: Vector3, size: Vector3, mat: Material) -> void:
+	var seg := Node3D.new()
+	seg.name = seg_name
+	seg.position = pos
+	parent.add_child(seg)
+
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = mat
+	seg.add_child(mi)
+
+	var sb := StaticBody3D.new()
+	seg.add_child(sb)
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = size
+	cs.shape = bs
+	sb.add_child(cs)
+
+
+func _on_puzzle_summary_changed(summary_text: String) -> void:
+	_update_stage_banner(summary_text)
+
+
+func _update_stage_banner(summary_text: String) -> void:
+	if _stage_info_label == null or _stages.is_empty():
+		return
+	var def: StageDefinition = _get_current_definition()
+	if def == null:
+		return
+	var text: String = "%s\n%s" % [def.title, def.objective_text]
+	if summary_text != "":
+		text += "\n[%s]" % summary_text
+	_stage_info_label.text = text
+
+
+func _on_leader_changed(_new_id: String, new_leader: GodotPlayerController) -> void:
+	_player = new_leader
+	if _puzzle_orchestrator != null:
+		_puzzle_orchestrator.rebind_player(_player)
+
+
+func _on_pause_state_changed(is_open: bool) -> void:
+	if _player != null:
+		_player.enable_auto_physics_step(not is_open)
+
+
+func _apply_environment_settings() -> void:
+	if _world_env == null:
+		_world_env = get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if _world_env != null and _world_env.environment != null:
+		_world_env.environment.background_mode = Environment.BG_SKY if background_style == 1 else Environment.BG_COLOR
+		_world_env.environment.background_color = background_color
+		_world_env.environment.fog_enabled = fog_enabled_in_scene

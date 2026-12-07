@@ -20,6 +20,7 @@ const PATH_SPELL_COMPILER_SCENE: String = "res://src/scenes/magic/TestArena.tscn
 const PATH_POC_SANDBOX_SCENE: String = PlayerSessionCore.SCENE_POC_SANDBOX
 const PATH_ROOM_DURAZNO_SCENE: String = PlayerSessionCore.SCENE_ROOM_DURAZNO
 const PATH_VILLAGE_DIORAMA_SCENE: String = PlayerSessionCore.SCENE_VILLAGE_DIORAMA
+const PATH_POC_DUNGEON_SCENE: String = "res://levels/poc_dungeon/poc_dungeon_level.tscn"
 const PATH_BOOT_SELECTOR: String = PlayerSessionCore.SCENE_BOOT_SELECTOR
 const PATH_PSX_GROUND_TEX: String = "res://assets/models/psx_dungeon/TEX_Ground_04.png"
 
@@ -84,7 +85,7 @@ func _setup_viewport_and_camera() -> void:
 		_subviewport_container.name = "SubViewportContainer"
 		_subviewport_container.set_anchors_preset(Control.PRESET_FULL_RECT)
 		_subviewport_container.stretch = true
-		_subviewport_container.stretch_shrink = 2
+		_subviewport_container.stretch_shrink = PlayerSessionCore.get_active_pixel_scale()
 		add_child(_subviewport_container)
 
 	if _subviewport == null:
@@ -304,6 +305,13 @@ func _setup_portals() -> void:
 			"pos": Vector3(3.5, 0.0, -8.5),
 			"dest": PATH_ROOM_DURAZNO_SCENE,
 			"color": Color(1.0, 0.65, 0.45, 1.0)
+		},
+		{
+			"id": "poc_dungeon",
+			"name": "MAZMORRA POC (PUZZLES)",
+			"pos": Vector3(-3.5, 0.0, -8.5),
+			"dest": PATH_POC_DUNGEON_SCENE,
+			"color": Color(0.45, 0.85, 0.95, 1.0)
 		}
 	]
 

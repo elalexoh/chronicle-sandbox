@@ -28,7 +28,7 @@ func test_default_session_state() -> void:
 	assert_eq(PlayerSessionCore.get_active_model_index(), 0, "Índice inicial debe ser 0")
 	assert_eq(PlayerSessionCore.get_active_model_name(), "Durazno", "Nombre inicial debe ser Durazno")
 	assert_eq(PlayerSessionCore.get_active_model_path(), PlayerSessionCore.DEFAULT_MODEL_PATH)
-	assert_eq(PlayerSessionCore.get_active_pixel_scale(), 2, "Escala pixel inicial debe ser 2")
+	assert_eq(PlayerSessionCore.get_active_pixel_scale(), 1, "Escala pixel inicial debe ser 1")
 	assert_eq(PlayerSessionCore.get_active_camera_preset(), FollowCameraConfig.Preset.DEFAULT, "Preset cámara inicial debe ser DEFAULT")
 
 

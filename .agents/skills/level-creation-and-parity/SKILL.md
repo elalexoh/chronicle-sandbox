@@ -9,12 +9,12 @@ description: >-
 
 # Skill: Creación de Niveles Jugables y Paridad 1:1 (`level-creation-and-parity`)
 
-Esta skill garantiza que todo nuevo nivel o sandbox jugable creado en `game/levels/<nombre>/` mantenga paridad funcional 1:1 con `forest_level`, sea 100% editable en el Editor 3D de Godot y respete las mecánicas transversales del proyecto.
+Esta skill define el estándar autocontenido para que todo nuevo nivel o sandbox jugable creado en `game/levels/<nombre>/` sea 100% editable en el Editor 3D de Godot y respete las mecánicas transversales del proyecto.
 
 ---
 
 ## 1. Ubicación y Nomenclatura
-- **Niveles y sandboxes jugables:** Siempre van en `game/levels/<nombre_nivel>/` (ej. `game/levels/forest_splat/forest_splat_sandbox.tscn` + `.gd`).
+- **Niveles y sandboxes jugables:** Siempre van en `game/levels/<nombre_nivel>/` (ej. `game/levels/<nombre>/<nombre>_level.tscn` + `.gd`).
 - **Prohibido** colocar niveles jugables dentro de `game/src/scenes/` (reservado para prefabs reutilizables como `player_character.tscn`, props, UI o sistemas).
 - **Cristal obligatorio en el Hub:** Toda habitación o nivel jugable DEBE tener su cristal/portal de acceso en `hub_level.tscn` + `hub_level.gd` (`Portal_<id>`).
 - Registrar el acceso en `BootSelector` (`game/src/scenes/boot_selector.gd`) cuando corresponda y añadir prueba unitaria en `game/tests/unit/`.
@@ -27,7 +27,7 @@ Para que el terreno (`CyclopsBlock`), props y `PlayerCharacter` sean **visibles 
 
 ```text
 <NivelRoot> (Node3D, @tool, script del nivel)
-├── SubViewportContainer (stretch = true, stretch_shrink = 2, mouse_filter = 2)
+├── SubViewportContainer (stretch = true, stretch_shrink = 1, mouse_filter = 2)
 │   └── SubViewport (own_world_3d = false)
 │       └── MainCamera3D (Camera3D, current = true)
 ├── WorldEnvironment (Environment configurable desde Inspector)
@@ -53,8 +53,7 @@ Para que el terreno (`CyclopsBlock`), props y `PlayerCharacter` sean **visibles 
 ## 3. Fondo Limpio y Configuración `@tool` en Inspector
 
 - En juego no debe verse el fondo gris/azul por defecto del motor salvo que el diseñador elija cielo explícitamente.
-- Exponer en el script `@tool` del nivel con setters reactivos:
-  - `@export_group("Pixelado y Render")`: `pixel_scale` (`1x, 2x, 3x, 4x, 6x, 8x`) aplicando sobre `SubViewportContainer.stretch_shrink`.
+- Exponer en el script `@tool` del nivel con setters reactivos (sin sobrescribir `stretch_shrink` localmente; la escala de pixelado `1x` por defecto es transversal desde `PlayerSessionCore` + `GodotLevelGameplayBootstrap`):
   - `@export_group("Fondo de Escena")`:
     - `background_style` (`"Color Sólido"` = `0` por defecto, `"Cielo"` = `1`)
     - `background_color` (`Color(0, 0, 0, 1)` negro por defecto)
@@ -121,7 +120,35 @@ Al añadir controles específicos de nivel, **prohibido** colisionar con el perf
 - [ ] En el Editor 3D se ven y seleccionan `Block_*`, props, `HubReturnPortal` (en `Baldosa Suelo` si es compacto) y `PlayerCharacter` sin entrar al `SubViewport`.
 - [ ] En ejecución: fondo negro limpio (o configurado), colisiones ocultas por defecto (`tree.debug_collisions_hint = false`), y pixelado funcionando con teclas `1`–`6` y desde menú de pausa.
 - [ ] Al pulsar `Tab` o `Select` (`JOY_BUTTON_BACK`) se muestran/ocultan `DebugModeBadge`, hitboxes y mallas de colisión (`_DebugColMesh`) en vivo.
-- [ ] Movimiento de Durazno idéntico a `forest_level` (orientación relativa a la cámara del `SubViewport`) y bordes expuestos bloqueados con `BorderWalls`.
+- [ ] Movimiento del personaje orientado respecto a la cámara del `SubViewport` (a 60 Hz y salto métrico de `1.20 m`) y bordes expuestos bloqueados con `BorderWalls`.
 - [ ] Baldosa/Cristal TP (`HubReturnPortal`) interactúa con `E`/`Enter`/`B`/`X` sin atacar y regresa al Hub; el Hub Central (`hub_level`) tiene el cristal de entrada `Portal_<nombre>`.
 - [ ] Cámara sigue al jugador en `_physics_process`, `C`/`Z` cambian presets, flechas orbitan suavemente sin tirones y colorimetría (`7`–`0`/`G`/`RePág`/`AvPág`) responde en vivo.
 - [ ] Prueba unitaria propia en `game/tests/unit/` pasando en `.\test.cmd` sin `Parse Error` ni `SCRIPT ERROR`.
+
+---
+
+## 7. Estándar Obligatorio para Mazmorras Multi-Stage (`StageMapRoot` + `StageSequence`)
+
+Cuando un nivel cargue múltiples `stage_*.tscn` mediante `GodotStageMapReader` y `GodotStageLoader`, **es obligatorio** cumplir además estas 7 reglas:
+
+1. **Geometría Cyclops real en Editor (`Decor/CyclopsBlocks`):**
+   - Cada `stage_*.tscn` debe incluir `Decor/CyclopsBlocks/Block_Floor_Main` y sus plataformas/escalones como nodos `CyclopsBlock` con `mesh_vector_data` reales (nunca depender solo de `FloorAreaMarker` en runtime ni usar `BoxMesh` sin colisión).
+2. **`HubReturnPortal` editable en Sala 1 (`Decor/HubReturnPortal`):**
+   - Colocar `HubReturnPortal` (`ReturnCrystalPortal`, `trigger_radius <= 1.2`) dentro de `Decor/` de `stage_01.tscn` para que el diseñador pueda verlo y moverlo en el editor 3D sobre la geometría de la sala.
+   - En el controlador del nivel, usar `set_portal_enabled(...)` para apagar completamente su `Area3D` e input fuera de Stage 1 y desactivar el portal fallback raíz si el stage ya trae uno.
+3. **Puertas Norte/Sur visibles con `CyclopsBlocks`:**
+   - Como `GodotArenaBuilderAdapter` omite muros y puertas procedurales cuando `has_cyclops_geometry() == true`, el controlador del nivel debe garantizar la representación visual y colisión de `NorthGate` (`[CERRADA]` / `[ABIERTA]`) y `SouthGate` (`[REGRESO]`).
+4. **Maquetas Blockout (`CarryableMarker`), física 3D y refresco de orquestadores:**
+   - En maquetas sin modelos 3D finales, marcar `use_blockout_only = true` en `CarryableMarker` para no instanciar `.glb` en editor.
+   - Si el nivel no usa `GodotCombatArenaAdapter`, `GodotPuzzleOrchestrator` debe crear las vistas blockout en runtime de `carryable_spawns`, `WeightSwitchMarker` y `CrystalPedestalMarker` (con `Label3D` compacto: `pixel_size = 0.005`, `font_size = 22`, `outline_size = 6`, `TEXTURE_FILTER_NEAREST`, `no_depth_test = true`).
+   - Ejecutar `LiftAndCarryCore.step_interaction(...)` pasando `get_facing_angle_rad()`, `_stage_puzzle_core` (`DungeonPuzzleCore` para magnetismo en placas/pedestales) y `_arena_layout_config` (límites del mapa); actualizar `set_ground_y(p_pos.y)` mientras está `CARRIED`, y resolver colisiones 3D post-step (`_resolve_thrown_carryable_collisions` con `hit_from_inside = true`) contra bloques `1u`/`2u` y muros.
+   - Si `allow_magic = true` sin `GodotCombatArenaAdapter`, invocar `magic_orch.step_for_player(...)` en `_physics_process` y proyectar verticalmente el *Target Ring* (`_resolve_ring_ground_y` con `max_step_height >= 3.2`) para interactuar sobre repisas elevadas (`2.6u+`).
+   - Garantizar **exclusión mutua** entre cargar (`LiftAndCarryCore`) y empujar/jalar cajas (`GodotPushBoxOrchestrator`) mediante `set_carrying_state()` / `set_carryable_near()` / `is_push_box_active()`, y soportar siempre **teclado + gamepad** en props interactuables (nunca hardcodear solo `KEY_E`).
+   - Al cambiar de stage, refrescar `GodotPushBoxOrchestrator.refresh_scene_elements()` y validar `is_instance_valid(raw)` antes de castear al limpiar nodos.
+5. **Validación integral en test headless antes de entregar:**
+   - El test en `game/tests/unit/` debe instanciar la escena raíz en `SceneTree`, verificar `entry_spawn`, ejecutar `_physics_process()` (cámara + `is_ui_blocked()`), probar `_transition_to_stage()` y comprobar la creación de vistas `Carryable_*` sin errores en consola.
+6. **Persistencia de estado entre stages y enrutamiento:**
+   - Al viajar entre stages dentro de la misma mazmorra, el controlador debe persistir el estado de receptores, obstáculos despejados, cofres y puertas abiertas (`export_stage_state()` / `import_stage_state()`) para no reiniciar salas ya resueltas al regresar.
+   - Los portales entre escenas deben soportar `target_spawn_id` para posicionar al jugador en el punto exacto de destino.
+7. **Combate y postura contextual (Pregunta obligatoria al crear nivel):**
+   - Antes de implementar cualquier nivel nuevo, **preguntar siempre al usuario** si el nivel tendrá **combate habilitado** (postura alerta con arma) o será **pacífico / maqueta sin combate** (postura relajada).

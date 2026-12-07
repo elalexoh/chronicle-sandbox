@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StageSequence" format=3 uid="uid://pocdungeonseq01"]
+
+[ext_resource type="Script" path="res://src/adapters/stage_map/stage_sequence.gd" id="1_seq"]
+[ext_resource type="PackedScene" path="res://levels/poc_dungeon/stages/stage_01.tscn" id="2_stg1"]
+[ext_resource type="PackedScene" path="res://levels/poc_dungeon/stages/stage_02.tscn" id="3_stg2"]
+[ext_resource type="PackedScene" path="res://levels/poc_dungeon/stages/stage_03.tscn" id="4_stg3"]
+[ext_resource type="PackedScene" path="res://levels/poc_dungeon/stages/stage_04.tscn" id="5_stg4"]
+
+[resource]
+script = ExtResource("1_seq")
+stages = Array[PackedScene]([ExtResource("2_stg1"), ExtResource("3_stg2"), ExtResource("4_stg3"), ExtResource("5_stg4")])

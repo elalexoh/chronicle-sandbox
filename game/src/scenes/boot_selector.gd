@@ -20,6 +20,7 @@ const PATH_TOON_HATCHING_SANDBOX: String = "res://src/scenes/sandbox_toon_hatchi
 const PATH_POC_SANDBOX: String = PlayerSessionCore.SCENE_POC_SANDBOX
 const PATH_VILLAGE_DIORAMA: String = PlayerSessionCore.SCENE_VILLAGE_DIORAMA
 const PATH_FOREST_SPLAT_SANDBOX: String = "res://levels/forest_splat/forest_splat_sandbox.tscn"
+const PATH_POC_DUNGEON: String = "res://levels/poc_dungeon/poc_dungeon_level.tscn"
 
 var _btn_hub: Button
 var _btn_tutorial: Button
@@ -31,6 +32,7 @@ var _btn_toon_hatching: Button
 var _btn_poc_sandbox: Button
 var _btn_village_diorama: Button
 var _btn_forest_splat_sandbox: Button
+var _btn_poc_dungeon: Button
 var _btn_transitions: Button
 var _btn_sky: Button
 var _btn_painted_sky: Button
@@ -177,6 +179,15 @@ func _build_ui() -> void:
 	_btn_forest_splat_sandbox.pressed.connect(_on_select_forest_splat_sandbox)
 	vbox.add_child(_btn_forest_splat_sandbox)
 
+	# Botón 9: PoC Dungeon (Maqueta 4 Stages Puzzles Cyclops)
+	_btn_poc_dungeon = Button.new()
+	_btn_poc_dungeon.text = " [ 9 ]  🧩  PoC Dungeon (Maqueta Puzzles 4 Stages)\n        Salas enlazadas Cyclops: Receptores Elementales, Cajas, Salto 2u y Llave de Cristal"
+	_btn_poc_dungeon.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_btn_poc_dungeon.custom_minimum_size = Vector2(0, 60)
+	_btn_poc_dungeon.focus_mode = FOCUS_ALL
+	_btn_poc_dungeon.pressed.connect(_on_select_poc_dungeon)
+	vbox.add_child(_btn_poc_dungeon)
+
 	_nav_buttons = [
 		_btn_hub,
 		_btn_tutorial,
@@ -187,6 +198,7 @@ func _build_ui() -> void:
 		_btn_poc_sandbox,
 		_btn_village_diorama,
 		_btn_forest_splat_sandbox,
+		_btn_poc_dungeon,
 	]
 	for idx_nav in range(_nav_buttons.size()):
 		var nav_btn: Button = _nav_buttons[idx_nav]
@@ -352,6 +364,13 @@ func _on_select_forest_splat_sandbox() -> void:
 		_screen_transition.transition_to_scene(PATH_FOREST_SPLAT_SANDBOX, ScreenTransitionCore.Preset.CIRCLE_IRIS)
 	else:
 		get_tree().change_scene_to_file(PATH_FOREST_SPLAT_SANDBOX)
+
+
+func _on_select_poc_dungeon() -> void:
+	if _screen_transition != null:
+		_screen_transition.transition_to_scene(PATH_POC_DUNGEON, ScreenTransitionCore.Preset.CIRCLE_IRIS)
+	else:
+		get_tree().change_scene_to_file(PATH_POC_DUNGEON)
 
 
 func _on_select_sky() -> void:

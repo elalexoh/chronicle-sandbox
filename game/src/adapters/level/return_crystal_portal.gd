@@ -48,6 +48,18 @@ var _near_player_body: Node3D = null
 var _saved_combat_enabled: bool = true
 
 
+func set_portal_enabled(enabled: bool) -> void:
+	visible = enabled
+	set_process(enabled)
+	set_process_unhandled_input(enabled)
+	if _area != null:
+		_area.monitoring = enabled
+		_area.monitorable = enabled
+	if not enabled:
+		_is_player_near = false
+		_near_player_body = null
+
+
 func _ready() -> void:
 	_build_portal_visuals()
 	_apply_portal_style()

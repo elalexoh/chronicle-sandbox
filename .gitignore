@@ -2,6 +2,7 @@
 .godot/
 *.tmp
 export_presets.cfg
+build/
 
 # Configuración local de entorno CLI
 .godot_path

@@ -35,6 +35,7 @@ var _visual_config: CharacterVisualConfig
 var _visual_adapter: GodotCharacterVisualAdapter
 var _visual_core: CharacterVisualCore
 var _is_carrying_object: bool = false
+var _carryable_near: bool = false
 var _carry_speed_multiplier: float = 1.0
 var _push_box_active: bool = false
 var _push_box_near: bool = false
@@ -1030,6 +1031,22 @@ func set_carrying_state(carrying: bool, speed_mult: float = 0.80) -> void:
 	_carry_speed_multiplier = speed_mult if carrying else 1.0
 
 
+func is_carrying_object() -> bool:
+	return _is_carrying_object
+
+
+func set_carryable_near(near: bool) -> void:
+	_carryable_near = near
+
+
+func is_carryable_near() -> bool:
+	return _carryable_near
+
+
+func is_push_box_active() -> bool:
+	return _push_box_active
+
+
 func transform_dpad_to_world_xz(dpad: Vector2) -> Vector2:
 	var mag: float = dpad.length()
 	if mag <= 0.0001:
@@ -1048,6 +1065,8 @@ func transform_dpad_to_world_xz(dpad: Vector2) -> Vector2:
 
 func is_busy_for_push_box() -> bool:
 	if _is_carrying_object:
+		return true
+	if _carryable_near and not _push_box_active:
 		return true
 	if _combat_core != null and _combat_core.get_state() != MeleeCombatCore.STATE_IDLE:
 		return true

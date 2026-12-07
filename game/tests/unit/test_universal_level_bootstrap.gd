@@ -96,7 +96,7 @@ func test_level_bootstrap_rebinds_magic_on_leader_switch() -> void:
 func test_boot_selector_routes_tutorial_to_canonical_level_and_nav_covers_all() -> void:
 	var selector := BootSelector.new()
 	selector._ready()
-	assert_eq(selector._nav_buttons.size(), 9, "Debe incluir los 9 botones principales en _nav_buttons")
+	assert_eq(selector._nav_buttons.size(), 10, "Debe incluir los 10 botones principales en _nav_buttons")
 	assert_eq(BootSelector.PATH_TUTORIAL_SCENE, PlayerSessionCore.SCENE_TUTORIAL_DUNGEON, "Tutorial debe apuntar a tutorial_level.tscn")
 	selector.free()
 

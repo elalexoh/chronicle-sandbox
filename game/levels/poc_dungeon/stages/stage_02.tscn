@@ -1,0 +1,242 @@
+[gd_scene format=3 uid="uid://pocstage02"]
+
+[ext_resource type="Script" path="res://src/adapters/stage_map/stage_map_root.gd" id="1_root"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/floor_area_marker.gd" id="2_floor"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/gate_marker.gd" id="3_gate"]
+[ext_resource type="Script" path="res://src/adapters/stage_map/markers/player_spawn_marker.gd" id="4_spawn"]
+[ext_resource type="Script" path="res://src/adapters/interaction/godot_elemental_receptor.gd" id="5_rec"]
+[ext_resource type="Script" path="res://src/adapters/interaction/godot_nacar_fountain.gd" id="6_fount"]
+[ext_resource type="Script" uid="uid://u2kq7fluf2tu" path="res://addons/cyclops_level_builder/nodes/cyclops_blocks.gd" id="7_cblocks"]
+[ext_resource type="Script" uid="uid://bchix0jpv46lx" path="res://addons/cyclops_level_builder/nodes/cyclops_block.gd" id="8_cblock"]
+[ext_resource type="Script" uid="uid://c5jpx1aoa7iso" path="res://addons/cyclops_level_builder/resources/data_vector_byte.gd" id="9_dbyte"]
+[ext_resource type="Script" uid="uid://dekcd1o0m0k3r" path="res://addons/cyclops_level_builder/resources/data_vector_float.gd" id="10_dfloat"]
+[ext_resource type="Script" uid="uid://dfd47cc554yqi" path="res://addons/cyclops_level_builder/resources/data_vector_int.gd" id="11_dint"]
+[ext_resource type="Script" uid="uid://dmot4k5n7k0w6" path="res://addons/cyclops_level_builder/resources/mesh_vector_data.gd" id="12_mvd"]
+
+[sub_resource type="Resource" id="Resource_byte_16_0"]
+script = ExtResource("9_dbyte")
+data = PackedByteArray("AAAAAAAAAAAAAAAA")
+
+[sub_resource type="Resource" id="Resource_byte_8_0"]
+script = ExtResource("9_dbyte")
+data = PackedByteArray("AAAAAAAA")
+
+[sub_resource type="Resource" id="Resource_byte_8_1"]
+script = ExtResource("9_dbyte")
+data = PackedByteArray("AQEBAQEB")
+
+[sub_resource type="Resource" id="Resource_byte_32_0"]
+script = ExtResource("9_dbyte")
+data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
+
+[sub_resource type="Resource" id="Resource_byte_11_0"]
+script = ExtResource("9_dbyte")
+data = PackedByteArray("AAAAAAAAAAA=")
+
+[sub_resource type="Resource" id="Resource_face_norm"]
+script = ExtResource("10_dfloat")
+data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_mat_idx"]
+script = ExtResource("11_dint")
+data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_face_idx"]
+script = ExtResource("11_dint")
+data = PackedInt32Array(0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_vtx_idx"]
+script = ExtResource("11_dint")
+data = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_face_vtx_norm"]
+script = ExtResource("10_dfloat")
+data = PackedFloat32Array(-1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_vtx_color"]
+script = ExtResource("10_dfloat")
+data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+data_type = 4
+stride = 4
+
+[sub_resource type="Resource" id="Resource_vtx_norm"]
+script = ExtResource("10_dfloat")
+data = PackedFloat32Array(-0.06, 0.99, -0.06, -0.06, 0.99, 0.06, -0.06, -0.99, 0.06, -0.06, -0.99, -0.06, 0.06, 0.99, -0.06, 0.06, 0.99, 0.06, 0.06, -0.99, 0.06, 0.06, -0.99, -0.06)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_uv_floor"]
+script = ExtResource("10_dfloat")
+data = PackedFloat32Array(0, -1, -10, -1, -10, 0, 0, 0, 0, 0, -10, 0, -10, -1, 0, -1, 0, -10, 0, 0, -12, 0, -12, -10, 0, 0, 0, -1, -12, -1, -12, 0, 0, 0, 0, -10, -12, -10, -12, 0, 0, -1, 0, 0, -12, 0, -12, -1)
+data_type = 5
+stride = 2
+
+[sub_resource type="Resource" id="Resource_pos_floor"]
+script = ExtResource("10_dfloat")
+data = PackedFloat32Array(0, 1, 0, 0, 1, 10, 0, 0, 10, 0, 0, 0, 12, 1, 0, 12, 1, 10, 12, 0, 10, 12, 0, 0)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_mvd_floor"]
+script = ExtResource("12_mvd")
+num_vertices = 8
+num_edges = 12
+num_faces = 6
+num_face_vertices = 24
+active_vertex = -1
+active_edge = -1
+active_face = -1
+active_face_vertex = -1
+edge_vertex_indices = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 0, 7, 6, 6, 5, 5, 4, 4, 7, 0, 4, 5, 1, 6, 2, 7, 3)
+edge_face_indices = PackedInt32Array(0, 2, 0, 3, 0, 4, 0, 5, 1, 4, 1, 3, 1, 2, 1, 5, 2, 5, 2, 3, 3, 4, 4, 5)
+face_vertex_count = PackedInt32Array(4, 4, 4, 4, 4, 4)
+face_vertex_indices = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+vertex_data = {
+"normal": SubResource("Resource_vtx_norm"),
+"position": SubResource("Resource_pos_floor"),
+"selected": SubResource("Resource_byte_11_0")
+}
+edge_data = {
+"selected": SubResource("Resource_byte_16_0"),
+"uv_seam": SubResource("Resource_byte_16_0")
+}
+face_data = {
+"material_index": SubResource("Resource_mat_idx"),
+"normal": SubResource("Resource_face_norm"),
+"selected": SubResource("Resource_byte_8_0"),
+"visible": SubResource("Resource_byte_8_1")
+}
+face_vertex_data = {
+"color": SubResource("Resource_vtx_color"),
+"face_index": SubResource("Resource_face_idx"),
+"normal": SubResource("Resource_face_vtx_norm"),
+"selected": SubResource("Resource_byte_32_0"),
+"uv0": SubResource("Resource_uv_floor"),
+"vertex_index": SubResource("Resource_vtx_idx")
+}
+
+[sub_resource type="Resource" id="Resource_uv_ledge"]
+script = ExtResource("10_dfloat")
+data = PackedFloat32Array(0, -1, -2, -1, -2, 0, 0, 0, 0, 0, -2, 0, -2, -1, 0, -1, 0, -2, 0, 0, -2, 0, -2, -2, 0, 0, 0, -1, -2, -1, -2, 0, 0, 0, 0, -2, -2, -2, -2, 0, 0, -1, 0, 0, -2, 0, -2, -1)
+data_type = 5
+stride = 2
+
+[sub_resource type="Resource" id="Resource_pos_ledge"]
+script = ExtResource("10_dfloat")
+data = PackedFloat32Array(0, 1, 0, 0, 1, 2, 0, 0, 2, 0, 0, 0, 2, 1, 0, 2, 1, 2, 2, 0, 2, 2, 0, 0)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_mvd_ledge"]
+script = ExtResource("12_mvd")
+num_vertices = 8
+num_edges = 12
+num_faces = 6
+num_face_vertices = 24
+active_vertex = -1
+active_edge = -1
+active_face = -1
+active_face_vertex = -1
+edge_vertex_indices = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 0, 7, 6, 6, 5, 5, 4, 4, 7, 0, 4, 5, 1, 6, 2, 7, 3)
+edge_face_indices = PackedInt32Array(0, 2, 0, 3, 0, 4, 0, 5, 1, 4, 1, 3, 1, 2, 1, 5, 2, 5, 2, 3, 3, 4, 4, 5)
+face_vertex_count = PackedInt32Array(4, 4, 4, 4, 4, 4)
+face_vertex_indices = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+vertex_data = {
+"normal": SubResource("Resource_vtx_norm"),
+"position": SubResource("Resource_pos_ledge"),
+"selected": SubResource("Resource_byte_11_0")
+}
+edge_data = {
+"selected": SubResource("Resource_byte_16_0"),
+"uv_seam": SubResource("Resource_byte_16_0")
+}
+face_data = {
+"material_index": SubResource("Resource_mat_idx"),
+"normal": SubResource("Resource_face_norm"),
+"selected": SubResource("Resource_byte_8_0"),
+"visible": SubResource("Resource_byte_8_1")
+}
+face_vertex_data = {
+"color": SubResource("Resource_vtx_color"),
+"face_index": SubResource("Resource_face_idx"),
+"normal": SubResource("Resource_face_vtx_norm"),
+"selected": SubResource("Resource_byte_32_0"),
+"uv0": SubResource("Resource_uv_ledge"),
+"vertex_index": SubResource("Resource_vtx_idx")
+}
+
+[node name="PocStage02" type="Node3D"]
+script = ExtResource("1_root")
+stage_title = "SALA 2/4: INTRODUCCIÓN ELEMENTAL"
+objective_text = "Enciende ambos Receptores PYRA con Target Ring [Y] para abrir la puerta Norte."
+floor_color = Color(0.32, 0.30, 0.28, 1)
+
+[node name="stage_floor_main" type="Node3D" parent="."]
+script = ExtResource("2_floor")
+size_xz = Vector2(12, 10)
+
+[node name="NorthGate" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.9)
+script = ExtResource("3_gate")
+gap_width = 1.8
+trigger_margin = 0.35
+
+[node name="SouthGate" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.9)
+script = ExtResource("3_gate")
+side = "SOUTH"
+gap_width = 1.8
+trigger_margin = 0.35
+
+[node name="PlayerSpawn_Entry" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.6)
+script = ExtResource("4_spawn")
+
+[node name="PlayerSpawn_Return" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.6)
+script = ExtResource("4_spawn")
+spawn_kind = "RETURN"
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="CyclopsBlocks" type="Node3D" parent="Decor"]
+script = ExtResource("7_cblocks")
+
+[node name="Block_Floor_Main" type="Node3D" parent="Decor/CyclopsBlocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, -1, -5)
+script = ExtResource("8_cblock")
+mesh_vector_data = SubResource("Resource_mvd_floor")
+
+[node name="Block_Platform_1u_Right" type="Node3D" parent="Decor/CyclopsBlocks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, -2.5)
+script = ExtResource("8_cblock")
+mesh_vector_data = SubResource("Resource_mvd_ledge")
+
+[node name="PuzzleElements" type="Node3D" parent="Decor"]
+
+[node name="Fountain_Pyra" type="Node3D" parent="Decor/PuzzleElements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.2)
+script = ExtResource("6_fount")
+fountain_id = "nacar_pyra_s2"
+element = "PYRA"
+
+[node name="Brasero_Izq" type="Node3D" parent="Decor/PuzzleElements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0, -1.5)
+script = ExtResource("5_rec")
+receptor_id = "brasero_izq"
+required_element = "PYRA"
+output_target_id = "north_gate"
+
+[node name="Brasero_Der" type="Node3D" parent="Decor/PuzzleElements"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 1.0, -1.5)
+script = ExtResource("5_rec")
+receptor_id = "brasero_der"
+required_element = "PYRA"
+output_target_id = "north_gate"
