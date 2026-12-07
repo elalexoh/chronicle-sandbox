@@ -56,6 +56,18 @@ func set_position(pos: Vector3) -> void:
 		_linked_target.set_current_position(pos)
 
 
+func set_ground_y(y: float) -> void:
+	_ground_y = y
+
+
+func get_velocity() -> Vector3:
+	return _velocity
+
+
+func set_velocity(vel: Vector3) -> void:
+	_velocity = vel
+
+
 func get_state() -> String:
 	return _state
 

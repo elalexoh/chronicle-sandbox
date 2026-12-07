@@ -92,6 +92,12 @@ func set_ally_enabled(enabled: bool) -> void:
 		_cruzado.visible = enabled
 		_cruzado.process_mode = Node.PROCESS_MODE_INHERIT if enabled else Node.PROCESS_MODE_DISABLED
 		_cruzado.enable_auto_physics_step(enabled and not _paused)
+		_cruzado.collision_layer = 1 if enabled else 0
+		_cruzado.collision_mask = 1 if enabled else 0
+		for col_child in _cruzado.find_children("*", "CollisionShape3D", true, false):
+			var col_shape := col_child as CollisionShape3D
+			if col_shape != null:
+				col_shape.disabled = not enabled
 	if _durazno != null:
 		_durazno.set_has_active_party(enabled and _cruzado != null)
 

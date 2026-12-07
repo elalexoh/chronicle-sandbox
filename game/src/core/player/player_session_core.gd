@@ -64,7 +64,7 @@ const POC_CHARACTER_PROFILES: Dictionary = {
 
 static var _active_model_index: int = 0
 static var _active_model_path: String = DEFAULT_MODEL_PATH
-static var _active_pixel_scale: int = 2
+static var _active_pixel_scale: int = 1
 static var _active_camera_preset: int = FollowCameraConfig.Preset.DEFAULT
 static var _party_roster: PartyRosterCore = null
 
@@ -244,7 +244,7 @@ static func get_party_roster() -> PartyRosterCore:
 static func reset_to_defaults() -> void:
 	_active_model_index = 0
 	_active_model_path = DEFAULT_MODEL_PATH
-	_active_pixel_scale = 2
+	_active_pixel_scale = 1
 	_active_camera_preset = FollowCameraConfig.Preset.DEFAULT
 	_free_360_movement = true
 	_camera_relative_axes = true

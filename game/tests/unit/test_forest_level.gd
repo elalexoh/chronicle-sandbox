@@ -72,10 +72,10 @@ func test_forest_level_default_pixel_scale_is_two() -> void:
 	else:
 		forest._ready()
 
-	assert_eq(forest.get_current_scale(), 2, "La escala por defecto en ForestLevel debe ser 2x")
+	assert_eq(forest.get_current_scale(), 1, "La escala por defecto en ForestLevel debe ser 1x")
 	var container := forest.get_subviewport_container()
 	if container != null:
-		assert_eq(container.stretch_shrink, 2, "stretch_shrink debe ser 2 por defecto")
+		assert_eq(container.stretch_shrink, 1, "stretch_shrink debe ser 1 por defecto")
 
 	forest.set_pixel_scale_index(0)
 	assert_eq(forest.get_current_scale(), 1, "Al seleccionar índice 0 la escala debe ser 1x")
@@ -600,7 +600,7 @@ func test_forest_level_inspector_exports_and_live_preview() -> void:
 	assert_false(forest.override_preset_colors, "override_preset_colors debe ser false por defecto")
 	assert_almost_eq(forest.araguaney_light_steps, 4.0, 0.01, "araguaney_light_steps debe ser 4.0 por defecto")
 	assert_almost_eq(forest.fog_density, 0.007, 0.0001, "fog_density debe ser 0.007 por defecto")
-	assert_eq(forest.pixel_scale, ForestLevel.PixelScaleChoice.SCALE_2X, "pixel_scale inicial debe ser 2X")
+	assert_eq(forest.pixel_scale, ForestLevel.PixelScaleChoice.SCALE_1X, "pixel_scale inicial debe ser 1X")
 
 	# 2. Modificar propiedades del Inspector directamente como haría un Game Designer
 	var custom_oak := Color(0.2, 0.8, 0.3, 1.0)

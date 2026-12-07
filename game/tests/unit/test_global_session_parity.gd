@@ -31,8 +31,8 @@ func test_hub_to_tutorial_preserves_pixel_scale_2x_and_speed() -> void:
 	var hub := hub_scene.instantiate() as CentralHubLevel
 	tree.root.add_child(hub)
 
-	assert_eq(hub.get_current_pixel_scale(), 2, "HUB debe iniciar con escala de pixelado 2x")
-	assert_eq(PlayerSessionCore.get_active_pixel_scale(), 2, "Sesión global debe permanecer en 2x")
+	assert_eq(hub.get_current_pixel_scale(), 1, "HUB debe iniciar con escala de pixelado 1x")
+	assert_eq(PlayerSessionCore.get_active_pixel_scale(), 1, "Sesión global debe permanecer en 1x")
 	assert_almost_eq(hub.get_player().move_speed, 4.5, 0.001, "Jugador en HUB debe tener move_speed = 4.5")
 
 	tree.root.remove_child(hub)
@@ -43,8 +43,8 @@ func test_hub_to_tutorial_preserves_pixel_scale_2x_and_speed() -> void:
 	var tut := tut_scene.instantiate() as TutorialLevel
 	tree.root.add_child(tut)
 
-	assert_eq(tut.get_current_pixel_scale(), 2, "Tutorial Stage 1 debe mantener escala 2x (no saltar a 3x)")
-	assert_eq(PlayerSessionCore.get_active_pixel_scale(), 2, "Sesión global debe mantenerse en 2x tras entrar al Tutorial")
+	assert_eq(tut.get_current_pixel_scale(), 1, "Tutorial Stage 1 debe mantener escala 1x")
+	assert_eq(PlayerSessionCore.get_active_pixel_scale(), 1, "Sesión global debe mantenerse en 1x tras entrar al Tutorial")
 	assert_almost_eq(tut.get_player().move_speed, 4.5, 0.001, "Jugador en Stage 1 debe tener move_speed = 4.5")
 
 	tree.root.remove_child(tut)
@@ -104,7 +104,7 @@ func test_forest_override_global_settings_isolated() -> void:
 
 	assert_eq(forest_override.get_current_scale(), 4, "ForestLevel con override=true debe aplicar su escala local 4x")
 	assert_almost_eq(forest_override.get_player().move_speed, 6.0, 0.001, "ForestLevel con override=true debe aplicar su move_speed local 6.0")
-	assert_eq(PlayerSessionCore.get_active_pixel_scale(), 2, "Override local NO debe contaminar PlayerSessionCore")
+	assert_eq(PlayerSessionCore.get_active_pixel_scale(), 1, "Override local NO debe contaminar PlayerSessionCore")
 
 	tree.root.remove_child(forest_override)
 	forest_override.free()

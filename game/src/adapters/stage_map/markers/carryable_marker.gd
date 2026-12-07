@@ -9,6 +9,10 @@ extends StageMarkerBase
 	set(val):
 		kind = val
 		_refresh_editor_visual()
+@export var use_blockout_only: bool = false:
+	set(val):
+		use_blockout_only = val
+		_refresh_editor_visual()
 
 
 func get_marker_color() -> Color:
@@ -45,6 +49,8 @@ func to_dict() -> Dictionary:
 
 
 func _create_editor_preview_node() -> Node3D:
+	if use_blockout_only:
+		return null
 	if kind == "CRYSTAL_KEY":
 		return instantiate_preview_scene("res://assets/models/props/kaykit_key.glb", Vector3(0.85, 0.85, 0.85), Vector3(0.0, 0.35, 0.0))
 	return instantiate_preview_scene("res://assets/models/kenney_dungeon/barrel.glb")

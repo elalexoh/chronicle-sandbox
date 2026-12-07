@@ -94,7 +94,11 @@ func step_interaction(
 		puzzle_core.evaluate_puzzles(player_pos, _carryables, _feedback_port, _pushable_boxes)
 
 
-func _try_lift_nearest(player_pos: Vector3, facing_rad: float) -> void:
+func has_lift_candidate(player_pos: Vector3, facing_rad: float) -> bool:
+	return _find_best_lift_candidate(player_pos, facing_rad) != null
+
+
+func _find_best_lift_candidate(player_pos: Vector3, facing_rad: float) -> CarryableEntityCore:
 	var forward_dir := Vector3(sin(facing_rad), 0.0, cos(facing_rad))
 	var best_candidate: CarryableEntityCore = null
 	var best_score: float = 99999.0
@@ -119,6 +123,12 @@ func _try_lift_nearest(player_pos: Vector3, facing_rad: float) -> void:
 		if score < best_score:
 			best_score = score
 			best_candidate = item
+
+	return best_candidate
+
+
+func _try_lift_nearest(player_pos: Vector3, facing_rad: float) -> void:
+	var best_candidate: CarryableEntityCore = _find_best_lift_candidate(player_pos, facing_rad)
 
 	if best_candidate != null:
 		_carried_entity = best_candidate
