@@ -22,6 +22,7 @@ signal activated_changed(receptor_id: String, active: bool)
 		_rebuild_geometry()
 @export var output_target_id: String = "north_gate"
 @export_range(0.5, 4.0, 0.1) var trigger_radius: float = 1.65
+@export_range(0.4, 4.0, 0.05) var max_vertical_dist: float = 1.25
 
 @export_group("Maqueta Visual (Cyclops)")
 @export var block_size: Vector3 = Vector3(1.0, 1.0, 1.0):
@@ -59,7 +60,8 @@ func _ready() -> void:
 			global_position if is_inside_tree() else position,
 			required_element,
 			trigger_radius,
-			is_obstacle
+			is_obstacle,
+			max_vertical_dist
 		)
 
 
@@ -70,7 +72,8 @@ func get_core() -> ElementalReceptorCore:
 			global_position if is_inside_tree() else position,
 			required_element,
 			trigger_radius,
-			is_obstacle
+			is_obstacle,
+			max_vertical_dist
 		)
 	return _core
 
@@ -78,6 +81,7 @@ func get_core() -> ElementalReceptorCore:
 func try_activate_by_spell(spell_pos: Vector3, element: String, spell_radius: float = 1.65) -> bool:
 	var core: ElementalReceptorCore = get_core()
 	core.position = global_position if is_inside_tree() else position
+	core.max_vertical_dist = maxf(0.2, max_vertical_dist)
 	var changed: bool = core.try_activate_by_spell(spell_pos, element, spell_radius)
 	if changed:
 		_apply_activation_state()

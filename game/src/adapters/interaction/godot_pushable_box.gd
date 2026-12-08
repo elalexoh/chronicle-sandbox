@@ -236,6 +236,27 @@ func is_world_position_blocked(candidate_pos: Vector3) -> bool:
 	return true
 
 
+func is_player_position_blocked(candidate_player_pos: Vector3, player_radius: float = 0.35) -> bool:
+	if not is_inside_tree():
+		return false
+	var world_3d: World3D = get_world_3d()
+	if world_3d == null:
+		return false
+	var space: PhysicsDirectSpaceState3D = world_3d.direct_space_state
+	if space == null:
+		return false
+
+	var check_shape := CapsuleShape3D.new()
+	check_shape.radius = maxf(0.15, player_radius * 0.92)
+	check_shape.height = 1.2
+	var params := PhysicsShapeQueryParameters3D.new()
+	params.shape = check_shape
+	params.collision_mask = 1
+	params.exclude = _get_ray_exclude_rids()
+	params.transform = Transform3D(Basis.IDENTITY, candidate_player_pos + Vector3(0.0, 0.78, 0.0))
+	return not space.intersect_shape(params, 1).is_empty()
+
+
 func set_push_collision_disabled(disabled: bool) -> void:
 	if _collision_shape != null:
 		_collision_shape.disabled = disabled

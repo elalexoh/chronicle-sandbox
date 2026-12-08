@@ -175,7 +175,8 @@ func move_along_axis(
 	player_pos: Vector3 = Vector3.ZERO,
 	check_player_back: bool = false,
 	player_radius: float = 0.35,
-	world_blocker_fn: Callable = Callable()
+	world_blocker_fn: Callable = Callable(),
+	player_world_blocker_fn: Callable = Callable()
 ) -> Dictionary:
 	_is_moving = false
 	_blocked_last_step = false
@@ -216,7 +217,7 @@ func move_along_axis(
 		if check_player_back:
 			var step_delta: Vector3 = step_pos - _position
 			var next_player_pos: Vector3 = player_pos + step_delta
-			if _player_blocked_behind(next_player_pos, player_radius, arena_config, other_boxes):
+			if _player_blocked_behind(next_player_pos, player_radius, arena_config, other_boxes, player_world_blocker_fn):
 				blocked = true
 				break
 
@@ -312,8 +313,12 @@ func _player_blocked_behind(
 	next_player_pos: Vector3,
 	player_radius: float,
 	arena_config: ArenaLayoutConfig,
-	other_boxes: Array[PushableBoxCore]
+	other_boxes: Array[PushableBoxCore],
+	player_world_blocker_fn: Callable = Callable()
 ) -> bool:
+	if player_world_blocker_fn.is_valid() and bool(player_world_blocker_fn.call(next_player_pos)):
+		return true
+
 	if arena_config != null:
 		var resolved: Vector3 = arena_config.resolve_wall_collisions(next_player_pos, player_radius)
 		if Vector2(resolved.x - next_player_pos.x, resolved.z - next_player_pos.z).length_squared() > 0.0001:

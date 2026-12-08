@@ -107,6 +107,13 @@ func _physics_process(delta: float) -> void:
 			return active_v.is_world_position_blocked(candidate_pos)
 		return false
 
+	var player_world_blocker_fn := func(candidate_player_pos: Vector3) -> bool:
+		var active_c: PushableBoxCore = _interaction_core.get_active_box()
+		var active_v: GodotPushableBox = view_by_core.get(active_c, null) as GodotPushableBox
+		if active_v != null and is_instance_valid(active_v):
+			return active_v.is_player_position_blocked(candidate_player_pos, _interaction_core.player_radius)
+		return false
+
 	var res: Dictionary = _interaction_core.step(
 		player_pos,
 		move_dir_xz,
@@ -116,7 +123,8 @@ func _physics_process(delta: float) -> void:
 		boxes,
 		delta,
 		_arena_config,
-		world_blocker_fn
+		world_blocker_fn,
+		player_world_blocker_fn
 	)
 
 	var state: String = str(res.get("state", PushBoxInteractionCore.STATE_IDLE))

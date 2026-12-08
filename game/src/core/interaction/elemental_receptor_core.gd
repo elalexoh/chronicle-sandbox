@@ -9,6 +9,7 @@ const ELEMENT_ANY: String = "ANY"
 var receptor_id: String = ""
 var position: Vector3 = Vector3.ZERO
 var trigger_radius: float = 1.65
+var max_vertical_dist: float = 1.25
 var required_element: String = MagicSpellConfig.SPELL_PYRA
 var is_obstacle: bool = false
 var is_activated: bool = false
@@ -19,13 +20,15 @@ func _init(
 	p_position: Vector3 = Vector3.ZERO,
 	p_required_element: String = MagicSpellConfig.SPELL_PYRA,
 	p_trigger_radius: float = 1.65,
-	p_is_obstacle: bool = false
+	p_is_obstacle: bool = false,
+	p_max_vertical_dist: float = 1.25
 ) -> void:
 	receptor_id = p_receptor_id
 	position = p_position
 	required_element = normalize_element(p_required_element)
 	trigger_radius = maxf(0.1, p_trigger_radius)
 	is_obstacle = p_is_obstacle
+	max_vertical_dist = maxf(0.2, p_max_vertical_dist)
 
 
 static func normalize_element(raw_element: String) -> String:
@@ -64,7 +67,7 @@ func try_activate_by_spell(spell_pos: Vector3, spell_element: String, spell_radi
 	var horizontal_dist: float = Vector2(spell_pos.x - position.x, spell_pos.z - position.z).length()
 	var vertical_dist: float = absf(spell_pos.y - position.y)
 	var effective_radius: float = trigger_radius + maxf(0.0, spell_radius * 0.5)
-	if horizontal_dist <= effective_radius and vertical_dist <= 2.8:
+	if horizontal_dist <= effective_radius and vertical_dist <= max_vertical_dist:
 		is_activated = true
 		return true
 	return false
