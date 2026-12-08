@@ -70,6 +70,10 @@ func set_spell_deck_tuning(tuning: SpellDeckTuning) -> void:
 	_spell_deck_tuning = tuning
 
 
+func get_config() -> MagicSpellConfig:
+	return _config
+
+
 func get_spell_deck_tuning() -> SpellDeckTuning:
 	return _spell_deck_tuning
 
