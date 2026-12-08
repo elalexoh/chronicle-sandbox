@@ -1313,7 +1313,7 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 	var instant_magic: bool = _magic_caster_core != null and _magic_caster_core.is_instant_cast_mode()
 	var holding_y := (not instant_magic) and on_floor_before and _input_adapter.is_button_y_held() and combat_enabled and not suppress_magic_for_box
 	var next_facing_rad: float = _locomotion_core.get_facing_angle_rad()
-	if combat_enabled and _combat_core != null:
+	if combat_enabled and _combat_core != null and not _push_box_active:
 		next_facing_rad = _combat_core.step_combat(
 			on_floor_before,
 			holding_y,
@@ -1369,7 +1369,7 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 		speed_mult,
 		step_vel,
 		in_attack_lock,
-		in_attack_lock or holding_y
+		in_attack_lock or holding_y or _push_box_active
 	)
 	if jump_cancelled and on_floor_before and _locomotion_config != null:
 		velocity.y = _locomotion_config.jump_velocity

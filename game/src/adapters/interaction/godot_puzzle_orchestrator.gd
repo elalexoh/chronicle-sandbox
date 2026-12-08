@@ -29,6 +29,7 @@ var _marker_views: Dictionary = {} ## Node3D (WeightSwitch/CrystalPedestal) -> D
 var _gate_inputs_map: Dictionary = {} ## output_id: String -> Array[String]
 var _gate_ops_map: Dictionary = {} ## output_id: String -> String ("AND" | "OR")
 var _last_summary: String = ""
+var _prev_interact_held: bool = false
 
 
 func setup(
@@ -248,9 +249,18 @@ func _physics_process(delta: float) -> void:
 			if now_carrying and is_pushing and _player.has_method("clear_push_box_coupling"):
 				_player.clear_push_box_coupling()
 			_resolve_thrown_carryable_collisions(delta, prev_positions)
+		var input_adapter: GodotPlayerInputAdapter = _player.get_input_adapter()
+		var interact_held: bool = input_adapter.is_button_x_held() if input_adapter != null else false
+		var interact_just_pressed: bool = interact_held and not _prev_interact_held
+		_prev_interact_held = interact_held
+		var is_pushing_now: bool = _player.is_push_box_active() if _player.has_method("is_push_box_active") else false
+		var is_carrying_now: bool = _lift_carry_core != null and _lift_carry_core.is_carrying()
 		for fountain in _fountains:
 			if fountain != null and is_instance_valid(fountain):
-				fountain.try_refill_player(p_pos, _inventory)
+				var on_tile: bool = fountain.is_player_on_tile(p_pos)
+				fountain.set_player_on_tile(on_tile)
+				if on_tile and interact_just_pressed and not is_pushing_now and not is_carrying_now:
+					fountain.try_refill_player(p_pos, _inventory)
 
 	for ent in _carryable_views:
 		var raw_v: Variant = _carryable_views[ent]

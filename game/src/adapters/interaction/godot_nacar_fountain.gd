@@ -16,7 +16,7 @@ signal fountain_refilled(fountain_id: String, element: String, added_amount: int
 		element = value
 		_refresh_visuals()
 @export_range(1, 10, 1) var min_charges: int = 5
-@export_range(0.6, 3.0, 0.1) var pickup_radius: float = 1.45
+@export_range(0.6, 3.0, 0.1) var pickup_radius: float = 1.05
 
 @export_group("Maqueta Visual")
 @export var fountain_color: Color = Color(0.96, 0.44, 0.24, 1.0):
@@ -31,6 +31,7 @@ signal fountain_refilled(fountain_id: String, element: String, added_amount: int
 var _mesh_inst: MeshInstance3D = null
 var _label: Label3D = null
 var _material: StandardMaterial3D = null
+var _player_on_tile: bool = false
 
 
 func _ready() -> void:
@@ -38,12 +39,23 @@ func _ready() -> void:
 	_refresh_visuals()
 
 
+func is_player_on_tile(player_pos: Vector3) -> bool:
+	var my_pos: Vector3 = global_position if is_inside_tree() else position
+	var horiz_dist: float = Vector2(player_pos.x - my_pos.x, player_pos.z - my_pos.z).length()
+	return horiz_dist <= pickup_radius and absf(player_pos.y - my_pos.y) <= 1.8
+
+
+func set_player_on_tile(on_tile: bool) -> void:
+	if _player_on_tile == on_tile:
+		return
+	_player_on_tile = on_tile
+	_refresh_visuals()
+
+
 func try_refill_player(player_pos: Vector3, inventory: InventoryCore) -> int:
 	if inventory == null:
 		return 0
-	var my_pos: Vector3 = global_position if is_inside_tree() else position
-	var horiz_dist: float = Vector2(player_pos.x - my_pos.x, player_pos.z - my_pos.z).length()
-	if horiz_dist > pickup_radius or absf(player_pos.y - my_pos.y) > 1.8:
+	if not is_player_on_tile(player_pos):
 		return 0
 
 	var item_id: String = NacarFountainCore.resolve_magicite_item_id(element)
@@ -58,14 +70,12 @@ func _ensure_nodes() -> void:
 	if _mesh_inst == null:
 		_mesh_inst = MeshInstance3D.new()
 		_mesh_inst.name = "FountainMesh"
-		var cyl := CylinderMesh.new()
-		cyl.top_radius = 0.38
-		cyl.bottom_radius = 0.48
-		cyl.height = 0.75
-		cyl.radial_segments = 8
-		_mesh_inst.mesh = cyl
-		_mesh_inst.position = Vector3(0.0, 0.375, 0.0)
 		add_child(_mesh_inst)
+	if not (_mesh_inst.mesh is BoxMesh):
+		var tile := BoxMesh.new()
+		tile.size = Vector3(1.35, 0.10, 1.35)
+		_mesh_inst.mesh = tile
+	_mesh_inst.position = Vector3(0.0, 0.05, 0.0)
 
 	_label = get_node_or_null("DebugLabel") as Label3D
 	if _label == null:
@@ -77,8 +87,8 @@ func _ensure_nodes() -> void:
 		_label.pixel_size = 0.005
 		_label.font_size = 22
 		_label.outline_size = 6
-		_label.position = Vector3(0.0, 1.25, 0.0)
 		add_child(_label)
+	_label.position = Vector3(0.0, 0.75, 0.0)
 
 
 func _refresh_visuals() -> void:
@@ -88,10 +98,11 @@ func _refresh_visuals() -> void:
 		_material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
 		_material.emission_enabled = true
 	_material.albedo_color = fountain_color
-	_material.emission = fountain_color * 0.35
+	_material.emission = fountain_color * (0.55 if _player_on_tile else 0.30)
 	_mesh_inst.material_override = _material
 
 	if _label != null:
 		_label.visible = show_label
-		_label.text = "Fuente Nácar\n[%s]" % element
-		_label.modulate = fountain_color
+		var prompt: String = InputDeviceCore.get_shared().format_action_prompt("interact", "Recargar %s" % element.capitalize())
+		_label.text = prompt if _player_on_tile else "Baldosa Nácar\n[%s]" % element
+		_label.modulate = fountain_color.lightened(0.25) if _player_on_tile else fountain_color

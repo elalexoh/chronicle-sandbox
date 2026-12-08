@@ -78,3 +78,23 @@ func test_elevated_crio_receptor_rejects_ground_cast_and_accepts_ledge_cast() ->
 	var ledge_hit: bool = crio_receptor.try_activate_by_spell(Vector3(3.4, 2.0, -2.5), MagicSpellConfig.SPELL_CRIO, 1.65)
 	assert_true(ledge_hit, "Debe activar el receptor elevado cuando el jugador está sobre la repisa (y=2.0)")
 	assert_true(crio_receptor.is_activated, "El receptor debe quedar activo desde la repisa")
+
+
+func test_nacar_fountain_is_floor_tile_and_refills_when_on_tile() -> void:
+	var fountain := GodotNacarFountain.new()
+	fountain.element = "CRIO"
+	fountain.min_charges = 5
+	fountain._ready()
+
+	var mesh_inst := fountain.get_node_or_null("FountainMesh") as MeshInstance3D
+	assert_not_null(mesh_inst, "La fuente debe tener FountainMesh")
+	assert_true(mesh_inst.mesh is BoxMesh, "La fuente de Nácar debe ser una baldosa plana (BoxMesh)")
+	var box_mesh := mesh_inst.mesh as BoxMesh
+	assert_true(box_mesh.size.y <= 0.15, "La baldosa debe ser rasante al suelo")
+
+	var inv := InventoryCore.new(LootDropConfig.new())
+	assert_false(fountain.is_player_on_tile(Vector3(3.0, 0.0, 0.0)), "Lejos de la baldosa no debe detectarse encima")
+	assert_true(fountain.is_player_on_tile(Vector3(0.2, 0.0, 0.2)), "Sobre la baldosa debe detectarse encima")
+	var added: int = fountain.try_refill_player(Vector3(0.2, 0.0, 0.2), inv)
+	assert_eq(added, 5, "Al interactuar encima de la baldosa debe recargar hasta min_charges")
+	fountain.free()

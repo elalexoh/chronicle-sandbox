@@ -39,7 +39,11 @@ var _world_root: Node3D
 var _magic_caster_ref: WeakRef
 var _magic_root: Node3D
 
+const FUSION_STACK_COLOR: Color = Color(0.88, 0.42, 1.0, 1.0)
+
 var _player_aura_vfx: RetroVFXSprite3D
+var _player_aura_ring_mesh: MeshInstance3D
+var _player_aura_ring_mat: StandardMaterial3D
 var _active_ring_root: Node3D
 var _active_ring_vfx: RetroVFXSprite3D
 var _active_floor_ring_mesh: MeshInstance3D
@@ -218,7 +222,7 @@ func get_magic_rings_shader_data() -> Dictionary:
 		var preview: Dictionary = mc.get_preview_spell_data()
 		var elem: String = str(preview.get("element", "PYRA"))
 		var radius: float = float(preview.get("radius", 2.2))
-		var col: Color = resolve_element_color(elem)
+		var col: Color = resolve_fusion_color() if mc.get_locked_rings().size() >= 1 else resolve_element_color(elem)
 		positions[count] = Vector4(rpos.x, rpos.y, rpos.z, radius)
 		colors[count] = Vector4(col.r, col.g, col.b, 1.0)
 		count += 1
@@ -286,13 +290,21 @@ func sync_visuals(delta: float) -> void:
 	var has_active: bool = mc.has_active_ring()
 
 	var cpos: Vector3 = mc.get_caster_position()
+	var preview: Dictionary = mc.get_preview_spell_data()
+	var elem: String = str(preview.get("element", "PYRA"))
+	var locked_c: int = mc.get_locked_rings().size()
+	var active_col: Color = resolve_fusion_color() if locked_c >= 1 else resolve_element_color(elem)
 
-	# 1. Aura de Canalización bajo los pies del Clavat
+	# 1. Aura Simplificada bajo los pies del Clavat (anillo limpio con pulso y color elemental/fusión)
 	if _player_aura_vfx != null:
 		_player_aura_vfx.visible = is_channeling
 		if is_channeling:
 			_player_aura_vfx.position = Vector3(cpos.x, cpos.y + aura_y, cpos.z)
-			_player_aura_vfx.advance(delta)
+			if _player_aura_ring_mesh != null and _player_aura_ring_mat != null:
+				var aura_pulse: float = 0.62 + 0.04 * sin(_levitate_timer * 5.0)
+				_player_aura_ring_mesh.scale = Vector3(aura_pulse, 0.20, aura_pulse)
+				_player_aura_ring_mesh.rotation.y = fmod(_player_aura_ring_mesh.rotation.y + (delta * 1.6), TAU)
+				_player_aura_ring_mat.albedo_color = Color(active_col.r, active_col.g, active_col.b, 0.85)
 
 	# 2. Glifo Móvil Activo (Target Ring)
 	if _active_ring_root != null:
@@ -306,11 +318,8 @@ func sync_visuals(delta: float) -> void:
 			if _active_ring_vfx != null:
 				_active_ring_vfx.visible = false # Retiro del sprite VFX en el suelo
 
-			var preview: Dictionary = mc.get_preview_spell_data()
-			var elem: String = str(preview.get("element", "PYRA"))
-			var col: Color = resolve_element_color(elem)
+			var col: Color = active_col
 			var sname: String = str(preview.get("display_name", "Pyra"))
-			var locked_c: int = mc.get_locked_rings().size()
 			var spell_text: String = "TARGET RING: %s (Stack %dx)" % [sname.to_upper(), locked_c + 1]
 
 			if _active_beam_mat != null:
@@ -319,7 +328,7 @@ func sync_visuals(delta: float) -> void:
 				var ring_rad: float = prototype_ring_radius if explosion_style == MagicExplosionStyle.PROTOTYPE_WHITE_AURA else float(preview.get("radius", 2.2))
 				var pulse: float = 1.0 + 0.04 * sin(_levitate_timer * 6.0)
 				_active_floor_ring_mesh.scale = Vector3(ring_rad * pulse, 0.20, ring_rad * pulse)
-				_active_floor_ring_mat.albedo_color = Color(1.0, 1.0, 1.0, 0.88) if explosion_style == MagicExplosionStyle.PROTOTYPE_WHITE_AURA else Color(col.r, col.g, col.b, 0.88)
+				_active_floor_ring_mat.albedo_color = Color(col.r, col.g, col.b, 0.88)
 			if _active_label != null:
 				_active_label.text = spell_text
 				_active_label.modulate = col.lightened(0.35)
@@ -370,7 +379,7 @@ func sync_visuals(delta: float) -> void:
 			if lfloor_mesh != null and lfloor_mat != null:
 				var lrad: float = (prototype_ring_radius * 1.15) if explosion_style == MagicExplosionStyle.PROTOTYPE_WHITE_AURA else (float(linfo.get("radius", 2.2)) * 1.1)
 				lfloor_mesh.scale = Vector3(lrad, 0.20, lrad)
-				lfloor_mat.albedo_color = Color(1.0, 1.0, 1.0, 0.75) if explosion_style == MagicExplosionStyle.PROTOTYPE_WHITE_AURA else Color(lcol.r, lcol.g, lcol.b, 0.75)
+				lfloor_mat.albedo_color = Color(lcol.r, lcol.g, lcol.b, 0.75)
 
 			var lvfx: RetroVFXSprite3D = v.get("vfx") as RetroVFXSprite3D
 			if lvfx != null:
@@ -518,7 +527,7 @@ func on_spell_cast(spell_data: Dictionary, pos: Vector3, stacked_count: int) -> 
 	spell_cast_occurred.emit(spell_data, resolved_pos, stacked_count)
 	var sname: String = str(spell_data.get("display_name", "Fire"))
 	var elem: String = str(spell_data.get("element", "FIRE"))
-	var col: Color = resolve_element_color(elem)
+	var col: Color = resolve_fusion_color() if stacked_count >= 2 else resolve_element_color(elem)
 
 	var tag: String = ("¡SPELL STACK x%d: %s!" % [stacked_count, sname.to_upper()]) if stacked_count >= 2 else ("¡%s!" % sname.to_upper())
 	spawn_floating_text(tag, resolved_pos + Vector3(0.0, 1.85, 0.0), col.lightened(0.25))
@@ -626,7 +635,9 @@ func on_spell_cast(spell_data: Dictionary, pos: Vector3, stacked_count: int) -> 
 	})
 
 
-func _spawn_prototype_white_aura_burst(_spell_data: Dictionary, pos: Vector3, stacked_count: int) -> void:
+func _spawn_prototype_white_aura_burst(spell_data: Dictionary, pos: Vector3, stacked_count: int) -> void:
+	var elem: String = str(spell_data.get("element", "PYRA"))
+	var burst_col: Color = resolve_fusion_color() if stacked_count >= 2 else resolve_element_color(elem)
 	var burst_root := Node3D.new()
 	burst_root.name = "PrototypeWhiteAuraBurst"
 	burst_root.position = Vector3(pos.x, pos.y + 0.05, pos.z)
@@ -650,7 +661,7 @@ func _spawn_prototype_white_aura_burst(_spell_data: Dictionary, pos: Vector3, st
 	ring_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	ring_mat.no_depth_test = true
 	ring_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	ring_mat.albedo_color = Color(1.0, 1.0, 1.0, 0.92)
+	ring_mat.albedo_color = Color(burst_col.r, burst_col.g, burst_col.b, 0.92)
 	ring_mesh.material_override = ring_mat
 	burst_root.add_child(ring_mesh)
 
@@ -670,7 +681,7 @@ func _spawn_prototype_white_aura_burst(_spell_data: Dictionary, pos: Vector3, st
 	inner_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	inner_mat.no_depth_test = true
 	inner_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	inner_mat.albedo_color = Color(1.0, 1.0, 1.0, 0.32)
+	inner_mat.albedo_color = Color(burst_col.r, burst_col.g, burst_col.b, 0.32)
 	inner_mesh.material_override = inner_mat
 	burst_root.add_child(inner_mesh)
 
@@ -705,6 +716,10 @@ func spawn_floating_text(text: String, world_pos: Vector3, color: Color) -> void
 		"time_left": 1.1,
 		"total_time": 1.1
 	})
+
+
+static func resolve_fusion_color() -> Color:
+	return FUSION_STACK_COLOR
 
 
 static func resolve_element_color(element_or_id: String) -> Color:
@@ -753,13 +768,17 @@ func _build_visual_nodes() -> void:
 	_magic_root.name = "MagicVisualAdapterRoot"
 	_world_root.add_child(_magic_root)
 
-	# 1. Aura Rúnica en los pies del Clavat (Effect_Constellation)
+	# 1. Aura Rúnica Simplificada en los pies del Clavat (anillo limpio elemental)
 	_player_aura_vfx = RetroVFXSprite3D.new()
 	_player_aura_vfx.name = "PlayerAuraGlyph"
 	_player_aura_vfx.auto_advance = false
-	_player_aura_vfx.setup_frames(get_aura_frames(), 30.0, RetroVFXSprite3D.PlayMode.LOOP)
-	_player_aura_vfx.pixel_size = 0.007
+	_player_aura_vfx.modulate = Color(1.0, 1.0, 1.0, 0.0)
 	_player_aura_vfx.visible = false
+	_player_aura_ring_mesh = _create_floor_ring_mesh("PlayerAuraRingMesh", Color(1.0, 0.35, 0.18, 0.85))
+	_player_aura_ring_mesh.position = Vector3.ZERO
+	_player_aura_ring_mesh.scale = Vector3(0.62, 0.20, 0.62)
+	_player_aura_ring_mat = _player_aura_ring_mesh.material_override as StandardMaterial3D
+	_player_aura_vfx.add_child(_player_aura_ring_mesh)
 	_magic_root.add_child(_player_aura_vfx)
 
 	# 2. Glifo Móvil Activo (Target Ring - Effect_EldenRing)

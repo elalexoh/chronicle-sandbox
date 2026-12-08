@@ -141,3 +141,36 @@ func test_magic_visual_adapter_spawns_and_fades_spell_burst() -> void:
 	var burst_after := _root_node.find_child("SpellBurstEffect", true, false) as Node3D
 	assert_true(burst_after == null or not is_instance_valid(burst_after) or burst_after.is_queued_for_deletion(),
 		"La detonación mágica debe eliminarse tras su tiempo de vida sin dejar huérfanos")
+
+
+func test_ring_and_aura_use_elemental_and_fusion_colors() -> void:
+	_adapter.set_explosion_style(GodotMagicVisualAdapter.MagicExplosionStyle.PROTOTYPE_WHITE_AURA)
+	_magic_core.cycle_magicite(_inventory)
+	assert_eq(_magic_core.get_selected_magicite_id(), LootDropConfig.ITEM_MAGICITE_CRIO, "Debe ciclar de Pyra a Crio")
+
+	_fake_input.button_y_held = true
+	var targets: Array[CombatTargetCore] = []
+	_magic_core.step_magic(Vector3.ZERO, 0.0, true, false, _inventory, targets, 0.016)
+	_adapter.sync_visuals(0.016)
+
+	var ring_mesh := _root_node.find_child("ActiveFloorRingMesh", true, false) as MeshInstance3D
+	var aura_ring := _root_node.find_child("PlayerAuraRingMesh", true, false) as MeshInstance3D
+	assert_not_null(ring_mesh, "Debe existir ActiveFloorRingMesh")
+	assert_not_null(aura_ring, "Debe existir PlayerAuraRingMesh simplificado")
+
+	var ring_mat := ring_mesh.material_override as StandardMaterial3D
+	var aura_mat := aura_ring.material_override as StandardMaterial3D
+	var crio_col: Color = GodotMagicVisualAdapter.resolve_element_color("CRIO")
+	assert_almost_eq(ring_mat.albedo_color.r, crio_col.r, 0.02, "El Target Ring debe usar el rojo del elemento Crio incluso en PROTOTYPE_WHITE_AURA")
+	assert_almost_eq(ring_mat.albedo_color.b, crio_col.b, 0.02, "El Target Ring debe usar el azul del elemento Crio")
+	assert_almost_eq(aura_mat.albedo_color.b, crio_col.b, 0.02, "El aura bajo los pies debe usar el color de Crio")
+
+	# Fijar anillo con L para pasar a Spell Stacking (color especial de fusión)
+	_fake_input.button_l_just_pressed = true
+	_magic_core.step_magic(Vector3.ZERO, 0.0, true, false, _inventory, targets, 0.016)
+	_fake_input.button_l_just_pressed = false
+	_adapter.sync_visuals(0.016)
+
+	var fusion_col: Color = GodotMagicVisualAdapter.resolve_fusion_color()
+	assert_almost_eq(ring_mat.albedo_color.r, fusion_col.r, 0.02, "Con Ring Lock activo, el anillo debe usar el color especial de fusión")
+	assert_almost_eq(aura_mat.albedo_color.r, fusion_col.r, 0.02, "Con Ring Lock activo, el aura bajo los pies debe usar el color especial de fusión")
