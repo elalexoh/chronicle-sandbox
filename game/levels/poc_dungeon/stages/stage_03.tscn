@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://src/adapters/interaction/godot_pushable_box.gd" id="8_box"]
 [ext_resource type="Script" path="res://src/adapters/interaction/godot_elemental_receptor.gd" id="9_rec"]
 [ext_resource type="Script" path="res://src/adapters/interaction/godot_nacar_fountain.gd" id="10_fount"]
+[ext_resource type="Script" path="res://src/adapters/interaction/godot_box_reset_tile.gd" id="17_reset_tile"]
 [ext_resource type="Script" uid="uid://u2kq7fluf2tu" path="res://addons/cyclops_level_builder/nodes/cyclops_blocks.gd" id="11_cblocks"]
 [ext_resource type="Script" uid="uid://bchix0jpv46lx" path="res://addons/cyclops_level_builder/nodes/cyclops_block.gd" id="12_cblock"]
 [ext_resource type="Script" uid="uid://c5jpx1aoa7iso" path="res://addons/cyclops_level_builder/resources/data_vector_byte.gd" id="13_dbyte"]
@@ -312,6 +313,7 @@ element = "PYRA"
 
 [node name="ResetBoxesPoint" type="Node3D" parent="Decor/PuzzleElements"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -2.0)
+script = ExtResource("17_reset_tile")
 
 [node name="DebugLabel" type="Label3D" parent="Decor/PuzzleElements/ResetBoxesPoint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
