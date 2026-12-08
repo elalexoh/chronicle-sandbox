@@ -3,20 +3,24 @@ class_name WeightSwitchMarker
 extends StageMarkerBase
 ## Marcador de interruptor de presión en el mapa.
 
+@export var show_label: bool = true:
+	set(val):
+		show_label = val
+		_refresh_editor_visual()
+
 
 func get_marker_color() -> Color:
-	return Color(0.4, 0.45, 0.85, 0.6)
+	return Color(0.75, 0.52, 0.22, 1.0)
 
 
 func _create_editor_preview_node() -> Node3D:
-	return instantiate_preview_scene("res://assets/models/kenney_dungeon/trap.glb")
+	return build_blockout_preview_node(
+		Vector3(1.35, 0.14, 1.35),
+		get_marker_color(),
+		"Placa de Peso",
+		show_label
+	)
 
 
 func _create_helper_mesh() -> Mesh:
-	var cylinder := CylinderMesh.new()
-	cylinder.top_radius = 0.65
-	cylinder.bottom_radius = 0.65
-	cylinder.height = 0.1
-	if _editor_helper != null:
-		_editor_helper.position = Vector3(0.0, 0.05, 0.0)
-	return cylinder
+	return null

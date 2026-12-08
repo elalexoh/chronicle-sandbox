@@ -10,6 +10,11 @@ const PREVIEW_NODE_NAME: String = "__EditorPreview"
 var _editor_helper: Node3D = null
 
 
+func _enter_tree() -> void:
+	if Engine.is_editor_hint():
+		_refresh_editor_visual()
+
+
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		_refresh_editor_visual()
@@ -90,3 +95,44 @@ static func instantiate_preview_scene(scene_path: String, scale_vec: Vector3 = V
 	instance.scale = scale_vec
 	instance.position = offset
 	return instance
+
+
+static func build_blockout_preview_node(
+	size: Vector3,
+	color: Color,
+	label_text: String,
+	show_label: bool = true,
+	emission_color: Color = Color.BLACK
+) -> Node3D:
+	var root := Node3D.new()
+	var mesh_inst := MeshInstance3D.new()
+	mesh_inst.name = "BlockoutMesh"
+	var box := BoxMesh.new()
+	box.size = size
+	mesh_inst.mesh = box
+	mesh_inst.position = Vector3(0.0, size.y * 0.5, 0.0)
+
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+	mat.albedo_color = color
+	if emission_color != Color.BLACK:
+		mat.emission_enabled = true
+		mat.emission = emission_color
+	mesh_inst.material_override = mat
+	root.add_child(mesh_inst)
+
+	if show_label and label_text != "":
+		var lbl := Label3D.new()
+		lbl.name = "PreviewLabel"
+		lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		lbl.no_depth_test = true
+		lbl.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		lbl.pixel_size = 0.005
+		lbl.font_size = 22
+		lbl.outline_size = 6
+		lbl.position = Vector3(0.0, size.y + 0.35, 0.0)
+		lbl.text = label_text
+		lbl.modulate = color.lightened(0.20)
+		root.add_child(lbl)
+
+	return root

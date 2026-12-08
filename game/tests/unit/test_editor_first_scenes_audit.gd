@@ -153,3 +153,36 @@ func test_all_interactive_markers_provide_real_3d_editor_previews() -> void:
 		if preview != null:
 			preview.free()
 		marker.free()
+
+
+func test_interactive_markers_match_runtime_colored_blockout_meshes() -> void:
+	var barrel := CarryableMarker.new()
+	barrel.use_blockout_only = true
+	var barrel_prev: Node3D = barrel._create_editor_preview_node()
+	var barrel_mesh := barrel_prev.get_node_or_null("BlockoutMesh") as MeshInstance3D
+	assert_not_null(barrel_mesh, "Barril debe mostrar BlockoutMesh sólido incluso con use_blockout_only=true")
+	assert_true(barrel_mesh.mesh is BoxMesh, "Barril debe usar BoxMesh igual que el runtime")
+	assert_almost_eq(barrel_mesh.position.y, 0.375, 0.01, "Barril debe apoyarse al ras del suelo (y=0)")
+	var barrel_mat := barrel_mesh.material_override as StandardMaterial3D
+	assert_eq(barrel_mat.shading_mode, BaseMaterial3D.SHADING_MODE_PER_VERTEX)
+	assert_almost_eq(barrel_mat.albedo_color.r, 0.85, 0.02, "Barril debe conservar su color ámbar")
+	barrel_prev.free()
+	barrel.free()
+
+	var sw := WeightSwitchMarker.new()
+	var sw_prev: Node3D = sw._create_editor_preview_node()
+	var sw_mesh := sw_prev.get_node_or_null("BlockoutMesh") as MeshInstance3D
+	assert_not_null(sw_mesh, "WeightSwitchMarker debe usar BlockoutMesh")
+	assert_true(sw_mesh.mesh is BoxMesh)
+	assert_almost_eq(sw_mesh.position.y, 0.07, 0.01, "Placa de peso debe apoyarse al ras del suelo")
+	sw_prev.free()
+	sw.free()
+
+	var ped := CrystalPedestalMarker.new()
+	var ped_prev: Node3D = ped._create_editor_preview_node()
+	var ped_mesh := ped_prev.get_node_or_null("BlockoutMesh") as MeshInstance3D
+	assert_not_null(ped_mesh, "CrystalPedestalMarker debe usar BlockoutMesh")
+	assert_true(ped_mesh.mesh is BoxMesh)
+	assert_almost_eq(ped_mesh.position.y, 0.325, 0.01, "Pedestal debe apoyarse al ras del suelo")
+	ped_prev.free()
+	ped.free()
