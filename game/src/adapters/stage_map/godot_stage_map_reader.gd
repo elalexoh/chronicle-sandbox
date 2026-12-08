@@ -109,6 +109,9 @@ func read_stage(scene: PackedScene, is_last: bool = false, stage_idx: int = 0) -
 				if cloned_boss != null:
 					decor_node.add_child(cloned_boss)
 
+	if root_instance is StageMapRoot:
+		(root_instance as StageMapRoot).rebuild_perimeter_walls()
+
 	if decor_node != null and decor_node is Node3D:
 		if _decor_cache.has(stage_idx) and is_instance_valid(_decor_cache[stage_idx]):
 			var old_node: Node = _decor_cache[stage_idx]
@@ -144,7 +147,9 @@ func read_stage(scene: PackedScene, is_last: bool = false, stage_idx: int = 0) -
 		elif child is CombatTargetMarker:
 			def.combat_target_spawns.append(child.to_dict())
 		elif child is CarryableMarker:
-			def.carryable_spawns.append(child.to_dict())
+			var c_dict: Dictionary = child.to_dict()
+			c_dict["position"] = StageMapRoot._get_relative_transform(child as Node3D, root_instance as Node3D).origin
+			def.carryable_spawns.append(c_dict)
 		elif child is WeightSwitchMarker:
 			def.has_weight_switch = true
 			def.weight_switch_position = child.position

@@ -603,6 +603,8 @@ func _ensure_perimeter_walls_visual(def: StageDefinition) -> void:
 	var existing: Node3D = _arena_root.get_node_or_null("PocPerimeterWalls") as Node3D
 	if existing != null:
 		existing.queue_free()
+	if _arena_root.find_child("PerimeterWalls", true, false) != null:
+		return
 
 	var floor_box: StageBox = def.floors[0]
 	var half_w: float = floor_box.size.x * 0.5
