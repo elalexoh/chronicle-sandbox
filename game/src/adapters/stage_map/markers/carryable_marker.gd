@@ -4,10 +4,17 @@ extends StageMarkerBase
 ## Marcador de objeto transportable en el mapa (barril o llave de cristal).
 
 @export var entity_id: String = ""
-@export var display_name: String = "Barril"
+@export var display_name: String = "Barril":
+	set(val):
+		display_name = val
+		_refresh_editor_visual()
 @export_enum("BARREL", "CRYSTAL_KEY") var kind: String = "BARREL":
 	set(val):
 		kind = val
+		_refresh_editor_visual()
+@export var show_label: bool = true:
+	set(val):
+		show_label = val
 		_refresh_editor_visual()
 @export var use_blockout_only: bool = false:
 	set(val):
@@ -16,24 +23,11 @@ extends StageMarkerBase
 
 
 func get_marker_color() -> Color:
-	return Color(0.8, 0.55, 0.2, 0.6) if kind == "BARREL" else Color(0.2, 0.8, 0.95, 0.6)
+	return Color(0.85, 0.58, 0.24, 1.0) if kind == "BARREL" else Color(0.25, 0.85, 1.0, 1.0)
 
 
 func _create_helper_mesh() -> Mesh:
-	if kind == "CRYSTAL_KEY":
-		var box := BoxMesh.new()
-		box.size = Vector3(0.5, 0.8, 0.5)
-		if _editor_helper != null:
-			_editor_helper.position = Vector3(0.0, 0.4, 0.0)
-		return box
-
-	var cylinder := CylinderMesh.new()
-	cylinder.top_radius = 0.35
-	cylinder.bottom_radius = 0.35
-	cylinder.height = 0.8
-	if _editor_helper != null:
-		_editor_helper.position = Vector3(0.0, 0.4, 0.0)
-	return cylinder
+	return null
 
 
 func to_dict() -> Dictionary:
@@ -49,8 +43,17 @@ func to_dict() -> Dictionary:
 
 
 func _create_editor_preview_node() -> Node3D:
-	if use_blockout_only:
-		return null
 	if kind == "CRYSTAL_KEY":
-		return instantiate_preview_scene("res://assets/models/props/kaykit_key.glb", Vector3(0.85, 0.85, 0.85), Vector3(0.0, 0.35, 0.0))
-	return instantiate_preview_scene("res://assets/models/kenney_dungeon/barrel.glb")
+		return build_blockout_preview_node(
+			Vector3(0.45, 0.7, 0.45),
+			Color(0.25, 0.85, 1.0, 1.0),
+			display_name,
+			show_label,
+			Color(0.15, 0.65, 0.85, 1.0)
+		)
+	return build_blockout_preview_node(
+		Vector3(0.7, 0.75, 0.7),
+		Color(0.85, 0.58, 0.24, 1.0),
+		display_name,
+		show_label
+	)
