@@ -19,6 +19,10 @@ signal fountain_refilled(fountain_id: String, element: String, added_amount: int
 @export_range(0.6, 3.0, 0.1) var pickup_radius: float = 1.05
 
 @export_group("Maqueta Visual")
+@export var tile_size: Vector3 = Vector3(1.35, 0.10, 1.35):
+	set(value):
+		tile_size = value
+		_refresh_visuals()
 @export var fountain_color: Color = Color(0.96, 0.44, 0.24, 1.0):
 	set(value):
 		fountain_color = value
@@ -32,6 +36,11 @@ var _mesh_inst: MeshInstance3D = null
 var _label: Label3D = null
 var _material: StandardMaterial3D = null
 var _player_on_tile: bool = false
+
+
+func _enter_tree() -> void:
+	_ensure_nodes()
+	_refresh_visuals()
 
 
 func _ready() -> void:
@@ -71,11 +80,12 @@ func _ensure_nodes() -> void:
 		_mesh_inst = MeshInstance3D.new()
 		_mesh_inst.name = "FountainMesh"
 		add_child(_mesh_inst)
-	if not (_mesh_inst.mesh is BoxMesh):
-		var tile := BoxMesh.new()
-		tile.size = Vector3(1.35, 0.10, 1.35)
+	var tile := _mesh_inst.mesh as BoxMesh
+	if tile == null:
+		tile = BoxMesh.new()
 		_mesh_inst.mesh = tile
-	_mesh_inst.position = Vector3(0.0, 0.05, 0.0)
+	tile.size = tile_size
+	_mesh_inst.position = Vector3(0.0, tile_size.y * 0.5, 0.0)
 
 	_label = get_node_or_null("DebugLabel") as Label3D
 	if _label == null:
