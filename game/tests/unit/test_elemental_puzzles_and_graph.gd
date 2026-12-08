@@ -65,3 +65,16 @@ func test_nacar_fountain_refills_element_safely_within_inventory_capacity() -> v
 	var added_crio: int = NacarFountainCore.refill_element(inv, crio_id, 8)
 	assert_eq(added_crio, 6, "Respeta el tope máximo de 10 cargas de InventoryCore")
 	assert_eq(inv.get_total_magicite_count(), 10, "Capacidad total no excede 10")
+
+
+func test_elevated_crio_receptor_rejects_ground_cast_and_accepts_ledge_cast() -> void:
+	var crio_receptor := ElementalReceptorCore.new("cristal_crio", Vector3(3.4, 2.6, -2.5), MagicSpellConfig.SPELL_CRIO, 1.65, false)
+	assert_almost_eq(crio_receptor.max_vertical_dist, 1.25, 0.001, "Tolerancia vertical por defecto debe impedir activación desde el suelo")
+
+	var ground_hit: bool = crio_receptor.try_activate_by_spell(Vector3(3.4, 0.15, -2.5), MagicSpellConfig.SPELL_CRIO, 1.65)
+	assert_false(ground_hit, "No debe activar el brasero/cristal elevado a y=2.6 lanzando magia desde el suelo")
+	assert_false(crio_receptor.is_activated, "El receptor debe permanecer inactivo tras intento desde el suelo")
+
+	var ledge_hit: bool = crio_receptor.try_activate_by_spell(Vector3(3.4, 2.0, -2.5), MagicSpellConfig.SPELL_CRIO, 1.65)
+	assert_true(ledge_hit, "Debe activar el receptor elevado cuando el jugador está sobre la repisa (y=2.0)")
+	assert_true(crio_receptor.is_activated, "El receptor debe quedar activo desde la repisa")

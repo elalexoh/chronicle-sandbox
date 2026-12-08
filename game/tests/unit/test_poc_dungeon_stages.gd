@@ -103,7 +103,8 @@ func test_stage4_cristal_crio_activates_at_elevated_ledge() -> void:
 	var cristal: GodotElementalReceptor = decor_s4.find_child("Cristal_Crio", true, false) as GodotElementalReceptor
 	assert_not_null(cristal, "Stage 4 debe contener Cristal_Crio")
 	assert_almost_eq(cristal.position.y, 2.6, 0.01, "Cristal_Crio debe estar sobre la repisa de 2.6u")
-	assert_true(cristal.try_activate_by_spell(Vector3(cristal.position.x, 0.0, cristal.position.z), "CRIO", 1.65), "Cristal_Crio debe activarse aunque la detonación venga del plano base dentro de 2.8u")
+	assert_false(cristal.try_activate_by_spell(Vector3(cristal.position.x, 0.0, cristal.position.z), "CRIO", 1.65), "Cristal_Crio no debe activarse desde el suelo base (y=0.0)")
+	assert_true(cristal.try_activate_by_spell(Vector3(cristal.position.x, 2.0, cristal.position.z), "CRIO", 1.65), "Cristal_Crio debe activarse desde la repisa elevada (y=2.0)")
 
 	decor_s4.free()
 	reader.clear_decor_cache()

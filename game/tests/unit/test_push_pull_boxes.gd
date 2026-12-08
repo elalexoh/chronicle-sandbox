@@ -177,3 +177,29 @@ func test_world_blocker_callback_stops_box_against_3d_walls() -> void:
 
 	assert_true(any_blocked, "El callback de colisión 3D debe bloquear la caja contra muros interiores")
 	assert_true(box.get_position().z > -0.26, "La caja no debe atravesar el muro en z = -0.25")
+
+
+func test_pull_blocked_when_player_has_wall_behind_keeps_grab() -> void:
+	var box := PushableBoxCore.new("box_pull_wall", "Caja", Vector3(0.0, 0.0, 0.0), 0.45, 128)
+	var boxes: Array[PushableBoxCore] = [box]
+	var interaction := PushBoxInteractionCore.new()
+	var player_pos := Vector3(0.0, 0.0, 0.84)
+	var box_blocker := func(_pos: Vector3) -> bool:
+		return false
+	var player_back_wall := func(cand_player_pos: Vector3) -> bool:
+		return cand_player_pos.z >= 1.05
+
+	var any_blocked: bool = false
+	var last_res: Dictionary = {}
+	for _i in range(25):
+		last_res = interaction.step(
+			player_pos, Vector2(0.0, 1.0), true, true, false, boxes, _tick_60hz, null, box_blocker, player_back_wall
+		)
+		if bool(last_res.get("blocked", false)):
+			any_blocked = true
+		player_pos = last_res.get("aligned_player_pos", player_pos) as Vector3
+
+	assert_true(any_blocked, "Debe bloquearse al jalar si hay una pared detrás de Durazno")
+	assert_true(player_pos.z < 1.05, "Durazno no debe atravesar la pared trasera en z = 1.05")
+	assert_true(bool(last_res.get("is_grabbing", false)), "Debe mantener el agarre activo mientras sostiene el botón")
+	assert_eq(str(last_res.get("state", "")), PushBoxInteractionCore.STATE_PULLING, "Mantiene estado PULLING con feedback de bump")

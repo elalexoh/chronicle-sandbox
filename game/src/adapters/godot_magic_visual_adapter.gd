@@ -32,6 +32,7 @@ static var _cached_burst_frames: Array[Texture2D] = []
 var visibility_mode: GlyphVisibilityMode = GlyphVisibilityMode.GRASS_FLATTEN
 var explosion_style: MagicExplosionStyle = MagicExplosionStyle.VOLUMETRIC_BURST
 var prototype_ring_radius: float = 0.48
+var ring_max_step_height: float = 2.05
 var _levitate_timer: float = 0.0
 
 var _world_root: Node3D
@@ -482,7 +483,7 @@ func _resolve_ring_ground_y(pos_xz: Vector3, base_y: float) -> float:
 	if space == null:
 		return base_y
 
-	var max_step_height: float = 3.2
+	var max_step_height: float = maxf(0.1, ring_max_step_height)
 	var ray_q := PhysicsRayQueryParameters3D.create(
 		Vector3(pos_xz.x, base_y + max_step_height, pos_xz.z),
 		Vector3(pos_xz.x, base_y - 6.0, pos_xz.z)
@@ -508,7 +509,12 @@ func on_empty_magicite_feedback(selected_name: String, world_pos: Vector3) -> vo
 
 
 func on_spell_cast(spell_data: Dictionary, pos: Vector3, stacked_count: int) -> void:
-	var resolved_pos := Vector3(pos.x, _resolve_ring_ground_y(pos, pos.y), pos.z)
+	var base_y: float = pos.y
+	if _magic_caster_ref != null:
+		var mc: MagicCasterCore = _magic_caster_ref.get_ref() as MagicCasterCore
+		if mc != null:
+			base_y = mc.get_caster_position().y
+	var resolved_pos := Vector3(pos.x, _resolve_ring_ground_y(pos, base_y), pos.z)
 	spell_cast_occurred.emit(spell_data, resolved_pos, stacked_count)
 	var sname: String = str(spell_data.get("display_name", "Fire"))
 	var elem: String = str(spell_data.get("element", "FIRE"))

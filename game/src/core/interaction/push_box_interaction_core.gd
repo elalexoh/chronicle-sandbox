@@ -63,7 +63,8 @@ func step(
 	boxes: Array[PushableBoxCore],
 	delta: float,
 	arena_config: ArenaLayoutConfig = null,
-	world_blocker_fn: Callable = Callable()
+	world_blocker_fn: Callable = Callable(),
+	player_world_blocker_fn: Callable = Callable()
 ) -> Dictionary:
 	if not is_grounded or is_busy or delta <= 0.0 or boxes.is_empty():
 		release()
@@ -107,7 +108,7 @@ func step(
 		elif dot_into <= -0.65:
 			_state = STATE_PULLING
 			var pull_res: Dictionary = _active_box.move_along_axis(
-				_active_face, delta, arena_config, boxes, player_pos, true, player_radius, world_blocker_fn
+				_active_face, delta, arena_config, boxes, player_pos, true, player_radius, world_blocker_fn, player_world_blocker_fn
 			)
 			var disp_pull: Vector3 = pull_res.get("displacement", Vector3.ZERO) as Vector3
 			var aligned_pull: Vector3 = _compute_aligned_player_pos(player_pos, disp_pull, delta)
