@@ -577,6 +577,9 @@ func _try_interact_stage_props() -> bool:
 		return false
 	var p_pos: Vector3 = _player.global_position
 
+	if _puzzle_orchestrator != null and _puzzle_orchestrator.try_interact_fountains(p_pos) > 0:
+		return true
+
 	var reset_pt: Node3D = _arena_root.find_child("ResetBoxesPoint", true, false) as Node3D
 	if reset_pt != null and Vector2(p_pos.x - reset_pt.global_position.x, p_pos.z - reset_pt.global_position.z).length() <= 1.05:
 		if _bootstrap_gameplay != null:
