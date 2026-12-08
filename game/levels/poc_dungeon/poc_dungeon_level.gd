@@ -203,6 +203,9 @@ func _setup_puzzle_orchestrator() -> void:
 	var magic_orch: GodotMagicSystemOrchestrator = _bootstrap_gameplay.get_magic_orchestrator() if _bootstrap_gameplay.has_method("get_magic_orchestrator") else find_child("GodotMagicSystemOrchestrator", true, false) as GodotMagicSystemOrchestrator
 	if magic_orch != null:
 		magic_orch.infinite_magicite_for_testing = false
+		var caster: MagicCasterCore = magic_orch.get_magic_caster_core()
+		if caster != null and caster.get_config() != null:
+			caster.get_config().elemental_altar_enabled = false
 	_puzzle_orchestrator.setup(_arena_root, _player, _inventory_core, magic_orch, null)
 
 
