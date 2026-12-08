@@ -400,14 +400,20 @@ func _apply_north_gate_visual(is_open: bool) -> void:
 	if _arena_root == null:
 		return
 	var def: StageDefinition = _get_current_definition()
+	var gate_node: Node3D = _arena_root.get_node_or_null("PocNorthGateVisual") as Node3D
 	if def == null or not def.has_north_gate:
+		if gate_node != null:
+			gate_node.visible = false
+			var col_off: CollisionShape3D = gate_node.get_node_or_null("BarrierBody/CollisionShape3D") as CollisionShape3D
+			if col_off != null:
+				col_off.disabled = true
 		return
 	var n_pos: Vector3 = def.north_gate.get("position", Vector3(0.0, 0.0, -4.9))
 	var n_gap: float = float(def.north_gate.get("gap_width", 1.8))
-	var gate_node: Node3D = _arena_root.get_node_or_null("PocNorthGateVisual") as Node3D
 	if gate_node == null:
 		gate_node = _create_gate_visual_node("PocNorthGateVisual", n_gap)
 		_arena_root.add_child(gate_node)
+	gate_node.visible = true
 	gate_node.position = n_pos
 
 	var barrier_mesh: MeshInstance3D = gate_node.get_node_or_null("BarrierMesh") as MeshInstance3D
