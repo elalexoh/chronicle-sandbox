@@ -29,7 +29,6 @@ var _marker_views: Dictionary = {} ## Node3D (WeightSwitch/CrystalPedestal) -> D
 var _gate_inputs_map: Dictionary = {} ## output_id: String -> Array[String]
 var _gate_ops_map: Dictionary = {} ## output_id: String -> String ("AND" | "OR")
 var _last_summary: String = ""
-var _prev_interact_held: bool = false
 
 
 func setup(
@@ -249,18 +248,9 @@ func _physics_process(delta: float) -> void:
 			if now_carrying and is_pushing and _player.has_method("clear_push_box_coupling"):
 				_player.clear_push_box_coupling()
 			_resolve_thrown_carryable_collisions(delta, prev_positions)
-		var input_adapter: GodotPlayerInputAdapter = _player.get_input_adapter()
-		var interact_held: bool = input_adapter.is_button_x_held() if input_adapter != null else false
-		var interact_just_pressed: bool = interact_held and not _prev_interact_held
-		_prev_interact_held = interact_held
-		var is_pushing_now: bool = _player.is_push_box_active() if _player.has_method("is_push_box_active") else false
-		var is_carrying_now: bool = _lift_carry_core != null and _lift_carry_core.is_carrying()
 		for fountain in _fountains:
 			if fountain != null and is_instance_valid(fountain):
-				var on_tile: bool = fountain.is_player_on_tile(p_pos)
-				fountain.set_player_on_tile(on_tile)
-				if on_tile and interact_just_pressed and not is_pushing_now and not is_carrying_now:
-					fountain.try_refill_player(p_pos, _inventory)
+				fountain.set_player_on_tile(fountain.is_player_on_tile(p_pos))
 
 	for ent in _carryable_views:
 		var raw_v: Variant = _carryable_views[ent]
@@ -506,6 +496,42 @@ func _resolve_thrown_carryable_collisions(delta: float, prev_positions: Dictiona
 			if core != null:
 				core.reset_to_spawn()
 				box.sync_from_core()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if Engine.is_editor_hint() or _player == null or not is_instance_valid(_player):
+		return
+	var is_interact: bool = false
+	if event is InputEventKey:
+		var key_ev := event as InputEventKey
+		is_interact = key_ev.pressed and not key_ev.echo and key_ev.keycode == KEY_E
+	elif event is InputEventJoypadButton:
+		var joy_ev := event as InputEventJoypadButton
+		is_interact = joy_ev.pressed and not joy_ev.is_echo() and joy_ev.button_index == JOY_BUTTON_Y
+	if not is_interact:
+		return
+
+	var input_adapter: GodotPlayerInputAdapter = _player.get_input_adapter()
+	if input_adapter != null and input_adapter.is_input_blocked():
+		return
+	if _player.has_method("is_push_box_active") and _player.is_push_box_active():
+		return
+	if _lift_carry_core != null and _lift_carry_core.is_carrying():
+		return
+
+	var p_pos: Vector3 = _player.global_position if _player.is_inside_tree() else _player.position
+	if try_interact_fountains(p_pos) > 0:
+		var vp := get_viewport()
+		if vp != null:
+			vp.set_input_as_handled()
+
+
+func try_interact_fountains(player_pos: Vector3) -> int:
+	var total_added: int = 0
+	for fountain in _fountains:
+		if fountain != null and is_instance_valid(fountain) and fountain.is_player_on_tile(player_pos):
+			total_added += fountain.try_refill_player(player_pos, _inventory)
+	return total_added
 
 
 func _on_magic_impact_detonated(pos: Vector3, _stacked_count: int, element: String) -> void:

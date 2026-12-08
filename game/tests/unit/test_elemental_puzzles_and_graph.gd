@@ -98,3 +98,37 @@ func test_nacar_fountain_is_floor_tile_and_refills_when_on_tile() -> void:
 	var added: int = fountain.try_refill_player(Vector3(0.2, 0.0, 0.2), inv)
 	assert_eq(added, 5, "Al interactuar encima de la baldosa debe recargar hasta min_charges")
 	fountain.free()
+
+
+func test_puzzle_orchestrator_does_not_refill_fountain_on_step_without_e() -> void:
+	var root := Node3D.new()
+	var fountain := GodotNacarFountain.new()
+	fountain.element = "PYRA"
+	fountain.min_charges = 5
+	root.add_child(fountain)
+	fountain._ready()
+
+	var player := GodotPlayerController.new()
+	player.setup(null, 1.4, 0.35)
+	player.position = Vector3(0.1, 0.0, 0.1)
+	root.add_child(player)
+
+	var inv := InventoryCore.new(LootDropConfig.new())
+	var orch := GodotPuzzleOrchestrator.new()
+	orch.setup(root, player, inv, null, null)
+
+	# Simular múltiples frames parado sobre la baldosa sin pulsar E
+	for _i in range(10):
+		orch._physics_process(1.0 / 60.0)
+	assert_eq(inv.get_magicite_count(LootDropConfig.ITEM_MAGICITE_PYRA), 0, "Pisar la baldosa sin pulsar E NO debe recargar magia")
+
+	# Simular evento de teclado KEY_E
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_E
+	ev.pressed = true
+	ev.echo = false
+	orch._unhandled_input(ev)
+	assert_eq(inv.get_magicite_count(LootDropConfig.ITEM_MAGICITE_PYRA), 5, "Pulsar E sobre la baldosa SÍ debe recargar magia")
+
+	orch.free()
+	root.free()
