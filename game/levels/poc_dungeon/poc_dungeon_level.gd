@@ -243,6 +243,7 @@ func _apply_stage_state(stage_idx: int, is_forward: bool) -> void:
 		var push_orch: GodotPushBoxOrchestrator = _bootstrap_gameplay.get("_push_box_orchestrator") as GodotPushBoxOrchestrator
 		if push_orch != null:
 			push_orch.refresh_scene_elements()
+	_ensure_reset_boxes_tile_visual()
 	_ensure_south_gate_visual(def)
 	_ensure_perimeter_walls_visual(def)
 
@@ -282,15 +283,22 @@ func _process(delta: float) -> void:
 func _update_magic_hud() -> void:
 	if _magic_hud_label == null or _inventory_core == null:
 		return
+	var selected_id: String = LootDropConfig.ITEM_MAGICITE_PYRA
 	var selected_name: String = "Pyra"
 	var selected_count: int = _inventory_core.get_magicite_count(LootDropConfig.ITEM_MAGICITE_PYRA)
+	var is_stacking: bool = false
 	if _bootstrap_gameplay != null:
 		var magic_orch: GodotMagicSystemOrchestrator = _bootstrap_gameplay.get_magic_orchestrator()
 		if magic_orch != null:
 			var caster: MagicCasterCore = magic_orch.get_magic_caster_core()
 			if caster != null:
+				selected_id = caster.get_selected_magicite_id()
 				selected_name = caster.get_selected_magicite_name()
-				selected_count = _inventory_core.get_magicite_count(caster.get_selected_magicite_id())
+				selected_count = _inventory_core.get_magicite_count(selected_id)
+				is_stacking = caster.is_channeling() and caster.get_locked_rings().size() >= 1
+
+	var hud_col: Color = GodotMagicVisualAdapter.resolve_fusion_color() if is_stacking else GodotMagicVisualAdapter.resolve_element_color(selected_id)
+	_magic_hud_label.add_theme_color_override("font_color", hud_col.lightened(0.20))
 
 	var pyra_c: int = _inventory_core.get_magicite_count(LootDropConfig.ITEM_MAGICITE_PYRA)
 	var crio_c: int = _inventory_core.get_magicite_count(LootDropConfig.ITEM_MAGICITE_CRIO)
@@ -521,13 +529,53 @@ func _apply_optional_chest_visual(is_open: bool) -> void:
 				lbl.modulate = Color(0.45, 1.0, 0.55, 1.0) if is_open else Color(0.95, 0.85, 0.45, 1.0)
 
 
+func _ensure_reset_boxes_tile_visual() -> void:
+	if _arena_root == null:
+		return
+	var reset_pt: Node3D = _arena_root.find_child("ResetBoxesPoint", true, false) as Node3D
+	if reset_pt == null:
+		return
+	var tile_mesh: MeshInstance3D = reset_pt.get_node_or_null("ResetTileMesh") as MeshInstance3D
+	if tile_mesh == null:
+		tile_mesh = MeshInstance3D.new()
+		tile_mesh.name = "ResetTileMesh"
+		var box := BoxMesh.new()
+		box.size = Vector3(1.35, 0.10, 1.35)
+		tile_mesh.mesh = box
+		tile_mesh.position = Vector3(0.0, 0.05, 0.0)
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+		mat.albedo_color = Color(0.28, 0.56, 0.88, 1.0)
+		mat.emission_enabled = true
+		mat.emission = Color(0.10, 0.25, 0.45, 1.0)
+		tile_mesh.material_override = mat
+		reset_pt.add_child(tile_mesh)
+
+	var lbl: Label3D = reset_pt.get_node_or_null("DebugLabel") as Label3D
+	if lbl == null:
+		lbl = Label3D.new()
+		lbl.name = "DebugLabel"
+		lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		lbl.no_depth_test = true
+		lbl.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		lbl.pixel_size = 0.005
+		lbl.font_size = 22
+		lbl.outline_size = 6
+		reset_pt.add_child(lbl)
+	lbl.position = Vector3(0.0, 0.75, 0.0)
+	lbl.text = InputDeviceCore.get_shared().format_action_prompt("interact", "Reiniciar cajas")
+	lbl.modulate = Color(0.55, 0.85, 1.0, 1.0)
+
+
 func _try_interact_stage_props() -> bool:
 	if _player == null or _arena_root == null:
+		return false
+	if _player.has_method("is_push_box_active") and _player.is_push_box_active():
 		return false
 	var p_pos: Vector3 = _player.global_position
 
 	var reset_pt: Node3D = _arena_root.find_child("ResetBoxesPoint", true, false) as Node3D
-	if reset_pt != null and Vector2(p_pos.x - reset_pt.global_position.x, p_pos.z - reset_pt.global_position.z).length() <= 1.65:
+	if reset_pt != null and Vector2(p_pos.x - reset_pt.global_position.x, p_pos.z - reset_pt.global_position.z).length() <= 1.05:
 		if _bootstrap_gameplay != null:
 			var push_orch: GodotPushBoxOrchestrator = _bootstrap_gameplay.get("_push_box_orchestrator") as GodotPushBoxOrchestrator
 			if push_orch != null:

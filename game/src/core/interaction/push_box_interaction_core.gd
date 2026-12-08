@@ -11,6 +11,7 @@ const STATE_PUSHING: String = "PUSHING"
 const STATE_PULLING: String = "PULLING"
 
 var allow_contact_push: bool = false
+var toggle_grab_mode: bool = true
 var push_engage_delay_sec: float = 0.18
 var contact_surface_margin: float = 0.62
 var grab_surface_margin: float = 0.72
@@ -22,6 +23,7 @@ var _active_box: PushableBoxCore = null
 var _active_face: Vector3 = Vector3.ZERO
 var _engage_timer_sec: float = 0.0
 var _is_grabbing: bool = false
+var _prev_grab_input: bool = false
 
 
 func get_state() -> String:
@@ -66,24 +68,37 @@ func step(
 	world_blocker_fn: Callable = Callable(),
 	player_world_blocker_fn: Callable = Callable()
 ) -> Dictionary:
+	var grab_just_pressed: bool = grab_pressed and not _prev_grab_input
+	_prev_grab_input = grab_pressed
+
 	if not is_grounded or is_busy or delta <= 0.0 or boxes.is_empty():
 		release()
 		return _build_result(player_pos, Vector3.ZERO, false)
 
-	var current_margin: float = grab_surface_margin if grab_pressed else contact_surface_margin
+	var effective_grab: bool = _is_grabbing
+	if toggle_grab_mode:
+		if grab_just_pressed:
+			if _is_grabbing:
+				release()
+				return _build_result(player_pos, Vector3.ZERO, false)
+			effective_grab = true
+	else:
+		effective_grab = grab_pressed
+
+	var current_margin: float = grab_surface_margin if effective_grab else contact_surface_margin
 
 	## Si no hay caja activa o se perdió el contacto, buscar candidato válido
 	if _active_box == null or not boxes.has(_active_box) or _active_box.is_falling():
-		_select_best_candidate(player_pos, move_dir_xz, grab_pressed, current_margin, boxes)
+		_select_best_candidate(player_pos, move_dir_xz, effective_grab, current_margin, boxes)
 		if _active_box == null:
 			release()
 			return _build_result(player_pos, Vector3.ZERO, false)
 	else:
-		## Si ya está agarrando con botón sostenido, mantener el enganche estable sin soltar por micro-desalineación
-		if not (grab_pressed and _is_grabbing):
+		## Si ya está agarrando, mantener el enganche estable sin soltar por micro-desalineación
+		if not (effective_grab and _is_grabbing):
 			var current_face: Vector3 = _active_box.detect_contact_face(player_pos, current_margin + 0.15)
 			if current_face == Vector3.ZERO or current_face != _active_face:
-				_select_best_candidate(player_pos, move_dir_xz, grab_pressed, current_margin, boxes)
+				_select_best_candidate(player_pos, move_dir_xz, effective_grab, current_margin, boxes)
 				if _active_box == null:
 					release()
 					return _build_result(player_pos, Vector3.ZERO, false)
@@ -94,7 +109,7 @@ func step(
 	var input_norm: Vector2 = (move_dir_xz / input_len) if has_clear_input else Vector2.ZERO
 	var dot_into: float = input_norm.dot(into_box_2d) if has_clear_input else 0.0
 
-	if grab_pressed:
+	if effective_grab:
 		_is_grabbing = true
 		_engage_timer_sec = push_engage_delay_sec
 		if dot_into >= 0.65:

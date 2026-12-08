@@ -80,7 +80,9 @@ func _physics_process(delta: float) -> void:
 	var input_adapter: GodotPlayerInputAdapter = _player.get_input_adapter()
 	var dpad: Vector2 = input_adapter.get_dpad_vector() if input_adapter != null else Vector2.ZERO
 	var move_dir_xz: Vector2 = _player.transform_dpad_to_world_xz(dpad) if _player.has_method("transform_dpad_to_world_xz") else dpad
-	var grab_pressed: bool = (input_adapter.is_button_x_held() or input_adapter.is_button_y_held()) if input_adapter != null else false
+	var grab_pressed: bool = false
+	if input_adapter != null:
+		grab_pressed = input_adapter.is_button_x_held() if _interaction_core.toggle_grab_mode else (input_adapter.is_button_x_held() or input_adapter.is_button_y_held())
 	var is_grounded: bool = _player.is_on_floor()
 	var is_busy: bool = _player.is_busy_for_push_box() if _player.has_method("is_busy_for_push_box") else false
 	var player_pos: Vector3 = _player.global_position if _player.is_inside_tree() else _player.position
@@ -177,6 +179,8 @@ func _physics_process(delta: float) -> void:
 				if bool(snap_res.get("snapped_now", false)):
 					view.trigger_snap_feedback()
 					box_snapped_to_switch.emit(core.get_box_id(), snap_res.get("switch_pos", Vector3.ZERO) as Vector3)
+					if core == active_core and _interaction_core.is_grabbing():
+						_release_active_box()
 		view.sync_from_core()
 
 

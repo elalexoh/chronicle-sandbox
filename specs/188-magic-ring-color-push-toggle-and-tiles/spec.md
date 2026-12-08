@@ -1,7 +1,7 @@
 # Especificación: Color Elemental del Magic Ring, Toggle de Empuje de Cajas y Baldosas Interactuables
 
 - **ID**: `188-magic-ring-color-push-toggle-and-tiles`
-- **Estado**: Borrador
+- **Estado**: Completado
 - **Fecha**: 2026-12-08
 
 ## 1. Objetivo y Resumen

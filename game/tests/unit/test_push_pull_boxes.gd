@@ -203,3 +203,31 @@ func test_pull_blocked_when_player_has_wall_behind_keeps_grab() -> void:
 	assert_true(player_pos.z < 1.05, "Durazno no debe atravesar la pared trasera en z = 1.05")
 	assert_true(bool(last_res.get("is_grabbing", false)), "Debe mantener el agarre activo mientras sostiene el botón")
 	assert_eq(str(last_res.get("state", "")), PushBoxInteractionCore.STATE_PULLING, "Mantiene estado PULLING con feedback de bump")
+
+
+func test_toggle_grab_mode_engages_moves_and_releases_on_second_press() -> void:
+	var box := PushableBoxCore.new("box_tgl", "Caja Toggle", Vector3(0.0, 0.0, 0.0), 0.45, 128)
+	var boxes: Array[PushableBoxCore] = [box]
+	var interaction := PushBoxInteractionCore.new()
+	assert_true(interaction.toggle_grab_mode, "toggle_grab_mode debe iniciar activado para la prueba ergonómica")
+
+	var player_pos := Vector3(0.0, 0.0, 0.84)
+
+	# 1. Pulsar E una vez para engancharse
+	var res_engage: Dictionary = interaction.step(player_pos, Vector2.ZERO, true, true, false, boxes, _tick_60hz)
+	assert_true(bool(res_engage.get("is_grabbing", false)), "Primer pulso de E debe enganchar al jugador")
+	assert_eq(str(res_engage.get("state", "")), PushBoxInteractionCore.STATE_ENGAGING)
+	player_pos = res_engage.get("aligned_player_pos", player_pos) as Vector3
+
+	# 2. Soltar E y moverse para empujar/jalar sin mantener E
+	for _i in range(10):
+		var res_move: Dictionary = interaction.step(player_pos, Vector2(0.0, -1.0), false, true, false, boxes, _tick_60hz)
+		assert_true(bool(res_move.get("is_grabbing", false)), "Al soltar E debe permanecer enganchado")
+		assert_eq(str(res_move.get("state", "")), PushBoxInteractionCore.STATE_PUSHING, "Debe empujar sin mantener E")
+		player_pos = res_move.get("aligned_player_pos", player_pos) as Vector3
+	assert_true(box.get_position().z < -0.05, "La caja debe haberse movido en modo toggle")
+
+	# 3. Pulsar E por segunda vez para salir de la interacción
+	var res_release: Dictionary = interaction.step(player_pos, Vector2.ZERO, true, true, false, boxes, _tick_60hz)
+	assert_false(bool(res_release.get("is_grabbing", true)), "Segundo pulso de E debe liberar al jugador")
+	assert_eq(str(res_release.get("state", "")), PushBoxInteractionCore.STATE_IDLE, "Debe volver a IDLE al soltar")
