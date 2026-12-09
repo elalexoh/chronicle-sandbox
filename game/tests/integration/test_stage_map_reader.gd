@@ -264,3 +264,120 @@ func test_scenario_6_zero_layout_in_code_static_check() -> void:
 				"Violación de Escenario 6 / RN-10: '%s' encontrado en %s" % [token, file_path]
 			)
 
+
+func test_reader_builds_complex_perimeter_walls_off_tree_and_toggles_visibility() -> void:
+	var root := StageMapRoot.new()
+	root.name = "ComplexPolyStage"
+	root.auto_perimeter_walls = true
+
+	var f1 := FloorAreaMarker.new()
+	f1.name = "FloorMain"
+	f1.size_xz = Vector2(16.0, 10.0)
+	f1.position = Vector3(0.0, 0.0, 0.0)
+	root.add_child(f1)
+
+	var f2 := FloorAreaMarker.new()
+	f2.name = "FloorWing"
+	f2.size_xz = Vector2(8.0, 6.0)
+	f2.position = Vector3(12.0, 0.0, 2.0)
+	root.add_child(f2)
+
+	var gate := GateMarker.new()
+	gate.name = "SouthGate"
+	gate.side = "SOUTH"
+	gate.gap_width = 1.8
+	gate.position = Vector3(-5.32, 0.0, 4.9)
+	root.add_child(gate)
+
+	var spawn := PlayerSpawnMarker.new()
+	spawn.name = "SpawnEntry"
+	spawn.spawn_kind = "ENTRY"
+	spawn.position = Vector3(0.0, 0.0, 2.0)
+	root.add_child(spawn)
+
+	var scene := _pack_node(root)
+	root.free()
+
+	var reader := GodotStageMapReader.new()
+	var _def := reader.read_stage(scene, true, 0)
+	var decor: Node3D = reader.take_decor(0)
+	assert_not_null(decor, "Decor debe generarse off-tree aunque no existiera nodo Decor previo")
+
+	var walls_node: Node = decor.find_child("PerimeterWalls", true, false)
+	assert_not_null(walls_node, "GodotStageMapReader debe generar PerimeterWalls fuera del SceneTree")
+	assert_true(walls_node.get_child_count() >= 6, "Polígono en L debe generar al menos 6 segmentos de muro")
+
+	var meshes: Array[Node] = walls_node.find_children("*", "MeshInstance3D", true, false)
+	var bodies: Array[Node] = walls_node.find_children("*", "StaticBody3D", true, false)
+	assert_eq(meshes.size(), walls_node.get_child_count(), "Cada tramo debe tener su MeshInstance3D")
+	assert_eq(bodies.size(), walls_node.get_child_count(), "Cada tramo debe tener su StaticBody3D")
+	for m in meshes:
+		assert_false((m as MeshInstance3D).visible, "Las mallas de PerimeterWalls deben iniciar ocultas in-game")
+
+	StageMapRoot.set_node_perimeter_walls_visible(decor, true)
+	for m in meshes:
+		assert_true((m as MeshInstance3D).visible, "set_node_perimeter_walls_visible(true) debe mostrar las mallas")
+
+	StageMapRoot.set_node_perimeter_walls_visible(decor, false)
+	for m in meshes:
+		assert_false((m as MeshInstance3D).visible, "set_node_perimeter_walls_visible(false) debe ocultar las mallas")
+
+	decor.free()
+	reader.clear_decor_cache()
+
+
+func test_reader_resolves_nested_room_hierarchy_relative_to_stage_map_root() -> void:
+	var root := StageMapRoot.new()
+	root.name = "NestedRoomsStage"
+
+	var floors_container := Node3D.new()
+	floors_container.name = "Floors"
+	root.add_child(floors_container)
+
+	var room_01 := Node3D.new()
+	room_01.name = "Room_01"
+	room_01.position = Vector3(10.0, 0.0, -4.0)
+	floors_container.add_child(room_01)
+
+	var f1 := FloorAreaMarker.new()
+	f1.name = "RoomFloor"
+	f1.size_xz = Vector2(8.0, 6.0)
+	f1.thickness = 0.5
+	f1.position = Vector3.ZERO
+	room_01.add_child(f1)
+
+	var spawn := PlayerSpawnMarker.new()
+	spawn.name = "SpawnEntry"
+	spawn.spawn_kind = "ENTRY"
+	spawn.position = Vector3(1.0, 0.0, 2.0)
+	room_01.add_child(spawn)
+
+	var gate := GateMarker.new()
+	gate.name = "NorthGate"
+	gate.side = "NORTH"
+	gate.position = Vector3(0.0, 0.0, -3.0)
+	room_01.add_child(gate)
+
+	var sw := WeightSwitchMarker.new()
+	sw.name = "Switch01"
+	sw.position = Vector3(-2.0, 0.0, 0.0)
+	room_01.add_child(sw)
+
+	var scene := _pack_node(root)
+	root.free()
+
+	var reader := GodotStageMapReader.new()
+	var def := reader.read_stage(scene, false, 0)
+
+	assert_eq(def.floors.size(), 1)
+	assert_almost_eq(def.floors[0].center.x, 10.0, 0.001)
+	assert_almost_eq(def.floors[0].center.z, -4.0, 0.001)
+	assert_almost_eq(def.entry_spawn.x, 11.0, 0.001)
+	assert_almost_eq(def.entry_spawn.z, -2.0, 0.001)
+	assert_almost_eq((def.north_gate.get("position", Vector3.ZERO) as Vector3).x, 10.0, 0.001)
+	assert_almost_eq((def.north_gate.get("position", Vector3.ZERO) as Vector3).z, -7.0, 0.001)
+	assert_almost_eq(def.weight_switch_position.x, 8.0, 0.001)
+	assert_almost_eq(def.weight_switch_position.z, -4.0, 0.001)
+
+	reader.clear_decor_cache()
+
