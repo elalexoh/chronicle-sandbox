@@ -107,3 +107,19 @@ static func is_chest_spawn(info: Dictionary) -> bool:
 	if kind == MODEL_AUTO:
 		return str(info.get("id", "")).begins_with("treasure_chest")
 	return false
+
+
+## Reemplaza dinámicamente el contador "SALA X/Y:" por el índice actual y el total real de stages.
+static func format_dynamic_stage_title(raw_title: String, stage_idx: int, total_stages: int) -> String:
+	var total: int = maxi(1, total_stages)
+	var current: int = clampi(stage_idx + 1, 1, total)
+	if not raw_title.begins_with("SALA "):
+		return raw_title
+	var colon_idx: int = raw_title.find(":")
+	if colon_idx < 0:
+		return raw_title
+	var prefix: String = raw_title.substr(0, colon_idx)
+	var suffix: String = raw_title.substr(colon_idx)
+	if prefix.find("FINAL") >= 0:
+		return "SALA %d/%d (FINAL)%s" % [current, total, suffix]
+	return "SALA %d/%d%s" % [current, total, suffix]

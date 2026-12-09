@@ -17,6 +17,7 @@
 [ext_resource type="Script" uid="uid://dfd47cc554yqi" path="res://addons/cyclops_level_builder/resources/data_vector_int.gd" id="15_dint"]
 [ext_resource type="Script" uid="uid://dmot4k5n7k0w6" path="res://addons/cyclops_level_builder/resources/mesh_vector_data.gd" id="16_mvd"]
 [ext_resource type="Script" uid="uid://bsklnp024ljfa" path="res://src/adapters/interaction/godot_box_reset_tile.gd" id="17_reset_tile"]
+[ext_resource type="PackedScene" uid="uid://cfh4ruxex3rka" path="res://assets/models/props/chest_ffcc.glb" id="18_chest"]
 
 [sub_resource type="Resource" id="Resource_byte_16_0"]
 script = ExtResource("13_dbyte")
@@ -227,9 +228,6 @@ face_vertex_data = {
 "vertex_index": SubResource("Resource_vtx_idx")
 }
 
-[sub_resource type="BoxMesh" id="BoxMesh_chest"]
-size = Vector3(1, 0.8, 0.8)
-
 [node name="PocStage03" type="Node3D" unique_id=1973218376]
 script = ExtResource("1_root")
 stage_title = "SALA 3/4: LA SALA DE LAS RUNAS"
@@ -361,9 +359,7 @@ metadata/output_target_id = "optional_chest"
 [node name="OptionalChest" type="Node3D" parent="Decor/PuzzleElements" unique_id=1257692861]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -3.8)
 
-[node name="Mesh" type="MeshInstance3D" parent="Decor/PuzzleElements/OptionalChest" unique_id=728063905]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-mesh = SubResource("BoxMesh_chest")
+[node name="ChestModel" parent="Decor/PuzzleElements/OptionalChest" unique_id=1354595831 instance=ExtResource("18_chest")]
 
 [node name="DebugLabel" type="Label3D" parent="Decor/PuzzleElements/OptionalChest" unique_id=362998695]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)

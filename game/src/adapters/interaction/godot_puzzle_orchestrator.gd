@@ -31,6 +31,9 @@ var _gate_ops_map: Dictionary = {} ## output_id: String -> String ("AND" | "OR")
 var _last_summary: String = ""
 var _audio_director: AudioDirectorCore = null
 var _prev_switch_states: Dictionary = {} ## sw.name -> bool
+var _prev_pedestal_states: Dictionary = {} ## ped.name -> bool
+var _prev_carryable_states: Dictionary = {} ## CarryableEntityCore -> int
+var _locked_pedestal_keys: Dictionary = {} ## CarryableEntityCore -> bool
 var _prev_box_positions: Dictionary = {} ## GodotPushableBox -> Vector3
 
 
@@ -103,6 +106,9 @@ func refresh_stage_elements() -> void:
 	_carryables.clear()
 	_carryable_spawns.clear()
 	_prev_switch_states.clear()
+	_prev_pedestal_states.clear()
+	_prev_carryable_states.clear()
+	_locked_pedestal_keys.clear()
 	_prev_box_positions.clear()
 	for ent in _carryable_views:
 		var raw_v: Variant = _carryable_views[ent]
@@ -198,9 +204,14 @@ func _scan_recursive(node: Node) -> void:
 	if node is GodotElementalReceptor:
 		var rec := node as GodotElementalReceptor
 		_receptors.append(rec)
+		if not rec.spell_rejected.is_connected(_on_receptor_spell_rejected):
+			rec.spell_rejected.connect(_on_receptor_spell_rejected)
 		var out_id: String = rec.output_target_id if rec.output_target_id != "" else "north_gate"
 		if not rec.is_obstacle:
-			_add_gate_input(out_id, rec.receptor_id, PuzzleGateGraphCore.OP_AND)
+			for target_id in out_id.split(",", false):
+				var trimmed_id: String = target_id.strip_edges()
+				if trimmed_id != "":
+					_add_gate_input(trimmed_id, rec.receptor_id, PuzzleGateGraphCore.OP_AND)
 	elif node is GodotNacarFountain:
 		_fountains.append(node as GodotNacarFountain)
 	elif node is GodotPushableBox:
@@ -284,6 +295,25 @@ func _physics_process(delta: float) -> void:
 		if ent != null and is_instance_valid(raw_v):
 			var v: Node3D = raw_v as Node3D
 			v.position = ent.get_position()
+			var cur_state: String = ent.get_state()
+			var prev_state: String = str(_prev_carryable_states.get(ent, cur_state))
+			if prev_state != cur_state:
+				_prev_carryable_states[ent] = cur_state
+				var mesh_node := v.get_node_or_null("CarryableMesh") as MeshInstance3D
+				if cur_state == LiftCarryConfig.STATE_CARRIED:
+					_locked_pedestal_keys.erase(ent)
+					v.rotation.y = 0.0
+					_tween_squash_node(mesh_node, Vector3(0.78, 1.30, 0.78), 0.20)
+				elif (prev_state == LiftCarryConfig.STATE_THROWN or prev_state == LiftCarryConfig.STATE_CARRIED) and (cur_state == LiftCarryConfig.STATE_GROUNDED or cur_state == LiftCarryConfig.STATE_STACKED):
+					_tween_squash_node(mesh_node, Vector3(1.36, 0.64, 1.36), 0.24)
+					var dust := v.get_node_or_null("LandDustParticles") as CPUParticles3D
+					if dust != null and v.is_inside_tree():
+						dust.restart()
+						dust.emitting = true
+			elif not _prev_carryable_states.has(ent):
+				_prev_carryable_states[ent] = cur_state
+			if bool(_locked_pedestal_keys.get(ent, false)) and cur_state != LiftCarryConfig.STATE_CARRIED:
+				v.rotation.y += delta * 1.4
 			var col_shape: CollisionShape3D = v.get_node_or_null("GroundBody/CollisionShape3D") as CollisionShape3D
 			if col_shape != null:
 				col_shape.disabled = not ent.is_stationary_on_ground()
@@ -313,6 +343,7 @@ func _create_carryable_blockout_view(entity: CarryableEntityCore) -> Node3D:
 	var is_key: bool = entity.get_kind() == LiftCarryConfig.KIND_CRYSTAL_KEY
 
 	var mesh_inst := MeshInstance3D.new()
+	mesh_inst.name = "CarryableMesh"
 	var box := BoxMesh.new()
 	box.size = Vector3(0.45, 0.7, 0.45) if is_key else Vector3(0.7, 0.75, 0.7)
 	mesh_inst.mesh = box
@@ -350,6 +381,31 @@ func _create_carryable_blockout_view(entity: CarryableEntityCore) -> Node3D:
 	lbl.text = "%s\n%s" % [entity.get_display_name(), InputDeviceCore.get_shared().format_action_prompt("lift", "Levantar")]
 	lbl.modulate = mat.albedo_color
 	root.add_child(lbl)
+
+	var dust := CPUParticles3D.new()
+	dust.name = "LandDustParticles"
+	dust.emitting = false
+	dust.one_shot = true
+	dust.explosiveness = 0.92
+	dust.amount = 18
+	dust.lifetime = 0.45
+	dust.direction = Vector3(0.0, 1.0, 0.0)
+	dust.spread = 78.0
+	dust.initial_velocity_min = 1.2
+	dust.initial_velocity_max = 2.4
+	dust.gravity = Vector3(0.0, -5.0, 0.0)
+	dust.scale_amount_min = 0.13
+	dust.scale_amount_max = 0.25
+	var d_mesh := BoxMesh.new()
+	d_mesh.size = Vector3.ONE
+	var d_mat := StandardMaterial3D.new()
+	d_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	d_mat.albedo_color = Color(0.92, 0.86, 0.74, 0.88)
+	d_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	d_mesh.material = d_mat
+	dust.mesh = d_mesh
+	dust.position = Vector3(0.0, 0.05, 0.0)
+	root.add_child(dust)
 	return root
 
 
@@ -383,10 +439,44 @@ func _create_marker_blockout_view(marker: Node3D, is_pedestal: bool) -> void:
 	root.add_child(lbl)
 
 	marker.add_child(root)
+	var ped_particles: CPUParticles3D = null
+	if is_pedestal:
+		ped_particles = CPUParticles3D.new()
+		ped_particles.name = "PedestalParticles"
+		ped_particles.emitting = false
+		ped_particles.one_shot = true
+		ped_particles.explosiveness = 0.90
+		ped_particles.amount = 16
+		ped_particles.lifetime = 0.55
+		ped_particles.direction = Vector3(0.0, 1.0, 0.0)
+		ped_particles.spread = 50.0
+		ped_particles.initial_velocity_min = 1.4
+		ped_particles.initial_velocity_max = 2.8
+		ped_particles.gravity = Vector3(0.0, -2.0, 0.0)
+		ped_particles.scale_amount_min = 0.08
+		ped_particles.scale_amount_max = 0.16
+		var pp_mesh := BoxMesh.new()
+		pp_mesh.size = Vector3.ONE
+		var pp_mat := StandardMaterial3D.new()
+		pp_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		pp_mat.emission_enabled = true
+		pp_mat.albedo_color = Color(0.45, 0.95, 1.0, 1.0)
+		pp_mat.emission = Color(0.35, 0.88, 1.0, 1.0)
+		pp_mesh.material = pp_mat
+		ped_particles.mesh = pp_mesh
+		ped_particles.position = Vector3(0.0, box.size.y + 0.1, 0.0)
+		root.add_child(ped_particles)
+
 	_marker_views[marker] = {
 		"root": root,
+		"mesh": mesh_inst,
+		"base_y": box.size.y * 0.5,
 		"mat": mat,
-		"label": lbl
+		"label": lbl,
+		"particles": ped_particles,
+		"has_state": false,
+		"last_active": false,
+		"tween": null
 	}
 
 
@@ -396,6 +486,36 @@ func _update_marker_blockout_view(marker: Node3D, is_pedestal: bool, active: boo
 	var m_dict: Dictionary = _marker_views[marker]
 	var mat := m_dict.get("mat", null) as StandardMaterial3D
 	var lbl := m_dict.get("label", null) as Label3D
+	var mesh_inst := m_dict.get("mesh", null) as MeshInstance3D
+	var base_y: float = float(m_dict.get("base_y", 0.07))
+	var had_state: bool = bool(m_dict.get("has_state", false))
+	var prev_active: bool = bool(m_dict.get("last_active", false))
+
+	if not had_state or prev_active != active:
+		m_dict["has_state"] = true
+		m_dict["last_active"] = active
+		if mesh_inst != null and mesh_inst.is_inside_tree():
+			var prev_tw: Tween = m_dict.get("tween", null) as Tween
+			if prev_tw != null and prev_tw.is_valid():
+				prev_tw.kill()
+			if is_pedestal:
+				if active and had_state:
+					mesh_inst.scale = Vector3(1.18, 0.84, 1.18)
+					var tw := mesh_inst.create_tween()
+					tw.tween_property(mesh_inst, "scale", Vector3.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+					m_dict["tween"] = tw
+					var p_node := m_dict.get("particles", null) as CPUParticles3D
+					if p_node != null:
+						p_node.restart()
+						p_node.emitting = true
+			else:
+				var target_y: float = base_y - 0.05 if active else base_y
+				if had_state:
+					var tw := mesh_inst.create_tween()
+					tw.tween_property(mesh_inst, "position:y", target_y, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+					m_dict["tween"] = tw
+				else:
+					mesh_inst.position.y = target_y
 	if mat != null:
 		if is_pedestal:
 			mat.albedo_color = Color(0.28, 0.88, 1.0, 1.0) if active else Color(0.32, 0.48, 0.68, 1.0)
@@ -454,12 +574,24 @@ func evaluate_now() -> void:
 			continue
 		var ped_pos: Vector3 = ped.global_position
 		var unlocked: bool = false
+		var matched_item: CarryableEntityCore = null
 		for item in _carryables:
 			if item != null and item.is_stationary_on_ground() and item.get_kind() == LiftCarryConfig.KIND_CRYSTAL_KEY:
 				if _is_point_near_xz(item.get_position(), ped_pos, 1.05, 1.2):
 					unlocked = true
+					matched_item = item
 					item.set_position(Vector3(ped_pos.x, ped_pos.y + 0.65, ped_pos.z))
+					_locked_pedestal_keys[item] = true
 					break
+		var prev_unlocked: bool = bool(_prev_pedestal_states.get(ped.name, false))
+		if not prev_unlocked and unlocked:
+			_emit_sfx("sfx_pedestal_unlock")
+			if matched_item != null and _carryable_views.has(matched_item):
+				var k_view: Node3D = _carryable_views[matched_item] as Node3D
+				if k_view != null and is_instance_valid(k_view):
+					var k_mesh := k_view.get_node_or_null("CarryableMesh") as MeshInstance3D
+					_tween_squash_node(k_mesh, Vector3(1.25, 0.78, 1.25), 0.24)
+		_prev_pedestal_states[ped.name] = unlocked
 		_graph.set_input_state(ped.name, unlocked)
 		_update_marker_blockout_view(ped, true, unlocked)
 
@@ -618,13 +750,28 @@ func try_interact_fountains(player_pos: Vector3) -> int:
 
 func _on_magic_impact_detonated(pos: Vector3, _stacked_count: int, element: String) -> void:
 	var any_activated: bool = false
+	var any_obstacle_shattered: bool = false
 	for rec in _receptors:
 		if rec != null and is_instance_valid(rec):
 			if rec.try_activate_by_spell(pos, element, 1.65):
 				any_activated = true
+				if rec.is_obstacle:
+					any_obstacle_shattered = true
 	if any_activated:
-		_emit_sfx("sfx_receptor_activate")
+		_emit_sfx("sfx_obstacle_shatter" if any_obstacle_shattered else "sfx_receptor_activate")
 		evaluate_now()
+
+
+func _on_receptor_spell_rejected(_receptor_id: String, _attempted_element: String) -> void:
+	_emit_sfx("sfx_receptor_reject")
+
+
+func _tween_squash_node(node: Node3D, start_scale: Vector3, duration_sec: float) -> void:
+	if node == null or not is_instance_valid(node) or not node.is_inside_tree():
+		return
+	node.scale = start_scale
+	var tw := node.create_tween()
+	tw.tween_property(node, "scale", Vector3.ONE, duration_sec).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _is_point_near_xz(a: Vector3, b: Vector3, radius: float, max_y_diff: float) -> bool:

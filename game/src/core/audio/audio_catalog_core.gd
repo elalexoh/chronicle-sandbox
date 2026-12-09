@@ -31,15 +31,15 @@ const SFX_DEFINITIONS: Dictionary = {
 	"sfx_plate_press": {
 		"path": "res://assets/audio/sfx/sfx_plate_press.wav",
 		"cooldown_ms": 80,
-		"pitch_min": 0.98,
-		"pitch_max": 1.02,
+		"pitch_min": 0.96,
+		"pitch_max": 1.04,
 		"volume_db": -4.0,
 	},
 	"sfx_plate_release": {
 		"path": "res://assets/audio/sfx/sfx_plate_release.wav",
 		"cooldown_ms": 80,
-		"pitch_min": 0.98,
-		"pitch_max": 1.02,
+		"pitch_min": 0.96,
+		"pitch_max": 1.04,
 		"volume_db": -6.0,
 	},
 	"sfx_receptor_activate": {
@@ -48,6 +48,41 @@ const SFX_DEFINITIONS: Dictionary = {
 		"pitch_min": 0.96,
 		"pitch_max": 1.04,
 		"volume_db": -3.0,
+	},
+	"sfx_receptor_reject": {
+		"path": "res://assets/audio/sfx/sfx_plate_release.wav",
+		"cooldown_ms": 120,
+		"pitch_min": 0.72,
+		"pitch_max": 0.80,
+		"volume_db": -5.0,
+	},
+	"sfx_obstacle_shatter": {
+		"path": "res://assets/audio/sfx/sfx_gate_open.wav",
+		"cooldown_ms": 120,
+		"pitch_min": 1.15,
+		"pitch_max": 1.25,
+		"volume_db": -3.0,
+	},
+	"sfx_pedestal_unlock": {
+		"path": "res://assets/audio/sfx/sfx_receptor_activate.wav",
+		"cooldown_ms": 120,
+		"pitch_min": 1.18,
+		"pitch_max": 1.26,
+		"volume_db": -2.0,
+	},
+	"sfx_box_snap": {
+		"path": "res://assets/audio/sfx/sfx_plate_press.wav",
+		"cooldown_ms": 100,
+		"pitch_min": 1.12,
+		"pitch_max": 1.20,
+		"volume_db": -3.0,
+	},
+	"sfx_box_reset": {
+		"path": "res://assets/audio/sfx/sfx_portal_enter.wav",
+		"cooldown_ms": 150,
+		"pitch_min": 1.10,
+		"pitch_max": 1.20,
+		"volume_db": -4.0,
 	},
 	"sfx_fountain_heal": {
 		"path": "res://assets/audio/sfx/sfx_fountain_heal.wav",
@@ -59,8 +94,8 @@ const SFX_DEFINITIONS: Dictionary = {
 	"sfx_gate_open": {
 		"path": "res://assets/audio/sfx/sfx_gate_open.wav",
 		"cooldown_ms": 180,
-		"pitch_min": 1.0,
-		"pitch_max": 1.0,
+		"pitch_min": 0.96,
+		"pitch_max": 1.04,
 		"volume_db": -3.0,
 	},
 	"sfx_loot_pickup": {
