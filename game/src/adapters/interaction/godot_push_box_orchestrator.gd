@@ -15,6 +15,17 @@ var _interaction_core: PushBoxInteractionCore = PushBoxInteractionCore.new()
 var _box_views: Array[GodotPushableBox] = []
 var _switch_positions: Array[Vector3] = []
 var _last_active_box_view: GodotPushableBox = null
+var _was_coupled: bool = false
+var _audio_director: AudioDirectorCore = null
+
+
+func set_audio_director(director: AudioDirectorCore) -> void:
+	_audio_director = director
+
+
+func _emit_sfx(sfx_id: String) -> void:
+	if _audio_director != null:
+		_audio_director.play_sfx(sfx_id)
 
 
 func setup(
@@ -52,6 +63,8 @@ func reset_all_boxes() -> void:
 				core.reset_to_spawn()
 			view.set_push_collision_disabled(false)
 			view.sync_from_core()
+			view.trigger_reset_feedback()
+	_emit_sfx("sfx_box_reset")
 	boxes_reset.emit()
 
 
@@ -144,6 +157,9 @@ func _physics_process(delta: float) -> void:
 		or (state == PushBoxInteractionCore.STATE_ENGAGING and is_grabbing)
 	)
 	if should_couple:
+		if not _was_coupled:
+			active_view.trigger_grab_feedback()
+		_was_coupled = true
 		_interaction_core.push_engage_delay_sec = active_view.push_engage_delay_sec
 		active_view.set_push_collision_disabled(true)
 		var facing_dir: Vector3 = res.get("facing_dir", Vector3.ZERO) as Vector3
@@ -153,6 +169,7 @@ func _physics_process(delta: float) -> void:
 		if bool(res.get("blocked", false)):
 			active_view.trigger_bump_feedback(facing_dir)
 	else:
+		_was_coupled = false
 		if active_view != null:
 			active_view.set_push_collision_disabled(false)
 		if _player.has_method("clear_push_box_coupling"):
@@ -178,6 +195,7 @@ func _physics_process(delta: float) -> void:
 				var snap_res: Dictionary = core.step_switch_snap(_switch_positions, view.switch_snap_radius, delta)
 				if bool(snap_res.get("snapped_now", false)):
 					view.trigger_snap_feedback()
+					_emit_sfx("sfx_box_snap")
 					box_snapped_to_switch.emit(core.get_box_id(), snap_res.get("switch_pos", Vector3.ZERO) as Vector3)
 					if core == active_core and _interaction_core.is_grabbing():
 						_release_active_box()

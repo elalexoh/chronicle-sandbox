@@ -51,6 +51,7 @@ var _snap_flash_timer_sec: float = 0.0
 var _land_dust_timer_sec: float = 0.0
 var _player_in_range: bool = false
 var _player_interacting: bool = false
+var _scale_tween: Tween = null
 
 
 func set_player_in_range(in_range: bool, interacting: bool = false) -> void:
@@ -139,8 +140,16 @@ func trigger_bump_feedback(dir: Vector3) -> void:
 		_bump_dir = dir.normalized() if dir.length_squared() > 0.001 else Vector3.FORWARD
 
 
+func trigger_grab_feedback() -> void:
+	_apply_squash_tween(Vector3(1.14, 0.86, 1.14), 0.18)
+
+
 func trigger_snap_feedback() -> void:
 	_snap_flash_timer_sec = 0.35
+	_land_dust_timer_sec = 0.25
+	if _dust_particles != null and dust_particles_enabled:
+		_dust_particles.emitting = true
+	_apply_squash_tween(Vector3(1.34, 0.66, 1.34), 0.26)
 	_refresh_visuals()
 
 
@@ -150,6 +159,30 @@ func trigger_land_feedback() -> void:
 	_land_dust_timer_sec = 0.25
 	if _dust_particles != null and dust_particles_enabled:
 		_dust_particles.emitting = true
+	_apply_squash_tween(Vector3(1.34, 0.66, 1.34), 0.24)
+
+
+func trigger_reset_feedback() -> void:
+	_land_dust_timer_sec = 0.25
+	if _dust_particles != null and dust_particles_enabled:
+		_dust_particles.emitting = true
+	if not is_inside_tree() or _mesh_inst == null:
+		return
+	if _scale_tween != null and _scale_tween.is_valid():
+		_scale_tween.kill()
+	_mesh_inst.scale = Vector3(0.15, 0.15, 0.15)
+	_scale_tween = create_tween()
+	_scale_tween.tween_property(_mesh_inst, "scale", Vector3.ONE, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _apply_squash_tween(start_scale: Vector3, duration_sec: float) -> void:
+	if not is_inside_tree() or _mesh_inst == null:
+		return
+	if _scale_tween != null and _scale_tween.is_valid():
+		_scale_tween.kill()
+	_mesh_inst.scale = start_scale
+	_scale_tween = create_tween()
+	_scale_tween.tween_property(_mesh_inst, "scale", Vector3.ONE, duration_sec).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _get_ray_exclude_rids() -> Array[RID]:
@@ -288,22 +321,22 @@ func _ensure_nodes() -> void:
 			_dust_particles = CPUParticles3D.new()
 			_dust_particles.name = "DustParticles"
 			_dust_particles.emitting = false
-			_dust_particles.amount = 10
-			_dust_particles.lifetime = 0.35
+			_dust_particles.amount = 20
+			_dust_particles.lifetime = 0.45
 			_dust_particles.explosiveness = 0.0
 			_dust_particles.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 			_dust_particles.direction = Vector3(0.0, 1.0, 0.0)
-			_dust_particles.spread = 65.0
-			_dust_particles.initial_velocity_min = 0.4
-			_dust_particles.initial_velocity_max = 1.1
-			_dust_particles.gravity = Vector3(0.0, -2.5, 0.0)
-			_dust_particles.scale_amount_min = 0.08
-			_dust_particles.scale_amount_max = 0.16
+			_dust_particles.spread = 70.0
+			_dust_particles.initial_velocity_min = 0.9
+			_dust_particles.initial_velocity_max = 2.0
+			_dust_particles.gravity = Vector3(0.0, -3.2, 0.0)
+			_dust_particles.scale_amount_min = 0.14
+			_dust_particles.scale_amount_max = 0.28
 			var dust_mesh := BoxMesh.new()
 			dust_mesh.size = Vector3(1.0, 1.0, 1.0)
 			var dust_mat := StandardMaterial3D.new()
 			dust_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			dust_mat.albedo_color = Color(0.86, 0.80, 0.68, 0.75)
+			dust_mat.albedo_color = Color(0.92, 0.86, 0.74, 0.88)
 			dust_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			dust_mesh.material = dust_mat
 			_dust_particles.mesh = dust_mesh

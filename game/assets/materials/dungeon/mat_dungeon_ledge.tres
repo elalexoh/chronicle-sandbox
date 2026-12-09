@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/dungeon/dungeon_ledge_stone.jpg" id="1_tex"]
+
+[resource]
+shading_mode = 2
+albedo_texture = ExtResource("1_tex")
+roughness = 0.88
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+texture_filter = 0

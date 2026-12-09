@@ -6,6 +6,7 @@ extends Node3D
 ## bloquea el paso con StaticBody3D hasta recibir el hechizo requerido.
 
 signal activated_changed(receptor_id: String, active: bool)
+signal spell_rejected(receptor_id: String, attempted_element: String)
 
 @export_group("Receptor Elemental")
 @export var receptor_id: String = "receptor_1":
@@ -42,12 +43,21 @@ signal activated_changed(receptor_id: String, active: bool)
 		show_label = value
 		_refresh_visuals()
 
+@export_group("Game Feel & VFX")
+@export var burst_particles_enabled: bool = true
+@export_range(0.0, 0.5, 0.02) var obstacle_shake_intensity: float = 0.20
+@export_range(0.05, 0.5, 0.02) var obstacle_shake_duration: float = 0.22
+@export_range(0.01, 0.15, 0.01) var reject_shake_amp: float = 0.05
+
 var _core: ElementalReceptorCore = null
 var _mesh_inst: MeshInstance3D = null
 var _body: StaticBody3D = null
 var _col_shape: CollisionShape3D = null
 var _label: Label3D = null
 var _material: StandardMaterial3D = null
+var _burst_particles: CPUParticles3D = null
+var _anim_tween: Tween = null
+var _reject_timer_sec: float = 0.0
 
 
 func _ready() -> void:
@@ -82,11 +92,19 @@ func try_activate_by_spell(spell_pos: Vector3, element: String, spell_radius: fl
 	var core: ElementalReceptorCore = get_core()
 	core.position = global_position if is_inside_tree() else position
 	core.max_vertical_dist = maxf(0.2, max_vertical_dist)
+	var was_activated: bool = core.is_activated
 	var changed: bool = core.try_activate_by_spell(spell_pos, element, spell_radius)
 	if changed:
-		_apply_activation_state()
+		_apply_activation_state(true)
 		activated_changed.emit(receptor_id, true)
-	return changed
+		return true
+	if not was_activated:
+		var horiz_dist: float = Vector2(spell_pos.x - core.position.x, spell_pos.z - core.position.z).length()
+		var vert_dist: float = absf(spell_pos.y - core.position.y)
+		if horiz_dist <= (trigger_radius + spell_radius) and vert_dist <= core.max_vertical_dist:
+			trigger_reject_feedback()
+			spell_rejected.emit(receptor_id, element)
+	return false
 
 
 func is_activated() -> bool:
@@ -97,26 +115,89 @@ func force_activate() -> void:
 	var core: ElementalReceptorCore = get_core()
 	if not core.is_activated:
 		core.is_activated = true
-		_apply_activation_state()
+		_apply_activation_state(false)
 		activated_changed.emit(receptor_id, true)
 
 
 func reset_receptor() -> void:
 	if _core != null:
 		_core.reset()
-	_apply_activation_state()
+	_apply_activation_state(false)
 	activated_changed.emit(receptor_id, false)
 
 
-func _apply_activation_state() -> void:
+func trigger_reject_feedback() -> void:
+	_reject_timer_sec = 0.22
+	_emit_burst(Color(0.75, 0.78, 0.82, 0.85))
+
+
+func _process(delta: float) -> void:
+	if Engine.is_editor_hint() or _mesh_inst == null:
+		return
+	if _reject_timer_sec > 0.0:
+		_reject_timer_sec = maxf(0.0, _reject_timer_sec - delta)
+		var wave: float = sin(_reject_timer_sec * 65.0) * (_reject_timer_sec / 0.22)
+		_mesh_inst.position = Vector3(reject_shake_amp * wave, block_size.y * 0.5, 0.0)
+	elif _anim_tween == null or not _anim_tween.is_running():
+		_mesh_inst.position = Vector3(0.0, block_size.y * 0.5, 0.0)
+
+
+func _apply_activation_state(animate: bool = false) -> void:
 	var active: bool = is_activated()
 	if _col_shape != null:
 		_col_shape.disabled = not is_obstacle or active
+	if animate and active and is_inside_tree() and _mesh_inst != null:
+		if _anim_tween != null and _anim_tween.is_valid():
+			_anim_tween.kill()
+		_refresh_visuals()
+		_emit_burst(active_color)
+		if is_obstacle:
+			_trigger_camera_shake(obstacle_shake_intensity, obstacle_shake_duration)
+			_anim_tween = create_tween()
+			_anim_tween.tween_property(_mesh_inst, "scale", Vector3(1.24, 0.72, 1.24), 0.06).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			_anim_tween.tween_property(_mesh_inst, "scale", Vector3.ZERO, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+			_anim_tween.tween_callback(func() -> void:
+				if is_instance_valid(_mesh_inst):
+					_mesh_inst.visible = false
+					_mesh_inst.scale = Vector3.ONE
+			)
+		else:
+			_mesh_inst.visible = true
+			_mesh_inst.scale = Vector3(1.24, 0.80, 1.24)
+			_anim_tween = create_tween()
+			_anim_tween.tween_property(_mesh_inst, "scale", Vector3.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if _label != null:
+			_label.visible = show_label and not (is_obstacle and active)
+		return
+
 	if _mesh_inst != null:
 		_mesh_inst.visible = not (is_obstacle and active)
+		_mesh_inst.scale = Vector3.ONE
 	if _label != null:
 		_label.visible = show_label and not (is_obstacle and active)
 	_refresh_visuals()
+
+
+func _emit_burst(burst_col: Color) -> void:
+	if not burst_particles_enabled or not is_inside_tree() or _burst_particles == null:
+		return
+	var mat := (_burst_particles.mesh as BoxMesh).material as StandardMaterial3D if _burst_particles.mesh is BoxMesh else null
+	if mat != null:
+		mat.albedo_color = burst_col
+		mat.emission = burst_col * 0.9
+	_burst_particles.restart()
+	_burst_particles.emitting = true
+
+
+func _trigger_camera_shake(intensity: float, duration_sec: float) -> void:
+	if not is_inside_tree() or intensity <= 0.0:
+		return
+	var tree: SceneTree = get_tree()
+	if tree == null:
+		return
+	var cam: Node = tree.get_first_node_in_group("follow_camera")
+	if cam != null and cam.has_method("trigger_shake"):
+		cam.trigger_shake(intensity, duration_sec)
 
 
 func _ensure_nodes() -> void:
@@ -150,6 +231,33 @@ func _ensure_nodes() -> void:
 		_label.outline_size = 6
 		add_child(_label)
 
+	_burst_particles = get_node_or_null("BurstParticles") as CPUParticles3D
+	if _burst_particles == null:
+		_burst_particles = CPUParticles3D.new()
+		_burst_particles.name = "BurstParticles"
+		_burst_particles.emitting = false
+		_burst_particles.one_shot = true
+		_burst_particles.explosiveness = 0.92
+		_burst_particles.amount = 14
+		_burst_particles.lifetime = 0.42
+		_burst_particles.direction = Vector3(0.0, 1.0, 0.0)
+		_burst_particles.spread = 80.0
+		_burst_particles.initial_velocity_min = 1.6
+		_burst_particles.initial_velocity_max = 3.4
+		_burst_particles.gravity = Vector3(0.0, -6.5, 0.0)
+		_burst_particles.scale_amount_min = 0.09
+		_burst_particles.scale_amount_max = 0.18
+		var p_mesh := BoxMesh.new()
+		p_mesh.size = Vector3.ONE
+		var p_mat := StandardMaterial3D.new()
+		p_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		p_mat.emission_enabled = true
+		p_mat.albedo_color = active_color
+		p_mat.emission = active_color
+		p_mesh.material = p_mat
+		_burst_particles.mesh = p_mesh
+		add_child(_burst_particles)
+
 
 func _rebuild_geometry() -> void:
 	_ensure_nodes()
@@ -166,6 +274,8 @@ func _rebuild_geometry() -> void:
 
 	if _label != null:
 		_label.position = Vector3(0.0, block_size.y + 0.45, 0.0)
+	if _burst_particles != null:
+		_burst_particles.position = Vector3(0.0, block_size.y * 0.55, 0.0)
 	_refresh_visuals()
 
 

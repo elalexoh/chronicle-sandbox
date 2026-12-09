@@ -13,6 +13,7 @@
 [ext_resource type="Script" uid="uid://dekcd1o0m0k3r" path="res://addons/cyclops_level_builder/resources/data_vector_float.gd" id="11_dfloat"]
 [ext_resource type="Script" uid="uid://dfd47cc554yqi" path="res://addons/cyclops_level_builder/resources/data_vector_int.gd" id="12_dint"]
 [ext_resource type="Script" uid="uid://dmot4k5n7k0w6" path="res://addons/cyclops_level_builder/resources/mesh_vector_data.gd" id="13_mvd"]
+[ext_resource type="PackedScene" path="res://assets/models/props/chest_ffcc.glb" id="14_chest"]
 
 [sub_resource type="Resource" id="Resource_byte_16_0"]
 script = ExtResource("10_dbyte")
@@ -179,7 +180,7 @@ size = Vector3(1.0, 0.8, 0.8)
 [node name="PocStage04" type="Node3D"]
 script = ExtResource("1_root")
 stage_title = "SALA 4/4: ANTESALA DEL WYVERN"
-objective_text = "Opcional: Apila 2 barriles (2u), sube a la repisa y activa el Cristal CRIO para el cofre."
+objective_text = "Apila 2 barriles (2u), sube a la repisa y activa el Cristal CRIO para abrir la puerta y el cofre."
 floor_color = Color(0.28, 0.28, 0.36, 1)
 
 [node name="stage_floor_main" type="Node3D" parent="."]
@@ -251,15 +252,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 2.6, -2.5)
 script = ExtResource("6_rec")
 receptor_id = "cristal_crio"
 required_element = "CRIO"
-output_target_id = "optional_chest"
+output_target_id = "north_gate,optional_chest"
 active_color = Color(0.3, 0.82, 0.9, 1)
 
 [node name="OptionalChest" type="Node3D" parent="Decor/PuzzleElements"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0, -3.0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Decor/PuzzleElements/OptionalChest"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
-mesh = SubResource("BoxMesh_chest")
+[node name="ChestModel" parent="Decor/PuzzleElements/OptionalChest" instance=ExtResource("14_chest")]
 
 [node name="DebugLabel" type="Label3D" parent="Decor/PuzzleElements/OptionalChest"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)

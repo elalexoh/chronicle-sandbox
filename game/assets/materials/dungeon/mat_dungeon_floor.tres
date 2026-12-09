@@ -1,0 +1,30 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://src/shaders/dungeon/dungeon_floor_organic.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/dungeon/dungeon_floor_stone_moss.jpg" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/textures/dungeon/dungeon_floor_grass.jpg" id="3_grass"]
+[ext_resource type="Texture2D" path="res://assets/textures/dungeon/dungeon_floor_dirt.jpg" id="4_dirt"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/albedo_tex = ExtResource("2_tex")
+shader_parameter/grass_tex = ExtResource("3_grass")
+shader_parameter/dirt_tex = ExtResource("4_dirt")
+shader_parameter/uv_scale = 0.65
+shader_parameter/grass_uv_scale = 0.45
+shader_parameter/dirt_uv_scale = 0.48
+shader_parameter/stochastic_blend = 0.44
+shader_parameter/grass_edge_distance = 4.1
+shader_parameter/grass_edge_softness = 1.5
+shader_parameter/grass_noise_scale = 0.35
+shader_parameter/grass_patch_amount = 0.32
+shader_parameter/grass_joint_bleed = 0.55
+shader_parameter/top_surface_y = 0.0
+shader_parameter/top_crust_thickness = 0.16
+shader_parameter/crust_blend_softness = 0.045
+shader_parameter/deep_strata_darkening = 0.25
+shader_parameter/macro_scale = 0.22
+shader_parameter/macro_variation_strength = 0.14
+shader_parameter/warm_tint = Color(1.06, 1.01, 0.91, 1)
+shader_parameter/cool_damp_tint = Color(0.85, 0.88, 0.86, 1)
