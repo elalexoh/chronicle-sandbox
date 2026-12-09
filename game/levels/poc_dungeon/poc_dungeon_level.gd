@@ -47,6 +47,7 @@ var _magic_hud_label: Label = null
 var _last_magic_hud_text: String = ""
 var _is_stage_transitioning: bool = false
 var _stage_puzzle_states: Dictionary = {} ## stage_idx: int -> Dictionary
+var _perimeter_walls_visible: bool = false
 var _pixel_scales: Array[int] = [1, 2, 3, 4, 6, 8]
 
 
@@ -191,6 +192,7 @@ func _setup_inventory_and_bootstrap() -> void:
 	)
 	_bootstrap_gameplay.leader_changed.connect(_on_leader_changed)
 	_bootstrap_gameplay.pause_state_changed.connect(_on_pause_state_changed)
+	_bootstrap_gameplay.debug_mode_changed.connect(_on_debug_mode_changed)
 
 
 func _setup_puzzle_orchestrator() -> void:
@@ -248,7 +250,7 @@ func _apply_stage_state(stage_idx: int, is_forward: bool) -> void:
 			push_orch.refresh_scene_elements()
 	_ensure_reset_boxes_tile_visual()
 	_ensure_south_gate_visual(def)
-	_ensure_perimeter_walls_visual(def)
+	StageMapRoot.set_node_perimeter_walls_visible(_arena_root, _perimeter_walls_visible)
 
 	_update_stage_banner("")
 
@@ -603,72 +605,9 @@ func _try_interact_stage_props() -> bool:
 	return false
 
 
-func _ensure_perimeter_walls_visual(def: StageDefinition) -> void:
-	if _arena_root == null or def == null or def.floors.is_empty():
-		return
-	var existing: Node3D = _arena_root.get_node_or_null("PocPerimeterWalls") as Node3D
-	if existing != null:
-		existing.queue_free()
-	if _arena_root.find_child("PerimeterWalls", true, false) != null:
-		return
-
-	var floor_box: StageBox = def.floors[0]
-	var half_w: float = floor_box.size.x * 0.5
-	var half_d: float = floor_box.size.z * 0.5
-	var wall_h: float = 1.6
-	var wall_t: float = 0.6
-
-	var walls_root := Node3D.new()
-	walls_root.name = "PocPerimeterWalls"
-	_arena_root.add_child(walls_root)
-
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.24, 0.27, 0.32, 1.0)
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
-
-	## Muros Oeste y Este
-	_add_wall_segment(walls_root, "WallWest", Vector3(-half_w - wall_t * 0.5, wall_h * 0.5, 0.0), Vector3(wall_t, wall_h, half_d * 2.0 + wall_t * 2.0), mat)
-	_add_wall_segment(walls_root, "WallEast", Vector3(half_w + wall_t * 0.5, wall_h * 0.5, 0.0), Vector3(wall_t, wall_h, half_d * 2.0 + wall_t * 2.0), mat)
-
-	## Muro Norte (dejando hueco para NorthGate si existe)
-	if def.has_north_gate:
-		var n_gap: float = float(def.north_gate.get("gap_width", 1.8))
-		var seg_w: float = maxf(0.5, half_w - n_gap * 0.5)
-		_add_wall_segment(walls_root, "WallNorthL", Vector3(-(n_gap * 0.5 + seg_w * 0.5), wall_h * 0.5, -half_d - wall_t * 0.5), Vector3(seg_w, wall_h, wall_t), mat)
-		_add_wall_segment(walls_root, "WallNorthR", Vector3(n_gap * 0.5 + seg_w * 0.5, wall_h * 0.5, -half_d - wall_t * 0.5), Vector3(seg_w, wall_h, wall_t), mat)
-	else:
-		_add_wall_segment(walls_root, "WallNorth", Vector3(0.0, wall_h * 0.5, -half_d - wall_t * 0.5), Vector3(half_w * 2.0, wall_h, wall_t), mat)
-
-	## Muro Sur (dejando hueco para SouthGate si existe)
-	if def.has_south_gate:
-		var s_gap: float = float(def.south_gate.get("gap_width", 1.8))
-		var seg_w_s: float = maxf(0.5, half_w - s_gap * 0.5)
-		_add_wall_segment(walls_root, "WallSouthL", Vector3(-(s_gap * 0.5 + seg_w_s * 0.5), wall_h * 0.5, half_d + wall_t * 0.5), Vector3(seg_w_s, wall_h, wall_t), mat)
-		_add_wall_segment(walls_root, "WallSouthR", Vector3(s_gap * 0.5 + seg_w_s * 0.5, wall_h * 0.5, half_d + wall_t * 0.5), Vector3(seg_w_s, wall_h, wall_t), mat)
-	else:
-		_add_wall_segment(walls_root, "WallSouth", Vector3(0.0, wall_h * 0.5, half_d + wall_t * 0.5), Vector3(half_w * 2.0, wall_h, wall_t), mat)
-
-
-func _add_wall_segment(parent: Node3D, seg_name: String, pos: Vector3, size: Vector3, mat: Material) -> void:
-	var seg := Node3D.new()
-	seg.name = seg_name
-	seg.position = pos
-	parent.add_child(seg)
-
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = size
-	mi.mesh = bm
-	mi.material_override = mat
-	seg.add_child(mi)
-
-	var sb := StaticBody3D.new()
-	seg.add_child(sb)
-	var cs := CollisionShape3D.new()
-	var bs := BoxShape3D.new()
-	bs.size = size
-	cs.shape = bs
-	sb.add_child(cs)
+func _on_debug_mode_changed(enabled: bool) -> void:
+	_perimeter_walls_visible = enabled
+	StageMapRoot.set_node_perimeter_walls_visible(_arena_root, _perimeter_walls_visible)
 
 
 func _on_puzzle_summary_changed(summary_text: String) -> void:

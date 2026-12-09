@@ -19,6 +19,17 @@ func test_poc_dungeon_sequence_loads_four_linked_stages() -> void:
 	assert_true(defs[4].has_south_gate and not defs[4].has_north_gate, "Stage 5 debe ser sala terminal con SouthGate")
 	assert_eq(defs[4].floors[0].size.x, 16.0, "Stage 5 debe medir 16m de ancho")
 	assert_eq(defs[4].floors[0].size.z, 10.0, "Stage 5 debe medir 10m de profundidad")
+
+	for i in range(defs.size()):
+		var decor: Node3D = reader.take_decor(i)
+		assert_not_null(decor, "Stage %d debe proveer su Decor" % (i + 1))
+		var walls: Node = decor.find_child("PerimeterWalls", true, false)
+		assert_not_null(walls, "Stage %d debe generar PerimeterWalls vía PerimeterWallCore" % (i + 1))
+		assert_true(walls.get_child_count() >= 4, "Stage %d debe tener al menos 4 tramos en PerimeterWalls" % (i + 1))
+		for mi in walls.find_children("*", "MeshInstance3D", true, false):
+			assert_false((mi as MeshInstance3D).visible, "Stage %d: PerimeterWalls debe iniciar oculto in-game" % (i + 1))
+		decor.free()
+
 	reader.clear_decor_cache()
 
 
@@ -40,6 +51,16 @@ func test_poc_dungeon_level_scene_instantiates_with_bootstrap_hierarchy() -> voi
 		assert_true(lvl._player.combat_enabled, "PocDungeonLevel debe mantener combate habilitado")
 		assert_true(lvl._player.global_position.distance_to(Vector3(0, 0.15, 3.6)) < 0.5, "Debe posicionar al jugador en entry_spawn de Stage 1")
 		assert_not_null(lvl._arena_root.find_child("Carryable_barrel_intro", true, false), "Stage 1 debe instanciar la vista blockout de barrel_intro")
+		assert_not_null(lvl._arena_root.find_child("PerimeterWalls", true, false), "PocDungeonLevel debe usar PerimeterWalls de PerimeterWallCore")
+		assert_null(lvl._arena_root.find_child("PocPerimeterWalls", true, false), "No debe existir fallback PocPerimeterWalls")
+
+		lvl._on_debug_mode_changed(true)
+		for mi in lvl._arena_root.find_child("PerimeterWalls", true, false).find_children("*", "MeshInstance3D", true, false):
+			assert_true((mi as MeshInstance3D).visible, "Debug/Tab debe mostrar las mallas de PerimeterWalls")
+		lvl._on_debug_mode_changed(false)
+		for mi in lvl._arena_root.find_child("PerimeterWalls", true, false).find_children("*", "MeshInstance3D", true, false):
+			assert_false((mi as MeshInstance3D).visible, "Al desactivar Debug/Tab deben ocultarse las mallas de PerimeterWalls")
+
 		lvl._transition_to_stage(1, true)
 		assert_eq(lvl._current_stage_idx, 1, "Debe transicionar limpiamente a Stage 2")
 

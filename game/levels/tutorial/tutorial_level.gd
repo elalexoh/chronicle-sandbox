@@ -53,6 +53,7 @@ var _is_near_crystal_altar: bool = false
 var _is_stage_transitioning: bool = false
 var _menu_stick_nav_y: bool = false
 var _menu_stick_nav_x: bool = false
+var _perimeter_walls_visible: bool = false
 
 var _pixel_scales: Array[int] = [1, 2, 3, 4, 6, 8]
 var _current_scale_index: int = 1 ## 2x por defecto
@@ -114,6 +115,7 @@ func _ready() -> void:
 	_arena_director = ArenaDirector.new(_layout_config, _builder_adapter, _clock_adapter)
 	_arena_director.build_arena()
 	_stage_loader.load_decor(_stage_map_reader.take_decor(0))
+	StageMapRoot.set_node_perimeter_walls_visible(self, _perimeter_walls_visible)
 
 	# Aplicar modelo de sesión global si está disponible
 	var player: GodotPlayerController = player_node
@@ -204,6 +206,10 @@ func _ready() -> void:
 		elif _player != null:
 			_player.enable_auto_physics_step(not open_now)
 		_refresh_rof_hud()
+	)
+	_bootstrap_gameplay.debug_mode_changed.connect(func(enabled: bool) -> void:
+		_perimeter_walls_visible = enabled
+		StageMapRoot.set_node_perimeter_walls_visible(self, _perimeter_walls_visible)
 	)
 
 	_start_menu_core = _bootstrap_gameplay.get_start_menu_core()
@@ -459,6 +465,7 @@ func _step_tutorial_stage_progression(player: GodotPlayerController) -> void:
 			_layout_config.apply_stage_definition(new_def, _tutorial_director.is_north_gate_open())
 			_arena_director.rebuild_level()
 			_stage_loader.load_decor(_stage_map_reader.take_decor(new_stage_idx))
+			StageMapRoot.set_node_perimeter_walls_visible(self, _perimeter_walls_visible)
 			_combat_arena_adapter.setup_targets_from_config(_layout_config)
 			_combat_arena_adapter.set_tutorial_stage_state(new_stage_idx, _tutorial_director.is_north_gate_open())
 			_register_stage_wyvern_bosses()

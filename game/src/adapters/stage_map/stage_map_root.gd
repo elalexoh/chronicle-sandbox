@@ -35,6 +35,11 @@ extends Node3D
 	set(val):
 		wall_color = val
 		_rebuild_perimeter_walls()
+@export var show_walls_in_editor: bool = true:
+	set(val):
+		show_walls_in_editor = val
+		if Engine.is_editor_hint():
+			set_node_perimeter_walls_visible(self, show_walls_in_editor)
 @export var refresh_perimeter_walls: bool = false:
 	set(_val):
 		refresh_perimeter_walls = false
@@ -55,9 +60,24 @@ func rebuild_perimeter_walls() -> void:
 	_rebuild_perimeter_walls()
 
 
-func _rebuild_perimeter_walls() -> void:
-	if not is_inside_tree() and not Engine.is_editor_hint():
+static func set_node_perimeter_walls_visible(search_root: Node, visible_meshes: bool) -> void:
+	if search_root == null or not is_instance_valid(search_root):
 		return
+	var targets: Array[Node] = []
+	if search_root.name == "PerimeterWalls":
+		targets.append(search_root)
+	else:
+		var found := search_root.find_child("PerimeterWalls", true, false)
+		if found != null:
+			targets.append(found)
+	for walls_node in targets:
+		for child in walls_node.find_children("*", "MeshInstance3D", true, false):
+			var mi := child as MeshInstance3D
+			if mi != null:
+				mi.visible = visible_meshes
+
+
+func _rebuild_perimeter_walls() -> void:
 	var decor: Node3D = get_node_or_null("Decor") as Node3D
 	if decor == null:
 		if not auto_perimeter_walls:
@@ -69,7 +89,10 @@ func _rebuild_perimeter_walls() -> void:
 	var existing: Node = decor.get_node_or_null("PerimeterWalls")
 	if existing != null and is_instance_valid(existing):
 		decor.remove_child(existing)
-		existing.queue_free()
+		if is_inside_tree():
+			existing.queue_free()
+		else:
+			existing.free()
 
 	if not auto_perimeter_walls:
 		return
@@ -118,6 +141,7 @@ func _rebuild_perimeter_walls() -> void:
 		bm.size = size
 		mi.mesh = bm
 		mi.material_override = mat
+		mi.visible = show_walls_in_editor if Engine.is_editor_hint() else false
 		seg_node.add_child(mi)
 
 		var sb := StaticBody3D.new()
