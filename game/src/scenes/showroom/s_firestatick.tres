@@ -21,7 +21,7 @@ source = 5
 output_port_for_preview = 0
 
 [sub_resource type="VisualShaderNodeFrame" id="VisualShaderNodeFrame_pxvlf"]
-size = Vector2(1939, 831)
+size = Vector2(1939, 831.00006)
 title = "Base"
 tint_color_enabled = true
 tint_color = Color(0.76862746, 0.6431373, 0.45882353, 0.7490196)

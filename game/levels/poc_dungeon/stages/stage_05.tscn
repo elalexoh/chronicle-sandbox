@@ -1,19 +1,32 @@
 [gd_scene format=3 uid="uid://pocstage05"]
 
-[ext_resource type="Script" path="res://src/adapters/stage_map/stage_map_root.gd" id="1_root"]
-[ext_resource type="Script" path="res://src/adapters/stage_map/markers/floor_area_marker.gd" id="2_floor"]
-[ext_resource type="Script" path="res://src/adapters/stage_map/markers/gate_marker.gd" id="3_gate"]
-[ext_resource type="Script" path="res://src/adapters/stage_map/markers/player_spawn_marker.gd" id="4_spawn"]
+[ext_resource type="Script" uid="uid://piir826x0m42" path="res://src/adapters/stage_map/stage_map_root.gd" id="1_root"]
+[ext_resource type="Script" uid="uid://dm8auao4maqye" path="res://src/adapters/stage_map/markers/floor_area_marker.gd" id="2_floor"]
+[ext_resource type="Script" uid="uid://cnm1gb5a1kf6u" path="res://src/adapters/stage_map/markers/gate_marker.gd" id="3_gate"]
+[ext_resource type="Script" uid="uid://2tud56rfpdm8" path="res://src/adapters/stage_map/markers/player_spawn_marker.gd" id="4_spawn"]
 [ext_resource type="Script" uid="uid://u2kq7fluf2tu" path="res://addons/cyclops_level_builder/nodes/cyclops_blocks.gd" id="5_cblocks"]
 [ext_resource type="Script" uid="uid://bchix0jpv46lx" path="res://addons/cyclops_level_builder/nodes/cyclops_block.gd" id="6_cblock"]
 [ext_resource type="Script" uid="uid://c5jpx1aoa7iso" path="res://addons/cyclops_level_builder/resources/data_vector_byte.gd" id="7_dbyte"]
 [ext_resource type="Script" uid="uid://dekcd1o0m0k3r" path="res://addons/cyclops_level_builder/resources/data_vector_float.gd" id="8_dfloat"]
 [ext_resource type="Script" uid="uid://dfd47cc554yqi" path="res://addons/cyclops_level_builder/resources/data_vector_int.gd" id="9_dint"]
 [ext_resource type="Script" uid="uid://dmot4k5n7k0w6" path="res://addons/cyclops_level_builder/resources/mesh_vector_data.gd" id="10_mvd"]
+[ext_resource type="Script" uid="uid://bxt6q83345j2p" path="res://src/adapters/stage_map/markers/carryable_marker.gd" id="11_803oe"]
+[ext_resource type="Script" uid="uid://ir0gxdyi5edy" path="res://src/adapters/interaction/godot_pushable_box.gd" id="12_4mimg"]
 
 [sub_resource type="Resource" id="Resource_byte_16_0"]
 script = ExtResource("7_dbyte")
 data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_mat_idx"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_face_norm"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
+data_type = 6
+stride = 3
 
 [sub_resource type="Resource" id="Resource_byte_8_0"]
 script = ExtResource("7_dbyte")
@@ -22,17 +35,6 @@ data = PackedByteArray(0, 0, 0, 0, 0, 0)
 [sub_resource type="Resource" id="Resource_byte_8_1"]
 script = ExtResource("7_dbyte")
 data = PackedByteArray(1, 1, 1, 1, 1, 1)
-
-[sub_resource type="Resource" id="Resource_face_norm"]
-script = ExtResource("8_dfloat")
-data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_mat_idx"]
-script = ExtResource("9_dint")
-data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
-data_type = 1
 
 [sub_resource type="Resource" id="Resource_vtx_color"]
 script = ExtResource("8_dfloat")
@@ -120,19 +122,82 @@ face_vertex_data = {
 "vertex_index": SubResource("Resource_vtx_idx")
 }
 
-[sub_resource type="Resource" id="Resource_uv_cube"]
-script = ExtResource("8_dfloat")
-data = PackedFloat32Array(0, -1, -1, -1, -1, 0, 0, 0, 0, 0, -1, 0, -1, -1, 0, -1, 0, -1, 0, 0, -1, 0, -1, -1, 0, 0, 0, -1, -1, -1, -1, 0, 0, 0, 0, -1, -1, -1, -1, 0, 0, -1, 0, 0, -1, 0, -1, -1)
-data_type = 5
-stride = 2
+[sub_resource type="Resource" id="Resource_o4xex"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 
-[sub_resource type="Resource" id="Resource_pos_cube"]
+[sub_resource type="Resource" id="Resource_08tmd"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_pj8bu"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_clge3"]
 script = ExtResource("8_dfloat")
-data = PackedFloat32Array(0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 0, 0)
+data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
 data_type = 6
 stride = 3
 
-[sub_resource type="Resource" id="Resource_mvd_cube"]
+[sub_resource type="Resource" id="Resource_803oe"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_4mimg"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(1, 1, 1, 1, 1, 1)
+
+[sub_resource type="Resource" id="Resource_bs82i"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+data_type = 4
+stride = 4
+
+[sub_resource type="Resource" id="Resource_ixoq2"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_56ptn"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_ef3qk"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_spgkx"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(5, -3, -5, -3, -5, 0, 5, 0, 5, 0, -5, 0, -5, -3, 5, -3, -3, -5, -3, 5, -4, 5, -4, -5, -3, 0, -3, -3, -4, -3, -4, 0, -3, 5, -3, -5, -4, -5, -4, 5, -3, -3, -3, 0, -4, 0, -4, -3)
+data_type = 5
+stride = 2
+
+[sub_resource type="Resource" id="Resource_gi4fa"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_6admo"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-0.9444428, 0.31481427, -0.09444428, -0.9444428, 0.31481427, 0.09444428, -0.9444428, -0.31481427, 0.09444428, -0.9444428, -0.31481427, -0.09444428, 0.9444428, 0.31481427, -0.09444428, 0.9444428, 0.31481427, 0.09444428, 0.9444428, -0.31481427, 0.09444428, 0.9444428, -0.31481427, -0.09444428)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_qvqjg"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(0, 3, 0, 0, 3, 10, 0, 0, 10, 0, 0, 0, 1, 3, 0, 1, 3, 10, 1, 0, 10, 1, 0, 0)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_upx21"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_tm2hx"]
 script = ExtResource("10_mvd")
 num_vertices = 8
 num_edges = 12
@@ -147,61 +212,1162 @@ edge_face_indices = PackedInt32Array(0, 2, 0, 3, 0, 4, 0, 5, 1, 4, 1, 3, 1, 2, 1
 face_vertex_count = PackedInt32Array(4, 4, 4, 4, 4, 4)
 face_vertex_indices = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
 vertex_data = {
-"normal": SubResource("Resource_vtx_norm"),
-"position": SubResource("Resource_pos_cube"),
-"selected": SubResource("Resource_byte_11_0")
+"normal": SubResource("Resource_6admo"),
+"position": SubResource("Resource_qvqjg"),
+"selected": SubResource("Resource_upx21")
 }
 edge_data = {
-"selected": SubResource("Resource_byte_16_0"),
-"uv_seam": SubResource("Resource_byte_16_0")
+"selected": SubResource("Resource_o4xex"),
+"uv_seam": SubResource("Resource_08tmd")
 }
 face_data = {
-"material_index": SubResource("Resource_mat_idx"),
-"normal": SubResource("Resource_face_norm"),
-"selected": SubResource("Resource_byte_8_0"),
-"visible": SubResource("Resource_byte_8_1")
+"material_index": SubResource("Resource_pj8bu"),
+"normal": SubResource("Resource_clge3"),
+"selected": SubResource("Resource_803oe"),
+"visible": SubResource("Resource_4mimg")
 }
 face_vertex_data = {
-"color": SubResource("Resource_vtx_color"),
-"face_index": SubResource("Resource_face_idx"),
-"normal": SubResource("Resource_face_vtx_norm"),
-"selected": SubResource("Resource_byte_32_0"),
-"uv0": SubResource("Resource_uv_cube"),
-"vertex_index": SubResource("Resource_vtx_idx")
+"color": SubResource("Resource_bs82i"),
+"face_index": SubResource("Resource_ixoq2"),
+"normal": SubResource("Resource_56ptn"),
+"selected": SubResource("Resource_ef3qk"),
+"uv0": SubResource("Resource_spgkx"),
+"vertex_index": SubResource("Resource_gi4fa")
 }
 
-[node name="PocStage05" type="Node3D"]
+[sub_resource type="Resource" id="Resource_2y43e"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_mv35k"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_a2vu0"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_ntm8k"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_5thup"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_q8tgs"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(1, 1, 1, 1, 1, 1)
+
+[sub_resource type="Resource" id="Resource_ukk17"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+data_type = 4
+stride = 4
+
+[sub_resource type="Resource" id="Resource_m4p24"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_l75h4"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_yget6"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_62rp0"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(1, 0, -1, 0, -1, 1, 1, 1, 1, 1, -1, 1, -1, 0, 1, 0, -8, -1, -8, 1, -16, 1, -16, -1, -8, 1, -8, 0, -16, 0, -16, 1, -8, 1, -8, -1, -16, -1, -16, 1, -8, 0, -8, 1, -16, 1, -16, 0)
+data_type = 5
+stride = 2
+
+[sub_resource type="Resource" id="Resource_ulpic"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_xrqrv"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-0.11111111, 0.8888889, -0.44444445, -0.11111111, 0.8888889, 0.44444445, -0.11111111, -0.8888889, 0.44444445, -0.11111111, -0.8888889, -0.44444445, 0.11111111, 0.8888889, -0.44444445, 0.11111111, 0.8888889, 0.44444445, 0.11111111, -0.8888889, 0.44444445, 0.11111111, -0.8888889, -0.44444445)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_8wwvj"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(0, 1, 0, 0, 1, 2, 0, 0, 2, 0, 0, 0, 8, 1, 0, 8, 1, 2, 8, 0, 2, 8, 0, 0)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_irgxc"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_dbkhe"]
+script = ExtResource("10_mvd")
+num_vertices = 8
+num_edges = 12
+num_faces = 6
+num_face_vertices = 24
+active_vertex = -1
+active_edge = -1
+active_face = -1
+active_face_vertex = -1
+edge_vertex_indices = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 0, 7, 6, 6, 5, 5, 4, 4, 7, 0, 4, 5, 1, 6, 2, 7, 3)
+edge_face_indices = PackedInt32Array(0, 2, 0, 3, 0, 4, 0, 5, 1, 4, 1, 3, 1, 2, 1, 5, 2, 5, 2, 3, 3, 4, 4, 5)
+face_vertex_count = PackedInt32Array(4, 4, 4, 4, 4, 4)
+face_vertex_indices = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+vertex_data = {
+"normal": SubResource("Resource_xrqrv"),
+"position": SubResource("Resource_8wwvj"),
+"selected": SubResource("Resource_irgxc")
+}
+edge_data = {
+"selected": SubResource("Resource_2y43e"),
+"uv_seam": SubResource("Resource_mv35k")
+}
+face_data = {
+"material_index": SubResource("Resource_a2vu0"),
+"normal": SubResource("Resource_ntm8k"),
+"selected": SubResource("Resource_5thup"),
+"visible": SubResource("Resource_q8tgs")
+}
+face_vertex_data = {
+"color": SubResource("Resource_ukk17"),
+"face_index": SubResource("Resource_m4p24"),
+"normal": SubResource("Resource_l75h4"),
+"selected": SubResource("Resource_yget6"),
+"uv0": SubResource("Resource_62rp0"),
+"vertex_index": SubResource("Resource_ulpic")
+}
+
+[sub_resource type="Resource" id="Resource_dshc3"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_e2688"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_ayuf4"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_83ifi"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_8afxp"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_y7fis"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(1, 1, 1, 1, 1, 1)
+
+[sub_resource type="Resource" id="Resource_3amna"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+data_type = 4
+stride = 4
+
+[sub_resource type="Resource" id="Resource_rgwkc"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_6wdj5"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_mm5sh"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_x2fmt"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(8, 0, -8, 0, -8, 1, 8, 1, 8, 1, -8, 1, -8, 0, 8, 0, -16, -8, -16, 8, -32, 8, -32, -8, -16, 1, -16, 0, -32, 0, -32, 1, -16, 8, -16, -8, -32, -8, -32, 8, -16, 0, -16, 1, -32, 1, -32, 0)
+data_type = 5
+stride = 2
+
+[sub_resource type="Resource" id="Resource_bk2g3"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_ua7lu"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-0.062257282, 0.9961165, -0.062257282, -0.062257282, 0.9961165, 0.062257282, -0.062257282, -0.9961165, 0.062257282, -0.062257282, -0.9961165, -0.062257282, 0.062257282, 0.9961165, -0.062257282, 0.062257282, 0.9961165, 0.062257282, 0.062257282, -0.9961165, 0.062257282, 0.062257282, -0.9961165, -0.062257282)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_jsoci"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(0, 1, 0, 0, 1, 16, 0, 0, 16, 0, 0, 0, 16, 1, 0, 16, 1, 16, 16, 0, 16, 16, 0, 0)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_ycofr"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_haodf"]
+script = ExtResource("10_mvd")
+num_vertices = 8
+num_edges = 12
+num_faces = 6
+num_face_vertices = 24
+active_vertex = -1
+active_edge = -1
+active_face = -1
+active_face_vertex = -1
+edge_vertex_indices = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 0, 7, 6, 6, 5, 5, 4, 4, 7, 0, 4, 5, 1, 6, 2, 7, 3)
+edge_face_indices = PackedInt32Array(0, 2, 0, 3, 0, 4, 0, 5, 1, 4, 1, 3, 1, 2, 1, 5, 2, 5, 2, 3, 3, 4, 4, 5)
+face_vertex_count = PackedInt32Array(4, 4, 4, 4, 4, 4)
+face_vertex_indices = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+vertex_data = {
+"normal": SubResource("Resource_ua7lu"),
+"position": SubResource("Resource_jsoci"),
+"selected": SubResource("Resource_ycofr")
+}
+edge_data = {
+"selected": SubResource("Resource_dshc3"),
+"uv_seam": SubResource("Resource_e2688")
+}
+face_data = {
+"material_index": SubResource("Resource_ayuf4"),
+"normal": SubResource("Resource_83ifi"),
+"selected": SubResource("Resource_8afxp"),
+"visible": SubResource("Resource_y7fis")
+}
+face_vertex_data = {
+"color": SubResource("Resource_3amna"),
+"face_index": SubResource("Resource_rgwkc"),
+"normal": SubResource("Resource_6wdj5"),
+"selected": SubResource("Resource_mm5sh"),
+"uv0": SubResource("Resource_x2fmt"),
+"vertex_index": SubResource("Resource_bk2g3")
+}
+
+[sub_resource type="Resource" id="Resource_d1gjq"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_tlnl4"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_68nhx"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_ou8ag"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_1era3"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_ux0ky"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(1, 1, 1, 1, 1, 1)
+
+[sub_resource type="Resource" id="Resource_4putk"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+data_type = 4
+stride = 4
+
+[sub_resource type="Resource" id="Resource_5t558"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_d074x"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_xd3jq"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_nq5tu"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(8, -1, 1, -1, 1, 0, 8, 0, 8, 0, 1, 0, 1, -1, 8, -1, -16, 1, -16, 8, -18, 8, -18, 1, -16, 0, -16, -1, -18, -1, -18, 0, -16, 8, -16, 1, -18, 1, -18, 8, -16, -1, -16, 0, -18, 0, -18, -1)
+data_type = 5
+stride = 2
+
+[sub_resource type="Resource" id="Resource_76nq2"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_i237b"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-0.44360697, 0.88721395, -0.12674485, -0.44360697, 0.88721395, 0.12674485, -0.44360697, -0.88721395, 0.12674485, -0.44360697, -0.88721395, -0.12674485, 0.44360697, 0.88721395, -0.12674485, 0.44360697, 0.88721395, 0.12674485, 0.44360697, -0.88721395, 0.12674485, 0.44360697, -0.88721395, -0.12674485)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_78skg"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(0, 1, 0, 0, 1, 7, 0, 0, 7, 0, 0, 0, 2, 1, 0, 2, 1, 7, 2, 0, 7, 2, 0, 0)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_3ovbd"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_2mid7"]
+script = ExtResource("10_mvd")
+num_vertices = 8
+num_edges = 12
+num_faces = 6
+num_face_vertices = 24
+active_vertex = -1
+active_edge = -1
+active_face = -1
+active_face_vertex = -1
+edge_vertex_indices = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 0, 7, 6, 6, 5, 5, 4, 4, 7, 0, 4, 5, 1, 6, 2, 7, 3)
+edge_face_indices = PackedInt32Array(0, 2, 0, 3, 0, 4, 0, 5, 1, 4, 1, 3, 1, 2, 1, 5, 2, 5, 2, 3, 3, 4, 4, 5)
+face_vertex_count = PackedInt32Array(4, 4, 4, 4, 4, 4)
+face_vertex_indices = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+vertex_data = {
+"normal": SubResource("Resource_i237b"),
+"position": SubResource("Resource_78skg"),
+"selected": SubResource("Resource_3ovbd")
+}
+edge_data = {
+"selected": SubResource("Resource_d1gjq"),
+"uv_seam": SubResource("Resource_tlnl4")
+}
+face_data = {
+"material_index": SubResource("Resource_68nhx"),
+"normal": SubResource("Resource_ou8ag"),
+"selected": SubResource("Resource_1era3"),
+"visible": SubResource("Resource_ux0ky")
+}
+face_vertex_data = {
+"color": SubResource("Resource_4putk"),
+"face_index": SubResource("Resource_5t558"),
+"normal": SubResource("Resource_d074x"),
+"selected": SubResource("Resource_xd3jq"),
+"uv0": SubResource("Resource_nq5tu"),
+"vertex_index": SubResource("Resource_76nq2")
+}
+
+[sub_resource type="Resource" id="Resource_ppnl2"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_rr5p4"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_pbdyu"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_whnmi"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_gjgid"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_67uw0"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(1, 1, 1, 1, 1, 1)
+
+[sub_resource type="Resource" id="Resource_vk6ax"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+data_type = 4
+stride = 4
+
+[sub_resource type="Resource" id="Resource_6hhtr"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_2xd06"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_7ilis"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_lni0c"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(8, -2, 6, -2, 6, 0, 8, 0, 8, 0, 6, 0, 6, -2, 8, -2, -18, 6, -18, 8, -32, 8, -32, 6, -18, 0, -18, -2, -32, -2, -32, 0, -18, 8, -18, 6, -32, 6, -32, 8, -18, -2, -18, 0, -32, 0, -32, -2)
+data_type = 5
+stride = 2
+
+[sub_resource type="Resource" id="Resource_0kqai"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_vumnp"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-0.10050379, 0.7035265, -0.7035265, -0.10050379, 0.7035265, 0.7035265, -0.10050379, -0.7035265, 0.7035265, -0.10050379, -0.7035265, -0.7035265, 0.10050379, 0.7035265, -0.7035265, 0.10050379, 0.7035265, 0.7035265, 0.10050379, -0.7035265, 0.7035265, 0.10050379, -0.7035265, -0.7035265)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_qnl2b"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(0, 2, 0, 0, 2, 2, 0, 0, 2, 0, 0, 0, 14, 2, 0, 14, 2, 2, 14, 0, 2, 14, 0, 0)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_cysvw"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_kq7pn"]
+script = ExtResource("10_mvd")
+num_vertices = 8
+num_edges = 12
+num_faces = 6
+num_face_vertices = 24
+active_vertex = -1
+active_edge = -1
+active_face = -1
+active_face_vertex = -1
+edge_vertex_indices = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 0, 7, 6, 6, 5, 5, 4, 4, 7, 0, 4, 5, 1, 6, 2, 7, 3)
+edge_face_indices = PackedInt32Array(0, 2, 0, 3, 0, 4, 0, 5, 1, 4, 1, 3, 1, 2, 1, 5, 2, 5, 2, 3, 3, 4, 4, 5)
+face_vertex_count = PackedInt32Array(4, 4, 4, 4, 4, 4)
+face_vertex_indices = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+vertex_data = {
+"normal": SubResource("Resource_vumnp"),
+"position": SubResource("Resource_qnl2b"),
+"selected": SubResource("Resource_cysvw")
+}
+edge_data = {
+"selected": SubResource("Resource_ppnl2"),
+"uv_seam": SubResource("Resource_rr5p4")
+}
+face_data = {
+"material_index": SubResource("Resource_pbdyu"),
+"normal": SubResource("Resource_whnmi"),
+"selected": SubResource("Resource_gjgid"),
+"visible": SubResource("Resource_67uw0")
+}
+face_vertex_data = {
+"color": SubResource("Resource_vk6ax"),
+"face_index": SubResource("Resource_6hhtr"),
+"normal": SubResource("Resource_2xd06"),
+"selected": SubResource("Resource_7ilis"),
+"uv0": SubResource("Resource_lni0c"),
+"vertex_index": SubResource("Resource_0kqai")
+}
+
+[sub_resource type="Resource" id="Resource_2xt56"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_4buxx"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_ft43f"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_qxyw0"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_6o0kj"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_bjowb"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(1, 1, 1, 1, 1, 1)
+
+[sub_resource type="Resource" id="Resource_o7nu3"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+data_type = 4
+stride = 4
+
+[sub_resource type="Resource" id="Resource_7eree"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_8wgln"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_pvh4v"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_6g7vt"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(6, -3, -8, -3, -8, 0, 6, 0, 6, 0, -8, 0, -8, -3, 6, -3, -29, -8, -29, 6, -32, 6, -32, -8, -29, 0, -29, -3, -32, -3, -32, 0, -29, 6, -29, -8, -32, -8, -32, 6, -29, -3, -29, 0, -32, 0, -32, -3)
+data_type = 5
+stride = 2
+
+[sub_resource type="Resource" id="Resource_j2tbv"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_2o75o"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-0.6991266, 0.6991266, -0.14981285, -0.6991266, 0.6991266, 0.14981285, -0.6991266, -0.6991266, 0.14981285, -0.6991266, -0.6991266, -0.14981285, 0.6991266, 0.6991266, -0.14981285, 0.6991266, 0.6991266, 0.14981285, 0.6991266, -0.6991266, 0.14981285, 0.6991266, -0.6991266, -0.14981285)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_5v3c4"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(0, 3, 0, 0, 3, 14, 0, 0, 14, 0, 0, 0, 3, 3, 0, 3, 3, 14, 3, 0, 14, 3, 0, 0)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_ryd6p"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_ar3eq"]
+script = ExtResource("10_mvd")
+num_vertices = 8
+num_edges = 12
+num_faces = 6
+num_face_vertices = 24
+active_vertex = -1
+active_edge = -1
+active_face = -1
+active_face_vertex = -1
+edge_vertex_indices = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 0, 7, 6, 6, 5, 5, 4, 4, 7, 0, 4, 5, 1, 6, 2, 7, 3)
+edge_face_indices = PackedInt32Array(0, 2, 0, 3, 0, 4, 0, 5, 1, 4, 1, 3, 1, 2, 1, 5, 2, 5, 2, 3, 3, 4, 4, 5)
+face_vertex_count = PackedInt32Array(4, 4, 4, 4, 4, 4)
+face_vertex_indices = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+vertex_data = {
+"normal": SubResource("Resource_2o75o"),
+"position": SubResource("Resource_5v3c4"),
+"selected": SubResource("Resource_ryd6p")
+}
+edge_data = {
+"selected": SubResource("Resource_2xt56"),
+"uv_seam": SubResource("Resource_4buxx")
+}
+face_data = {
+"material_index": SubResource("Resource_ft43f"),
+"normal": SubResource("Resource_qxyw0"),
+"selected": SubResource("Resource_6o0kj"),
+"visible": SubResource("Resource_bjowb")
+}
+face_vertex_data = {
+"color": SubResource("Resource_o7nu3"),
+"face_index": SubResource("Resource_7eree"),
+"normal": SubResource("Resource_8wgln"),
+"selected": SubResource("Resource_pvh4v"),
+"uv0": SubResource("Resource_6g7vt"),
+"vertex_index": SubResource("Resource_j2tbv")
+}
+
+[sub_resource type="Resource" id="Resource_ums25"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_svgre"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_g5kbf"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_5aqye"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_wjxv7"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_1k1lb"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(1, 1, 1, 1, 1, 1)
+
+[sub_resource type="Resource" id="Resource_6riex"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+data_type = 4
+stride = 4
+
+[sub_resource type="Resource" id="Resource_sjgoi"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_6y8gq"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_d48l4"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_kfcqw"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-2, -9, -6, -9, -6, 0, -2, 0, -2, 0, -6, 0, -6, -9, -2, -9, -22, -6, -22, -2, -27, -2, -27, -6, -22, 0, -22, -9, -27, -9, -27, 0, -22, -2, -22, -6, -27, -6, -27, -2, -22, -9, -22, 0, -27, 0, -27, -9)
+data_type = 5
+stride = 2
+
+[sub_resource type="Resource" id="Resource_alxnt"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_33fbo"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-0.59016395, 0.32786885, -0.73770493, -0.59016395, 0.32786885, 0.73770493, -0.59016395, -0.32786885, 0.73770493, -0.59016395, -0.32786885, -0.73770493, 0.59016395, 0.32786885, -0.73770493, 0.59016395, 0.32786885, 0.73770493, 0.59016395, -0.32786885, 0.73770493, 0.59016395, -0.32786885, -0.73770493)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_g511o"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(0, 9, 0, 0, 9, 4, 0, 0, 4, 0, 0, 0, 5, 9, 0, 5, 9, 4, 5, 0, 4, 5, 0, 0)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_q8s50"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_dauj4"]
+script = ExtResource("10_mvd")
+num_vertices = 8
+num_edges = 12
+num_faces = 6
+num_face_vertices = 24
+active_vertex = -1
+active_edge = -1
+active_face = -1
+active_face_vertex = -1
+edge_vertex_indices = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 0, 7, 6, 6, 5, 5, 4, 4, 7, 0, 4, 5, 1, 6, 2, 7, 3)
+edge_face_indices = PackedInt32Array(0, 2, 0, 3, 0, 4, 0, 5, 1, 4, 1, 3, 1, 2, 1, 5, 2, 5, 2, 3, 3, 4, 4, 5)
+face_vertex_count = PackedInt32Array(4, 4, 4, 4, 4, 4)
+face_vertex_indices = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+vertex_data = {
+"normal": SubResource("Resource_33fbo"),
+"position": SubResource("Resource_g511o"),
+"selected": SubResource("Resource_q8s50")
+}
+edge_data = {
+"selected": SubResource("Resource_ums25"),
+"uv_seam": SubResource("Resource_svgre")
+}
+face_data = {
+"material_index": SubResource("Resource_g5kbf"),
+"normal": SubResource("Resource_5aqye"),
+"selected": SubResource("Resource_wjxv7"),
+"visible": SubResource("Resource_1k1lb")
+}
+face_vertex_data = {
+"color": SubResource("Resource_6riex"),
+"face_index": SubResource("Resource_sjgoi"),
+"normal": SubResource("Resource_6y8gq"),
+"selected": SubResource("Resource_d48l4"),
+"uv0": SubResource("Resource_kfcqw"),
+"vertex_index": SubResource("Resource_alxnt")
+}
+
+[sub_resource type="Resource" id="Resource_2dtls"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_k2rj4"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_l14ky"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_67nfj"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_i16ah"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_7vgdw"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(1, 1, 1, 1, 1, 1)
+
+[sub_resource type="Resource" id="Resource_tvb51"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+data_type = 4
+stride = 4
+
+[sub_resource type="Resource" id="Resource_hfgvb"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_6x4nx"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_xl2e1"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_cv5ur"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(0, -5, -8, -5, -8, -4, 0, -4, 0, -4, -8, -4, -8, -5, 0, -5, -26, -8, -26, 0, -27, 0, -27, -8, -26, -4, -26, -5, -27, -5, -27, -4, -26, 0, -26, -8, -27, -8, -27, 0, -26, -5, -26, -4, -27, -4, -27, -5)
+data_type = 5
+stride = 2
+
+[sub_resource type="Resource" id="Resource_db4wc"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_7jikt"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-0.7043607, 0.7043607, -0.08804509, -0.7043607, 0.7043607, 0.08804509, -0.7043607, -0.7043607, 0.08804509, -0.7043607, -0.7043607, -0.08804509, 0.7043607, 0.7043607, -0.08804509, 0.7043607, 0.7043607, 0.08804509, 0.7043607, -0.7043607, 0.08804509, 0.7043607, -0.7043607, -0.08804509)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_niiwy"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(0, 1, 0, 0, 1, 8, 0, 0, 8, 0, 0, 0, 1, 1, 0, 1, 1, 8, 1, 0, 8, 1, 0, 0)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_c7qlb"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_m5c8s"]
+script = ExtResource("10_mvd")
+num_vertices = 8
+num_edges = 12
+num_faces = 6
+num_face_vertices = 24
+active_vertex = -1
+active_edge = -1
+active_face = -1
+active_face_vertex = -1
+edge_vertex_indices = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 0, 7, 6, 6, 5, 5, 4, 4, 7, 0, 4, 5, 1, 6, 2, 7, 3)
+edge_face_indices = PackedInt32Array(0, 2, 0, 3, 0, 4, 0, 5, 1, 4, 1, 3, 1, 2, 1, 5, 2, 5, 2, 3, 3, 4, 4, 5)
+face_vertex_count = PackedInt32Array(4, 4, 4, 4, 4, 4)
+face_vertex_indices = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+vertex_data = {
+"normal": SubResource("Resource_7jikt"),
+"position": SubResource("Resource_niiwy"),
+"selected": SubResource("Resource_c7qlb")
+}
+edge_data = {
+"selected": SubResource("Resource_2dtls"),
+"uv_seam": SubResource("Resource_k2rj4")
+}
+face_data = {
+"material_index": SubResource("Resource_l14ky"),
+"normal": SubResource("Resource_67nfj"),
+"selected": SubResource("Resource_i16ah"),
+"visible": SubResource("Resource_7vgdw")
+}
+face_vertex_data = {
+"color": SubResource("Resource_tvb51"),
+"face_index": SubResource("Resource_hfgvb"),
+"normal": SubResource("Resource_6x4nx"),
+"selected": SubResource("Resource_xl2e1"),
+"uv0": SubResource("Resource_cv5ur"),
+"vertex_index": SubResource("Resource_db4wc")
+}
+
+[sub_resource type="Resource" id="Resource_ppykc"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_080m7"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_vpc5r"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_7jti6"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_pmxet"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_hqoap"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(1, 1, 1, 1, 1, 1)
+
+[sub_resource type="Resource" id="Resource_aoo52"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+data_type = 4
+stride = 4
+
+[sub_resource type="Resource" id="Resource_4kdqs"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_0qdj2"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_ht0kt"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_2fx6p"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(8, -13, -8, -13, -8, 0, 8, 0, 8, 0, -8, 0, -8, -13, 8, -13, -32, -8, -32, 8, -34, 8, -34, -8, -32, 0, -32, -13, -34, -13, -34, 0, -32, 8, -32, -8, -34, -8, -34, 8, -32, -13, -32, 0, -34, 0, -34, -13)
+data_type = 5
+stride = 2
+
+[sub_resource type="Resource" id="Resource_3lwao"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_goub7"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-0.9809138, 0.15090983, -0.12261423, -0.9809138, 0.15090983, 0.12261423, -0.9809138, -0.15090983, 0.12261423, -0.9809138, -0.15090983, -0.12261423, 0.9809138, 0.15090983, -0.12261423, 0.9809138, 0.15090983, 0.12261423, 0.9809138, -0.15090983, 0.12261423, 0.9809138, -0.15090983, -0.12261423)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_j5osa"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(0, 13, 0, 0, 13, 16, 0, 0, 16, 0, 0, 0, 2, 13, 0, 2, 13, 16, 2, 0, 16, 2, 0, 0)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_mrxdb"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_hql1j"]
+script = ExtResource("10_mvd")
+num_vertices = 8
+num_edges = 12
+num_faces = 6
+num_face_vertices = 24
+active_vertex = -1
+active_edge = -1
+active_face = -1
+active_face_vertex = -1
+edge_vertex_indices = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 0, 7, 6, 6, 5, 5, 4, 4, 7, 0, 4, 5, 1, 6, 2, 7, 3)
+edge_face_indices = PackedInt32Array(0, 2, 0, 3, 0, 4, 0, 5, 1, 4, 1, 3, 1, 2, 1, 5, 2, 5, 2, 3, 3, 4, 4, 5)
+face_vertex_count = PackedInt32Array(4, 4, 4, 4, 4, 4)
+face_vertex_indices = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+vertex_data = {
+"normal": SubResource("Resource_goub7"),
+"position": SubResource("Resource_j5osa"),
+"selected": SubResource("Resource_mrxdb")
+}
+edge_data = {
+"selected": SubResource("Resource_ppykc"),
+"uv_seam": SubResource("Resource_080m7")
+}
+face_data = {
+"material_index": SubResource("Resource_vpc5r"),
+"normal": SubResource("Resource_7jti6"),
+"selected": SubResource("Resource_pmxet"),
+"visible": SubResource("Resource_hqoap")
+}
+face_vertex_data = {
+"color": SubResource("Resource_aoo52"),
+"face_index": SubResource("Resource_4kdqs"),
+"normal": SubResource("Resource_0qdj2"),
+"selected": SubResource("Resource_ht0kt"),
+"uv0": SubResource("Resource_2fx6p"),
+"vertex_index": SubResource("Resource_3lwao")
+}
+
+[sub_resource type="Resource" id="Resource_wtrdl"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_6vxsm"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_elh8m"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_2lrjq"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_3huif"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_q7mnd"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(1, 1, 1, 1, 1, 1)
+
+[sub_resource type="Resource" id="Resource_24dm6"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+data_type = 4
+stride = 4
+
+[sub_resource type="Resource" id="Resource_ncotc"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_gx5ym"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_xtl2p"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_j3hnj"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(10, -13, 8, -13, 8, 0, 10, 0, 10, 0, 8, 0, 8, -13, 10, -13, -16, 8, -16, 10, -34, 10, -34, 8, -16, 0, -16, -13, -34, -13, -34, 0, -16, 10, -16, 8, -34, 8, -34, 10, -16, -13, -16, 0, -34, 0, -34, -13)
+data_type = 5
+stride = 2
+
+[sub_resource type="Resource" id="Resource_yh7te"]
+script = ExtResource("9_dint")
+data = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_hwlq5"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(-0.109162785, 0.15114847, -0.9824651, -0.109162785, 0.15114847, 0.9824651, -0.109162785, -0.15114847, 0.9824651, -0.109162785, -0.15114847, -0.9824651, 0.109162785, 0.15114847, -0.9824651, 0.109162785, 0.15114847, 0.9824651, 0.109162785, -0.15114847, 0.9824651, 0.109162785, -0.15114847, -0.9824651)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_c7j7r"]
+script = ExtResource("8_dfloat")
+data = PackedFloat32Array(0, 13, 0, 0, 13, 2, 0, 0, 2, 0, 0, 0, 18, 13, 0, 18, 13, 2, 18, 0, 2, 18, 0, 0)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_oolmq"]
+script = ExtResource("7_dbyte")
+data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0)
+
+[sub_resource type="Resource" id="Resource_ptqq8"]
+script = ExtResource("10_mvd")
+num_vertices = 8
+num_edges = 12
+num_faces = 6
+num_face_vertices = 24
+active_vertex = -1
+active_edge = -1
+active_face = -1
+active_face_vertex = -1
+edge_vertex_indices = PackedInt32Array(0, 1, 1, 2, 2, 3, 3, 0, 7, 6, 6, 5, 5, 4, 4, 7, 0, 4, 5, 1, 6, 2, 7, 3)
+edge_face_indices = PackedInt32Array(0, 2, 0, 3, 0, 4, 0, 5, 1, 4, 1, 3, 1, 2, 1, 5, 2, 5, 2, 3, 3, 4, 4, 5)
+face_vertex_count = PackedInt32Array(4, 4, 4, 4, 4, 4)
+face_vertex_indices = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+vertex_data = {
+"normal": SubResource("Resource_hwlq5"),
+"position": SubResource("Resource_c7j7r"),
+"selected": SubResource("Resource_oolmq")
+}
+edge_data = {
+"selected": SubResource("Resource_wtrdl"),
+"uv_seam": SubResource("Resource_6vxsm")
+}
+face_data = {
+"material_index": SubResource("Resource_elh8m"),
+"normal": SubResource("Resource_2lrjq"),
+"selected": SubResource("Resource_3huif"),
+"visible": SubResource("Resource_q7mnd")
+}
+face_vertex_data = {
+"color": SubResource("Resource_24dm6"),
+"face_index": SubResource("Resource_ncotc"),
+"normal": SubResource("Resource_gx5ym"),
+"selected": SubResource("Resource_xtl2p"),
+"uv0": SubResource("Resource_j3hnj"),
+"vertex_index": SubResource("Resource_yh7te")
+}
+
+[node name="PocStage05" type="Node3D" unique_id=602220861]
 script = ExtResource("1_root")
 stage_title = "SALA 5/5: ARENA DE COMBATE (16x10)"
 objective_text = "Sala básica de combate habilitado (16x10)."
 floor_color = Color(0.28, 0.3, 0.34, 1)
 
-[node name="stage_floor_main" type="Node3D" parent="."]
+[node name="stage_floor_main" type="Node3D" parent="." unique_id=2141120454]
 script = ExtResource("2_floor")
 size_xz = Vector2(16, 10)
 
-[node name="SouthGate" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.9)
+[node name="SouthGate" type="Node3D" parent="." unique_id=679654604]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3209486, 0, 4.9)
 script = ExtResource("3_gate")
 side = "SOUTH"
 gap_width = 1.8
 trigger_margin = 0.35
 
-[node name="PlayerSpawn_Entry" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.6)
+[node name="PlayerSpawn_Entry" type="Node3D" parent="." unique_id=849317444]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3209486, 0, 3.6)
 script = ExtResource("4_spawn")
 
-[node name="Decor" type="Node3D" parent="."]
+[node name="Decor" type="Node3D" parent="." unique_id=1172871253]
 
-[node name="CyclopsBlocks" type="Node3D" parent="Decor"]
+[node name="CyclopsBlocks" type="Node3D" parent="Decor" unique_id=1127799309]
 script = ExtResource("5_cblocks")
 
-[node name="Block_Floor_Main" type="Node3D" parent="Decor/CyclopsBlocks"]
+[node name="Room_1" type="Node3D" parent="Decor/CyclopsBlocks" unique_id=202604181]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -1, -5)
 script = ExtResource("6_cblock")
 mesh_vector_data = SubResource("Resource_mvd_floor")
 
-[node name="Block_Cube_1u" type="Node3D" parent="Decor/CyclopsBlocks"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, -1)
+[node name="Block_0" type="Node3D" parent="Decor/CyclopsBlocks/Room_1" unique_id=1344596873]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 1, 0)
 script = ExtResource("6_cblock")
-mesh_vector_data = SubResource("Resource_mvd_cube")
+mesh_vector_data = SubResource("Resource_tm2hx")
+
+[node name="Link" type="Node3D" parent="Decor/CyclopsBlocks" unique_id=1396215087]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -1, -1)
+script = ExtResource("6_cblock")
+mesh_vector_data = SubResource("Resource_dbkhe")
+
+[node name="Room2" type="Node3D" parent="Decor/CyclopsBlocks" unique_id=357431216]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, -1, -8)
+script = ExtResource("6_cblock")
+mesh_vector_data = SubResource("Resource_haodf")
+
+[node name="Block_2" type="Node3D" parent="Decor/CyclopsBlocks/Room2" unique_id=1905435003]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("6_cblock")
+mesh_vector_data = SubResource("Resource_2mid7")
+
+[node name="Block_3" type="Node3D" parent="Decor/CyclopsBlocks/Room2" unique_id=1340725821]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1, 0)
+script = ExtResource("6_cblock")
+mesh_vector_data = SubResource("Resource_kq7pn")
+
+[node name="Block_4" type="Node3D" parent="Decor/CyclopsBlocks/Room2" unique_id=1266023176]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 1, 2)
+script = ExtResource("6_cblock")
+mesh_vector_data = SubResource("Resource_ar3eq")
+
+[node name="Block_5" type="Node3D" parent="Decor/CyclopsBlocks/Room2" unique_id=2063043076]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1, 3.8178854)
+script = ExtResource("6_cblock")
+mesh_vector_data = SubResource("Resource_dauj4")
+
+[node name="Block_6" type="Node3D" parent="Decor/CyclopsBlocks/Room2" unique_id=459446926]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 5, 8)
+script = ExtResource("6_cblock")
+mesh_vector_data = SubResource("Resource_m5c8s")
+
+[node name="Block_7" type="Node3D" parent="Decor/CyclopsBlocks/Room2" unique_id=1480972577]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 1, 0)
+script = ExtResource("6_cblock")
+mesh_vector_data = SubResource("Resource_hql1j")
+
+[node name="Block_8" type="Node3D" parent="Decor/CyclopsBlocks/Room2" unique_id=376763790]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2)
+script = ExtResource("6_cblock")
+mesh_vector_data = SubResource("Resource_ptqq8")
+
+[node name="PuzzleElements" type="Node3D" parent="Decor/CyclopsBlocks" unique_id=1702417705]
+
+[node name="barrel_stack_2" type="Node3D" parent="Decor/CyclopsBlocks/PuzzleElements" unique_id=1417494208]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.004309416, -3.2)
+script = ExtResource("11_803oe")
+entity_id = "barrel_stack_2"
+display_name = "Barril 2"
+use_blockout_only = true
+
+[node name="Box_Weight_2" type="Node3D" parent="Decor/CyclopsBlocks/PuzzleElements" unique_id=2145025679]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5812058, 0, -4.531924)
+script = ExtResource("12_4mimg")
+box_id = "box_weight_2"
+display_name = "Caja Placa"
+
+[node name="Box_Weight_3" type="Node3D" parent="Decor/CyclopsBlocks/PuzzleElements" unique_id=1352998650]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5812058, 0, -3.6274521)
+script = ExtResource("12_4mimg")
+box_id = "box_weight_2"
+display_name = "Caja Placa"
+
+[node name="Box_Weight_4" type="Node3D" parent="Decor/CyclopsBlocks/PuzzleElements" unique_id=152979803]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5812058, 0, 0.48808455)
+script = ExtResource("12_4mimg")
+box_id = "box_weight_2"
+display_name = "Caja Placa"
+
+[node name="Box_Weight_5" type="Node3D" parent="Decor/CyclopsBlocks/PuzzleElements" unique_id=733818258]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5812058, 0, 4.5385838)
+script = ExtResource("12_4mimg")
+box_id = "box_weight_2"
+display_name = "Caja Placa"
+
+[node name="Box_Weight_6" type="Node3D" parent="Decor/CyclopsBlocks/PuzzleElements" unique_id=1203927249]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5812058, 0.83440185, 0.4819517)
+script = ExtResource("12_4mimg")
+box_id = "box_weight_2"
+display_name = "Caja Placa"

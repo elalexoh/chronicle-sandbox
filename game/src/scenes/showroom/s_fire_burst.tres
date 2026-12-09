@@ -230,7 +230,7 @@ input_name = "vertex"
 [sub_resource type="VisualShaderNodeVectorOp" id="VisualShaderNodeVectorOp_vertex_add"]
 
 [sub_resource type="VisualShaderNodeFrame" id="VisualShaderNodeFrame_v_base"]
-size = Vector2(1937.0001, 831.00006)
+size = Vector2(1876, 562)
 title = "Displacement"
 tint_color_enabled = true
 tint_color = Color(0.768627, 0.643137, 0.458824, 0.74902)
