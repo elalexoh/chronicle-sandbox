@@ -75,8 +75,12 @@ static func compute_perimeter_segments(
 		for seg in merged:
 			var pieces: Array[Dictionary] = _subtract_cuts_from_segment(seg.x, seg.y, gate_cuts)
 			for p in pieces:
-				var a: float = float(p["a"]) - (wall_thickness * 0.5 if not bool(p["cut_a"]) else 0.0)
-				var b: float = float(p["b"]) + (wall_thickness * 0.5 if not bool(p["cut_b"]) else 0.0)
+				var raw_a: float = float(p["a"])
+				var raw_b: float = float(p["b"])
+				var extend_a: bool = (not bool(p["cut_a"])) and (not _point_in_any_rect(Vector2(raw_a - 0.05, fixed_z - dir_z * 0.05), valid_rects))
+				var extend_b: bool = (not bool(p["cut_b"])) and (not _point_in_any_rect(Vector2(raw_b + 0.05, fixed_z - dir_z * 0.05), valid_rects))
+				var a: float = raw_a - (wall_thickness * 0.5 if extend_a else 0.0)
+				var b: float = raw_b + (wall_thickness * 0.5 if extend_b else 0.0)
 				var len_x: float = b - a
 				if len_x > 0.05:
 					out.append({

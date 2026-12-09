@@ -44,3 +44,20 @@ func test_off_center_south_gate_splits_wall_at_exact_position() -> void:
 		var min_x: float = c.x - s.x * 0.5
 		var max_x: float = c.x + s.x * 0.5
 		assert_false(min_x < -5.32 and max_x > -5.32, "El hueco debe quedar libre exactamente en x = -5.32")
+
+
+func test_hallway_concave_corners_do_not_protrude_into_rooms() -> void:
+	var rects: Array[Rect2] = [
+		Rect2(Vector2(-8.0, -5.0), Vector2(16.0, 10.0)),
+		Rect2(Vector2(8.0, -1.0), Vector2(8.0, 2.0)),
+		Rect2(Vector2(16.0, -8.0), Vector2(16.0, 16.0)),
+	]
+	var walls: Array[Dictionary] = PerimeterWallCore.compute_perimeter_segments(rects, [], 0.6, 1.6)
+	for w in walls:
+		var c: Vector3 = w["center"] as Vector3
+		var s: Vector3 = w["size"] as Vector3
+		if str(w["axis"]) == "X" and absf(c.z) < 1.7:
+			var min_x: float = c.x - s.x * 0.5
+			var max_x: float = c.x + s.x * 0.5
+			assert_true(min_x >= 7.99, "El muro del pasillo no debe sobresalir dentro de Room_1 (min_x=%.2f)" % min_x)
+			assert_true(max_x <= 16.01, "El muro del pasillo no debe sobresalir dentro de Room2 (max_x=%.2f)" % max_x)

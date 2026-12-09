@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://dmot4k5n7k0w6" path="res://addons/cyclops_level_builder/resources/mesh_vector_data.gd" id="10_mvd"]
 [ext_resource type="Script" uid="uid://bxt6q83345j2p" path="res://src/adapters/stage_map/markers/carryable_marker.gd" id="11_803oe"]
 [ext_resource type="Script" uid="uid://ir0gxdyi5edy" path="res://src/adapters/interaction/godot_pushable_box.gd" id="12_4mimg"]
+[ext_resource type="Script" uid="uid://bmi1x6i88losf" path="res://src/adapters/stage_map/markers/crystal_pedestal_marker.gd" id="12_clge3"]
 
 [sub_resource type="Resource" id="Resource_byte_16_0"]
 script = ExtResource("7_dbyte")
@@ -1262,6 +1263,16 @@ floor_color = Color(0.28, 0.3, 0.34, 1)
 script = ExtResource("2_floor")
 size_xz = Vector2(16, 10)
 
+[node name="stage_floor_link" type="Node3D" parent="." unique_id=2085735865]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 0)
+script = ExtResource("2_floor")
+size_xz = Vector2(8, 2)
+
+[node name="stage_floor_room2" type="Node3D" parent="." unique_id=130925379]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 0)
+script = ExtResource("2_floor")
+size_xz = Vector2(16, 16)
+
 [node name="SouthGate" type="Node3D" parent="." unique_id=679654604]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3209486, 0, 4.9)
 script = ExtResource("3_gate")
@@ -1294,7 +1305,7 @@ script = ExtResource("6_cblock")
 mesh_vector_data = SubResource("Resource_dbkhe")
 
 [node name="Room2" type="Node3D" parent="Decor/CyclopsBlocks" unique_id=357431216]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, -1, -8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.00495, -0.99999976, -7.9945498)
 script = ExtResource("6_cblock")
 mesh_vector_data = SubResource("Resource_haodf")
 
@@ -1333,6 +1344,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2)
 script = ExtResource("6_cblock")
 mesh_vector_data = SubResource("Resource_ptqq8")
 
+[node name="barrel_stack_2" type="Node3D" parent="Decor/CyclopsBlocks/Room2" unique_id=2129228814]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6260986, 1.0086188, 7.4861493)
+script = ExtResource("11_803oe")
+entity_id = "barrel_stack_2"
+display_name = "Barril 2"
+use_blockout_only = true
+
+[node name="CrystalPedestal" type="Node3D" parent="Decor/CyclopsBlocks/Room2" unique_id=1200729698]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.291962, 0.95017123, 3.8295212)
+script = ExtResource("12_clge3")
+
 [node name="PuzzleElements" type="Node3D" parent="Decor/CyclopsBlocks" unique_id=1702417705]
 
 [node name="barrel_stack_2" type="Node3D" parent="Decor/CyclopsBlocks/PuzzleElements" unique_id=1417494208]
@@ -1366,8 +1388,22 @@ script = ExtResource("12_4mimg")
 box_id = "box_weight_2"
 display_name = "Caja Placa"
 
+[node name="Box_Weight_7" type="Node3D" parent="Decor/CyclopsBlocks/PuzzleElements" unique_id=521110424]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.501066, 0, 4.5385838)
+script = ExtResource("12_4mimg")
+box_id = "box_weight_2"
+display_name = "Caja Placa"
+
 [node name="Box_Weight_6" type="Node3D" parent="Decor/CyclopsBlocks/PuzzleElements" unique_id=1203927249]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5812058, 0.83440185, 0.4819517)
 script = ExtResource("12_4mimg")
 box_id = "box_weight_2"
 display_name = "Caja Placa"
+
+[node name="crystal_key_orb" type="Node3D" parent="." unique_id=143779648]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.500519, 4.993893, 0.2914405)
+script = ExtResource("11_803oe")
+entity_id = "crystal_key_s3"
+display_name = "Llave de Cristal"
+kind = "CRYSTAL_KEY"
+use_blockout_only = true
