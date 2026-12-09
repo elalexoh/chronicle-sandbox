@@ -77,6 +77,33 @@ static var _glyph_visibility_mode: int = 3 ## GodotMagicVisualAdapter.GlyphVisib
 static var _show_debug_hitbox: bool = false
 static var _show_debug_telemetry: bool = false
 static var _ally_enabled: bool = false
+static var _master_volume_pct: int = 100
+static var _sfx_volume_pct: int = 100
+static var _bgm_volume_pct: int = 100
+
+
+static func get_master_volume_pct() -> int:
+	return _master_volume_pct
+
+
+static func set_master_volume_pct(pct: int) -> void:
+	_master_volume_pct = clampi(pct, 0, 100)
+
+
+static func get_sfx_volume_pct() -> int:
+	return _sfx_volume_pct
+
+
+static func set_sfx_volume_pct(pct: int) -> void:
+	_sfx_volume_pct = clampi(pct, 0, 100)
+
+
+static func get_bgm_volume_pct() -> int:
+	return _bgm_volume_pct
+
+
+static func set_bgm_volume_pct(pct: int) -> void:
+	_bgm_volume_pct = clampi(pct, 0, 100)
 
 
 static func is_ally_enabled() -> bool:
@@ -254,6 +281,9 @@ static func reset_to_defaults() -> void:
 	_show_debug_hitbox = false
 	_show_debug_telemetry = false
 	_ally_enabled = false
+	_master_volume_pct = 100
+	_sfx_volume_pct = 100
+	_bgm_volume_pct = 100
 	_party_roster = null
 	_demo_mode_override = -1
 

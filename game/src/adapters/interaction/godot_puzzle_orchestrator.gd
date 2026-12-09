@@ -29,6 +29,9 @@ var _marker_views: Dictionary = {} ## Node3D (WeightSwitch/CrystalPedestal) -> D
 var _gate_inputs_map: Dictionary = {} ## output_id: String -> Array[String]
 var _gate_ops_map: Dictionary = {} ## output_id: String -> String ("AND" | "OR")
 var _last_summary: String = ""
+var _audio_director: AudioDirectorCore = null
+var _prev_switch_states: Dictionary = {} ## sw.name -> bool
+var _prev_box_positions: Dictionary = {} ## GodotPushableBox -> Vector3
 
 
 func setup(
@@ -66,6 +69,15 @@ func set_arena_layout_config(cfg: ArenaLayoutConfig) -> void:
 	_arena_layout_config = cfg
 
 
+func set_audio_director(director: AudioDirectorCore) -> void:
+	_audio_director = director
+
+
+func _emit_sfx(sfx_id: String) -> void:
+	if _audio_director != null:
+		_audio_director.play_sfx(sfx_id)
+
+
 func register_carryable(entity: CarryableEntityCore, spawn_pos: Vector3) -> void:
 	if entity == null:
 		return
@@ -90,6 +102,8 @@ func refresh_stage_elements() -> void:
 	_pedestals.clear()
 	_carryables.clear()
 	_carryable_spawns.clear()
+	_prev_switch_states.clear()
+	_prev_box_positions.clear()
 	for ent in _carryable_views:
 		var raw_v: Variant = _carryable_views[ent]
 		if is_instance_valid(raw_v):
@@ -247,8 +261,13 @@ func _physics_process(delta: float) -> void:
 			var facing_rad: float = _player.get_locomotion_core().get_facing_angle_rad() if _player.get_locomotion_core() != null else _player.rotation.y
 			var is_pushing: bool = _player.is_push_box_active() if _player.has_method("is_push_box_active") else false
 			var suppress_lift: bool = is_pushing and not _lift_carry_core.is_carrying()
+			var was_carrying: bool = _lift_carry_core.is_carrying()
 			_lift_carry_core.step_interaction(p_pos, facing_rad, suppress_lift, empty_targets, _stage_puzzle_core, delta, _arena_layout_config)
 			var now_carrying: bool = _lift_carry_core.is_carrying()
+			if not was_carrying and now_carrying:
+				_emit_sfx("sfx_lift_object")
+			elif was_carrying and not now_carrying:
+				_emit_sfx("sfx_throw_object")
 			if _player.has_method("set_carrying_state"):
 				_player.set_carrying_state(now_carrying, _lift_carry_core.get_move_speed_multiplier())
 			if _player.has_method("set_carryable_near"):
@@ -277,6 +296,14 @@ func _physics_process(delta: float) -> void:
 					lbl.text = "%s\n%s" % [ent.get_display_name(), InputDeviceCore.get_shared().format_action_prompt("lift", "Levantar")]
 
 	_enforce_anti_softlock()
+	for box in _boxes:
+		if box != null and is_instance_valid(box):
+			var cur_bpos: Vector3 = box.global_position
+			if _prev_box_positions.has(box):
+				var prev_bpos: Vector3 = _prev_box_positions[box] as Vector3
+				if cur_bpos.distance_squared_to(prev_bpos) > 0.0004:
+					_emit_sfx("sfx_box_push")
+			_prev_box_positions[box] = cur_bpos
 	evaluate_now()
 
 
@@ -412,6 +439,13 @@ func evaluate_now() -> void:
 						item.set_ground_y(sw_pos.y + 0.14)
 						item.set_position(Vector3(sw_pos.x, sw_pos.y + 0.14, sw_pos.z))
 						break
+		if _prev_switch_states.has(sw.name):
+			var prev_pressed: bool = bool(_prev_switch_states[sw.name])
+			if not prev_pressed and pressed:
+				_emit_sfx("sfx_plate_press")
+			elif prev_pressed and not pressed:
+				_emit_sfx("sfx_plate_release")
+		_prev_switch_states[sw.name] = pressed
 		_graph.set_input_state(sw.name, pressed)
 		_update_marker_blockout_view(sw, false, pressed)
 
@@ -431,7 +465,10 @@ func evaluate_now() -> void:
 
 	var changes: Dictionary = _graph.evaluate_all()
 	for output_id in changes:
-		gate_output_changed.emit(output_id, bool(changes[output_id]))
+		var is_open: bool = bool(changes[output_id])
+		if is_open:
+			_emit_sfx("sfx_gate_open")
+		gate_output_changed.emit(output_id, is_open)
 
 	var summary: String = _build_summary()
 	if summary != _last_summary:
@@ -574,6 +611,8 @@ func try_interact_fountains(player_pos: Vector3) -> int:
 	for fountain in _fountains:
 		if fountain != null and is_instance_valid(fountain) and fountain.is_player_on_tile(player_pos):
 			total_added += fountain.try_refill_player(player_pos, _inventory)
+	if total_added > 0:
+		_emit_sfx("sfx_fountain_heal")
 	return total_added
 
 
@@ -584,6 +623,7 @@ func _on_magic_impact_detonated(pos: Vector3, _stacked_count: int, element: Stri
 			if rec.try_activate_by_spell(pos, element, 1.65):
 				any_activated = true
 	if any_activated:
+		_emit_sfx("sfx_receptor_activate")
 		evaluate_now()
 
 

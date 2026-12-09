@@ -38,6 +38,8 @@ var _debug_mode_enabled: bool = false
 var _debug_hud_badge: Label = null
 var _debug_col_meshes: Array[MeshInstance3D] = []
 var _debug_col_mat: StandardMaterial3D = null
+var _audio_adapter: GodotAudioAdapter = null
+var _audio_director: AudioDirectorCore = null
 
 
 func setup(
@@ -166,6 +168,12 @@ func setup(
 	var box_arena_cfg: ArenaLayoutConfig = cfg.get("arena_config", null) as ArenaLayoutConfig
 	_push_box_orchestrator.setup(_owner_level, _player, box_arena_cfg, _magic_orchestrator)
 
+	_audio_adapter = GodotAudioAdapter.new()
+	_audio_adapter.name = "AudioAdapter"
+	add_child(_audio_adapter)
+	_audio_director = AudioDirectorCore.new(_audio_adapter.get_port())
+	sync_audio_volumes()
+
 	apply_player_preferences(_player)
 	set_debug_mode(false)
 
@@ -284,11 +292,48 @@ func apply_player_preferences(target_player: GodotPlayerController) -> void:
 		target_player.show_debug_hitbox = _start_menu_core.is_showing_debug_hitbox()
 	if _party_orchestrator != null:
 		_party_orchestrator.set_ally_enabled(_start_menu_core.is_ally_enabled())
+	sync_audio_volumes()
+
+
+func sync_audio_volumes() -> void:
+	if _audio_director == null:
+		return
+	_audio_director.set_bus_volume_pct(AudioCatalogCore.BUS_MASTER, PlayerSessionCore.get_master_volume_pct())
+	_audio_director.set_bus_volume_pct(AudioCatalogCore.BUS_SFX, PlayerSessionCore.get_sfx_volume_pct())
+	_audio_director.set_bus_volume_pct(AudioCatalogCore.BUS_BGM, PlayerSessionCore.get_bgm_volume_pct())
+
+
+func play_sfx(sfx_id: String) -> bool:
+	if _audio_director == null:
+		return false
+	return _audio_director.play_sfx(sfx_id)
+
+
+func play_bgm(bgm_id: String) -> bool:
+	if _audio_director == null:
+		return false
+	return _audio_director.play_bgm(bgm_id)
+
+
+func stop_bgm() -> void:
+	if _audio_director != null:
+		_audio_director.stop_bgm()
+
+
+func fade_out_bgm(duration_sec: float = 1.5) -> void:
+	if _audio_director != null:
+		_audio_director.fade_out_bgm(duration_sec)
+
+
+func get_audio_director() -> AudioDirectorCore:
+	return _audio_director
 
 
 func step_frame(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
+	if _audio_director != null:
+		_audio_director.step(delta)
 	if _magic_orchestrator != null:
 		_magic_orchestrator.tick_visuals(delta)
 	if _party_orchestrator != null:

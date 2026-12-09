@@ -50,6 +50,8 @@ var _stage_puzzle_states: Dictionary = {} ## stage_idx: int -> Dictionary
 var _perimeter_walls_visible: bool = false
 var _dialogue_core: DialogueCore = null
 var _dialogue_ui: GodotDialogueFloatingUI = null
+var _ending_banner_panel: PanelContainer = null
+var _ending_shown: bool = false
 var _pixel_scales: Array[int] = [1, 2, 3, 4, 6, 8]
 
 
@@ -204,18 +206,25 @@ func _setup_inventory_and_bootstrap() -> void:
 		if _player != null:
 			_player.enable_auto_physics_step(true)
 			_player.set_deferred("combat_enabled", true)
+		if not _ending_shown and _current_stage_idx == _stages.size() - 1:
+			_ending_shown = true
+			_show_thank_you_banner()
+			if _bootstrap_gameplay != null:
+				_bootstrap_gameplay.play_bgm("bgm_ending_jingle")
 	)
 	if _hud_layer != null:
 		_hud_layer.add_child(_dialogue_ui)
 	else:
 		add_child(_dialogue_ui)
 	_bootstrap_gameplay.register_dialogue_ui(_dialogue_ui)
+	_bootstrap_gameplay.play_bgm("bgm_dungeon")
 
 
 func _setup_puzzle_orchestrator() -> void:
 	_puzzle_orchestrator = GodotPuzzleOrchestrator.new()
 	_puzzle_orchestrator.name = "GodotPuzzleOrchestrator"
 	add_child(_puzzle_orchestrator)
+	_puzzle_orchestrator.set_audio_director(_bootstrap_gameplay.get_audio_director())
 	_puzzle_orchestrator.gate_output_changed.connect(_on_gate_output_changed)
 	_puzzle_orchestrator.puzzle_summary_changed.connect(_on_puzzle_summary_changed)
 
@@ -269,6 +278,12 @@ func _apply_stage_state(stage_idx: int, is_forward: bool) -> void:
 	_ensure_south_gate_visual(def)
 	_wire_stage_npcs()
 	StageMapRoot.set_node_perimeter_walls_visible(_arena_root, _perimeter_walls_visible)
+
+	if _bootstrap_gameplay != null:
+		if stage_idx == _stages.size() - 1:
+			_bootstrap_gameplay.fade_out_bgm(1.8)
+		elif not _ending_shown:
+			_bootstrap_gameplay.play_bgm("bgm_dungeon")
 
 	_update_stage_banner("")
 
@@ -339,6 +354,12 @@ func _update_magic_hud() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if Engine.is_editor_hint():
 		return
+	if _ending_banner_panel != null and _ending_banner_panel.visible:
+		if _handle_ending_banner_input(event):
+			var vp_end := get_viewport()
+			if vp_end != null:
+				vp_end.set_input_as_handled()
+			return
 	if _dialogue_ui != null and _dialogue_ui.handle_input(event):
 		var vp_dlg := get_viewport()
 		if vp_dlg != null:
@@ -395,6 +416,8 @@ func _check_gate_transitions() -> void:
 
 func _transition_to_stage(next_idx: int, is_forward: bool) -> void:
 	_is_stage_transitioning = true
+	if _bootstrap_gameplay != null:
+		_bootstrap_gameplay.play_sfx("sfx_portal_enter")
 	if _puzzle_orchestrator != null:
 		_stage_puzzle_states[_current_stage_idx] = _puzzle_orchestrator.export_stage_state()
 	_current_stage_idx = clampi(next_idx, 0, maxi(0, _stages.size() - 1))
@@ -623,6 +646,8 @@ func _try_interact_stage_props() -> bool:
 	if chest != null and _puzzle_orchestrator != null and _puzzle_orchestrator.is_output_open("optional_chest"):
 		if Vector2(p_pos.x - chest.global_position.x, p_pos.z - chest.global_position.z).length() <= 1.65:
 			chest.set_meta("looted", true)
+			if _bootstrap_gameplay != null:
+				_bootstrap_gameplay.play_sfx("sfx_loot_pickup")
 			_apply_optional_chest_visual(true)
 			return true
 	return false
@@ -644,12 +669,105 @@ func _wire_stage_npcs() -> void:
 
 
 func _on_stage_npc_interaction_started(target_npc: GodotNpcInteractable) -> void:
+	if _bootstrap_gameplay != null:
+		_bootstrap_gameplay.play_sfx("sfx_dialogue_blip")
 	if _player != null:
 		_player.combat_enabled = false
 		_player.enable_auto_physics_step(false)
 		_player.velocity = Vector3.ZERO
 	if _dialogue_ui != null:
 		_dialogue_ui.start_npc_dialogue(target_npc)
+
+
+func _show_thank_you_banner() -> void:
+	if _hud_layer == null:
+		return
+	if _ending_banner_panel == null:
+		_ending_banner_panel = PanelContainer.new()
+		_ending_banner_panel.name = "ThankYouBannerPanel"
+		_ending_banner_panel.set_anchors_preset(Control.PRESET_CENTER)
+		_ending_banner_panel.custom_minimum_size = Vector2(460.0, 170.0)
+		_ending_banner_panel.offset_left = -230.0
+		_ending_banner_panel.offset_top = -85.0
+		_ending_banner_panel.offset_right = 230.0
+		_ending_banner_panel.offset_bottom = 85.0
+
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0.08, 0.10, 0.16, 0.94)
+		style.border_color = Color(0.95, 0.85, 0.45, 0.98)
+		style.set_border_width_all(3)
+		style.set_corner_radius_all(8)
+		style.content_margin_left = 24.0
+		style.content_margin_right = 24.0
+		style.content_margin_top = 20.0
+		style.content_margin_bottom = 20.0
+		_ending_banner_panel.add_theme_stylebox_override("panel", style)
+
+		var vbox := VBoxContainer.new()
+		vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+		vbox.add_theme_constant_override("separation", 12)
+		_ending_banner_panel.add_child(vbox)
+
+		var title_lbl := Label.new()
+		title_lbl.name = "ThankYouTitleLabel"
+		title_lbl.text = "¡Gracias por jugar!"
+		title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		title_lbl.add_theme_font_size_override("font_size", 28)
+		title_lbl.add_theme_color_override("font_color", Color(1.0, 0.93, 0.58, 1.0))
+		title_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.04, 0.08, 0.95))
+		title_lbl.add_theme_constant_override("outline_size", 4)
+		vbox.add_child(title_lbl)
+
+		var hint_lbl := Label.new()
+		hint_lbl.name = "ThankYouHintLabel"
+		hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hint_lbl.add_theme_font_size_override("font_size", 14)
+		hint_lbl.add_theme_color_override("font_color", Color(0.86, 0.90, 0.96, 1.0))
+		vbox.add_child(hint_lbl)
+
+		_hud_layer.add_child(_ending_banner_panel)
+
+	var hint_node: Label = _ending_banner_panel.find_child("ThankYouHintLabel", true, false) as Label
+	if hint_node != null:
+		if PlayerSessionCore.is_demo_mode():
+			hint_node.text = "Completaste la maqueta de CoralBone.\n[Enter / Espacio] Continuar   |   [Esc] Salir del juego"
+		else:
+			hint_node.text = "Completaste la maqueta de CoralBone.\n[Enter / Espacio] Volver al Hub   |   [Esc] Seguir aquí"
+
+	_ending_banner_panel.visible = true
+	if _bootstrap_gameplay != null:
+		_bootstrap_gameplay.acquire_ui_block(&"ending_banner")
+
+
+func _handle_ending_banner_input(event: InputEvent) -> bool:
+	var confirm_pressed: bool = false
+	var cancel_pressed: bool = false
+	if event is InputEventKey:
+		var k := event as InputEventKey
+		if k.pressed and not k.echo:
+			confirm_pressed = k.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
+			cancel_pressed = k.keycode in [KEY_ESCAPE, KEY_BACKSPACE]
+	elif event is InputEventJoypadButton:
+		var j := event as InputEventJoypadButton
+		if j.pressed and not j.is_echo():
+			confirm_pressed = j.button_index == JOY_BUTTON_A
+			cancel_pressed = j.button_index == JOY_BUTTON_B
+
+	if confirm_pressed:
+		_ending_banner_panel.visible = false
+		if _bootstrap_gameplay != null:
+			_bootstrap_gameplay.release_ui_block(&"ending_banner")
+			if not PlayerSessionCore.is_demo_mode():
+				_bootstrap_gameplay.transition_to(PlayerSessionCore.SCENE_HUB)
+		return true
+	if cancel_pressed:
+		_ending_banner_panel.visible = false
+		if _bootstrap_gameplay != null:
+			_bootstrap_gameplay.release_ui_block(&"ending_banner")
+		if PlayerSessionCore.is_demo_mode() and is_inside_tree():
+			get_tree().quit()
+		return true
+	return false
 
 
 func _on_puzzle_summary_changed(summary_text: String) -> void:

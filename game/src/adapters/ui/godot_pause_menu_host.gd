@@ -198,10 +198,18 @@ func _rebuild_config_options() -> void:
 	if bool(_cfg.get("show_ally_toggle", true)):
 		_option_ids.append("ally_enabled")
 		rows.append({"title": "Aliado IA (Player 2)", "value": "Activo" if _start_menu_core.is_ally_enabled() else "Desactivado", "is_action": false, "disabled": false})
+	if bool(_cfg.get("show_audio_options", true)):
+		_option_ids.append("volume_master")
+		rows.append({"title": "Volumen General", "value": "%d%%" % PlayerSessionCore.get_master_volume_pct(), "is_action": false, "disabled": false})
+		_option_ids.append("volume_sfx")
+		rows.append({"title": "Volumen SFX", "value": "%d%%" % PlayerSessionCore.get_sfx_volume_pct(), "is_action": false, "disabled": false})
+		_option_ids.append("volume_bgm")
+		rows.append({"title": "Volumen Música", "value": "%d%%" % PlayerSessionCore.get_bgm_volume_pct(), "is_action": false, "disabled": false})
 	if bool(_cfg.get("show_return_option", true)):
 		_option_ids.append("return_hub")
 		rows.append({"title": str(_cfg.get("return_label", "Volver al Hub")), "value": "[ Regresar ]", "is_action": true, "disabled": false})
 
+	_start_menu_core.set_custom_options_count(_option_ids.size())
 	_config_adapter.setup_options(rows)
 	_config_adapter.set_feedback_message(_start_menu_core.get_last_action_message())
 
@@ -232,6 +240,18 @@ func _on_config_row_adjusted(index: int, step_dir: int) -> void:
 			var env_cb: Variant = _cfg.get("on_environment_adjusted", null)
 			if env_cb is Callable and (env_cb as Callable).is_valid():
 				(env_cb as Callable).call(opt_id, step_dir, _cfg)
+		"volume_master":
+			var next_master: int = clampi(PlayerSessionCore.get_master_volume_pct() + step_dir * 10, 0, 100)
+			PlayerSessionCore.set_master_volume_pct(next_master)
+			_start_menu_core.set_last_action_message("Volumen General: %d%%" % next_master)
+		"volume_sfx":
+			var next_sfx: int = clampi(PlayerSessionCore.get_sfx_volume_pct() + step_dir * 10, 0, 100)
+			PlayerSessionCore.set_sfx_volume_pct(next_sfx)
+			_start_menu_core.set_last_action_message("Volumen SFX: %d%%" % next_sfx)
+		"volume_bgm":
+			var next_bgm: int = clampi(PlayerSessionCore.get_bgm_volume_pct() + step_dir * 10, 0, 100)
+			PlayerSessionCore.set_bgm_volume_pct(next_bgm)
+			_start_menu_core.set_last_action_message("Volumen Música: %d%%" % next_bgm)
 		_:
 			_toggle_boolean_option(opt_id)
 
