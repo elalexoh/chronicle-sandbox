@@ -6,17 +6,19 @@ extends GutTestLite
 func test_poc_dungeon_sequence_loads_four_linked_stages() -> void:
 	var seq: StageSequence = load("res://levels/poc_dungeon/poc_dungeon.tres") as StageSequence
 	assert_not_null(seq, "poc_dungeon.tres debe cargar como StageSequence")
-	assert_eq(seq.stages.size(), 5, "La maqueta PoC debe tener exactamente 5 stages")
+	assert_eq(seq.stages.size(), 6, "La maqueta PoC debe tener exactamente 6 stages (incluyendo stage_final)")
 
 	var reader := GodotStageMapReader.new()
 	var defs: Array[StageDefinition] = reader.read_sequence(seq)
-	assert_eq(defs.size(), 5, "GodotStageMapReader debe leer los 5 StageDefinition")
+	assert_eq(defs.size(), 6, "GodotStageMapReader debe leer los 6 StageDefinition")
 
 	assert_true(defs[0].has_north_gate, "Stage 1 debe tener NorthGate hacia Stage 2")
 	assert_true(defs[1].has_north_gate and defs[1].has_south_gate, "Stage 2 debe tener puertas Norte y Sur")
 	assert_true(defs[2].has_north_gate and defs[2].has_south_gate, "Stage 3 debe tener puertas Norte y Sur")
 	assert_true(defs[3].has_north_gate and defs[3].has_south_gate, "Stage 4 debe tener puertas Norte y Sur")
-	assert_true(defs[4].has_south_gate and not defs[4].has_north_gate, "Stage 5 debe ser sala terminal con SouthGate")
+	assert_true(defs[4].has_south_gate and defs[4].has_north_gate, "Stage 5 debe tener puertas Norte y Sur")
+	assert_eq(defs[4].challenge.challenge_type, StageChallengeConfig.TYPE_SOLVE_PUZZLES, "Stage 5 debe requerir CrystalPedestal")
+	assert_true(defs[5].has_south_gate and not defs[5].has_north_gate, "Stage Final debe ser sala terminal con SouthGate")
 	assert_eq(defs[4].floors[0].size.x, 16.0, "Stage 5 debe medir 16m de ancho")
 	assert_eq(defs[4].floors[0].size.z, 10.0, "Stage 5 debe medir 10m de profundidad")
 
@@ -47,7 +49,7 @@ func test_poc_dungeon_level_scene_instantiates_with_bootstrap_hierarchy() -> voi
 	if tree != null and tree.root != null:
 		tree.root.add_child(inst)
 		var lvl := inst as PocDungeonLevel
-		assert_eq(lvl._stages.size(), 5, "Debe cargar los 5 stages en PocDungeonLevel")
+		assert_eq(lvl._stages.size(), 6, "Debe cargar los 6 stages en PocDungeonLevel")
 		assert_true(lvl._player.combat_enabled, "PocDungeonLevel debe mantener combate habilitado")
 		assert_true(lvl._player.global_position.distance_to(Vector3(0, 0.15, 3.6)) < 0.5, "Debe posicionar al jugador en entry_spawn de Stage 1")
 		assert_not_null(lvl._arena_root.find_child("Carryable_barrel_intro", true, false), "Stage 1 debe instanciar la vista blockout de barrel_intro")
@@ -78,6 +80,16 @@ func test_poc_dungeon_level_scene_instantiates_with_bootstrap_hierarchy() -> voi
 		lvl._transition_to_stage(1, false)
 		assert_eq(lvl._current_stage_idx, 1, "Debe regresar a Stage 2")
 		assert_true(lvl._puzzle_orchestrator.is_output_open("north_gate"), "El estado resuelto de Stage 2 debe persistir al volver")
+
+		lvl._transition_to_stage(5, true)
+		assert_eq(lvl._current_stage_idx, 5, "Debe transicionar a Stage Final")
+		var cake_npc: GodotNpcInteractable = lvl._arena_root.find_child("PortalCakeNpc", true, false) as GodotNpcInteractable
+		assert_not_null(cake_npc, "Stage Final debe contener PortalCakeNpc")
+		assert_not_null(lvl._arena_root.find_child("HubReturnPortal", true, false), "Stage Final debe contener HubReturnPortal")
+		cake_npc.interact()
+		assert_true(lvl._dialogue_core.is_active(), "Interactuar con PortalCakeNpc debe abrir DialogueCore")
+		assert_eq(str(lvl._dialogue_core.get_current_node().get("text", "")), "The cake is real!", "El diálogo de la torta debe decir 'The cake is real!'")
+		lvl._dialogue_core.end_dialogue()
 
 		inst._physics_process(1.0 / 60.0)
 		inst._process(1.0 / 60.0)

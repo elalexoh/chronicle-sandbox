@@ -48,6 +48,8 @@ var _last_magic_hud_text: String = ""
 var _is_stage_transitioning: bool = false
 var _stage_puzzle_states: Dictionary = {} ## stage_idx: int -> Dictionary
 var _perimeter_walls_visible: bool = false
+var _dialogue_core: DialogueCore = null
+var _dialogue_ui: GodotDialogueFloatingUI = null
 var _pixel_scales: Array[int] = [1, 2, 3, 4, 6, 8]
 
 
@@ -194,6 +196,21 @@ func _setup_inventory_and_bootstrap() -> void:
 	_bootstrap_gameplay.pause_state_changed.connect(_on_pause_state_changed)
 	_bootstrap_gameplay.debug_mode_changed.connect(_on_debug_mode_changed)
 
+	_dialogue_core = DialogueCore.new()
+	_dialogue_ui = GodotDialogueFloatingUI.new()
+	var cam_node: Camera3D = _camera_adapter.camera_node if _camera_adapter != null else null
+	_dialogue_ui.setup(_dialogue_core, cam_node)
+	_dialogue_ui.dialogue_session_ended.connect(func() -> void:
+		if _player != null:
+			_player.enable_auto_physics_step(true)
+			_player.set_deferred("combat_enabled", true)
+	)
+	if _hud_layer != null:
+		_hud_layer.add_child(_dialogue_ui)
+	else:
+		add_child(_dialogue_ui)
+	_bootstrap_gameplay.register_dialogue_ui(_dialogue_ui)
+
 
 func _setup_puzzle_orchestrator() -> void:
 	_puzzle_orchestrator = GodotPuzzleOrchestrator.new()
@@ -250,6 +267,7 @@ func _apply_stage_state(stage_idx: int, is_forward: bool) -> void:
 			push_orch.refresh_scene_elements()
 	_ensure_reset_boxes_tile_visual()
 	_ensure_south_gate_visual(def)
+	_wire_stage_npcs()
 	StageMapRoot.set_node_perimeter_walls_visible(_arena_root, _perimeter_walls_visible)
 
 	_update_stage_banner("")
@@ -320,6 +338,11 @@ func _update_magic_hud() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if Engine.is_editor_hint():
+		return
+	if _dialogue_ui != null and _dialogue_ui.handle_input(event):
+		var vp_dlg := get_viewport()
+		if vp_dlg != null:
+			vp_dlg.set_input_as_handled()
 		return
 	if _is_prop_interact_event(event):
 		if _try_interact_stage_props():
@@ -608,6 +631,25 @@ func _try_interact_stage_props() -> bool:
 func _on_debug_mode_changed(enabled: bool) -> void:
 	_perimeter_walls_visible = enabled
 	StageMapRoot.set_node_perimeter_walls_visible(_arena_root, _perimeter_walls_visible)
+
+
+func _wire_stage_npcs() -> void:
+	if _arena_root == null:
+		return
+	for node in _arena_root.find_children("*", "", true, false):
+		if node is GodotNpcInteractable:
+			var npc := node as GodotNpcInteractable
+			if not npc.interaction_started.is_connected(_on_stage_npc_interaction_started):
+				npc.interaction_started.connect(_on_stage_npc_interaction_started)
+
+
+func _on_stage_npc_interaction_started(target_npc: GodotNpcInteractable) -> void:
+	if _player != null:
+		_player.combat_enabled = false
+		_player.enable_auto_physics_step(false)
+		_player.velocity = Vector3.ZERO
+	if _dialogue_ui != null:
+		_dialogue_ui.start_npc_dialogue(target_npc)
 
 
 func _on_puzzle_summary_changed(summary_text: String) -> void:

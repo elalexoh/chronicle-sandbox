@@ -174,14 +174,14 @@ func _physics_process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if Engine.is_editor_hint() or not _is_player_near:
 		return
-	if _is_interacting and not _dialogue_nodes.is_empty():
+	if _is_interacting and (not _dialogue_nodes.is_empty() or not interaction_started.get_connections().is_empty()):
 		return
 	var triggered: bool = false
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_E or event.keycode == KEY_J or event.keycode == KEY_ENTER:
 			triggered = true
 	elif event is InputEventJoypadButton and event.pressed:
-		if event.button_index == UiControlProfileCore.JOY_CONFIRM:
+		if event.button_index in [UiControlProfileCore.JOY_CONFIRM, JOY_BUTTON_B, JOY_BUTTON_Y]:
 			triggered = true
 	if triggered:
 		interact()

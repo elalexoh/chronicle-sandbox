@@ -1255,9 +1255,12 @@ face_vertex_data = {
 
 [node name="PocStage05" type="Node3D" unique_id=602220861]
 script = ExtResource("1_root")
-stage_title = "SALA 5/5: ARENA DE COMBATE (16x10)"
-objective_text = "Sala básica de combate habilitado (16x10)."
+stage_title = "SALA 5/6: ARENA DE COMBATE Y PUZZLE"
+objective_text = "Lleva la Llave de Cristal al Pedestal para abrir la puerta Norte."
 floor_color = Color(0.28, 0.3, 0.34, 1)
+challenge_type = "SOLVE_PUZZLES"
+challenge_require_switch = false
+challenge_require_pedestal = true
 
 [node name="stage_floor_main" type="Node3D" parent="." unique_id=2141120454]
 script = ExtResource("2_floor")
@@ -1273,6 +1276,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 0)
 script = ExtResource("2_floor")
 size_xz = Vector2(16, 16)
 
+[node name="NorthGate" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.9)
+script = ExtResource("3_gate")
+gap_width = 1.8
+trigger_margin = 0.35
+
 [node name="SouthGate" type="Node3D" parent="." unique_id=679654604]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3209486, 0, 4.9)
 script = ExtResource("3_gate")
@@ -1283,6 +1292,11 @@ trigger_margin = 0.35
 [node name="PlayerSpawn_Entry" type="Node3D" parent="." unique_id=849317444]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3209486, 0, 3.6)
 script = ExtResource("4_spawn")
+
+[node name="PlayerSpawn_Return" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.6)
+script = ExtResource("4_spawn")
+spawn_kind = "RETURN"
 
 [node name="Decor" type="Node3D" parent="." unique_id=1172871253]
 
