@@ -235,6 +235,14 @@ func _physics_process(delta: float) -> void:
 					prev_positions[item] = item.get_position()
 					if item.get_state() == LiftCarryConfig.STATE_CARRIED:
 						item.set_ground_y(p_pos.y)
+			var push_cores: Array[PushableBoxCore] = []
+			for box in _boxes:
+				if box != null and is_instance_valid(box):
+					var bc: PushableBoxCore = box.get_core()
+					if bc != null:
+						push_cores.append(bc)
+			_lift_carry_core.set_pushable_boxes(push_cores)
+
 			var empty_targets: Array[CombatTargetCore] = []
 			var facing_rad: float = _player.get_locomotion_core().get_facing_angle_rad() if _player.get_locomotion_core() != null else _player.rotation.y
 			var is_pushing: bool = _player.is_push_box_active() if _player.has_method("is_push_box_active") else false
@@ -450,45 +458,80 @@ func _resolve_thrown_carryable_collisions(delta: float, prev_positions: Dictiona
 	if space == null:
 		return
 
-	for item in _carryables:
-		if item == null or item.get_state() != LiftCarryConfig.STATE_THROWN:
-			continue
-		var exclude_rids: Array[RID] = []
-		if _player != null and is_instance_valid(_player):
-			exclude_rids.append(_player.get_rid())
-		var raw_v: Variant = _carryable_views.get(item, null)
+	var base_exclude_rids: Array[RID] = []
+	if _player != null and is_instance_valid(_player):
+		base_exclude_rids.append(_player.get_rid())
+	for ent in _carryable_views:
+		var raw_v: Variant = _carryable_views[ent]
 		if is_instance_valid(raw_v):
 			var ground_body := (raw_v as Node).get_node_or_null("GroundBody") as CollisionObject3D
 			if ground_body != null:
-				exclude_rids.append(ground_body.get_rid())
+				base_exclude_rids.append(ground_body.get_rid())
+	for box in _boxes:
+		if box != null and is_instance_valid(box):
+			var box_body := box.get_node_or_null("BoxBody") as CollisionObject3D
+			if box_body != null:
+				base_exclude_rids.append(box_body.get_rid())
+
+	for item in _carryables:
+		if item == null or item.get_state() != LiftCarryConfig.STATE_THROWN:
+			continue
 
 		var pos: Vector3 = item.get_position()
 		var prev_pos: Vector3 = prev_positions.get(item, pos)
 		var vel: Vector3 = item.get_velocity()
+		var half: float = item.get_half_extent()
 		var horiz_vel := Vector3(vel.x, 0.0, vel.z)
 		if horiz_vel.length_squared() > 0.001:
 			var dir_xz: Vector3 = horiz_vel.normalized()
-			var from_pt := Vector3(prev_pos.x, pos.y + 0.35, prev_pos.z) - dir_xz * 0.2
-			var to_pt := Vector3(pos.x, pos.y + 0.35, pos.z) + dir_xz * maxf(0.42, horiz_vel.length() * delta)
-			var wall_q := PhysicsRayQueryParameters3D.create(from_pt, to_pt)
-			wall_q.exclude = exclude_rids
-			wall_q.hit_from_inside = true
-			var wall_hit: Dictionary = space.intersect_ray(wall_q)
-			if not wall_hit.is_empty() and not (wall_hit.get("collider", null) is CharacterBody3D):
-				var hit_pt: Vector3 = wall_hit["position"] as Vector3
-				var clamped_pos := Vector3(hit_pt.x - dir_xz.x * 0.38, pos.y, hit_pt.z - dir_xz.z * 0.38)
+			var side_xz := Vector3(-dir_xz.z, 0.0, dir_xz.x)
+			var lateral_offsets: Array[float] = [0.0, -half * 0.85, half * 0.85]
+			var best_hit_dist: float = INF
+			var best_hit_pt := Vector3.ZERO
+			for lat in lateral_offsets:
+				var lat_vec: Vector3 = side_xz * lat
+				var from_pt := Vector3(prev_pos.x, pos.y + 0.35, prev_pos.z) + lat_vec - dir_xz * 0.15
+				var to_pt := Vector3(pos.x, pos.y + 0.35, pos.z) + lat_vec + dir_xz * maxf(half + 0.05, horiz_vel.length() * delta)
+				var wall_q := PhysicsRayQueryParameters3D.create(from_pt, to_pt)
+				wall_q.exclude = base_exclude_rids
+				wall_q.hit_from_inside = true
+				var wall_hit: Dictionary = space.intersect_ray(wall_q)
+				if not wall_hit.is_empty() and not (wall_hit.get("collider", null) is CharacterBody3D):
+					var hit_pt: Vector3 = wall_hit["position"] as Vector3
+					var d: float = from_pt.distance_squared_to(hit_pt)
+					if d < best_hit_dist:
+						best_hit_dist = d
+						best_hit_pt = hit_pt - lat_vec
+			if best_hit_dist < INF:
+				var clamped_pos := Vector3(best_hit_pt.x - dir_xz.x * (half + 0.03), pos.y, best_hit_pt.z - dir_xz.z * (half + 0.03))
 				item.set_position(clamped_pos)
 				item.set_velocity(Vector3(0.0, vel.y, 0.0))
 				pos = clamped_pos
 
-		var down_q := PhysicsRayQueryParameters3D.create(
-			pos + Vector3(0.0, 0.5, 0.0),
-			pos + Vector3(0.0, -8.0, 0.0)
-		)
-		down_q.exclude = exclude_rids
-		var down_hit: Dictionary = space.intersect_ray(down_q)
-		if not down_hit.is_empty() and not (down_hit.get("collider", null) is CharacterBody3D):
-			item.set_ground_y(float((down_hit["position"] as Vector3).y))
+		var e: float = half * 0.90
+		var down_offsets: Array[Vector2] = [
+			Vector2.ZERO,
+			Vector2(e, e),
+			Vector2(-e, e),
+			Vector2(e, -e),
+			Vector2(-e, -e),
+		]
+		var has_floor_hit: bool = false
+		var highest_floor_y: float = -INF
+		for off in down_offsets:
+			var down_q := PhysicsRayQueryParameters3D.create(
+				pos + Vector3(off.x, 0.5, off.y),
+				pos + Vector3(off.x, -8.0, off.y)
+			)
+			down_q.exclude = base_exclude_rids
+			var down_hit: Dictionary = space.intersect_ray(down_q)
+			if not down_hit.is_empty() and not (down_hit.get("collider", null) is CharacterBody3D):
+				var hit_y: float = float((down_hit["position"] as Vector3).y)
+				if hit_y <= pos.y + 0.35:
+					has_floor_hit = true
+					highest_floor_y = maxf(highest_floor_y, hit_y)
+		if has_floor_hit:
+			item.set_ground_y(highest_floor_y)
 
 	for box in _boxes:
 		if box != null and is_instance_valid(box) and box.global_position.y < -4.0:

@@ -357,3 +357,95 @@ func test_handle_lift_missed_does_not_spawn_yellow_ring_or_floating_text() -> vo
 	)
 	arena_root.free()
 
+
+func test_thrown_barrel_landing_on_edge_stacks_preserving_xz_without_centering() -> void:
+	## Spec 196 RN-03: Al caer en el borde de otra caja, se apila encima conservando su (x, z) sin centrarse
+	var base := CarryableEntityCore.new("base", "Barril Base", LiftCarryConfig.KIND_BARREL, Vector3(0.0, 0.0, 2.0))
+	var thrown := CarryableEntityCore.new("thrown", "Barril Lanzado", LiftCarryConfig.KIND_BARREL, Vector3(0.50, 0.0, 2.0))
+	_lift_core.register_carryable(base)
+	_lift_core.register_carryable(thrown)
+
+	thrown.launch_throw(0.0, _config)
+	thrown.set_position(Vector3(0.50, 1.1, 2.0))
+	thrown.set_velocity(Vector3(0.0, -2.0, 0.0))
+
+	for _i in range(40):
+		_lift_core.step_interaction(Vector3.ZERO, 0.0, false, [], null, _tick_60hz)
+		if thrown.get_state() != LiftCarryConfig.STATE_THROWN:
+			break
+
+	assert_eq(thrown.get_state(), LiftCarryConfig.STATE_STACKED, "Debe apilarse sobre la caja base al caer en el borde")
+	assert_eq(thrown.get_stack_level(), 2, "Alcanza nivel 2")
+	assert_almost_eq(thrown.get_position().y, base.get_height(), 0.001, "Reposa exactamente sobre la tapa superior de la base")
+	assert_almost_eq(thrown.get_position().x, 0.50, 0.001, "Conserva X=0.50 en el borde sin centrarse")
+	assert_almost_eq(thrown.get_position().z, 2.0, 0.001, "Conserva Z=2.0 sin centrarse")
+
+
+func test_thrown_barrel_collides_laterally_with_stationary_barrel_without_overlap() -> void:
+	## Spec 196 RN-02: Impacto lateral en vuelo frena en la cara de contacto sin atravesar
+	var obstacle := CarryableEntityCore.new("obs", "Barril Obstaculo", LiftCarryConfig.KIND_BARREL, Vector3(0.0, 0.0, 2.0))
+	var thrown := CarryableEntityCore.new("thrown", "Barril Lanzado", LiftCarryConfig.KIND_BARREL, Vector3(0.0, 0.2, 0.5))
+	_lift_core.register_carryable(obstacle)
+	_lift_core.register_carryable(thrown)
+
+	thrown.launch_throw(0.0, _config)
+	thrown.set_position(Vector3(0.0, 0.2, 0.5))
+	thrown.set_velocity(Vector3(0.0, 0.0, 8.0))
+
+	for _i in range(45):
+		_lift_core.step_interaction(Vector3.ZERO, 0.0, false, [], null, _tick_60hz)
+
+	var min_sep: float = obstacle.get_half_extent() + thrown.get_half_extent()
+	var z_dist: float = absf(thrown.get_position().z - obstacle.get_position().z)
+	assert_true(z_dist >= min_sep - 0.002, "El barril lanzado nunca debe invadir el AABB del obstáculo (z_dist=%f, min=%f)" % [z_dist, min_sep])
+	assert_eq(thrown.get_state(), LiftCarryConfig.STATE_GROUNDED, "Termina aterrizando en el suelo frente al obstáculo")
+
+
+func test_thrown_barrel_collides_and_stacks_on_pushable_box() -> void:
+	## Spec 196 RN-02/RN-03: Colisión y apilamiento en borde contra PushableBoxCore
+	var push_box := PushableBoxCore.new("pbox", "Caja Pesada", Vector3(0.0, 0.0, 2.0), 0.45)
+	_lift_core.set_pushable_boxes([push_box])
+	var thrown := CarryableEntityCore.new("thrown", "Barril", LiftCarryConfig.KIND_BARREL, Vector3(0.60, 0.0, 2.0))
+	_lift_core.register_carryable(thrown)
+
+	thrown.launch_throw(0.0, _config)
+	thrown.set_position(Vector3(0.60, 1.2, 2.0))
+	thrown.set_velocity(Vector3(0.0, -2.0, 0.0))
+
+	for _i in range(40):
+		_lift_core.step_interaction(Vector3.ZERO, 0.0, false, [], null, _tick_60hz)
+		if thrown.get_state() != LiftCarryConfig.STATE_THROWN:
+			break
+
+	var expected_top: float = push_box.get_half_extent() * 1.9
+	assert_eq(thrown.get_state(), LiftCarryConfig.STATE_GROUNDED, "Aterriza sobre la caja empujable")
+	assert_almost_eq(thrown.get_position().y, expected_top, 0.001, "Queda apoyado sobre la tapa de la PushableBox")
+	assert_almost_eq(thrown.get_position().x, 0.60, 0.001, "Conserva X=0.60 en el borde sin centrarse")
+
+
+func test_thrown_barrel_on_max_stack_height_slides_off_instead_of_overlapping() -> void:
+	## Spec 196 RN-04: Un 4to barril lanzado sobre torre de nivel 3 se expulsa al lado y no se atraviesa
+	var b1 := CarryableEntityCore.new("b1", "B1", LiftCarryConfig.KIND_BARREL, Vector3(0.0, 0.0, 2.0))
+	var b2 := CarryableEntityCore.new("b2", "B2", LiftCarryConfig.KIND_BARREL, Vector3(0.0, 0.0, 2.0))
+	var b3 := CarryableEntityCore.new("b3", "B3", LiftCarryConfig.KIND_BARREL, Vector3(0.0, 0.0, 2.0))
+	b2.mark_stacked_on(b1, 0.75)
+	b3.mark_stacked_on(b2, 0.75)
+	var b4 := CarryableEntityCore.new("b4", "B4", LiftCarryConfig.KIND_BARREL, Vector3(0.1, 0.0, 2.0))
+	_lift_core.register_carryable(b1)
+	_lift_core.register_carryable(b2)
+	_lift_core.register_carryable(b3)
+	_lift_core.register_carryable(b4)
+
+	b4.launch_throw(0.0, _config)
+	b4.set_position(Vector3(0.1, 2.6, 2.0))
+	b4.set_velocity(Vector3(0.0, -2.0, 0.0))
+
+	for _i in range(90):
+		_lift_core.step_interaction(Vector3.ZERO, 0.0, false, [], null, _tick_60hz)
+
+	var min_sep: float = b3.get_half_extent() + b4.get_half_extent()
+	var horiz_sep: float = maxf(absf(b4.get_position().x - b1.get_position().x), absf(b4.get_position().z - b1.get_position().z))
+	assert_true(horiz_sep >= min_sep - 0.002, "El 4to barril debe caer fuera del volumen AABB de la torre")
+	assert_almost_eq(b4.get_position().y, 0.0, 0.001, "Termina en el suelo al lado de la torre")
+
+

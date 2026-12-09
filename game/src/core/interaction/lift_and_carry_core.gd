@@ -86,7 +86,7 @@ func step_interaction(
 		if item == null:
 			continue
 		if item.get_state() == LiftCarryConfig.STATE_THROWN:
-			item.step_thrown_physics(delta, _config, arena_config)
+			item.step_thrown_physics(delta, _config, arena_config, _carryables, _pushable_boxes)
 			if not item.has_applied_throw_hit():
 				_check_thrown_impact(item, combat_targets)
 
