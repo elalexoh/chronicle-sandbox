@@ -182,10 +182,7 @@ func resolve_wall_collisions(point: Vector3, entity_radius: float = 0.42) -> Vec
 
 func is_within_bounds(point: Vector3, margin: float = 0.0) -> bool:
 	if not _floors.is_empty():
-		for f in _floors:
-			if f.contains_xz(point, margin):
-				return true
-		return false
+		return StageGeometryMath.is_inside_union(_floors, point, margin)
 
 	var half_x: float = maxf(0.0, (floor_size.x * 0.5) - margin)
 	var half_z: float = maxf(0.0, (floor_size.z * 0.5) - margin)

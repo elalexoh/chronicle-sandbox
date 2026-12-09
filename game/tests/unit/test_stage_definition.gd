@@ -156,3 +156,26 @@ func test_l_shaped_room_bounds_and_wall_collisions() -> void:
 	assert_ne(resolved, hit_pos, "El muro de la esquina interior debe desplazar al jugador fuera")
 
 
+func test_union_seam_allows_walking_through_adjacent_hallway_with_margin() -> void:
+	## Room_1 [-8..8] x [-5..5], Link [8..16] x [-1..1], Room2 [16..32] x [-8..8]
+	var boxes: Array[StageBox] = [
+		StageBox.new("room1", Vector3(0.0, -0.25, 0.0), Vector3(16.0, 0.5, 10.0)),
+		StageBox.new("link", Vector3(12.0, -0.25, 0.0), Vector3(8.0, 0.5, 2.0)),
+		StageBox.new("room2", Vector3(24.0, -0.25, 0.0), Vector3(16.0, 0.5, 16.0)),
+	]
+	var margin: float = 0.42
+
+	## Cruce directo por la costura X = 8.0 y X = 16.0
+	for test_x in [7.5, 7.8, 8.0, 8.2, 12.0, 15.8, 16.0, 16.2, 24.0]:
+		var pt := Vector3(test_x, 0.0, 0.0)
+		assert_true(StageGeometryMath.is_inside_union(boxes, pt, margin), "Debe permitir cruzar por X=%.2f" % test_x)
+		var clamped := StageGeometryMath.clamp_to_union(boxes, pt, margin)
+		assert_almost_eq(clamped.x, test_x, 0.001, "No debe frenar al jugador en X=%.2f" % test_x)
+
+	## Rozar pared lateral del pasillo justo sobre la costura X=8.0 no debe empujar hacia atrás en X
+	var edge_pt := Vector3(8.0, 0.0, 0.7)
+	var edge_clamped := StageGeometryMath.clamp_to_union(boxes, edge_pt, margin)
+	assert_almost_eq(edge_clamped.x, 8.0, 0.001, "No debe empujar hacia atrás en X=8.0")
+	assert_almost_eq(edge_clamped.z, 0.58, 0.001, "Debe clamped en Z=0.58 dentro del pasillo")
+
+
