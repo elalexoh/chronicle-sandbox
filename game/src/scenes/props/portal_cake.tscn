@@ -1,0 +1,134 @@
+[gd_scene format=3 uid="uid://bsmca5ldd514g"]
+
+[ext_resource type="Texture2D" path="res://assets/textures/props/portal_cake_albedo.png" id="1_cake_tex"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_Plate"]
+shading_mode = 2
+albedo_color = Color(0.86, 0.87, 0.89, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_Plate"]
+top_radius = 0.42
+bottom_radius = 0.35
+height = 0.04
+radial_segments = 12
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="Mat_Cake"]
+shading_mode = 2
+albedo_texture = ExtResource("1_cake_tex")
+texture_filter = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Cake"]
+top_radius = 0.34
+bottom_radius = 0.34
+height = 0.28
+radial_segments = 10
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="Mat_Cream"]
+shading_mode = 2
+albedo_color = Color(0.97, 0.94, 0.88, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_Dollop"]
+radius = 0.055
+height = 0.09
+radial_segments = 6
+rings = 3
+
+[sub_resource type="StandardMaterial3D" id="Mat_Cherry"]
+shading_mode = 2
+albedo_color = Color(0.88, 0.12, 0.16, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_Cherry"]
+radius = 0.065
+height = 0.12
+radial_segments = 6
+rings = 3
+
+[sub_resource type="StandardMaterial3D" id="Mat_Candle"]
+shading_mode = 2
+albedo_color = Color(0.95, 0.92, 0.82, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_Candle"]
+top_radius = 0.018
+bottom_radius = 0.018
+height = 0.14
+radial_segments = 6
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="Mat_Flame"]
+shading_mode = 0
+albedo_color = Color(1, 0.82, 0.25, 1)
+
+[sub_resource type="SphereMesh" id="Mesh_Flame"]
+radius = 0.025
+height = 0.06
+radial_segments = 5
+rings = 2
+
+[node name="PortalCake" type="Node3D"]
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("Mesh_Plate")
+surface_material_override/0 = SubResource("Mat_Plate")
+
+[node name="CakeBody" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+mesh = SubResource("Mesh_Cake")
+surface_material_override/0 = SubResource("Mat_Cake")
+
+[node name="Dollop_0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.23, 0.34, 0)
+mesh = SubResource("Mesh_Dollop")
+surface_material_override/0 = SubResource("Mat_Cream")
+
+[node name="Dollop_1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 0.34, 0.16)
+mesh = SubResource("Mesh_Dollop")
+surface_material_override/0 = SubResource("Mat_Cream")
+
+[node name="Dollop_2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0.23)
+mesh = SubResource("Mesh_Dollop")
+surface_material_override/0 = SubResource("Mat_Cream")
+
+[node name="Dollop_3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, 0.34, 0.16)
+mesh = SubResource("Mesh_Dollop")
+surface_material_override/0 = SubResource("Mat_Cream")
+
+[node name="Dollop_4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.23, 0.34, 0)
+mesh = SubResource("Mesh_Dollop")
+surface_material_override/0 = SubResource("Mat_Cream")
+
+[node name="Dollop_5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, 0.34, -0.16)
+mesh = SubResource("Mesh_Dollop")
+surface_material_override/0 = SubResource("Mat_Cream")
+
+[node name="Dollop_6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, -0.23)
+mesh = SubResource("Mesh_Dollop")
+surface_material_override/0 = SubResource("Mat_Cream")
+
+[node name="Dollop_7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 0.34, -0.16)
+mesh = SubResource("Mesh_Dollop")
+surface_material_override/0 = SubResource("Mat_Cream")
+
+[node name="Cherry" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0.08)
+mesh = SubResource("Mesh_Cherry")
+surface_material_override/0 = SubResource("Mat_Cherry")
+
+[node name="Candle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.39, -0.05)
+mesh = SubResource("Mesh_Candle")
+surface_material_override/0 = SubResource("Mat_Candle")
+
+[node name="Flame" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, -0.05)
+mesh = SubResource("Mesh_Flame")
+surface_material_override/0 = SubResource("Mat_Flame")

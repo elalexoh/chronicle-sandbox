@@ -6,7 +6,8 @@
 [ext_resource type="PackedScene" path="res://levels/poc_dungeon/stages/stage_03.tscn" id="4_stg3"]
 [ext_resource type="PackedScene" path="res://levels/poc_dungeon/stages/stage_04.tscn" id="5_stg4"]
 [ext_resource type="PackedScene" path="res://levels/poc_dungeon/stages/stage_05.tscn" id="6_stg5"]
+[ext_resource type="PackedScene" path="res://levels/poc_dungeon/stages/stage_final.tscn" id="7_stgfinal"]
 
 [resource]
 script = ExtResource("1_seq")
-stages = Array[PackedScene]([ExtResource("2_stg1"), ExtResource("3_stg2"), ExtResource("4_stg3"), ExtResource("5_stg4"), ExtResource("6_stg5")])
+stages = Array[PackedScene]([ExtResource("2_stg1"), ExtResource("3_stg2"), ExtResource("4_stg3"), ExtResource("5_stg4"), ExtResource("6_stg5"), ExtResource("7_stgfinal")])
