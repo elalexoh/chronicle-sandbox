@@ -928,6 +928,8 @@ func receive_enemy_hit(
 	invuln_sec: float = 0.8,
 	stun_sec: float = 0.22
 ) -> int:
+	if _combat_core != null and _combat_core.is_dash_invulnerable():
+		return 0
 	var stats: ClavatStatsCore = get_stats_core()
 	var res: Dictionary = _damage_receiver.receive_hit(
 		stats, raw_damage, knockback_dir, knockback_speed, swing_id, invuln_sec, stun_sec
@@ -1350,7 +1352,7 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 
 	var in_attack_lock: bool = _combat_core.is_in_attack_lock()
 	var brake_step: bool = false
-	if in_attack_lock:
+	if in_attack_lock and not _combat_core.is_dashing():
 		var arena: Variant = _resolve_combat_arena()
 		if arena != null and arena.has_method("get_living_target_positions"):
 			var target_positions: Array[Vector3] = arena.get_living_target_positions()
@@ -1360,6 +1362,7 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 	var speed_mult: float = _combat_core.get_move_speed_multiplier() * _carry_speed_multiplier
 	var is_hitstopped: bool = _combat_core.get_hitstop_frames_remaining() > 0
 	var jump_cancelled: bool = _combat_core.consume_jump_cancel_request()
+	var atk3_jump_imp: float = _combat_core.consume_attack_3_jump_impulse()
 	var prev_horiz_vel := Vector2(velocity.x, velocity.z)
 
 	velocity = _locomotion_core.compute_velocity(
@@ -1371,7 +1374,9 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 		in_attack_lock,
 		in_attack_lock or holding_y or _push_box_active
 	)
-	if jump_cancelled and on_floor_before and _locomotion_config != null:
+	if atk3_jump_imp > 0.0 and on_floor_before:
+		velocity.y = atk3_jump_imp
+	elif jump_cancelled and on_floor_before and _locomotion_config != null:
 		velocity.y = _locomotion_config.jump_velocity
 
 	if _combat_core != null:

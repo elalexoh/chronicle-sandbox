@@ -13,6 +13,7 @@ const STATE_CHARGING: String = "CHARGING"
 const STATE_CHARGE_READY: String = "CHARGE_READY"
 const STATE_CHARGE_ATTACK: String = "CHARGE_ATTACK"
 const STATE_JUMP_ATTACK: String = "JUMP_ATTACK"
+const STATE_DASH: String = "DASH"
 
 const PHASE_STANDBY: String = "STANDBY"
 const PHASE_LEAD_IN: String = "LEAD_IN"
@@ -33,6 +34,8 @@ var _hitstop_frames_remaining: int = 0
 var _last_hitstop_swing_id: int = -1
 var _jump_buffer_frames_remaining: int = 0
 var _jump_cancel_ready: bool = false
+var _dash_cooldown_frames_remaining: int = 0
+var _pending_attack_3_jump_impulse: float = 0.0
 
 
 func _init(config: MeleeCombatConfig = null, input_port: PlayerInputPort = null) -> void:
@@ -57,6 +60,7 @@ func step_combat(
 	var next_facing_rad: float = current_facing_rad
 	var just_pressed_a: bool = _input.is_button_a_just_pressed()
 	var held_a: bool = _input.is_button_a_held()
+	var just_pressed_dash: bool = _input.is_dash_just_pressed()
 
 	if is_on_floor and _state != STATE_JUMP_ATTACK:
 		_air_attack_used = false
@@ -85,6 +89,7 @@ func step_combat(
 			is_on_floor,
 			just_pressed_a,
 			held_a,
+			just_pressed_dash,
 			next_facing_rad,
 			dpad_deadzone,
 			quantize_8_dir,
@@ -92,6 +97,7 @@ func step_combat(
 			camera_yaw_rad
 		)
 		just_pressed_a = false
+		just_pressed_dash = false
 
 	return next_facing_rad
 
@@ -146,6 +152,10 @@ func get_attack_phase() -> String:
 			elif _state_frame <= _config.jump_attack_active_end:
 				return PHASE_ATTACK
 			return PHASE_FOLLOW_THROUGH
+		STATE_DASH:
+			if _state_frame <= _config.dash_active_frames:
+				return PHASE_ATTACK
+			return PHASE_FOLLOW_THROUGH
 		_:
 			return PHASE_STANDBY
 
@@ -174,8 +184,27 @@ func is_in_attack_lock() -> bool:
 		or _state == STATE_ATTACK_2
 		or _state == STATE_ATTACK_3
 		or _state == STATE_CHARGE_ATTACK
+		or _state == STATE_DASH
 		or (_state == STATE_JUMP_ATTACK and _is_landing_recovery)
 	)
+
+
+func is_dashing() -> bool:
+	return _state == STATE_DASH
+
+
+func is_dash_invulnerable() -> bool:
+	return _state == STATE_DASH and _state_frame <= _config.dash_iframes_end_frame
+
+
+func get_dash_cooldown_frames() -> int:
+	return _dash_cooldown_frames_remaining
+
+
+func consume_attack_3_jump_impulse() -> float:
+	var imp: float = _pending_attack_3_jump_impulse
+	_pending_attack_3_jump_impulse = 0.0
+	return imp
 
 
 func is_charging() -> bool:
@@ -208,7 +237,8 @@ func should_brake_step_for_targets(
 	facing_rad: float,
 	target_positions: Array[Vector3]
 ) -> bool:
-	if _state != STATE_ATTACK_1 and _state != STATE_ATTACK_2 and _state != STATE_ATTACK_3:
+	var is_charge_thrust: bool = (_state == STATE_CHARGE_ATTACK and not _config.charge_attack_is_spin)
+	if _state != STATE_ATTACK_1 and _state != STATE_ATTACK_2 and _state != STATE_ATTACK_3 and not is_charge_thrust:
 		return false
 	if target_positions.is_empty():
 		return false
@@ -243,6 +273,12 @@ func get_step_forward_velocity(facing_rad: float, brake_for_target: bool = false
 		STATE_ATTACK_3:
 			if _state_frame <= _config.attack_3_step_frames:
 				fx32_step = _config.attack_3_step_fx32
+		STATE_CHARGE_ATTACK:
+			if not _config.charge_attack_is_spin and _state_frame <= _config.charge_attack_step_frames:
+				fx32_step = _config.charge_attack_step_fx32
+		STATE_DASH:
+			if _state_frame <= _config.dash_active_frames:
+				fx32_step = _config.dash_speed_fx32
 		STATE_JUMP_ATTACK:
 			if not _is_landing_recovery and _state_frame > _config.jump_attack_hangtime_frames:
 				fx32_step = _config.jump_attack_forward_step_fx32
@@ -305,7 +341,7 @@ func get_current_attack_hitstop_frames() -> int:
 
 
 func is_spin_attack() -> bool:
-	return _state == STATE_CHARGE_ATTACK
+	return _state == STATE_CHARGE_ATTACK and _config.charge_attack_is_spin
 
 
 func is_heavy_attack() -> bool:
@@ -332,6 +368,8 @@ func reset() -> void:
 	_hitstop_frames_remaining = 0
 	_jump_buffer_frames_remaining = 0
 	_jump_cancel_ready = false
+	_dash_cooldown_frames_remaining = 0
+	_pending_attack_3_jump_impulse = 0.0
 
 
 func notify_jump_pressed_during_combat() -> void:
@@ -367,6 +405,7 @@ func _step_single_tick(
 	is_on_floor: bool,
 	just_pressed_a: bool,
 	held_a: bool,
+	just_pressed_dash: bool,
 	current_facing_rad: float,
 	dpad_deadzone: float,
 	quantize_8_dir: bool = true,
@@ -377,6 +416,12 @@ func _step_single_tick(
 
 	if _jump_buffer_frames_remaining > 0:
 		_jump_buffer_frames_remaining -= 1
+
+	if _state != STATE_DASH and _dash_cooldown_frames_remaining > 0:
+		_dash_cooldown_frames_remaining -= 1
+
+	if _can_start_dash(is_on_floor, just_pressed_dash):
+		return _enter_dash_state(next_facing_rad, dpad_deadzone, quantize_8_dir, camera_relative, camera_yaw_rad)
 
 	if is_on_floor and held_a:
 		_a_hold_frames += 1
@@ -458,9 +503,18 @@ func _step_single_tick(
 
 		STATE_CHARGE_ATTACK:
 			_state_frame += 1
-			if _state_frame >= _config.charge_attack_total_frames:
+			if _try_cancel_follow_through(_config.charge_attack_faf_frame, dpad_deadzone):
+				return next_facing_rad
+			elif _state_frame >= _config.charge_attack_total_frames:
 				_state = STATE_IDLE
 				_state_frame = 0
+
+		STATE_DASH:
+			_state_frame += 1
+			if _state_frame >= _config.dash_total_frames:
+				_state = STATE_IDLE
+				_state_frame = 0
+				_dash_cooldown_frames_remaining = maxi(0, _config.dash_cooldown_frames)
 
 		STATE_JUMP_ATTACK:
 			if not _is_landing_recovery:
@@ -495,6 +549,44 @@ func _step_single_tick(
 	return next_facing_rad
 
 
+func _can_start_dash(is_on_floor: bool, just_pressed_dash: bool) -> bool:
+	if not is_on_floor or not just_pressed_dash or _dash_cooldown_frames_remaining > 0:
+		return false
+	match _state:
+		STATE_IDLE, STATE_CHARGING, STATE_CHARGE_READY:
+			return true
+		STATE_ATTACK_1:
+			return _state_frame > _config.attack_1_active_end
+		STATE_ATTACK_2:
+			return _state_frame > _config.attack_2_active_end
+		STATE_ATTACK_3:
+			return _state_frame > _config.attack_3_active_end
+		STATE_CHARGE_ATTACK:
+			return _state_frame > _config.charge_attack_active_end
+		STATE_JUMP_ATTACK:
+			return _is_landing_recovery
+		_:
+			return false
+
+
+func _enter_dash_state(
+	current_facing_rad: float,
+	dpad_deadzone: float,
+	quantize_8_dir: bool = true,
+	camera_relative: bool = false,
+	camera_yaw_rad: float = 0.0
+) -> float:
+	_state = STATE_DASH
+	_state_frame = 1
+	_a_hold_frames = 0
+	_buffered_next_combo = false
+	_jump_buffer_frames_remaining = 0
+	_jump_cancel_ready = false
+	_is_landing_recovery = false
+	_landing_recovery_frame = 0
+	return _resolve_facing_from_input(current_facing_rad, dpad_deadzone, quantize_8_dir, camera_relative, camera_yaw_rad)
+
+
 func _enter_attack_state(
 	target_state: String,
 	current_facing_rad: float,
@@ -509,7 +601,19 @@ func _enter_attack_state(
 	_buffered_next_combo = false
 	_is_landing_recovery = false
 	_landing_recovery_frame = 0
+	if target_state == STATE_ATTACK_3:
+		_pending_attack_3_jump_impulse = maxf(0.0, _config.attack_3_jump_velocity)
 
+	return _resolve_facing_from_input(current_facing_rad, dpad_deadzone, quantize_8_dir, camera_relative, camera_yaw_rad)
+
+
+func _resolve_facing_from_input(
+	current_facing_rad: float,
+	dpad_deadzone: float,
+	quantize_8_dir: bool = true,
+	camera_relative: bool = false,
+	camera_yaw_rad: float = 0.0
+) -> float:
 	var resolved_dir: Vector2 = PlayerLocomotionConfig.resolve_direction_vector(
 		_input.get_dpad_vector(),
 		dpad_deadzone,

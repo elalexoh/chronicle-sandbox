@@ -139,8 +139,8 @@ func test_combo_allows_8_direction_reorientation_between_slashes() -> void:
 	assert_true(step_vel_2.x > 0.0, "El micro-impulso de ATTACK_2 ahora empuja en dirección +X")
 
 
-func test_holding_button_a_charges_at_half_speed_and_releases_spin_slash_360() -> void:
-	## RN-02 / Escenario 3: Mantener [A] carga al 50% de velocidad y soltar dispara Spin Slash 360°
+func test_holding_button_a_charges_at_half_speed_and_releases_frontal_thrust() -> void:
+	## RN-06: Mantener [A] carga al 50% de velocidad y soltar dispara estocada frontal cargada
 	_fake_input.button_a_held = true
 	for _i in range(_config.charge_threshold_frames):
 		_combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz)
@@ -159,12 +159,13 @@ func test_holding_button_a_charges_at_half_speed_and_releases_spin_slash_360() -
 
 	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_CHARGE_READY, "Al completar los frames de carga pasa a CHARGE_READY")
 
-	## Soltar [A] -> ejecuta CHARGE_ATTACK (Spin Slash 360°)
+	## Soltar [A] -> ejecuta CHARGE_ATTACK (estocada frontal)
 	_fake_input.button_a_held = false
 	_combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz)
 	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_CHARGE_ATTACK, "Soltar [A] desde CHARGE_READY dispara CHARGE_ATTACK")
-	assert_true(_combat_core.is_spin_attack(), "CHARGE_ATTACK es un corte circular 360°")
+	assert_false(_combat_core.is_spin_attack(), "CHARGE_ATTACK v2 es estocada frontal, no spin 360°")
 	assert_true(_combat_core.is_heavy_attack(), "CHARGE_ATTACK es un golpe pesado con 5 frames de hitstop")
+	assert_true(_combat_core.get_step_forward_velocity(0.0).z > 0.0, "Estocada frontal debe impulsar hacia adelante")
 
 
 func test_air_jump_attack_triggers_once_per_jump_and_resets_on_landing() -> void:
@@ -314,4 +315,132 @@ func test_editor_friendly_knockback_multiplier_and_player_exports() -> void:
 	assert_eq(p_cfg.attack_3_knockback_fx32, 900, "El @export attack_3_knockback_fx32 debe sincronizar MeleeCombatConfig")
 	assert_almost_eq(p_cfg.knockback_damping_per_frame, 0.60, 0.001, "El @export knockback_damping_per_frame debe sincronizar MeleeCombatConfig")
 	player.free()
+
+
+func test_attack_3_emits_short_jump_impulse_and_charge_hits_frontal_only() -> void:
+	## RN-05 & RN-06: Attack 3 emite impulso vertical determinista; Charge Attack golpea solo al frente
+	_fake_input.button_a_just_pressed = true
+	_combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz)
+	_fake_input.button_a_just_pressed = false
+
+	for _i in range(4):
+		_combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz)
+	_fake_input.button_a_just_pressed = true
+	_combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz)
+	_fake_input.button_a_just_pressed = false
+	while _combat_core.get_state() == MeleeCombatCore.STATE_ATTACK_1:
+		_combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz)
+
+	for _i in range(4):
+		_combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz)
+	_fake_input.button_a_just_pressed = true
+	_combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz)
+	_fake_input.button_a_just_pressed = false
+	while _combat_core.get_state() == MeleeCombatCore.STATE_ATTACK_2:
+		_combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz)
+
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_ATTACK_3)
+	var jump_imp: float = _combat_core.consume_attack_3_jump_impulse()
+	assert_almost_eq(jump_imp, _config.attack_3_jump_velocity, 0.001, "ATTACK_3 debe emitir su impulso vertical")
+	assert_almost_eq(_combat_core.consume_attack_3_jump_impulse(), 0.0, 0.001, "El impulso vertical se consume una sola vez")
+
+	## Probar Charge Attack frontal vs objetivo detrás y objetivo al frente
+	_combat_core.reset()
+	_fake_input.button_a_held = true
+	for _i in range(_config.charge_ready_frames + 1):
+		_combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz)
+	_fake_input.button_a_held = false
+	_combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz)
+	while not _combat_core.is_hitbox_active():
+		_combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz)
+
+	var front_t := CombatTargetCore.new("front", "Front", 100, 0, false, Vector3(0.0, 0.0, 2.05))
+	var back_t := CombatTargetCore.new("back", "Back", 100, 0, false, Vector3(0.0, 0.0, -1.2))
+	var hits: int = _resolver.resolve_active_hitbox(Vector3.ZERO, 0.0, _combat_core, [front_t, back_t])
+	assert_eq(hits, 1, "Estocada frontal solo debe golpear al objetivo frontal")
+	assert_true(front_t.get_current_hp() < 100, "Objetivo frontal en alcance extendido recibe daño")
+	assert_eq(back_t.get_current_hp(), 100, "Objetivo en la espalda queda intacto")
+	assert_true(_combat_core.should_brake_step_for_targets(Vector3.ZERO, 0.0, [Vector3(0.0, 0.0, 1.0)]), "Estocada frontal respeta anti-overshoot")
+
+
+func test_dash_evasion_8dir_iframes_cooldown_and_recovery_cancel() -> void:
+	## RN-07, RN-08, RN-09, RN-10: Dash 8-dir, i-frames, cooldown, cancel de FOLLOW_THROUGH y restricciones
+	_fake_input.dpad_vector = Vector2(1.0, 0.0)
+	_fake_input.dash_just_pressed = true
+	var facing: float = _combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz)
+	_fake_input.dash_just_pressed = false
+
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_DASH, "Presionar Dash en suelo entra en STATE_DASH")
+	assert_true(_combat_core.is_dashing(), "is_dashing() debe ser true")
+	assert_true(_combat_core.is_dash_invulnerable(), "Dash otorga i-frames al iniciar")
+	assert_false(_combat_core.is_hitbox_active(), "Dash evasivo no activa hitbox de daño")
+	assert_almost_eq(facing, PI * 0.5, 0.001, "Dash orienta al personaje en la dirección de entrada")
+	assert_true(_combat_core.get_step_forward_velocity(facing).x > 0.0, "Impulso de Dash empuja en +X")
+
+	## Completar Dash -> pasa a IDLE con cooldown activo
+	while _combat_core.is_dashing():
+		_combat_core.step_combat(true, false, facing, 0.2, _tick_60hz)
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_IDLE, "Al completar Dash vuelve a IDLE")
+	assert_false(_combat_core.is_dash_invulnerable(), "Al salir de Dash terminan los i-frames")
+	assert_eq(_combat_core.get_dash_cooldown_frames(), _config.dash_cooldown_frames, "Cooldown de Dash queda armado")
+
+	## Intentar otro Dash inmediatamente durante cooldown -> rechazado
+	_fake_input.dash_just_pressed = true
+	_combat_core.step_combat(true, false, facing, 0.2, _tick_60hz)
+	_fake_input.dash_just_pressed = false
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_IDLE, "No permite Dash durante cooldown")
+
+	## Esperar a que expire cooldown
+	for _i in range(_config.dash_cooldown_frames):
+		_combat_core.step_combat(true, false, facing, 0.2, _tick_60hz)
+	assert_eq(_combat_core.get_dash_cooldown_frames(), 0, "Cooldown llega a 0")
+
+	## Cancelar FOLLOW_THROUGH de ATTACK_1 con Dash
+	_fake_input.button_a_just_pressed = true
+	_combat_core.step_combat(true, false, facing, 0.2, _tick_60hz)
+	_fake_input.button_a_just_pressed = false
+	while _combat_core.get_state_frame() <= _config.attack_1_active_end:
+		_combat_core.step_combat(true, false, facing, 0.2, _tick_60hz)
+	assert_eq(_combat_core.get_attack_phase(), MeleeCombatCore.PHASE_FOLLOW_THROUGH)
+
+	_fake_input.dash_just_pressed = true
+	_combat_core.step_combat(true, false, facing, 0.2, _tick_60hz)
+	_fake_input.dash_just_pressed = false
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_DASH, "Dash cancela FOLLOW_THROUGH de ATTACK_1")
+
+	## Caso borde: Bloqueado si lleva un objeto o está en el aire
+	_combat_core.reset()
+	_fake_input.dash_just_pressed = true
+	_combat_core.step_combat(true, false, 0.0, 0.2, _tick_60hz, true)
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_IDLE, "Dash bloqueado mientras carga objeto")
+	_combat_core.step_combat(false, false, 0.0, 0.2, _tick_60hz, false)
+	_fake_input.dash_just_pressed = false
+	assert_eq(_combat_core.get_state(), MeleeCombatCore.STATE_IDLE, "Dash aéreo bloqueado")
+
+
+func test_durazno_combo_v2_loads_six_clips_and_preserves_backup() -> void:
+	## RN-01, RN-02, RN-03: Respaldo intacto y carga de 6 clips v2 en Durazno
+	assert_true(ResourceLoader.exists("res://assets/models/characters/durazno/durazno_lowpoly.glb"), "Respaldo durazno_lowpoly.glb intacto")
+	assert_true(ResourceLoader.exists("res://assets/models/characters/durazno/durazno_animations.fbx"), "Respaldo durazno_animations.fbx intacto")
+	assert_true(ResourceLoader.exists("res://assets/models/characters/durazno/durazno_combo_v2.glb"), "Paquete nuevo durazno_combo_v2.glb existe")
+
+	var pivot := Node3D.new()
+	var body := Node3D.new()
+	body.add_child(pivot)
+	var cfg := CharacterVisualConfig.new()
+	cfg.model_resource_path = cfg.durazno_model_resource_path
+	var adapter := GodotCharacterVisualAdapter.new(pivot, body, cfg)
+	var ap := adapter.get_animation_player()
+	assert_not_null(ap, "Durazno debe tener AnimationPlayer")
+	for clip_name in [
+		"Durazno_Attack_1",
+		"Durazno_Attack_2",
+		"Durazno_Attack_3",
+		"Durazno_Charge_Stance",
+		"Durazno_Charge_Attack",
+		"Durazno_Dash",
+	]:
+		assert_true(ap.has_animation(clip_name), "AnimationPlayer debe tener clip v2: %s" % clip_name)
+	adapter.cleanup_visual_materials()
+	body.free()
 

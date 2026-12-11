@@ -25,7 +25,8 @@ func resolve_active_hitbox(
 
 	var swing_id: int = combat_core.get_swing_id()
 	var is_spin: bool = combat_core.is_spin_attack()
-	var max_reach: float = _config.charge_attack_radius if is_spin else _config.melee_reach
+	var is_charge_thrust: bool = (combat_core.get_state() == MeleeCombatCore.STATE_CHARGE_ATTACK and not is_spin)
+	var max_reach: float = _config.charge_attack_radius if is_spin else (_config.charge_attack_reach if is_charge_thrust else _config.melee_reach)
 	var forward_dir := Vector3(sin(attacker_facing_rad), 0.0, cos(attacker_facing_rad))
 	var hits_landed: int = 0
 
@@ -60,7 +61,7 @@ func resolve_active_hitbox(
 			hitstop_frames,
 			_config.target_flash_frames
 		)
-		if is_spin:
+		if is_spin or is_charge_thrust:
 			target.mark_heavy_hit()
 
 		combat_core.apply_attacker_hitstop(hitstop_frames)

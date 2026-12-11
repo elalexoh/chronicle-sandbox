@@ -146,6 +146,7 @@ static func is_combat_state(state_name: String) -> bool:
 		or state_name == CharacterVisualConfig.STATE_ATTACK_3
 		or state_name == CharacterVisualConfig.STATE_CHARGE_ATTACK
 		or state_name == CharacterVisualConfig.STATE_JUMP_ATTACK
+		or state_name == CharacterVisualConfig.STATE_DASH
 	)
 
 

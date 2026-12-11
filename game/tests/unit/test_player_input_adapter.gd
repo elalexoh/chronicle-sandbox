@@ -67,3 +67,35 @@ func test_adapter_menu_navigation_flags_and_camera_snap() -> void:
 	assert_false(adapter.is_menu_right_just_pressed())
 	assert_false(adapter.is_menu_confirm_just_pressed())
 	assert_false(adapter.is_menu_cancel_just_pressed())
+
+
+func test_dash_binding_ctrl_and_triggers_with_ui_latch() -> void:
+	var adapter := GodotPlayerInputAdapter.new()
+	adapter.set_ignore_hardware_inputs(true)
+
+	# 1. Teclado: Ctrl activa Dash
+	adapter.set_simulated_key(KEY_CTRL, true)
+	adapter.poll_frame()
+	assert_true(adapter.is_dash_just_pressed(), "Ctrl debe activar is_dash_just_pressed")
+	assert_true(adapter.is_dash_held(), "Ctrl debe activar is_dash_held")
+
+	# 2. UI latch al soltar bloqueo mientras Ctrl sigue presionado
+	adapter.acquire_input_block(&"ui")
+	adapter.release_input_block(&"ui")
+	assert_true(adapter.is_action_latched(&"dash"), "Dash debe quedar latcheado si Ctrl sigue pulsado")
+	adapter.poll_frame()
+	assert_false(adapter.is_dash_just_pressed(), "No debe disparar Dash mientras está latcheado")
+	adapter.set_simulated_key(KEY_CTRL, false)
+	adapter.poll_frame()
+	assert_false(adapter.is_action_latched(&"dash"), "Latch de Dash se libera al soltar Ctrl")
+
+	# 3. Gamepad: LT y RT activan Dash
+	adapter.set_simulated_axis(JOY_AXIS_TRIGGER_RIGHT, 0.85)
+	adapter.poll_frame()
+	assert_true(adapter.is_dash_just_pressed(), "RT >= 0.5 debe disparar Dash")
+	adapter.set_simulated_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
+	adapter.poll_frame()
+
+	adapter.set_simulated_axis(JOY_AXIS_TRIGGER_LEFT, 0.85)
+	adapter.poll_frame()
+	assert_true(adapter.is_dash_just_pressed(), "LT >= 0.5 debe disparar Dash")

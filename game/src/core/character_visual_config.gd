@@ -16,6 +16,7 @@ const STATE_CHARGING: String = "CHARGING"
 const STATE_CHARGE_READY: String = "CHARGE_READY"
 const STATE_CHARGE_ATTACK: String = "CHARGE_ATTACK"
 const STATE_JUMP_ATTACK: String = "JUMP_ATTACK"
+const STATE_DASH: String = "DASH"
 const STATE_PUSH: String = "PUSH"
 const STATE_PULL: String = "PULL"
 
@@ -99,6 +100,7 @@ var durazno_walk_animation_path: String = "res://assets/models/characters/durazn
 var durazno_idle_animation_path: String = "res://assets/models/characters/durazno/Durazno_Breathing_Idle.fbx"
 var durazno_jump_animation_path: String = "res://assets/models/characters/deeply/Jumping.fbx"
 var durazno_animations_path: String = "res://assets/models/characters/durazno/durazno_animations.fbx"
+var durazno_combo_v2_path: String = "res://assets/models/characters/durazno/durazno_combo_v2.glb"
 ## Escalas de velocidad de reproducción para caminata y carrera
 var walk_animation_speed: float = 0.85
 var run_animation_speed: float = 1.25
@@ -125,6 +127,12 @@ func get_durazno_jump_path() -> String:
 func get_durazno_animations_path() -> String:
 	if ResourceLoader.exists(durazno_animations_path):
 		return durazno_animations_path
+	return ""
+
+
+func get_durazno_combo_v2_path() -> String:
+	if ResourceLoader.exists(durazno_combo_v2_path):
+		return durazno_combo_v2_path
 	return ""
 
 
