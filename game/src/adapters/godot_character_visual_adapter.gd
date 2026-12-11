@@ -19,6 +19,7 @@ var _ground_raycast: RayCast3D
 var _right_hand_socket: Node3D
 var _left_hand_socket: Node3D
 var _sword_pivot: Node3D
+var _offhand_pivot: Node3D
 var _sword_blade_mesh: MeshInstance3D
 var _sword_blade_mat: StandardMaterial3D
 var _sword_guard_mat: StandardMaterial3D
@@ -149,6 +150,8 @@ var _weapon_visual_profile: WeaponVisualProfile = null
 var _right_hand_bone_attachment: BoneAttachment3D = null
 var _left_hand_bone_attachment: BoneAttachment3D = null
 var _active_weapon_node: Node3D = null
+var _active_offhand_weapon_node: Node3D = null
+var _has_explicit_weapon_profile: bool = false
 var _is_jump_attack_landing: bool = false
 var _jump_attack_landing_frame: int = 0
 
@@ -203,7 +206,12 @@ func get_weapon_visual_profile() -> WeaponVisualProfile:
 
 
 func set_weapon_visual_profile(profile: WeaponVisualProfile) -> void:
-	_weapon_visual_profile = profile if profile != null else WeaponVisualProfile.create_default_sword()
+	_has_explicit_weapon_profile = (profile != null)
+	if profile != null:
+		_weapon_visual_profile = profile
+	else:
+		var model_path: String = _config.model_resource_path if _config != null else ""
+		_weapon_visual_profile = WeaponVisualProfile.create_default_for_model(model_path)
 	_rebuild_weapon_in_socket()
 
 
@@ -337,9 +345,21 @@ func get_sword_pivot() -> Node3D:
 	return _sword_pivot
 
 
+func get_offhand_pivot() -> Node3D:
+	return _offhand_pivot
+
+
 func get_sword_model_instance() -> Node3D:
+	if _active_weapon_node != null and is_instance_valid(_active_weapon_node):
+		return _active_weapon_node
 	if _sword_pivot != null:
 		return _sword_pivot.get_node_or_null("ExecutionerPSXWeapon") as Node3D
+	return null
+
+
+func get_offhand_model_instance() -> Node3D:
+	if _active_offhand_weapon_node != null and is_instance_valid(_active_offhand_weapon_node):
+		return _active_offhand_weapon_node
 	return null
 
 
@@ -542,6 +562,9 @@ func _clear_visual_rig_nodes() -> void:
 	_right_arm_node = null
 	_left_arm_node = null
 	_sword_pivot = null
+	_offhand_pivot = null
+	_active_weapon_node = null
+	_active_offhand_weapon_node = null
 	_sword_blade_mesh = null
 	_shield_mesh = null
 	_helm_crest_mesh = null
@@ -573,6 +596,8 @@ func _clear_visual_rig_nodes() -> void:
 
 func switch_model(new_model_path: String) -> void:
 	_clear_visual_rig_nodes()
+	if not _has_explicit_weapon_profile:
+		_weapon_visual_profile = null
 	if _config != null:
 		_config.model_resource_path = new_model_path
 	_build_character_rig()
@@ -833,10 +858,14 @@ func _refresh_weapon_visibility() -> void:
 	var show_weapons: bool = _combat_stance_enabled and not is_push_or_pull
 	if _sword_pivot != null and is_instance_valid(_sword_pivot):
 		_sword_pivot.visible = show_weapons
+	if _offhand_pivot != null and is_instance_valid(_offhand_pivot):
+		_offhand_pivot.visible = show_weapons
 	if _shield_mesh != null and is_instance_valid(_shield_mesh):
 		_shield_mesh.visible = show_weapons
 	if _active_weapon_node != null and is_instance_valid(_active_weapon_node):
 		_active_weapon_node.visible = show_weapons
+	if _active_offhand_weapon_node != null and is_instance_valid(_active_offhand_weapon_node):
+		_active_offhand_weapon_node.visible = show_weapons
 
 
 func apply_equipment_visuals(visual_profile: Dictionary) -> void:
@@ -2417,6 +2446,20 @@ func _get_target_hand_socket() -> Node3D:
 	return _right_hand_socket
 
 
+func _get_offhand_socket() -> Node3D:
+	if _weapon_visual_profile != null and _weapon_visual_profile.offhand_attach_bone_name == String(WeaponVisualProfile.BONE_RIGHT_HAND) and _right_hand_socket != null:
+		return _right_hand_socket
+	return _left_hand_socket
+
+
+func _clear_pivot_children(pivot: Node3D) -> void:
+	if pivot == null or not is_instance_valid(pivot):
+		return
+	for child in pivot.get_children():
+		pivot.remove_child(child)
+		child.free()
+
+
 func _rebuild_weapon_in_socket() -> void:
 	if _sword_pivot == null or not is_instance_valid(_sword_pivot):
 		return
@@ -2426,10 +2469,17 @@ func _rebuild_weapon_in_socket() -> void:
 			_sword_pivot.get_parent().remove_child(_sword_pivot)
 		target_socket.add_child(_sword_pivot)
 	_sword_pivot.rotation = Vector3.ZERO
-	for child in _sword_pivot.get_children():
-		_sword_pivot.remove_child(child)
-		child.free()
+	_clear_pivot_children(_sword_pivot)
 	_active_weapon_node = null
+
+	_clear_pivot_children(_offhand_pivot)
+	if _offhand_pivot != null and is_instance_valid(_offhand_pivot):
+		if _offhand_pivot.get_parent() != null:
+			_offhand_pivot.get_parent().remove_child(_offhand_pivot)
+		_offhand_pivot.free()
+	_offhand_pivot = null
+	_active_offhand_weapon_node = null
+
 	_spawn_weapon_from_profile()
 	_refresh_weapon_visibility()
 
@@ -2438,7 +2488,8 @@ func _spawn_weapon_from_profile() -> void:
 	if _sword_pivot == null:
 		return
 	if _weapon_visual_profile == null:
-		_weapon_visual_profile = WeaponVisualProfile.create_default_sword()
+		var model_path: String = _config.model_resource_path if _config != null else ""
+		_weapon_visual_profile = WeaponVisualProfile.create_default_for_model(model_path)
 
 	var packed_weapon: PackedScene = _weapon_visual_profile.weapon_scene
 	if packed_weapon == null and ResourceLoader.exists(WeaponVisualProfile.DEFAULT_SWORD_SCENE_PATH):
@@ -2460,9 +2511,36 @@ func _spawn_weapon_from_profile() -> void:
 			_sword_pivot.add_child(weapon_inst)
 			_active_weapon_node = weapon_inst
 			_sword_blade_mesh = null
+			_spawn_offhand_weapon_from_profile(packed_weapon)
 			return
 
 	_build_fallback_procedural_sword()
+
+
+func _spawn_offhand_weapon_from_profile(main_packed_weapon: PackedScene) -> void:
+	if _weapon_visual_profile == null or not _weapon_visual_profile.dual_wield:
+		return
+	var offhand_socket := _get_offhand_socket()
+	if offhand_socket == null:
+		return
+	var offhand_scene: PackedScene = _weapon_visual_profile.offhand_weapon_scene
+	if offhand_scene == null:
+		offhand_scene = main_packed_weapon
+	if offhand_scene == null:
+		return
+	var offhand_inst := offhand_scene.instantiate() as Node3D
+	if offhand_inst == null:
+		return
+	_offhand_pivot = Node3D.new()
+	_offhand_pivot.name = "ClavatOffhandPivot"
+	offhand_socket.add_child(_offhand_pivot)
+	offhand_inst.name = "%s_Offhand" % _weapon_visual_profile.weapon_id
+	offhand_inst.position = _weapon_visual_profile.offhand_grip_local_position
+	offhand_inst.rotation_degrees = _weapon_visual_profile.offhand_grip_local_rotation_deg
+	offhand_inst.scale = _weapon_visual_profile.offhand_grip_local_scale
+	_apply_pixel_filter_to_materials(offhand_inst)
+	_offhand_pivot.add_child(offhand_inst)
+	_active_offhand_weapon_node = offhand_inst
 
 
 func _build_sword_and_shield_meshes() -> void:
@@ -3388,7 +3466,7 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 				_update_combo_sword_trail_and_arc(prof1, t1, alpha1, base_col1, Vector3(0.0, 0.45, 0.42), Vector3(deg_to_rad(5.0), 0.0, deg_to_rad(-5.0)), Vector3(1.0, 1.0, 1.0))
 			if t1 >= 0.18 and not _grass_reaction_triggered_in_current_swing:
 				_grass_reaction_triggered_in_current_swing = true
-				if detect_ground_surface_type() == "grass":
+				if _is_ground_impact_vfx_enabled() and detect_ground_surface_type() == "grass":
 					emit_grass_slash(Vector3(0.15, 0.25, 0.45), Vector3(-0.6, 0.3, 0.8))
 					trigger_grass_wind_gust(Vector3(0.15, 0.02, 0.45), 1.2, 0.18, 0.45)
 			if show_hitbox and _slash_effect_mesh != null and _slash_effect_material != null:
@@ -3425,10 +3503,11 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 				var alpha2: float = CombatMotionCurves.calculate_slash_alpha(t2)
 				var raw_col2: Color = _config.slash_trail_color if _config != null else Color.WHITE
 				var base_col2 := Color(raw_col2.r * 0.95, raw_col2.g * 0.98, raw_col2.b, raw_col2.a)
-				_update_combo_sword_trail_and_arc(prof2, t2, alpha2, base_col2, Vector3(0.0, 0.48, 0.38), Vector3(deg_to_rad(-5.0), PI, 0.0), Vector3(1.15, 1.0, 1.15))
+				var rot2 := Vector3(deg_to_rad(-5.0), 0.0, PI) if _uses_directional_arc_trail() else Vector3(deg_to_rad(-5.0), PI, 0.0)
+				_update_combo_sword_trail_and_arc(prof2, t2, alpha2, base_col2, Vector3(0.0, 0.48, 0.38), rot2, Vector3(1.15, 1.0, 1.15))
 			if t2 >= 0.18 and not _grass_reaction_triggered_in_current_swing:
 				_grass_reaction_triggered_in_current_swing = true
-				if detect_ground_surface_type() == "grass":
+				if _is_ground_impact_vfx_enabled() and detect_ground_surface_type() == "grass":
 					emit_grass_slash(Vector3(-0.15, 0.25, 0.45), Vector3(0.8, 0.2, 0.6))
 					trigger_grass_wind_gust(Vector3(-0.15, 0.02, 0.45), 1.2, 0.18, 0.45)
 			if show_hitbox and _slash_effect_mesh != null and _slash_effect_material != null:
@@ -3473,19 +3552,20 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 				var base_col3 := Color(raw_col3.r, raw_col3.g * 0.95, raw_col3.b * 0.85, raw_col3.a)
 				_update_combo_sword_trail_and_arc(prof3, t3, alpha3, base_col3, Vector3(0.0, 0.65, 0.42), Vector3(0.0, 0.0, deg_to_rad(-90.0)), Vector3(1.2, 1.0, 1.35))
 			# RN-03: Onda de impacto en suelo, screen shake y polvo/hierba al impactar el césped
-			if _ground_impact_mesh != null and _ground_impact_mat != null and t3 >= 0.32 and t3 <= 0.65:
-				_ground_impact_mesh.visible = true
-				_ground_impact_mesh.position = Vector3(0.0, 0.02, 0.70)
-				_ground_impact_mesh.rotation = Vector3.ZERO
-				var imp_t3: float = (t3 - 0.32) / 0.33
-				var imp_scale3: float = lerpf(0.65, 1.45, imp_t3)
-				_ground_impact_mesh.scale = Vector3(imp_scale3, 1.0, imp_scale3)
-				_ground_impact_mat.albedo_color = Color(1.0, 0.88, 0.45, (1.0 - imp_t3) * 0.85)
+			if t3 >= 0.32 and t3 <= 0.65:
+				if _is_ground_impact_vfx_enabled() and _ground_impact_mesh != null and _ground_impact_mat != null:
+					_ground_impact_mesh.visible = true
+					_ground_impact_mesh.position = Vector3(0.0, 0.02, 0.70)
+					_ground_impact_mesh.rotation = Vector3.ZERO
+					var imp_t3: float = (t3 - 0.32) / 0.33
+					var imp_scale3: float = lerpf(0.65, 1.45, imp_t3)
+					_ground_impact_mesh.scale = Vector3(imp_scale3, 1.0, imp_scale3)
+					_ground_impact_mat.albedo_color = Color(1.0, 0.88, 0.45, (1.0 - imp_t3) * 0.85)
 				if not _shake_triggered_in_current_swing:
 					_shake_triggered_in_current_swing = true
 					trigger_combat_squash(Vector3(1.16, 0.84, 1.16), 0.16)
 					trigger_impact_shake(0.14, 0.14)
-					if detect_ground_surface_type() == "grass":
+					if _is_ground_impact_vfx_enabled() and detect_ground_surface_type() == "grass":
 						emit_grass_turf_gouge(Vector3(0.0, 0.02, 0.70))
 						trigger_grass_wind_gust(Vector3(0.0, 0.02, 0.70), 2.2, 0.28, 0.85)
 			if show_hitbox and _slash_effect_mesh != null and _slash_effect_material != null:
@@ -3551,7 +3631,7 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 					if _sword_ribbon_trail_mesh != null:
 						_sword_ribbon_trail_mesh.visible = false
 
-			if _ground_impact_mesh != null and _ground_impact_mat != null and _is_jump_attack_landing:
+			if _is_ground_impact_vfx_enabled() and _ground_impact_mesh != null and _ground_impact_mat != null and _is_jump_attack_landing:
 				_ground_impact_mesh.visible = true
 				_ground_impact_mesh.position = Vector3(0.0, 0.02, 0.45)
 				_ground_impact_mesh.rotation = Vector3.ZERO
@@ -3616,7 +3696,7 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 				_update_combo_sword_trail_and_arc(_attack_3_profile, t_spin, thrust_alpha, thrust_col, Vector3(0.0, 0.55, 0.55), Vector3.ZERO, Vector3(0.95, 1.0, 1.45))
 			if not _grass_reaction_triggered_in_current_swing and t_spin >= 0.15:
 				_grass_reaction_triggered_in_current_swing = true
-				if detect_ground_surface_type() == "grass":
+				if _is_ground_impact_vfx_enabled() and detect_ground_surface_type() == "grass":
 					if is_spin_charge:
 						emit_grass_spin_swirl(Vector3(0.0, 0.15, 0.0))
 						trigger_grass_wind_gust(Vector3(0.0, 0.02, 0.0), 3.0, 0.32, 0.80)
@@ -3644,7 +3724,7 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 				play_combat_sfx("swing_light")
 			if not _grass_reaction_triggered_in_current_swing:
 				_grass_reaction_triggered_in_current_swing = true
-				if detect_ground_surface_type() == "grass":
+				if _is_ground_impact_vfx_enabled() and detect_ground_surface_type() == "grass":
 					trigger_grass_wind_gust(Vector3.ZERO, 1.1, 0.18, 0.40)
 
 		CharacterVisualConfig.STATE_CHARGING:
@@ -3907,6 +3987,14 @@ func _aim_mixamo_right_arm_in_character_space(desired_dir_in_char: Vector3) -> v
 	_mixamo_skeleton.set_bone_pose_rotation(_mixamo_right_arm_bone_idx, (aim_quat * rest_quat).normalized())
 
 
+func _uses_directional_arc_trail() -> bool:
+	return _weapon_visual_profile != null and _weapon_visual_profile.use_directional_arc_trail
+
+
+func _is_ground_impact_vfx_enabled() -> bool:
+	return _weapon_visual_profile == null or _weapon_visual_profile.enable_ground_impact_vfx
+
+
 func _update_combo_sword_trail_and_arc(
 	profile: AttackPoseProfile,
 	normalized_t: float,
@@ -3916,16 +4004,21 @@ func _update_combo_sword_trail_and_arc(
 	arc_rot: Vector3,
 	arc_scale: Vector3
 ) -> void:
+	var use_arc: bool = _uses_directional_arc_trail()
 	var active_window: bool = profile != null and profile.is_trail_active(normalized_t)
 	if _slash_arc_mesh != null and _slash_arc_material != null and slash_alpha > 0.01:
 		_slash_arc_mesh.visible = true
 		_slash_arc_mesh.position = arc_pos
 		_slash_arc_mesh.rotation = arc_rot
-		_slash_arc_mesh.scale = arc_scale
-		# El arco estático legacy mantiene visible=true para compatibilidad de nodo, pero con opacidad nula
-		# cuando la cinta dinámica SwordRibbonTrailMesh está activa, evitando doble estela estática en pantalla.
-		var arc_vis_alpha: float = 0.0 if _sword_ribbon_trail_mesh != null else (trail_color.a * slash_alpha)
-		_slash_arc_material.albedo_color = Color(trail_color.r, trail_color.g, trail_color.b, arc_vis_alpha)
+		_slash_arc_mesh.scale = arc_scale * (0.80 if use_arc else 1.0)
+		var arc_vis_alpha: float = (trail_color.a * slash_alpha) if (use_arc or _sword_ribbon_trail_mesh == null) else 0.0
+		var arc_col := Color.WHITE if use_arc else trail_color
+		_slash_arc_material.albedo_color = Color(arc_col.r, arc_col.g, arc_col.b, arc_vis_alpha)
+
+	if use_arc:
+		if _sword_ribbon_trail_mesh != null:
+			_sword_ribbon_trail_mesh.visible = false
+		return
 
 	if _trail_buffer == null or _sword_ribbon_trail_mesh == null or _sword_ribbon_trail_material == null:
 		return

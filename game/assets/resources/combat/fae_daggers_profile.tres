@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponVisualProfile" format=3]
+
+[ext_resource type="Script" uid="uid://do57dkreye85x" path="res://src/core/combat/weapon_visual_profile.gd" id="1_weapon_profile_script"]
+[ext_resource type="PackedScene" path="res://assets/models/weapon/Daggers/dagger_fae.glb" id="2_dagger_scene"]
+
+[resource]
+script = ExtResource("1_weapon_profile_script")
+weapon_id = "fae_daggers"
+weapon_scene = ExtResource("2_dagger_scene")
+attach_bone_name = "mixamorig_RightHand"
+grip_local_position = Vector3(-0.0192, 0.0959, 0.0139)
+grip_local_rotation_deg = Vector3(38.95, -92.88, -6.29)
+grip_local_scale = Vector3(1, 1, 1)
+dual_wield = true
+offhand_attach_bone_name = "mixamorig_LeftHand"
+offhand_grip_local_position = Vector3(0.015, 0.1062, 0.0161)
+offhand_grip_local_rotation_deg = Vector3(36.55, 82.8, 16.85)
+offhand_grip_local_scale = Vector3(1, 1, 1)
+use_directional_arc_trail = true
+enable_ground_impact_vfx = false
