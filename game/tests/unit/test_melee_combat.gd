@@ -444,3 +444,99 @@ func test_durazno_combo_v2_loads_six_clips_and_preserves_backup() -> void:
 	adapter.cleanup_visual_materials()
 	body.free()
 
+
+func test_durazno_equips_fae_daggers_dual_wield_by_default_and_preserves_sword() -> void:
+	## RN-01..RN-05 (Spec 203): Durazno equipa Dagas Fae duales por defecto; Executioner sigue retrocompatible
+	assert_true(ResourceLoader.exists("res://assets/models/weapon/Daggers/dagger_fae.glb"), "Modelo dagger_fae.glb debe existir")
+	assert_true(ResourceLoader.exists("res://assets/resources/combat/fae_daggers_profile.tres"), "Recurso fae_daggers_profile.tres debe existir")
+
+	var pivot := Node3D.new()
+	var body := Node3D.new()
+	body.add_child(pivot)
+	var cfg := CharacterVisualConfig.new()
+	cfg.model_resource_path = cfg.durazno_model_resource_path
+	var adapter := GodotCharacterVisualAdapter.new(pivot, body, cfg)
+
+	var profile := adapter.get_weapon_visual_profile()
+	assert_not_null(profile, "Debe resolver un WeaponVisualProfile")
+	assert_eq(profile.weapon_id, "fae_daggers", "Durazno debe usar fae_daggers por defecto")
+	assert_true(profile.dual_wield, "Dagas Fae deben activar dual_wield")
+	assert_not_null(adapter.get_sword_model_instance(), "Debe instanciar daga principal en mano derecha")
+	assert_not_null(adapter.get_offhand_model_instance(), "Debe instanciar daga secundaria en mano izquierda")
+	assert_not_null(adapter.get_offhand_pivot(), "Debe existir pivote offhand")
+
+	## Visibilidad conjunta en postura amistosa / push
+	adapter.apply_combat_stance_mode(false)
+	assert_false(adapter.get_sword_pivot().visible, "Postura amistosa oculta daga principal")
+	assert_false(adapter.get_offhand_pivot().visible, "Postura amistosa oculta daga offhand")
+	adapter.apply_combat_stance_mode(true)
+	assert_true(adapter.get_sword_pivot().visible, "Postura combate muestra daga principal")
+	assert_true(adapter.get_offhand_pivot().visible, "Postura combate muestra daga offhand")
+
+	## Cambiar manualmente a Executioner Sword debe limpiar offhand sin huérfanos
+	var sword_prof := WeaponVisualProfile.create_default_sword()
+	adapter.set_weapon_visual_profile(sword_prof)
+	assert_false(adapter.get_weapon_visual_profile().dual_wield, "Executioner no es dual_wield")
+	assert_not_null(adapter.get_sword_model_instance(), "Espada Executioner instanciada")
+	assert_null(adapter.get_offhand_model_instance(), "Cambiar a espada debe retirar daga offhand")
+
+	adapter.cleanup_visual_materials()
+	body.free()
+
+
+func test_fae_daggers_directional_white_trail_and_no_ground_vfx() -> void:
+	## RN-06 (Spec 203): Trail blanco direccional adelante sin efectos en el suelo
+	var pivot := Node3D.new()
+	var body := Node3D.new()
+	body.add_child(pivot)
+	var cfg := CharacterVisualConfig.new()
+	cfg.model_resource_path = cfg.durazno_model_resource_path
+	cfg.combat_config = MeleeCombatConfig.new()
+	var adapter := GodotCharacterVisualAdapter.new(pivot, body, cfg)
+	adapter.set_forced_surface_type_for_testing("grass")
+
+	for st in [
+		CharacterVisualConfig.STATE_ATTACK_1,
+		CharacterVisualConfig.STATE_ATTACK_2,
+		CharacterVisualConfig.STATE_ATTACK_3,
+		CharacterVisualConfig.STATE_CHARGE_ATTACK,
+	]:
+		adapter.preview_attack_at_normalized_time(st, 0.45, false)
+		var arc := adapter.get_slash_arc_mesh()
+		assert_not_null(arc, "Debe existir SlashArcMesh")
+		assert_true(arc.visible, "SlashArcMesh debe ser visible en %s" % st)
+		assert_true(arc.position.z > 0.0, "SlashArcMesh debe proyectarse adelante (+Z) en %s" % st)
+		var arc_mat := arc.material_override as StandardMaterial3D
+		assert_not_null(arc_mat)
+		assert_true(arc_mat.albedo_color.a > 0.1, "SlashArcMesh debe tener alpha blanco visible en %s" % st)
+		assert_almost_eq(arc_mat.albedo_color.r, 1.0, 0.01, "Trail debe ser blanco (R=1)")
+		assert_almost_eq(arc_mat.albedo_color.g, 1.0, 0.01, "Trail debe ser blanco (G=1)")
+		assert_almost_eq(arc_mat.albedo_color.b, 1.0, 0.01, "Trail debe ser blanco (B=1)")
+
+		var ribbon := adapter.get_sword_ribbon_trail_mesh()
+		if ribbon != null:
+			assert_false(ribbon.visible, "SwordRibbonTrailMesh debe ocultarse con use_directional_arc_trail")
+
+		var ground_imp := adapter.get_ground_impact_mesh()
+		if ground_imp != null:
+			assert_false(ground_imp.visible, "GroundImpactShockwaveMesh debe permanecer oculto en %s" % st)
+		var wind_ring := adapter.get_wind_gust_ring_mesh()
+		if wind_ring != null:
+			assert_false(wind_ring.visible, "WindGustRingMesh debe permanecer oculto en %s" % st)
+		if adapter.get_grass_blades_particles() != null:
+			assert_false(adapter.get_grass_blades_particles().emitting, "Sin partículas de hierba en %s" % st)
+		if adapter.get_grass_turf_particles() != null:
+			assert_false(adapter.get_grass_turf_particles().emitting, "Sin partículas de tierra en %s" % st)
+
+	## Verificar inversión direccional adelante entre ATTACK_1 y ATTACK_2 (con Z > 0 y rot.z = PI en ATTACK_2)
+	adapter.preview_attack_at_normalized_time(CharacterVisualConfig.STATE_ATTACK_1, 0.45, false)
+	var rot1 := adapter.get_slash_arc_mesh().rotation
+	adapter.preview_attack_at_normalized_time(CharacterVisualConfig.STATE_ATTACK_2, 0.45, false)
+	var rot2 := adapter.get_slash_arc_mesh().rotation
+	assert_almost_eq(rot1.y, 0.0, 0.01, "ATTACK_1 apunta adelante (+Z)")
+	assert_almost_eq(rot2.y, 0.0, 0.01, "ATTACK_2 apunta adelante (+Z) sin girar atrás")
+	assert_almost_eq(absf(rot2.z - PI), 0.0, 0.05, "ATTACK_2 invierte dirección de barrido con rot.z = PI")
+
+	adapter.cleanup_visual_materials()
+	body.free()
+
