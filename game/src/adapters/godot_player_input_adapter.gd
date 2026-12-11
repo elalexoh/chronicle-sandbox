@@ -44,6 +44,8 @@ var _curr_cam_preset_prev_just_pressed: bool = false
 var _curr_camera_snap_step: Vector2i = Vector2i.ZERO
 var _prev_switch_party_down: bool = false
 var _curr_switch_party_just_pressed: bool = false
+var _prev_dash_down: bool = false
+var _curr_dash_just_pressed: bool = false
 
 # Soporte para inyección/simulación de eventos en tests o dispositivos virtuales
 var _simulated_keys: Dictionary = {}
@@ -109,6 +111,7 @@ func _clear_transient_frame_states() -> void:
 	_prev_cam_preset_next_down = false
 	_prev_cam_preset_prev_down = false
 	_prev_switch_party_down = false
+	_prev_dash_down = false
 	_curr_b_just_pressed = false
 	_curr_a_just_pressed = false
 	_curr_x_just_pressed = false
@@ -124,6 +127,7 @@ func _clear_transient_frame_states() -> void:
 	_curr_cam_preset_next_just_pressed = false
 	_curr_cam_preset_prev_just_pressed = false
 	_curr_switch_party_just_pressed = false
+	_curr_dash_just_pressed = false
 	_curr_camera_snap_step = Vector2i.ZERO
 	_pending_wheel_r_pulse = false
 
@@ -139,6 +143,7 @@ func _latch_held_actions() -> void:
 		&"r": _read_button_r_down(),
 		&"start": _read_button_start_down(),
 		&"switch_party": _read_switch_party_down(),
+		&"dash": _read_dash_down(),
 		&"cam_preset_next": _read_cam_preset_next_down(),
 		&"cam_preset_prev": _read_cam_preset_prev_down(),
 		&"cam_left": _read_cam_left_down(),
@@ -282,6 +287,8 @@ func poll_frame() -> void:
 	_curr_cam_preset_prev_just_pressed = cam_preset_prev_down and not _prev_cam_preset_prev_down
 	var switch_party_down: bool = _resolve_latched_action(&"switch_party", _read_switch_party_down())
 	_curr_switch_party_just_pressed = switch_party_down and not _prev_switch_party_down
+	var dash_down: bool = _resolve_latched_action(&"dash", _read_dash_down())
+	_curr_dash_just_pressed = dash_down and not _prev_dash_down
 
 	var snap_x: int = 0
 	var snap_y: int = 0
@@ -314,6 +321,7 @@ func poll_frame() -> void:
 	_prev_cam_preset_next_down = cam_preset_next_down
 	_prev_cam_preset_prev_down = cam_preset_prev_down
 	_prev_switch_party_down = switch_party_down
+	_prev_dash_down = dash_down
 
 
 func get_dpad_vector() -> Vector2:
@@ -426,6 +434,22 @@ func get_camera_snap_step_vector() -> Vector2i:
 
 func is_switch_party_just_pressed() -> bool:
 	return _curr_switch_party_just_pressed
+
+
+func is_dash_just_pressed() -> bool:
+	return _curr_dash_just_pressed
+
+
+func is_dash_held() -> bool:
+	return _resolve_latched_action(&"dash", _read_dash_down())
+
+
+func _read_dash_down() -> bool:
+	return (
+		_is_key_down(KEY_CTRL)
+		or _get_joy_axis_val(JOY_AXIS_TRIGGER_LEFT) >= 0.5
+		or _get_joy_axis_val(JOY_AXIS_TRIGGER_RIGHT) >= 0.5
+	)
 
 
 func _read_button_start_down() -> bool:

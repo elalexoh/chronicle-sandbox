@@ -72,6 +72,7 @@ func test_action_prompts_for_devices() -> void:
 	assert_eq(core.get_prompt("toggle_hud"), "[TAB]")
 	assert_eq(core.get_prompt("wind"), "[V]")
 	assert_eq(core.get_prompt("jump"), "Espacio")
+	assert_eq(core.get_prompt("dash"), "[Ctrl]")
 	assert_eq(core.get_prompt("confirm"), "[Enter / Espacio]")
 
 	# Pruebas en Gamepad
@@ -79,6 +80,7 @@ func test_action_prompts_for_devices() -> void:
 	assert_eq(core.get_prompt("toggle_hud"), "[Back]")
 	assert_eq(core.get_prompt("menu"), "[Start]")
 	assert_eq(core.get_prompt("jump"), "(A)")
+	assert_eq(core.get_prompt("dash"), "[LT/RT]")
 	assert_eq(core.get_prompt("confirm"), "(A)")
 	assert_eq(core.get_prompt("cancel"), "(B)")
 

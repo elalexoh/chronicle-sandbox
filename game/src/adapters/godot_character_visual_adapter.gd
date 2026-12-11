@@ -875,6 +875,7 @@ func _has_native_attack_anim(state_name: String) -> bool:
 		or clip == "Durazno_Charge_Attack"
 		or clip == "Durazno_Charge_Stance"
 		or clip == "Durazno_Charge_Walk"
+		or clip == "Durazno_Dash"
 		or (_is_jump_attack_landing and state_name == CharacterVisualConfig.STATE_JUMP_ATTACK and (clip == "Durazno_Land" or clip == "Annia_Land" or clip == "Land"))
 	)
 
@@ -895,6 +896,7 @@ func _apply_gltf_animation(state_name: String, stepped_time: float) -> void:
 		or state_name == CharacterVisualConfig.STATE_ATTACK_3
 		or state_name == CharacterVisualConfig.STATE_CHARGE_ATTACK
 		or state_name == CharacterVisualConfig.STATE_JUMP_ATTACK
+		or state_name == CharacterVisualConfig.STATE_DASH
 	)
 	var blend_time: float = _config.animation_blend_time if _config != null else 0.10
 	var is_exiting_jump_or_land: bool = (_last_gltf_state == CharacterVisualConfig.STATE_LANDING or _last_gltf_state == CharacterVisualConfig.STATE_JUMP_FALL)
@@ -995,8 +997,11 @@ func _get_attack_duration_sec(state_name: String) -> float:
 			var f3: int = c_cfg.attack_3_total_frames if c_cfg != null else 38
 			return float(maxi(1, f3)) / tick_rate
 		CharacterVisualConfig.STATE_CHARGE_ATTACK:
-			var fc: int = c_cfg.charge_attack_total_frames if c_cfg != null else 36
+			var fc: int = c_cfg.charge_attack_total_frames if c_cfg != null else 24
 			return float(maxi(1, fc)) / tick_rate
+		CharacterVisualConfig.STATE_DASH:
+			var fd: int = c_cfg.dash_total_frames if c_cfg != null else 16
+			return float(maxi(1, fd)) / tick_rate
 		CharacterVisualConfig.STATE_JUMP_ATTACK:
 			return 24.0 / tick_rate
 		_:
@@ -1052,6 +1057,8 @@ func _resolve_clip_name(state_name: String) -> String:
 			candidates = ["Durazno_Attack_3", "Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
 		CharacterVisualConfig.STATE_CHARGE_ATTACK:
 			candidates = ["Durazno_Charge_Attack", "Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
+		CharacterVisualConfig.STATE_DASH:
+			candidates = ["Durazno_Dash", "Durazno_Run", "Durazno_Walking", "Running_A", "run", "Run", "Durazno_Idle", "Idle", "idle", "Idle_A"]
 		_:
 			if _combat_stance_enabled:
 				candidates = ["Durazno_Combat_Idle", "Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
@@ -1259,6 +1266,9 @@ func _load_external_animations_if_present() -> void:
 					var l_clip := _anim_player.get_animation(loop_clip_name)
 					if l_clip != null:
 						l_clip.loop_mode = Animation.LOOP_LINEAR
+			var combo_v2_path: String = _config.get_durazno_combo_v2_path()
+			if combo_v2_path != "" and ResourceLoader.exists(combo_v2_path):
+				_load_durazno_blender_animations_pack(combo_v2_path)
 			_build_durazno_charge_walk_clip()
 			return
 
@@ -1313,6 +1323,9 @@ func _load_external_animations_if_present() -> void:
 		var pack_path: String = _config.get_durazno_animations_path()
 		if pack_path != "" and ResourceLoader.exists(pack_path):
 			_load_durazno_blender_animations_pack(pack_path)
+		var combo_v2_fb_path: String = _config.get_durazno_combo_v2_path()
+		if combo_v2_fb_path != "" and ResourceLoader.exists(combo_v2_fb_path):
+			_load_durazno_blender_animations_pack(combo_v2_fb_path)
 
 		_apply_gltf_animation(CharacterVisualConfig.STATE_IDLE, 0.0)
 		return
@@ -3556,24 +3569,38 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 		CharacterVisualConfig.STATE_CHARGE_ATTACK:
 			var dur_spin: float = _get_attack_duration_sec(state_name)
 			var t_spin: float = clampf(stepped_time / dur_spin, 0.0, 1.0)
+			var is_spin_charge: bool = (_config != null and _config.combat_config != null and _config.combat_config.charge_attack_is_spin)
 			if not has_native_anim:
-				var spin_r_arm := Vector3(-1.55, deg_to_rad(20.0), deg_to_rad(-75.0))
-				if _right_arm_node != null:
-					_right_arm_node.rotation = spin_r_arm
-				if _sword_pivot != null:
-					_sword_pivot.rotation = Vector3(deg_to_rad(20.0), 0.0, deg_to_rad(-85.0))
-				# Giro suave continuo a 60 Hz sin saltos discretos
-				_character_root.rotation.y = stepped_time * TAU * 4.0
-				var spin_l_arm := Vector3(-1.55, deg_to_rad(-20.0), deg_to_rad(75.0))
-				if _left_arm_node != null:
-					_left_arm_node.rotation = spin_l_arm
-				_apply_mixamo_arm_bone_overrides(spin_r_arm, spin_l_arm)
-				if _right_hand_bone_attachment != null:
-					_aim_mixamo_right_arm_in_character_space(CombatMotionCurves.evaluate_arm_target_direction(state_name, t_spin))
-					_align_sword_pivot_to_character_basis(CombatMotionCurves.evaluate_sword_target_basis(state_name, t_spin))
+				if is_spin_charge:
+					var spin_r_arm := Vector3(-1.55, deg_to_rad(20.0), deg_to_rad(-75.0))
+					if _right_arm_node != null:
+						_right_arm_node.rotation = spin_r_arm
+					if _sword_pivot != null:
+						_sword_pivot.rotation = Vector3(deg_to_rad(20.0), 0.0, deg_to_rad(-85.0))
+					_character_root.rotation.y = stepped_time * TAU * 4.0
+					var spin_l_arm := Vector3(-1.55, deg_to_rad(-20.0), deg_to_rad(75.0))
+					if _left_arm_node != null:
+						_left_arm_node.rotation = spin_l_arm
+					_apply_mixamo_arm_bone_overrides(spin_r_arm, spin_l_arm)
+					if _right_hand_bone_attachment != null:
+						_aim_mixamo_right_arm_in_character_space(CombatMotionCurves.evaluate_arm_target_direction(state_name, t_spin))
+						_align_sword_pivot_to_character_basis(CombatMotionCurves.evaluate_sword_target_basis(state_name, t_spin))
+				else:
+					var thrust_r := Vector3(-1.45, 0.0, 0.0)
+					var thrust_l := Vector3(-1.45, 0.0, 0.0)
+					if _right_arm_node != null:
+						_right_arm_node.rotation = thrust_r
+					if _left_arm_node != null:
+						_left_arm_node.rotation = thrust_l
+					_character_root.rotation.x = lerpf(0.24, 0.06, t_spin)
+					_apply_mixamo_arm_bone_overrides(thrust_r, thrust_l, Vector3(_character_root.rotation.x, 0.0, 0.0))
 			elif _sword_pivot != null:
 				_sword_pivot.rotation = Vector3.ZERO
-			if trails_enabled and _spin_disc_mesh != null and _spin_disc_material != null:
+			if not _sfx_triggered_in_current_swing and t_spin >= 0.12:
+				_sfx_triggered_in_current_swing = true
+				trigger_combat_squash(Vector3(0.90, 1.08, 1.06), 0.14)
+				play_combat_sfx("swing_heavy")
+			if is_spin_charge and trails_enabled and _spin_disc_mesh != null and _spin_disc_material != null:
 				var spin_alpha: float = CombatMotionCurves.calculate_slash_alpha(t_spin)
 				if spin_alpha > 0.01:
 					_spin_disc_mesh.visible = true
@@ -3583,16 +3610,42 @@ func _apply_combat_weapon_and_slash_pose(state_name: String, stepped_time: float
 					_spin_disc_material.albedo_color = Color(spin_col.r, spin_col.g, spin_col.b, spin_col.a * spin_alpha)
 				else:
 					_spin_disc_mesh.visible = false
+			elif not is_spin_charge and trails_enabled:
+				var thrust_alpha: float = CombatMotionCurves.calculate_slash_alpha(t_spin)
+				var thrust_col: Color = _config.slash_trail_color if _config != null else Color.WHITE
+				_update_combo_sword_trail_and_arc(_attack_3_profile, t_spin, thrust_alpha, thrust_col, Vector3(0.0, 0.55, 0.55), Vector3.ZERO, Vector3(0.95, 1.0, 1.45))
 			if not _grass_reaction_triggered_in_current_swing and t_spin >= 0.15:
 				_grass_reaction_triggered_in_current_swing = true
 				if detect_ground_surface_type() == "grass":
-					emit_grass_spin_swirl(Vector3(0.0, 0.15, 0.0))
-					trigger_grass_wind_gust(Vector3(0.0, 0.02, 0.0), 3.0, 0.32, 0.80)
+					if is_spin_charge:
+						emit_grass_spin_swirl(Vector3(0.0, 0.15, 0.0))
+						trigger_grass_wind_gust(Vector3(0.0, 0.02, 0.0), 3.0, 0.32, 0.80)
+					else:
+						emit_grass_slash(Vector3(0.0, 0.22, 0.55), Vector3(0.0, 0.25, 1.0))
+						trigger_grass_wind_gust(Vector3(0.0, 0.02, 0.55), 1.8, 0.24, 0.65)
 			if show_hitbox and _slash_effect_mesh != null and _slash_effect_material != null:
 				_slash_effect_mesh.visible = true
-				_slash_effect_mesh.position = Vector3(0.0, 0.04, 0.0)
-				_slash_effect_mesh.scale = Vector3(1.55, 1.0, 1.55)
+				if is_spin_charge:
+					_slash_effect_mesh.position = Vector3(0.0, 0.04, 0.0)
+					_slash_effect_mesh.scale = Vector3(1.55, 1.0, 1.55)
+				else:
+					_slash_effect_mesh.position = Vector3(0.0, 0.04, 0.70)
+					_slash_effect_mesh.scale = Vector3(0.95, 1.0, 1.45)
 				_slash_effect_material.albedo_color = Color(1.0, 0.78, 0.20, 0.28)
+
+		CharacterVisualConfig.STATE_DASH:
+			if not has_native_anim:
+				_character_root.rotation.x = 0.20
+			elif _sword_pivot != null:
+				_sword_pivot.rotation = Vector3.ZERO
+			if not _sfx_triggered_in_current_swing:
+				_sfx_triggered_in_current_swing = true
+				trigger_combat_squash(Vector3(0.92, 0.96, 1.12), 0.12)
+				play_combat_sfx("swing_light")
+			if not _grass_reaction_triggered_in_current_swing:
+				_grass_reaction_triggered_in_current_swing = true
+				if detect_ground_surface_type() == "grass":
+					trigger_grass_wind_gust(Vector3.ZERO, 1.1, 0.18, 0.40)
 
 		CharacterVisualConfig.STATE_CHARGING:
 			_apply_charge_stance_and_vfx(stepped_time, false, has_native_anim)

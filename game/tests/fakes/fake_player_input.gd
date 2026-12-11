@@ -22,6 +22,8 @@ var menu_cancel_just_pressed: bool = false
 var camera_preset_next_just_pressed: bool = false
 var camera_preset_prev_just_pressed: bool = false
 var camera_snap_step_vector: Vector2i = Vector2i.ZERO
+var dash_just_pressed: bool = false
+var dash_held: bool = false
 
 
 func get_dpad_vector() -> Vector2:
@@ -102,3 +104,11 @@ func is_camera_preset_prev_just_pressed() -> bool:
 
 func get_camera_snap_step_vector() -> Vector2i:
 	return camera_snap_step_vector
+
+
+func is_dash_just_pressed() -> bool:
+	return dash_just_pressed
+
+
+func is_dash_held() -> bool:
+	return dash_held or dash_just_pressed
