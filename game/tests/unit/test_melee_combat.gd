@@ -540,3 +540,26 @@ func test_fae_daggers_directional_white_trail_and_no_ground_vfx() -> void:
 	adapter.cleanup_visual_materials()
 	body.free()
 
+
+func test_player_character_scene_equips_fae_daggers_for_durazno_and_sword_on_other_presets() -> void:
+	## Regresión Spec 203: player_character.tscn no debe forzar executioner_sword_profile sobre Durazno
+	var packed := load("res://src/scenes/player/player_character.tscn") as PackedScene
+	assert_not_null(packed, "Debe cargar player_character.tscn")
+	var player := packed.instantiate() as GodotPlayerController
+	assert_not_null(player, "Debe instanciar GodotPlayerController")
+	assert_null(player.weapon_visual_profile, "player_character.tscn no debe sobreescribir weapon_visual_profile con Executioner")
+
+	player.setup()
+	var visual_adapter: GodotCharacterVisualAdapter = player._visual_adapter
+	assert_not_null(visual_adapter)
+	assert_eq(visual_adapter.get_weapon_visual_profile().weapon_id, "fae_daggers", "PlayerCharacter con Durazno debe equipar Dagas Fae")
+	assert_not_null(visual_adapter.get_offhand_model_instance(), "PlayerCharacter con Durazno debe tener daga offhand")
+
+	player.switch_model("res://assets/models/characters/kenney_character.glb")
+	assert_eq(visual_adapter.get_weapon_visual_profile().weapon_id, "executioner_sword", "Otros presets siguen equipando Executioner Sword")
+	assert_null(visual_adapter.get_offhand_model_instance(), "Otros presets no tienen offhand")
+
+	visual_adapter.cleanup_visual_materials()
+	player.free()
+
+
