@@ -854,8 +854,13 @@ func set_combat_stance_poses(
 
 
 func _refresh_weapon_visibility() -> void:
-	var is_push_or_pull: bool = (_last_combat_state == CharacterVisualConfig.STATE_PUSH or _last_combat_state == CharacterVisualConfig.STATE_PULL)
-	var show_weapons: bool = _combat_stance_enabled and not is_push_or_pull
+	var hide_for_hands: bool = (
+		_last_combat_state == CharacterVisualConfig.STATE_PUSH
+		or _last_combat_state == CharacterVisualConfig.STATE_PULL
+		or _last_combat_state == CharacterVisualConfig.STATE_CARRY_IDLE
+		or _last_combat_state == CharacterVisualConfig.STATE_LIFT_THROW
+	)
+	var show_weapons: bool = _combat_stance_enabled and not hide_for_hands
 	if _sword_pivot != null and is_instance_valid(_sword_pivot):
 		_sword_pivot.visible = show_weapons
 	if _offhand_pivot != null and is_instance_valid(_offhand_pivot):
@@ -959,7 +964,8 @@ func _apply_gltf_animation(state_name: String, stepped_time: float) -> void:
 		return
 
 	if _anim_player.current_animation != clip_name or not _anim_player.is_playing():
-		var eff_blend: float = 0.0 if is_attack_state else (blend_time if (_visual_pivot != null and _visual_pivot.is_inside_tree() and not Engine.is_editor_hint()) else 0.0)
+		var is_transient: bool = CharacterVisualCore.is_transient_action_state(state_name)
+		var eff_blend: float = 0.0 if (is_attack_state or is_transient) else (blend_time if (_visual_pivot != null and _visual_pivot.is_inside_tree() and not Engine.is_editor_hint()) else 0.0)
 		_anim_player.play(clip_name, eff_blend)
 
 	var target_speed: float = 1.0
@@ -987,6 +993,7 @@ func _apply_gltf_animation(state_name: String, stepped_time: float) -> void:
 	var anim := _anim_player.get_animation(clip_name)
 	if anim != null and anim.length > 0.0:
 		var attack_duration: float = _get_attack_duration_sec(state_name)
+		var transient_duration: float = _get_transient_state_duration_sec(state_name, anim.length)
 		if attack_duration > 0.0 and _has_native_attack_anim(state_name):
 			if state_name == CharacterVisualConfig.STATE_JUMP_ATTACK and _is_jump_attack_landing:
 				var land_prog: float = clampf(float(_jump_attack_landing_frame) / 8.0, 0.0, 1.0)
@@ -995,6 +1002,11 @@ func _apply_gltf_animation(state_name: String, stepped_time: float) -> void:
 				var max_prog: float = 0.92 if state_name == CharacterVisualConfig.STATE_JUMP_ATTACK else 1.0
 				var progress: float = clampf(stepped_time / attack_duration, 0.0, max_prog)
 				_anim_player.seek(progress * anim.length, true)
+			if _visual_pivot == null or not _visual_pivot.is_inside_tree():
+				_anim_player.advance(0.0)
+		elif transient_duration > 0.0 and CharacterVisualCore.is_transient_action_state(state_name):
+			var t_prog: float = clampf(stepped_time / transient_duration, 0.0, 1.0)
+			_anim_player.seek(t_prog * anim.length, true)
 			if _visual_pivot == null or not _visual_pivot.is_inside_tree():
 				_anim_player.advance(0.0)
 		elif state_name == CharacterVisualConfig.STATE_WALK or state_name == CharacterVisualConfig.STATE_RUN or clip_name == "Durazno_Charge_Walk":
@@ -1037,6 +1049,22 @@ func _get_attack_duration_sec(state_name: String) -> float:
 			return -1.0
 
 
+func _get_transient_state_duration_sec(state_name: String, anim_length: float) -> float:
+	match state_name:
+		CharacterVisualConfig.STATE_CAST_RELEASE:
+			return maxf(0.05, _config.cast_release_duration_sec) if _config != null else 0.35
+		CharacterVisualConfig.STATE_LIFT_THROW:
+			return maxf(0.05, _config.lift_throw_duration_sec) if _config != null else 0.40
+		CharacterVisualConfig.STATE_HURT:
+			return 0.22
+		CharacterVisualConfig.STATE_DEATH:
+			if _config != null and _config.death_solo_sequence_sec > 0.05:
+				return _config.death_solo_sequence_sec
+			return maxf(0.20, anim_length)
+		_:
+			return -1.0
+
+
 func _resolve_clip_name(state_name: String) -> String:
 	if _anim_player == null:
 		return ""
@@ -1073,6 +1101,16 @@ func _resolve_clip_name(state_name: String) -> String:
 				candidates = ["Durazno_Jump_Attack", "Durazno_Jump", "Annia_Jump", "Jump", "Jumping", "Jump_Idle", "jump", "fall", "Fall"]
 		CharacterVisualConfig.STATE_CASTING_STANCE:
 			candidates = ["Durazno_Casting_Stance", "Spellcast_Long", "Spellcasting", "crouch", "Crouch", "Durazno_Idle", "Dwarf_Idle", "idle", "Idle", "Idle_A"]
+		CharacterVisualConfig.STATE_CAST_RELEASE:
+			candidates = ["Durazno_Cast_Release", "Spellcast_Long", "Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
+		CharacterVisualConfig.STATE_CARRY_IDLE:
+			candidates = ["Durazno_Lift_Carry_Idle", "Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
+		CharacterVisualConfig.STATE_LIFT_THROW:
+			candidates = ["Durazno_Lift_Throw", "Durazno_Attack_1", "Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
+		CharacterVisualConfig.STATE_HURT:
+			candidates = ["Durazno_Hurt", "Hit_A", "Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
+		CharacterVisualConfig.STATE_DEATH:
+			candidates = ["Durazno_Death", "Death_A", "Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
 		CharacterVisualConfig.STATE_CHARGING, CharacterVisualConfig.STATE_CHARGE_READY:
 			if _charge_move_speed > 0.25:
 				candidates = ["Durazno_Charge_Walk", "Durazno_Charge_Stance", "Block", "2H_Melee_Idle", "crouch", "Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
@@ -1310,7 +1348,7 @@ func _load_external_animations_if_present() -> void:
 		if orig_mixamo_clip != null and _is_valid_skeletal_locomotion_clip(orig_mixamo_clip):
 			_inject_cloned_animation(_anim_player, "Durazno_Walking", orig_mixamo_clip, Animation.LOOP_LINEAR)
 			_inject_cloned_animation(_anim_player, "Walk", orig_mixamo_clip, Animation.LOOP_LINEAR)
-		elif ResourceLoader.exists(_config.durazno_walk_animation_path):
+		elif _config.durazno_walk_animation_path != "" and ResourceLoader.exists(_config.durazno_walk_animation_path):
 			var walk_path: String = _config.durazno_walk_animation_path
 			_load_mixamo_file_animation(walk_path, "Durazno_Walking", Animation.LOOP_LINEAR)
 			if _anim_player.has_animation("Durazno_Walking"):

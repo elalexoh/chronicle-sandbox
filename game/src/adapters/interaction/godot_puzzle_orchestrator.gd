@@ -279,6 +279,8 @@ func _physics_process(delta: float) -> void:
 				_emit_sfx("sfx_lift_object")
 			elif was_carrying and not now_carrying:
 				_emit_sfx("sfx_throw_object")
+			if _lift_carry_core.consume_throw_trigger() and _player.has_method("trigger_lift_throw_animation"):
+				_player.trigger_lift_throw_animation()
 			if _player.has_method("set_carrying_state"):
 				_player.set_carrying_state(now_carrying, _lift_carry_core.get_move_speed_multiplier())
 			if _player.has_method("set_carryable_near"):

@@ -23,6 +23,10 @@ var _initialized: bool = false
 var _is_recovering_to_idle: bool = false
 var _is_landing: bool = false
 var _landing_timer: float = 0.0
+var _cast_release_timer: float = 0.0
+var _lift_throw_timer: float = 0.0
+var _death_solo_timer: float = 0.0
+var _death_persistent: bool = false
 
 var _shadow_world_y: float = 0.0
 var _shadow_scale: float = 1.0
@@ -46,9 +50,31 @@ func update_visuals(
 	ground_y: float,
 	delta: float,
 	combat_state: String = STATE_IDLE,
-	is_hitstopped: bool = false
+	is_hitstopped: bool = false,
+	is_hurt: bool = false,
+	is_defeated: bool = false,
+	is_carrying: bool = false
 ) -> void:
-	var raw_target := _resolve_target_state(is_on_floor, horizontal_speed, is_holding_stance, combat_state)
+	var dt: float = maxf(0.0, delta)
+	if dt > 0.0 and not is_hitstopped:
+		_cast_release_timer = maxf(0.0, _cast_release_timer - dt)
+		_lift_throw_timer = maxf(0.0, _lift_throw_timer - dt)
+		_death_solo_timer = maxf(0.0, _death_solo_timer - dt)
+	if not is_defeated and _death_persistent:
+		_death_persistent = false
+	if is_combat_state(combat_state) or not is_on_floor or is_holding_stance:
+		_cast_release_timer = 0.0
+		_lift_throw_timer = 0.0
+
+	var raw_target := _resolve_target_state(
+		is_on_floor,
+		horizontal_speed,
+		is_holding_stance,
+		combat_state,
+		is_hurt,
+		is_defeated,
+		is_carrying
+	)
 	var target_state := raw_target
 	var step_duration := _config.get_step_duration()
 
@@ -67,7 +93,7 @@ func update_visuals(
 				_landing_timer = 0.0
 				target_state = raw_target
 			else:
-				_landing_timer += maxf(0.0, delta)
+				_landing_timer += dt
 				if _landing_timer >= _config.landing_duration_sec:
 					_is_landing = false
 					_landing_timer = 0.0
@@ -86,17 +112,17 @@ func update_visuals(
 		_initialized = true
 		if _visual_port != null:
 			_visual_port.apply_animation_state(_current_state, _stepped_time)
-	elif delta > 0.0 and not is_hitstopped:
-		_raw_time_accumulator += delta
-		if is_combat_state(_current_state) or _is_recovering_to_idle or _current_state == STATE_LANDING:
-			# En combate, recuperación hacia IDLE y aterrizaje (STATE_LANDING), actualizar a 60 Hz continuos
+	elif dt > 0.0 and not is_hitstopped:
+		_raw_time_accumulator += dt
+		if is_combat_state(_current_state) or is_transient_action_state(_current_state) or _is_recovering_to_idle or _current_state == STATE_LANDING:
+			# En combate, reacciones/transitorias, recuperación hacia IDLE y aterrizaje, actualizar a 60 Hz continuos
 			_stepped_time = _raw_time_accumulator
 			if _visual_port != null:
 				_visual_port.apply_animation_state(_current_state, _stepped_time)
 			if _is_recovering_to_idle and _raw_time_accumulator >= 0.0833:
 				_is_recovering_to_idle = false
 		else:
-			# En locomoción (IDLE, RUN, JUMP_FALL), mantener cuantización discreta a 15 FPS estilo NDS
+			# En locomoción (IDLE, RUN, JUMP_FALL, CARRY_IDLE), mantener cuantización discreta a 15 FPS estilo NDS
 			var stepped_index: int = int(floor(_raw_time_accumulator / step_duration))
 			var quantized_time: float = float(stepped_index) * step_duration
 			if not is_equal_approx(quantized_time, _stepped_time):
@@ -120,9 +146,33 @@ func reset_state() -> void:
 	_is_recovering_to_idle = false
 	_is_landing = false
 	_landing_timer = 0.0
+	_cast_release_timer = 0.0
+	_lift_throw_timer = 0.0
+	_death_solo_timer = 0.0
+	_death_persistent = false
 	_raw_time_accumulator = 0.0
 	_stepped_time = 0.0
 	_combat_stance_initialized = false
+
+
+func trigger_cast_release() -> void:
+	_cast_release_timer = maxf(0.0, _config.cast_release_duration_sec)
+
+
+func trigger_lift_throw() -> void:
+	_lift_throw_timer = maxf(0.0, _config.lift_throw_duration_sec)
+
+
+func trigger_death_sequence(persistent: bool = false) -> void:
+	_death_persistent = persistent
+	_death_solo_timer = 0.0 if persistent else maxf(0.0, _config.death_solo_sequence_sec)
+	_cast_release_timer = 0.0
+	_lift_throw_timer = 0.0
+
+
+func clear_death_sequence() -> void:
+	_death_persistent = false
+	_death_solo_timer = 0.0
 
 
 func set_combat_stance_enabled(enabled: bool) -> void:
@@ -150,6 +200,15 @@ static func is_combat_state(state_name: String) -> bool:
 	)
 
 
+static func is_transient_action_state(state_name: String) -> bool:
+	return (
+		state_name == CharacterVisualConfig.STATE_CAST_RELEASE
+		or state_name == CharacterVisualConfig.STATE_LIFT_THROW
+		or state_name == CharacterVisualConfig.STATE_HURT
+		or state_name == CharacterVisualConfig.STATE_DEATH
+	)
+
+
 func get_current_state() -> String:
 	return _current_state
 
@@ -174,8 +233,15 @@ func _resolve_target_state(
 	is_on_floor: bool,
 	horizontal_speed: float,
 	is_holding_stance: bool,
-	combat_state: String = STATE_IDLE
+	combat_state: String = STATE_IDLE,
+	is_hurt: bool = false,
+	is_defeated: bool = false,
+	is_carrying: bool = false
 ) -> String:
+	if is_defeated or _death_persistent or _death_solo_timer > 0.0:
+		return CharacterVisualConfig.STATE_DEATH
+	if is_hurt:
+		return CharacterVisualConfig.STATE_HURT
 	if is_on_floor and is_holding_stance:
 		return STATE_CASTING_STANCE
 	if combat_state != "" and combat_state != STATE_IDLE:
@@ -183,12 +249,18 @@ func _resolve_target_state(
 			if horizontal_speed > _config.run_speed_threshold:
 				return combat_state
 		return combat_state
+	if _lift_throw_timer > 0.0:
+		return CharacterVisualConfig.STATE_LIFT_THROW
+	if _cast_release_timer > 0.0:
+		return CharacterVisualConfig.STATE_CAST_RELEASE
 	if not is_on_floor:
 		return STATE_JUMP_FALL
 	if horizontal_speed > _config.run_speed_threshold:
 		return STATE_RUN
 	elif horizontal_speed > _config.walk_speed_threshold:
 		return CharacterVisualConfig.STATE_WALK
+	if is_carrying:
+		return CharacterVisualConfig.STATE_CARRY_IDLE
 	return STATE_IDLE
 
 

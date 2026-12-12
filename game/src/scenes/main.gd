@@ -291,6 +291,8 @@ func _physics_process(delta: float) -> void:
 					_layout_config
 				)
 				player.set_carrying_state(_lift_carry_core.is_carrying(), _lift_carry_core.get_move_speed_multiplier())
+				if _lift_carry_core.consume_throw_trigger():
+					player.trigger_lift_throw_animation()
 			if _magic_caster_core != null and _inventory_core != null:
 				var loco_cfg: PlayerLocomotionConfig = player.get_locomotion_config()
 				_magic_caster_core.step_magic(

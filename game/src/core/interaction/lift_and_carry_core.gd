@@ -11,11 +11,18 @@ var _combat_feedback_port: CombatFeedbackPort
 var _carryables: Array[CarryableEntityCore] = []
 var _carried_entity: CarryableEntityCore = null
 var _pushable_boxes: Array[PushableBoxCore] = []
+var _throw_triggered: bool = false
 
 
 func set_pushable_boxes(boxes: Array[PushableBoxCore]) -> void:
 	_pushable_boxes = boxes
 var _throw_swing_counter: int = 5000
+
+
+func consume_throw_trigger() -> bool:
+	var val: bool = _throw_triggered
+	_throw_triggered = false
+	return val
 
 
 func _init(
@@ -169,6 +176,7 @@ func _try_stack_or_throw(
 	var thrown_item: CarryableEntityCore = _carried_entity
 	_carried_entity = null
 	thrown_item.launch_throw(facing_rad, _config)
+	_throw_triggered = true
 	if _feedback_port != null:
 		var dir := Vector3(sin(facing_rad), 0.0, cos(facing_rad))
 		_feedback_port.on_entity_thrown(thrown_item.get_entity_id(), dir)

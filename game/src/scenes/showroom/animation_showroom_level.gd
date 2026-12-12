@@ -10,9 +10,9 @@ extends Node3D
 
 const HUMANOID_MODELS: Array[Dictionary] = [
 	{
-		"name": "Durazno (Mixamo Rig + Walk)",
-		"path": "res://assets/models/characters/durazno/Durazno_Walking.fbx",
-		"desc": "Modelo femenino Chibi con esqueleto riggeado y animación de caminar Mixamo"
+		"name": "Durazno (Mixamo Rig + Model-First)",
+		"path": "res://assets/models/characters/durazno/durazno_lowpoly.glb",
+		"desc": "Modelo femenino Chibi unificado en Blender con animaciones embebidas"
 	},
 	{
 		"name": "Kenney Character (Cubito)",
