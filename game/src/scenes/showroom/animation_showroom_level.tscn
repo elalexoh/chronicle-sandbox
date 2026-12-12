@@ -161,7 +161,7 @@ directional_shadow_max_distance = 38.0
 [node name="ShowroomPlayer" parent="." unique_id=302230497 instance=ExtResource("2_player_char")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
 character_preset = 4
-character_model_path = "res://assets/models/characters/durazno/Durazno_Walking.fbx"
+character_model_path = "res://assets/models/characters/durazno/durazno_lowpoly.glb"
 
 [node name="ShowroomOrbitCamera" type="Camera3D" parent="." unique_id=777058435]
 transform = Transform3D(1, 0, 0, 0, 0.9393727, 0.3428978, 0, -0.3428978, 0.9393727, 0, 1.7986934, 2.818118)

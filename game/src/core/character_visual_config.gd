@@ -9,6 +9,7 @@ const STATE_RUN: String = "RUN"
 const STATE_JUMP_FALL: String = "JUMP_FALL"
 const STATE_LANDING: String = "LANDING"
 const STATE_CASTING_STANCE: String = "CASTING_STANCE"
+const STATE_CAST_RELEASE: String = "CAST_RELEASE"
 const STATE_ATTACK_1: String = "ATTACK_1"
 const STATE_ATTACK_2: String = "ATTACK_2"
 const STATE_ATTACK_3: String = "ATTACK_3"
@@ -19,6 +20,10 @@ const STATE_JUMP_ATTACK: String = "JUMP_ATTACK"
 const STATE_DASH: String = "DASH"
 const STATE_PUSH: String = "PUSH"
 const STATE_PULL: String = "PULL"
+const STATE_CARRY_IDLE: String = "CARRY_IDLE"
+const STATE_LIFT_THROW: String = "LIFT_THROW"
+const STATE_HURT: String = "HURT"
+const STATE_DEATH: String = "DEATH"
 
 ## Tasa de muestreo discreto de animación estilo NDS (15 FPS -> paso de ~0.0666s)
 var animation_fps: float = 15.0
@@ -31,6 +36,11 @@ var landing_clip_start_t: float = 1.10
 var landing_clip_end_t: float = 1.72
 var landing_squash_depth: float = 0.04
 var landing_recovery_speed: float = 24.0
+
+## Duraciones de animaciones transitorias one-shot (Spec 205)
+var cast_release_duration_sec: float = 0.35
+var lift_throw_duration_sec: float = 0.40
+var death_solo_sequence_sec: float = 0.85
 
 ## Umbral mínimo de velocidad horizontal (m/s) para considerar caminata
 var walk_speed_threshold: float = 0.1
@@ -96,8 +106,8 @@ var annia_model_resource_path: String = "res://assets/models/characters/deeply/A
 var kaykit_model_resource_path: String = "res://assets/models/characters/kaykit_knight.glb"
 var durazno_model_resource_path: String = "res://assets/models/characters/durazno/durazno_lowpoly.glb"
 var durazno_model_scale: float = 1.0
-var durazno_walk_animation_path: String = "res://assets/models/characters/durazno/Durazno_Walking.fbx"
-var durazno_idle_animation_path: String = "res://assets/models/characters/durazno/Durazno_Breathing_Idle.fbx"
+var durazno_walk_animation_path: String = ""
+var durazno_idle_animation_path: String = ""
 var durazno_jump_animation_path: String = "res://assets/models/characters/deeply/Jumping.fbx"
 var durazno_animations_path: String = "res://assets/models/characters/durazno/durazno_animations.fbx"
 var durazno_combo_v2_path: String = "res://assets/models/characters/durazno/durazno_combo_v2.glb"
@@ -110,11 +120,8 @@ var retro_shader_path: String = "res://assets/shaders/retro_nds.gdshader"
 
 
 func get_durazno_idle_path() -> String:
-	if ResourceLoader.exists(durazno_idle_animation_path):
+	if durazno_idle_animation_path != "" and ResourceLoader.exists(durazno_idle_animation_path):
 		return durazno_idle_animation_path
-	var fallback_idle := "res://assets/models/characters/durazno/Durazno_Idle.fbx"
-	if ResourceLoader.exists(fallback_idle):
-		return fallback_idle
 	return ""
 
 

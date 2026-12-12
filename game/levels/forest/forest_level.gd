@@ -52,7 +52,7 @@ enum PlayerModelChoice {
 }
 
 const PRESET_MODEL_PATHS: Dictionary = {
-	PlayerModelChoice.DURAZNO: "res://assets/models/characters/durazno/Durazno_Walking.fbx",
+	PlayerModelChoice.DURAZNO: "res://assets/models/characters/durazno/durazno_lowpoly.glb",
 	PlayerModelChoice.KENNEY_CUBITO: "res://assets/models/characters/kenney_character.glb",
 	PlayerModelChoice.ANNIA_MIXAMO: "res://assets/models/characters/deeply/Annia.fbx",
 	PlayerModelChoice.KENNEY_ORC: "res://assets/models/characters/kenney_orc.glb",
@@ -229,7 +229,7 @@ const PRESET_MODEL_PATHS: Dictionary = {
 		elif _player != null and player_model_path != "":
 			_player.switch_model(player_model_path)
 
-@export_file("*.glb", "*.fbx") var player_model_path: String = "res://assets/models/characters/durazno/Durazno_Walking.fbx":
+@export_file("*.glb", "*.fbx") var player_model_path: String = "res://assets/models/characters/durazno/durazno_lowpoly.glb":
 	set(value):
 		player_model_path = value
 		if _player != null and player_model_path != "":

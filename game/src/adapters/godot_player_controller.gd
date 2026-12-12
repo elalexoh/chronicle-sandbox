@@ -941,6 +941,8 @@ func receive_enemy_hit(
 	player_hit.emit(dealt, int(res.get("current_hp", 0)), int(res.get("max_hp", 1)))
 	_trigger_camera_shake(0.22, 0.24)
 	if bool(res.get("defeated", false)):
+		if _visual_core != null:
+			_visual_core.trigger_death_sequence(not bool(res.get("auto_revived", false)))
 		player_defeated.emit()
 	_sync_player_hp_hud()
 	_sync_player_debug_label()
@@ -1031,6 +1033,11 @@ func _physics_process(delta: float) -> void:
 func set_carrying_state(carrying: bool, speed_mult: float = 0.80) -> void:
 	_is_carrying_object = carrying
 	_carry_speed_multiplier = speed_mult if carrying else 1.0
+
+
+func trigger_lift_throw_animation() -> void:
+	if _visual_core != null:
+		_visual_core.trigger_lift_throw()
 
 
 func is_carrying_object() -> bool:
@@ -1492,6 +1499,8 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 		if _push_box_active:
 			override_visual_state = CharacterVisualConfig.STATE_PULL if _push_box_state == PushBoxInteractionCore.STATE_PULLING else CharacterVisualConfig.STATE_PUSH
 		var is_casting_visual: bool = _locomotion_core.is_target_ring_stance() and not (_push_box_near or _push_box_active)
+		if _magic_caster_core != null and _magic_caster_core.consume_cast_release_trigger():
+			_visual_core.trigger_cast_release()
 		_visual_core.update_visuals(
 			on_floor_visual,
 			horiz_speed,
@@ -1500,7 +1509,10 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 			ground_y,
 			delta,
 			override_visual_state,
-			is_hitstopped
+			is_hitstopped,
+			is_player_stunned(),
+			not is_player_alive(),
+			_is_carrying_object
 		)
 
 

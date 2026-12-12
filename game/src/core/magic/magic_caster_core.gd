@@ -24,6 +24,7 @@ var _spell_deck_tuning: SpellDeckTuning = null
 var _instant_cast_mode: bool = false
 var _prev_instant_y_held: bool = false
 var _allow_button_a_instant_cast: bool = true
+var _cast_release_triggered: bool = false
 
 
 func _init(
@@ -64,6 +65,12 @@ func set_instant_cast_mode(enabled: bool, allow_button_a: bool = true) -> void:
 
 func is_instant_cast_mode() -> bool:
 	return _instant_cast_mode
+
+
+func consume_cast_release_trigger() -> bool:
+	var val: bool = _cast_release_triggered
+	_cast_release_triggered = false
+	return val
 
 
 func set_spell_deck_tuning(tuning: SpellDeckTuning) -> void:
@@ -331,6 +338,7 @@ func _release_and_cast_spell(
 			aim_dir = Vector3.BACK
 		if _feedback_port != null:
 			_feedback_port.on_modular_spell_cast(cast_state, _caster_position, cast_center, aim_dir)
+		_cast_release_triggered = true
 		return
 
 	var include_active: bool = false
@@ -353,6 +361,7 @@ func _release_and_cast_spell(
 
 	var spell_data: Dictionary = _config.resolve_stacked_spell(stacked_items)
 	_apply_spell_effects(spell_data, cast_center, combat_targets, clavat_stats)
+	_cast_release_triggered = true
 
 	if _feedback_port != null:
 		_feedback_port.on_spell_cast(spell_data, cast_center, stacked_items.size())
@@ -368,6 +377,7 @@ func _fire_instant_modular_spell(player_pos: Vector3, facing_rad: float) -> void
 	var target_pos: Vector3 = player_pos + forward * 3.0
 	if _feedback_port != null:
 		_feedback_port.on_modular_spell_cast(cast_state, player_pos, target_pos, forward)
+	_cast_release_triggered = true
 
 
 func _compile_active_modular_deck() -> CastState:
