@@ -174,6 +174,24 @@ func mark_throw_hit_applied() -> void:
 	_hit_applied_on_current_throw = true
 
 
+func bounce_out_from(origin_pos: Vector3, ground_y: float, horiz_speed: float = 2.6, vert_speed: float = 2.2) -> void:
+	_state = LiftCarryConfig.STATE_THROWN
+	_stack_base_id = ""
+	_stack_level = 1
+	_hit_applied_on_current_throw = false
+	_ground_y = ground_y
+	var diff_xz := Vector2(_position.x - origin_pos.x, _position.z - origin_pos.z)
+	if diff_xz.length_squared() <= 0.0004:
+		diff_xz = Vector2(0.0, 1.0)
+	var dir_xz: Vector2 = diff_xz.normalized()
+	_position = Vector3(
+		origin_pos.x + dir_xz.x * 0.95,
+		maxf(_position.y, origin_pos.y + 0.35),
+		origin_pos.z + dir_xz.y * 0.95
+	)
+	_velocity = Vector3(dir_xz.x * horiz_speed, vert_speed, dir_xz.y * horiz_speed)
+
+
 func sync_from_linked_target_if_grounded() -> void:
 	if _linked_target == null:
 		return

@@ -858,6 +858,7 @@ func _refresh_weapon_visibility() -> void:
 		_last_combat_state == CharacterVisualConfig.STATE_PUSH
 		or _last_combat_state == CharacterVisualConfig.STATE_PULL
 		or _last_combat_state == CharacterVisualConfig.STATE_CARRY_IDLE
+		or _last_combat_state == CharacterVisualConfig.STATE_CARRY_WALK
 		or _last_combat_state == CharacterVisualConfig.STATE_LIFT_THROW
 	)
 	var show_weapons: bool = _combat_stance_enabled and not hide_for_hands
@@ -970,7 +971,7 @@ func _apply_gltf_animation(state_name: String, stepped_time: float) -> void:
 
 	var target_speed: float = 1.0
 	match state_name:
-		CharacterVisualConfig.STATE_WALK:
+		CharacterVisualConfig.STATE_WALK, CharacterVisualConfig.STATE_CARRY_WALK:
 			target_speed = get_walk_animation_speed()
 		CharacterVisualConfig.STATE_RUN:
 			target_speed = _config.run_animation_speed if _config != null else 1.25
@@ -1105,6 +1106,8 @@ func _resolve_clip_name(state_name: String) -> String:
 			candidates = ["Durazno_Cast_Release", "Spellcast_Long", "Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
 		CharacterVisualConfig.STATE_CARRY_IDLE:
 			candidates = ["Durazno_Lift_Carry_Idle", "Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
+		CharacterVisualConfig.STATE_CARRY_WALK:
+			candidates = ["Durazno_Lift_Carry_Walk", "Durazno_Lift_Carry_Idle", "Durazno_Walking", "Walk", "walk", "Idle", "idle"]
 		CharacterVisualConfig.STATE_LIFT_THROW:
 			candidates = ["Durazno_Lift_Throw", "Durazno_Attack_1", "Durazno_Idle", "Dwarf_Idle", "Idle", "idle", "Idle_A"]
 		CharacterVisualConfig.STATE_HURT:
@@ -1328,7 +1331,7 @@ func _load_external_animations_if_present() -> void:
 						_ground_animation_hips_to_idle_feet(trimmed_land, native_idle, true)
 						_inject_cloned_animation(_anim_player, "Durazno_Land", trimmed_land, Animation.LOOP_NONE)
 						_inject_cloned_animation(_anim_player, "Land", trimmed_land, Animation.LOOP_NONE)
-			for loop_clip_name in ["Durazno_Charge_Stance", "Durazno_Casting_Stance", "Durazno_Lift_Carry_Idle"]:
+			for loop_clip_name in ["Durazno_Charge_Stance", "Durazno_Casting_Stance", "Durazno_Lift_Carry_Idle", "Durazno_Lift_Carry_Walk"]:
 				if _anim_player.has_animation(loop_clip_name):
 					var l_clip := _anim_player.get_animation(loop_clip_name)
 					if l_clip != null:
@@ -1502,6 +1505,7 @@ func _load_durazno_blender_animations_pack(pack_path: String) -> void:
 			"Durazno_Charge_Stance",
 			"Durazno_Casting_Stance",
 			"Durazno_Lift_Carry_Idle",
+			"Durazno_Lift_Carry_Walk",
 		]
 		for anim_name_sn in src_ap.get_animation_list():
 			var raw_name := String(anim_name_sn)

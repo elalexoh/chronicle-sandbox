@@ -25,6 +25,13 @@ const PATH_PLAYER_SCENE: String = "res://src/scenes/player/player_character.tscn
 @export var floor_material: Material = preload("res://assets/materials/dungeon/mat_dungeon_floor.tres")
 @export var ledge_material: Material = preload("res://assets/materials/dungeon/mat_dungeon_ledge.tres")
 
+@export_group("Modo de Entorno (Dev / Prod)")
+@export_enum("Auto (Por Export)", "Forzar Dev", "Forzar Prod (Demo)") var environment_mode: int = 0:
+	set(value):
+		environment_mode = clampi(value, 0, 2)
+		if not Engine.is_editor_hint():
+			_apply_environment_mode_override()
+
 @onready var _subviewport_container: SubViewportContainer = get_node_or_null("SubViewportContainer") as SubViewportContainer
 @onready var _world_env: WorldEnvironment = get_node_or_null("WorldEnvironment") as WorldEnvironment
 @onready var _sun_light: DirectionalLight3D = get_node_or_null("DirectionalLight3D") as DirectionalLight3D
@@ -60,6 +67,7 @@ var _dialogue_core: DialogueCore = null
 var _dialogue_ui: GodotDialogueFloatingUI = null
 var _ending_banner_panel: PanelContainer = null
 var _ending_dimmer_rect: ColorRect = null
+var _ending_quit_button: Button = null
 var _ending_tween: Tween = null
 var _ending_input_ready: bool = false
 var _ending_shown: bool = false
@@ -70,6 +78,11 @@ func _ready() -> void:
 	_apply_environment_settings()
 	if Engine.is_editor_hint():
 		return
+	_apply_environment_mode_override()
+	if PlayerSessionCore.is_demo_mode() and not PlayerSessionCore.consume_skip_demo_title_once():
+		_redirect_to_demo_title_if_needed.call_deferred()
+		if get_tree() != null:
+			return
 
 	_clock_adapter = GodotClockAdapter.new()
 	_stage_map_reader = GodotStageMapReader.new()
@@ -106,6 +119,33 @@ func _ready() -> void:
 	_setup_inventory_and_bootstrap()
 	_setup_puzzle_orchestrator()
 	_apply_stage_state(0, true)
+	_play_entry_fade_in()
+
+
+func _play_entry_fade_in() -> void:
+	if not is_inside_tree() or _transition_fade_rect == null:
+		return
+	_transition_fade_rect.color = Color(0.02, 0.02, 0.04, 1.0)
+	_transition_fade_rect.visible = true
+	if _stage_info_label != null:
+		_stage_info_label.modulate.a = 0.0
+	if _magic_hud_panel != null:
+		_magic_hud_panel.modulate.a = 0.0
+	if _bootstrap_gameplay != null:
+		_bootstrap_gameplay.acquire_ui_block(&"entry_fade")
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(_transition_fade_rect, "color:a", 0.0, 0.36).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if _stage_info_label != null:
+		tw.tween_property(_stage_info_label, "modulate:a", 1.0, 0.32).set_delay(0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if _magic_hud_panel != null:
+		tw.tween_property(_magic_hud_panel, "modulate:a", 1.0, 0.32).set_delay(0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.chain().tween_callback(func() -> void:
+		if is_instance_valid(_transition_fade_rect):
+			_transition_fade_rect.visible = false
+		if _bootstrap_gameplay != null and is_instance_valid(_bootstrap_gameplay):
+			_bootstrap_gameplay.release_ui_block(&"entry_fade")
+	)
 
 
 func _setup_hud() -> void:
@@ -269,9 +309,15 @@ func _apply_stage_state(stage_idx: int, is_forward: bool) -> void:
 		if _camera_adapter != null:
 			_camera_adapter.snap_to_target(_player.global_position)
 
+	var is_demo: bool = PlayerSessionCore.is_demo_mode()
 	var stage_portal: ReturnCrystalPortal = _arena_root.find_child("HubReturnPortal", true, false) as ReturnCrystalPortal if _arena_root != null else null
+	if stage_portal != null:
+		stage_portal.set_portal_enabled(not is_demo)
+		stage_portal.visible = not is_demo
 	if _hub_return_portal != null:
-		_hub_return_portal.set_portal_enabled(stage_idx == 0 and stage_portal == null)
+		var enable_root_portal: bool = (not is_demo) and stage_idx == 0 and stage_portal == null
+		_hub_return_portal.set_portal_enabled(enable_root_portal)
+		_hub_return_portal.visible = enable_root_portal
 
 	if _puzzle_orchestrator != null:
 		_puzzle_orchestrator.set_arena_layout_config(_layout_config)
@@ -316,6 +362,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if _bootstrap_gameplay != null and _bootstrap_gameplay.is_ui_blocked():
 		return
+
+	if _puzzle_orchestrator != null:
+		_puzzle_orchestrator.set_external_combat_suppress(_is_player_near_open_chest())
 
 	if _camera_adapter != null:
 		_camera_adapter.step(delta, _player.global_position)
@@ -399,7 +448,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func _is_prop_interact_event(event: InputEvent) -> bool:
 	if event is InputEventKey:
 		var key_ev := event as InputEventKey
-		return key_ev.pressed and not key_ev.echo and key_ev.keycode == KEY_E
+		return key_ev.pressed and not key_ev.echo and key_ev.keycode in [KEY_E, KEY_J]
+	if event is InputEventMouseButton:
+		var mb_ev := event as InputEventMouseButton
+		return mb_ev.pressed and mb_ev.button_index == MOUSE_BUTTON_LEFT
 	if event is InputEventJoypadButton:
 		var joy_ev := event as InputEventJoypadButton
 		return joy_ev.pressed and not joy_ev.is_echo() and joy_ev.button_index in [
@@ -686,6 +738,18 @@ func _ensure_reset_boxes_tile_visual() -> void:
 	lbl.modulate = Color(0.55, 0.85, 1.0, 1.0)
 
 
+func _is_player_near_open_chest() -> bool:
+	if _player == null or _arena_root == null or _puzzle_orchestrator == null:
+		return false
+	if not _puzzle_orchestrator.is_output_open("optional_chest"):
+		return false
+	var chest: Node3D = _arena_root.find_child("OptionalChest", true, false) as Node3D
+	if chest == null or bool(chest.get_meta("looted", false)):
+		return false
+	var p_pos: Vector3 = _player.global_position
+	return Vector2(p_pos.x - chest.global_position.x, p_pos.z - chest.global_position.z).length() <= 1.65
+
+
 func _try_interact_stage_props() -> bool:
 	if _player == null or _arena_root == null:
 		return false
@@ -801,16 +865,52 @@ func _play_ending_sequence() -> void:
 		_bootstrap_gameplay.acquire_ui_block(&"ending_banner")
 	if _player != null:
 		_player.velocity = Vector3.ZERO
+	_trigger_cake_celebration_juice()
 	if is_inside_tree():
 		var tree: SceneTree = get_tree()
 		if tree != null:
-			await tree.create_timer(0.42).timeout
+			await tree.create_timer(0.24).timeout
 	if not is_instance_valid(self):
 		return
 	if _bootstrap_gameplay != null:
 		_bootstrap_gameplay.play_sfx("sfx_pedestal_unlock")
 		_bootstrap_gameplay.play_bgm("bgm_ending_jingle")
 	_show_thank_you_banner()
+
+
+func _trigger_cake_celebration_juice() -> void:
+	if _arena_root == null or not is_inside_tree():
+		return
+	var cake_node: Node3D = _arena_root.find_child("TORTA", true, false) as Node3D
+	if cake_node == null or not is_instance_valid(cake_node):
+		return
+	cake_node.scale = Vector3(1.18, 0.86, 1.18)
+	var tw := cake_node.create_tween()
+	tw.tween_property(cake_node, "scale", Vector3.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.explosiveness = 0.88
+	p.amount = 20
+	p.lifetime = 0.85
+	p.direction = Vector3(0.0, 1.0, 0.0)
+	p.spread = 48.0
+	p.initial_velocity_min = 2.0
+	p.initial_velocity_max = 3.6
+	p.gravity = Vector3(0.0, -5.0, 0.0)
+	p.scale_amount_min = 0.08
+	p.scale_amount_max = 0.14
+	var m := BoxMesh.new()
+	m.size = Vector3.ONE
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.emission_enabled = true
+	mat.albedo_color = Color(1.0, 0.92, 0.48, 1.0)
+	mat.emission = Color(1.0, 0.82, 0.30, 1.0)
+	m.material = mat
+	p.mesh = m
+	p.position = Vector3(0.0, 0.55, 0.0)
+	cake_node.add_child(p)
+	p.emitting = true
 
 
 func _show_thank_you_banner() -> void:
@@ -828,11 +928,11 @@ func _show_thank_you_banner() -> void:
 		_ending_banner_panel = PanelContainer.new()
 		_ending_banner_panel.name = "ThankYouBannerPanel"
 		_ending_banner_panel.set_anchors_preset(Control.PRESET_CENTER)
-		_ending_banner_panel.custom_minimum_size = Vector2(460.0, 170.0)
+		_ending_banner_panel.custom_minimum_size = Vector2(460.0, 200.0)
 		_ending_banner_panel.offset_left = -230.0
-		_ending_banner_panel.offset_top = -85.0
+		_ending_banner_panel.offset_top = -100.0
 		_ending_banner_panel.offset_right = 230.0
-		_ending_banner_panel.offset_bottom = 85.0
+		_ending_banner_panel.offset_bottom = 100.0
 
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color(0.08, 0.10, 0.16, 0.94)
@@ -867,15 +967,28 @@ func _show_thank_you_banner() -> void:
 		hint_lbl.add_theme_color_override("font_color", Color(0.86, 0.90, 0.96, 1.0))
 		vbox.add_child(hint_lbl)
 
+		_ending_quit_button = Button.new()
+		_ending_quit_button.name = "ThankYouQuitButton"
+		_ending_quit_button.text = "Volver al menú inicial"
+		_ending_quit_button.custom_minimum_size = Vector2(230.0, 38.0)
+		_ending_quit_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		_ending_quit_button.pressed.connect(_return_to_demo_title)
+		vbox.add_child(_ending_quit_button)
+
 		_hud_layer.add_child(_ending_banner_panel)
 
+	var is_demo_end: bool = PlayerSessionCore.is_demo_mode()
 	var hint_node: Label = _ending_banner_panel.find_child("ThankYouHintLabel", true, false) as Label
 	if hint_node != null:
-		if PlayerSessionCore.is_demo_mode():
-			hint_node.text = "Completaste la maqueta de CoralBone.\n[Enter / Espacio] Continuar   |   [Esc] Salir del juego"
+		if is_demo_end:
+			hint_node.text = "Completaste la demo técnica."
 		else:
 			hint_node.text = "Completaste la maqueta de CoralBone.\n[Enter / Espacio] Volver al Hub   |   [Esc] Seguir aquí"
 		hint_node.modulate.a = 0.0
+	if _ending_quit_button != null:
+		_ending_quit_button.visible = is_demo_end
+		_ending_quit_button.modulate.a = 0.0
+		_ending_quit_button.disabled = true
 
 	if _ending_dimmer_rect != null:
 		_ending_dimmer_rect.visible = true
@@ -893,20 +1006,31 @@ func _show_thank_you_banner() -> void:
 		_ending_tween = create_tween()
 		_ending_tween.set_parallel(true)
 		if _ending_dimmer_rect != null:
-			_ending_tween.tween_property(_ending_dimmer_rect, "color:a", 0.55, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		_ending_tween.tween_property(_ending_banner_panel, "scale", Vector2.ONE, 0.38).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		_ending_tween.tween_property(_ending_banner_panel, "modulate:a", 1.0, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			_ending_tween.tween_property(_ending_dimmer_rect, "color:a", 0.55, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_ending_tween.tween_property(_ending_banner_panel, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_ending_tween.tween_property(_ending_banner_panel, "modulate:a", 1.0, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_ending_tween.chain().tween_interval(0.10)
+		var sub_tw := _ending_tween.chain()
+		sub_tw.set_parallel(true)
 		if hint_node != null:
-			_ending_tween.chain().tween_interval(0.30)
-			_ending_tween.chain().tween_property(hint_node, "modulate:a", 1.0, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			sub_tw.tween_property(hint_node, "modulate:a", 1.0, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		if is_demo_end and _ending_quit_button != null:
+			sub_tw.tween_property(_ending_quit_button, "modulate:a", 1.0, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		_ending_tween.chain().tween_callback(func() -> void:
 			_ending_input_ready = true
+			if PlayerSessionCore.is_demo_mode() and _ending_quit_button != null and is_instance_valid(_ending_quit_button):
+				_ending_quit_button.disabled = false
+				_ending_quit_button.grab_focus()
 		)
 	else:
 		_ending_banner_panel.scale = Vector2.ONE
 		_ending_banner_panel.modulate.a = 1.0
 		if hint_node != null:
 			hint_node.modulate.a = 1.0
+		if is_demo_end and _ending_quit_button != null:
+			_ending_quit_button.modulate.a = 1.0
+			_ending_quit_button.disabled = false
+			_ending_quit_button.grab_focus()
 		_ending_input_ready = true
 
 
@@ -926,14 +1050,18 @@ func _handle_ending_banner_input(event: InputEvent) -> bool:
 			confirm_pressed = j.button_index == JOY_BUTTON_A
 			cancel_pressed = j.button_index == JOY_BUTTON_B
 
+	if PlayerSessionCore.is_demo_mode():
+		if confirm_pressed:
+			_return_to_demo_title()
+		return true
+
 	if confirm_pressed:
 		_ending_banner_panel.visible = false
 		if _ending_dimmer_rect != null:
 			_ending_dimmer_rect.visible = false
 		if _bootstrap_gameplay != null:
 			_bootstrap_gameplay.release_ui_block(&"ending_banner")
-			if not PlayerSessionCore.is_demo_mode():
-				_bootstrap_gameplay.transition_to(PlayerSessionCore.SCENE_HUB)
+			_bootstrap_gameplay.transition_to(PlayerSessionCore.SCENE_HUB)
 		if _player != null:
 			_player.enable_auto_physics_step(true)
 			_player.set_deferred("combat_enabled", true)
@@ -947,8 +1075,6 @@ func _handle_ending_banner_input(event: InputEvent) -> bool:
 		if _player != null:
 			_player.enable_auto_physics_step(true)
 			_player.set_deferred("combat_enabled", true)
-		if PlayerSessionCore.is_demo_mode() and is_inside_tree():
-			get_tree().quit()
 		return true
 	return false
 
@@ -979,6 +1105,36 @@ func _on_leader_changed(_new_id: String, new_leader: GodotPlayerController) -> v
 func _on_pause_state_changed(is_open: bool) -> void:
 	if _player != null:
 		_player.enable_auto_physics_step(not is_open)
+
+
+func _return_to_demo_title() -> void:
+	if _ending_banner_panel != null:
+		_ending_banner_panel.visible = false
+	if _ending_dimmer_rect != null:
+		_ending_dimmer_rect.visible = false
+	if _bootstrap_gameplay != null:
+		_bootstrap_gameplay.release_ui_block(&"ending_banner")
+		_bootstrap_gameplay.transition_to("res://src/scenes/demo_title_screen.tscn")
+	elif is_inside_tree():
+		get_tree().change_scene_to_file("res://src/scenes/demo_title_screen.tscn")
+
+
+func _redirect_to_demo_title_if_needed() -> void:
+	if not is_inside_tree():
+		return
+	var tree: SceneTree = get_tree()
+	if tree != null and tree.current_scene == self:
+		tree.change_scene_to_file("res://src/scenes/demo_title_screen.tscn")
+
+
+func _apply_environment_mode_override() -> void:
+	match environment_mode:
+		1:
+			PlayerSessionCore.set_demo_mode_override(0)
+		2:
+			PlayerSessionCore.set_demo_mode_override(1)
+		_:
+			PlayerSessionCore.set_demo_mode_override(-1)
 
 
 func _apply_environment_settings() -> void:

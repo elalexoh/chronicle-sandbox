@@ -105,15 +105,13 @@ func _physics_process(delta: float) -> void:
 		if view == null or not is_instance_valid(view):
 			continue
 		var core_near: PushableBoxCore = view.get_core()
-		if core_near != null and is_grounded and not is_busy:
+		if core_near != null and is_grounded and not is_busy and not core_near.has_box_on_top(boxes):
 			if core_near.detect_contact_face(player_pos, _interaction_core.grab_surface_margin) != Vector3.ZERO:
 				any_near = true
 				break
 
 	if _player.has_method("set_push_box_near"):
 		_player.set_push_box_near(any_near)
-	if _magic_orchestrator != null:
-		_magic_orchestrator.set_context_suppressed(any_near)
 
 	var world_blocker_fn := func(candidate_pos: Vector3) -> bool:
 		var active_c: PushableBoxCore = _interaction_core.get_active_box()
@@ -188,7 +186,7 @@ func _physics_process(delta: float) -> void:
 		var is_this_active: bool = (core == active_core and (state == PushBoxInteractionCore.STATE_PUSHING or state == PushBoxInteractionCore.STATE_PULLING))
 		if not is_this_active:
 			core.clear_moving()
-		var is_this_near: bool = is_grounded and not is_busy and not core.is_falling() and (core.detect_contact_face(player_pos, _interaction_core.grab_surface_margin) != Vector3.ZERO)
+		var is_this_near: bool = is_grounded and not is_busy and not core.is_falling() and not core.has_box_on_top(boxes) and (core.detect_contact_face(player_pos, _interaction_core.grab_surface_margin) != Vector3.ZERO)
 		view.set_player_in_range(is_this_near, is_this_active)
 		if not is_this_active and not core.is_falling():
 			if not _switch_positions.is_empty():

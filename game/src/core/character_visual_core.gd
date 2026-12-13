@@ -62,7 +62,7 @@ func update_visuals(
 		_death_solo_timer = maxf(0.0, _death_solo_timer - dt)
 	if not is_defeated and _death_persistent:
 		_death_persistent = false
-	if is_combat_state(combat_state) or not is_on_floor or is_holding_stance:
+	if is_combat_state(combat_state) or not is_on_floor or is_holding_stance or horizontal_speed > _config.walk_speed_threshold:
 		_cast_release_timer = 0.0
 		_lift_throw_timer = 0.0
 
@@ -255,12 +255,14 @@ func _resolve_target_state(
 		return CharacterVisualConfig.STATE_CAST_RELEASE
 	if not is_on_floor:
 		return STATE_JUMP_FALL
+	if is_carrying:
+		if horizontal_speed > _config.walk_speed_threshold:
+			return CharacterVisualConfig.STATE_CARRY_WALK
+		return CharacterVisualConfig.STATE_CARRY_IDLE
 	if horizontal_speed > _config.run_speed_threshold:
 		return STATE_RUN
 	elif horizontal_speed > _config.walk_speed_threshold:
 		return CharacterVisualConfig.STATE_WALK
-	if is_carrying:
-		return CharacterVisualConfig.STATE_CARRY_IDLE
 	return STATE_IDLE
 
 

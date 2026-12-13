@@ -151,11 +151,14 @@ func step_for_player(
 	var cam_rel: bool = loco_cfg.camera_relative_axes if loco_cfg != null else true
 	var cam_yaw: float = loco_cfg.camera_yaw_offset_rad if loco_cfg != null else 0.0
 
+	var eff_carrying: bool = is_carrying or player.is_carrying_object()
+	var eff_blocked: bool = is_blocked or player.is_interaction_combat_suppressed() or player.is_push_box_active()
+
 	_magic_caster_core.step_magic(
 		player_pos,
 		facing_rad,
 		is_on_floor,
-		is_carrying or is_blocked,
+		eff_carrying or eff_blocked,
 		eff_inv,
 		targets,
 		delta,

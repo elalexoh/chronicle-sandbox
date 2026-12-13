@@ -35,6 +35,11 @@ var _prev_pedestal_states: Dictionary = {} ## ped.name -> bool
 var _prev_carryable_states: Dictionary = {} ## CarryableEntityCore -> int
 var _locked_pedestal_keys: Dictionary = {} ## CarryableEntityCore -> bool
 var _prev_box_positions: Dictionary = {} ## GodotPushableBox -> Vector3
+var _external_combat_suppress: bool = false
+
+
+func set_external_combat_suppress(suppressed: bool) -> void:
+	_external_combat_suppress = suppressed
 
 
 func setup(
@@ -60,6 +65,8 @@ func setup(
 
 
 func rebind_player(new_player: GodotPlayerController) -> void:
+	if _player != null and is_instance_valid(_player) and _player.has_method("set_interaction_suppresses_combat"):
+		_player.set_interaction_suppresses_combat(false)
 	_player = new_player
 	if _player != null:
 		var prev_carryables: Array[CarryableEntityCore] = _carryables.duplicate()
@@ -288,9 +295,15 @@ func _physics_process(delta: float) -> void:
 			if now_carrying and is_pushing and _player.has_method("clear_push_box_coupling"):
 				_player.clear_push_box_coupling()
 			_resolve_thrown_carryable_collisions(delta, prev_positions)
+		var on_fountain: bool = false
 		for fountain in _fountains:
 			if fountain != null and is_instance_valid(fountain):
-				fountain.set_player_on_tile(fountain.is_player_on_tile(p_pos))
+				var is_on: bool = fountain.is_player_on_tile(p_pos)
+				fountain.set_player_on_tile(is_on)
+				if is_on:
+					on_fountain = true
+		if _player.has_method("set_interaction_suppresses_combat"):
+			_player.set_interaction_suppresses_combat(on_fountain or _external_combat_suppress)
 
 	for ent in _carryable_views:
 		var raw_v: Variant = _carryable_views[ent]
@@ -578,13 +591,17 @@ func evaluate_now() -> void:
 		var unlocked: bool = false
 		var matched_item: CarryableEntityCore = null
 		for item in _carryables:
-			if item != null and item.is_stationary_on_ground() and item.get_kind() == LiftCarryConfig.KIND_CRYSTAL_KEY:
-				if _is_point_near_xz(item.get_position(), ped_pos, 1.05, 1.2):
-					unlocked = true
-					matched_item = item
-					item.set_position(Vector3(ped_pos.x, ped_pos.y + 0.65, ped_pos.z))
-					_locked_pedestal_keys[item] = true
-					break
+			if item != null and item.is_stationary_on_ground():
+				if item.get_kind() == LiftCarryConfig.KIND_CRYSTAL_KEY:
+					if _is_point_near_xz(item.get_position(), ped_pos, 1.05, 1.2):
+						unlocked = true
+						matched_item = item
+						item.set_position(Vector3(ped_pos.x, ped_pos.y + 0.65, ped_pos.z))
+						_locked_pedestal_keys[item] = true
+						break
+				elif _is_point_near_xz(item.get_position(), ped_pos, 0.90, 1.2):
+					item.bounce_out_from(ped_pos, ped_pos.y)
+					_emit_sfx("sfx_receptor_reject")
 		var prev_unlocked: bool = bool(_prev_pedestal_states.get(ped.name, false))
 		if not prev_unlocked and unlocked:
 			_emit_sfx("sfx_pedestal_unlock")
@@ -718,10 +735,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	var is_interact: bool = false
 	if event is InputEventKey:
 		var key_ev := event as InputEventKey
-		is_interact = key_ev.pressed and not key_ev.echo and key_ev.keycode == KEY_E
+		is_interact = key_ev.pressed and not key_ev.echo and key_ev.keycode in [KEY_E, KEY_J]
+	elif event is InputEventMouseButton:
+		var mb_ev := event as InputEventMouseButton
+		is_interact = mb_ev.pressed and mb_ev.button_index == MOUSE_BUTTON_LEFT
 	elif event is InputEventJoypadButton:
 		var joy_ev := event as InputEventJoypadButton
-		is_interact = joy_ev.pressed and not joy_ev.is_echo() and joy_ev.button_index == JOY_BUTTON_Y
+		is_interact = joy_ev.pressed and not joy_ev.is_echo() and joy_ev.button_index in [JOY_BUTTON_Y, JOY_BUTTON_B]
 	if not is_interact:
 		return
 

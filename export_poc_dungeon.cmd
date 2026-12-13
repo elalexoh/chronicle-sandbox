@@ -45,8 +45,8 @@ set "PROJ_BAK=%TEMP%\clone_ffcc_project_%RANDOM%.godot.bak"
 if not exist "%OUT_DIR%" mkdir "%OUT_DIR%"
 copy /y "%PROJ_FILE%" "%PROJ_BAK%" >nul
 
-powershell -NoProfile -Command "$f='%PROJ_FILE%'; $q=[char]34; $c=[IO.File]::ReadAllText($f) -replace ('run/main_scene='+$q+'[^'+$q+']+'+$q), ('run/main_scene='+$q+'res://levels/poc_dungeon/poc_dungeon_level.tscn'+$q); [IO.File]::WriteAllText($f, $c)"
-findstr /C:"poc_dungeon_level.tscn" "%PROJ_FILE%" >nul
+powershell -NoProfile -Command "$f='%PROJ_FILE%'; $q=[char]34; $c=[IO.File]::ReadAllText($f) -replace ('run/main_scene='+$q+'[^'+$q+']+'+$q), ('run/main_scene='+$q+'res://src/scenes/demo_title_screen.tscn'+$q); [IO.File]::WriteAllText($f, $c)"
+findstr /C:"demo_title_screen.tscn" "%PROJ_FILE%" >nul
 if not "!ERRORLEVEL!"=="0" (
     copy /y "%PROJ_BAK%" "%PROJ_FILE%" >nul
     del /q "%PROJ_BAK%" >nul 2>&1

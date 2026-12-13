@@ -169,7 +169,7 @@ func _select_best_candidate(
 	var input_norm: Vector2 = move_dir_xz.normalized() if has_input else Vector2.ZERO
 
 	for box in boxes:
-		if box == null or box.is_falling():
+		if box == null or box.is_falling() or box.has_box_on_top(boxes):
 			continue
 		var face: Vector3 = box.detect_contact_face(player_pos, margin)
 		if face == Vector3.ZERO:

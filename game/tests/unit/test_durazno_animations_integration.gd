@@ -40,7 +40,7 @@ func test_character_visual_core_resolves_priority_for_hurt_death_carry_throw_and
 	core.update_visuals(true, 0.0, false, 0.0, 0.0, 0.016, CharacterVisualConfig.STATE_IDLE, false, false, false, true)
 	assert_eq(core.get_current_state(), CharacterVisualConfig.STATE_CARRY_IDLE, "Quieto cargando debe usar STATE_CARRY_IDLE")
 	core.update_visuals(true, 2.0, false, 0.0, 0.0, 0.016, CharacterVisualConfig.STATE_IDLE, false, false, false, true)
-	assert_eq(core.get_current_state(), CharacterVisualConfig.STATE_WALK, "Caminando cargando debe usar STATE_WALK")
+	assert_eq(core.get_current_state(), CharacterVisualConfig.STATE_CARRY_WALK, "Caminando cargando debe usar STATE_CARRY_WALK")
 
 	# 2) Lift throw one-shot expira hacia IDLE
 	core.trigger_lift_throw()

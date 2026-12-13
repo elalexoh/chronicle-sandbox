@@ -42,6 +42,7 @@ var _push_box_near: bool = false
 var _push_box_state: String = ""
 var _push_box_aligned_pos: Vector3 = Vector3.ZERO
 var _push_box_facing_dir: Vector3 = Vector3.ZERO
+var _interaction_suppresses_combat: bool = false
 var _force_floor_for_testing: bool = false
 var _magic_caster_core: MagicCasterCore = null
 var _manual_target_ring_pos: Vector3 = Vector3(INF, INF, INF)
@@ -1056,6 +1057,14 @@ func is_push_box_active() -> bool:
 	return _push_box_active
 
 
+func set_interaction_suppresses_combat(suppressed: bool) -> void:
+	_interaction_suppresses_combat = suppressed
+
+
+func is_interaction_combat_suppressed() -> bool:
+	return _interaction_suppresses_combat
+
+
 func transform_dpad_to_world_xz(dpad: Vector2) -> Vector2:
 	var mag: float = dpad.length()
 	if mag <= 0.0001:
@@ -1318,11 +1327,11 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 		_sync_camera_yaw_from_viewport()
 
 	var on_floor_before := is_on_floor() or _force_floor_for_testing or simulate_walk_in_place
-	var suppress_magic_for_box: bool = _push_box_near or _push_box_active
+	var suppress_actions: bool = _push_box_active or _interaction_suppresses_combat or _is_carrying_object
 	var instant_magic: bool = _magic_caster_core != null and _magic_caster_core.is_instant_cast_mode()
-	var holding_y := (not instant_magic) and on_floor_before and _input_adapter.is_button_y_held() and combat_enabled and not suppress_magic_for_box
+	var holding_y := (not instant_magic) and on_floor_before and _input_adapter.is_button_y_held() and combat_enabled and not suppress_actions
 	var next_facing_rad: float = _locomotion_core.get_facing_angle_rad()
-	if combat_enabled and _combat_core != null and not _push_box_active:
+	if combat_enabled and _combat_core != null and not suppress_actions:
 		next_facing_rad = _combat_core.step_combat(
 			on_floor_before,
 			holding_y,
@@ -1486,10 +1495,13 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 			horiz_speed = maxf(horiz_speed, 3.5)
 		elif lock_horizontal_movement and raw_input_speed > 0.05:
 			horiz_speed = raw_input_speed
-		var ground_y := _visual_adapter.detect_ground_y(0.0)
+		var ground_y := _visual_adapter.detect_ground_y(-9999.0)
+		var has_center_ground: bool = ground_y > -9000.0
 		var current_y := global_position.y if is_inside_tree() else position.y
-		var is_airborne: bool = (not is_on_floor()) or velocity.y > 0.05
+		var is_edge_graze: bool = _was_airborne_prev and has_center_ground and (current_y - ground_y) > 0.30 and absf(velocity.y) < 1.5
+		var is_airborne: bool = (not is_on_floor()) or velocity.y > 0.05 or is_edge_graze
 		var on_floor_visual: bool = (not is_airborne) or (_force_floor_for_testing and velocity.y <= 0.05) or simulate_walk_in_place
+		var shadow_ground_y: float = ground_y if has_center_ground else 0.0
 		_visual_adapter.set_charge_progress(_combat_core.get_charge_progress())
 		_visual_adapter.set_charge_move_speed(horiz_speed)
 		_visual_adapter.set_jump_attack_landing(_combat_core.is_jump_attack_landing(), _combat_core.get_landing_recovery_frame())
@@ -1498,7 +1510,7 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 		var override_visual_state: String = _combat_core.get_state()
 		if _push_box_active:
 			override_visual_state = CharacterVisualConfig.STATE_PULL if _push_box_state == PushBoxInteractionCore.STATE_PULLING else CharacterVisualConfig.STATE_PUSH
-		var is_casting_visual: bool = _locomotion_core.is_target_ring_stance() and not (_push_box_near or _push_box_active)
+		var is_casting_visual: bool = _locomotion_core.is_target_ring_stance() and not (_push_box_active or _interaction_suppresses_combat or _is_carrying_object)
 		if _magic_caster_core != null and _magic_caster_core.consume_cast_release_trigger():
 			_visual_core.trigger_cast_release()
 		_visual_core.update_visuals(
@@ -1506,7 +1518,7 @@ func step_physics(delta: float, already_polled: bool = false) -> void:
 			horiz_speed,
 			is_casting_visual,
 			current_y,
-			ground_y,
+			shadow_ground_y,
 			delta,
 			override_visual_state,
 			is_hitstopped,
