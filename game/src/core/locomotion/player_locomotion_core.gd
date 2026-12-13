@@ -121,6 +121,12 @@ func compute_dynamic_collider_step(
 			"y_compensation": 0.0,
 		}
 
+	if current_tuck > 0.0 and has_ground and (current_y - ground_y) > 0.30:
+		return {
+			"target_tuck": current_tuck,
+			"y_compensation": 0.0,
+		}
+
 	var y_comp: float = 0.0
 	if snap_y_on_restore and in_scene_tree and current_tuck > 0.0:
 		if has_ground and ground_y > current_y:

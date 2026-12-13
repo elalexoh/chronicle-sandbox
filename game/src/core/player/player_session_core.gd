@@ -286,9 +286,21 @@ static func reset_to_defaults() -> void:
 	_bgm_volume_pct = 100
 	_party_roster = null
 	_demo_mode_override = -1
+	_skip_demo_title_once = false
 
 
 static var _demo_mode_override: int = -1
+static var _skip_demo_title_once: bool = false
+
+
+static func set_skip_demo_title_once(skip: bool) -> void:
+	_skip_demo_title_once = skip
+
+
+static func consume_skip_demo_title_once() -> bool:
+	var val: bool = _skip_demo_title_once
+	_skip_demo_title_once = false
+	return val
 
 
 static func is_demo_mode() -> bool:

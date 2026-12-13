@@ -338,8 +338,9 @@ script = ExtResource("9_rec")
 receptor_id = "zarzas_pyra"
 is_obstacle = true
 output_target_id = ""
-block_size = Vector3(2.2, 1.4, 0.8)
+block_size = Vector3(2.2, 2.0, 0.8)
 inactive_color = Color(0.28, 0.48, 0.22, 1)
+allow_target_ring_snap_on_top = false
 
 [node name="Box_Weight_2" type="Node3D" parent="Decor/PuzzleElements" unique_id=1327254487]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0, 2)

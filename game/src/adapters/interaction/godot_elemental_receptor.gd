@@ -24,6 +24,11 @@ signal spell_rejected(receptor_id: String, attempted_element: String)
 @export var output_target_id: String = "north_gate"
 @export_range(0.5, 4.0, 0.1) var trigger_radius: float = 1.65
 @export_range(0.4, 4.0, 0.05) var max_vertical_dist: float = 1.25
+@export var allow_target_ring_snap_on_top: bool = false:
+	set(value):
+		allow_target_ring_snap_on_top = value
+		if _body != null:
+			_body.set_meta("allow_target_ring_snap_on_top", allow_target_ring_snap_on_top)
 
 @export_group("Maqueta Visual (Cyclops)")
 @export var block_size: Vector3 = Vector3(1.0, 1.0, 1.0):
@@ -212,6 +217,7 @@ func _ensure_nodes() -> void:
 		_body = StaticBody3D.new()
 		_body.name = "ObstacleBody"
 		add_child(_body)
+	_body.set_meta("allow_target_ring_snap_on_top", allow_target_ring_snap_on_top)
 
 	_col_shape = _body.get_node_or_null("CollisionShape3D") as CollisionShape3D
 	if _col_shape == null:

@@ -21,6 +21,7 @@ const PATH_POC_SANDBOX: String = PlayerSessionCore.SCENE_POC_SANDBOX
 const PATH_VILLAGE_DIORAMA: String = PlayerSessionCore.SCENE_VILLAGE_DIORAMA
 const PATH_FOREST_SPLAT_SANDBOX: String = "res://levels/forest_splat/forest_splat_sandbox.tscn"
 const PATH_POC_DUNGEON: String = "res://levels/poc_dungeon/poc_dungeon_level.tscn"
+const PATH_DEMO_TITLE: String = "res://src/scenes/demo_title_screen.tscn"
 
 var _btn_hub: Button
 var _btn_tutorial: Button
@@ -33,6 +34,7 @@ var _btn_poc_sandbox: Button
 var _btn_village_diorama: Button
 var _btn_forest_splat_sandbox: Button
 var _btn_poc_dungeon: Button
+var _btn_demo_title: Button
 var _btn_transitions: Button
 var _btn_sky: Button
 var _btn_painted_sky: Button
@@ -188,6 +190,15 @@ func _build_ui() -> void:
 	_btn_poc_dungeon.pressed.connect(_on_select_poc_dungeon)
 	vbox.add_child(_btn_poc_dungeon)
 
+	# Botón 10: Pantalla de Título (Demo Técnica)
+	_btn_demo_title = Button.new()
+	_btn_demo_title.text = " [ 0 ]  🎬  Pantalla de Título (Demo Técnica)\n        Arranque oficial de la demo: Empezar partida, Opciones y Salir"
+	_btn_demo_title.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_btn_demo_title.custom_minimum_size = Vector2(0, 60)
+	_btn_demo_title.focus_mode = FOCUS_ALL
+	_btn_demo_title.pressed.connect(_on_select_demo_title)
+	vbox.add_child(_btn_demo_title)
+
 	_nav_buttons = [
 		_btn_hub,
 		_btn_tutorial,
@@ -199,6 +210,7 @@ func _build_ui() -> void:
 		_btn_village_diorama,
 		_btn_forest_splat_sandbox,
 		_btn_poc_dungeon,
+		_btn_demo_title,
 	]
 	for idx_nav in range(_nav_buttons.size()):
 		var nav_btn: Button = _nav_buttons[idx_nav]
@@ -499,5 +511,12 @@ func _on_select_village_diorama() -> void:
 
 func get_village_diorama_button() -> Button:
 	return _btn_village_diorama
+
+
+func _on_select_demo_title() -> void:
+	if _screen_transition != null:
+		_screen_transition.transition_to_scene(PATH_DEMO_TITLE, ScreenTransitionCore.Preset.CIRCLE_IRIS)
+	else:
+		get_tree().change_scene_to_file(PATH_DEMO_TITLE)
 
 

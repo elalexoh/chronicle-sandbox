@@ -167,6 +167,23 @@ func try_push(
 	return bool(res.get("moved", false))
 
 
+func has_box_on_top(other_boxes: Array[PushableBoxCore]) -> bool:
+	var min_top_y: float = _position.y + 0.45
+	var max_top_y: float = _position.y + (_half_extent * 2.0) + 0.35
+	for other in other_boxes:
+		if other == null or other == self:
+			continue
+		var oy: float = other.get_position().y
+		if oy < min_top_y or oy > max_top_y:
+			continue
+		var min_sep: float = (_half_extent + other.get_half_extent()) - 0.05
+		var dx: float = absf(other.get_position().x - _position.x)
+		var dz: float = absf(other.get_position().z - _position.z)
+		if dx < min_sep and dz < min_sep:
+			return true
+	return false
+
+
 func move_along_axis(
 	axis_dir: Vector3,
 	delta: float,
@@ -182,6 +199,9 @@ func move_along_axis(
 	_blocked_last_step = false
 	if delta <= 0.0:
 		return {"moved": false, "blocked": false, "displacement": Vector3.ZERO}
+	if has_box_on_top(other_boxes):
+		_blocked_last_step = true
+		return {"moved": false, "blocked": true, "displacement": Vector3.ZERO}
 
 	var dir_2d: Vector2 = quantize_direction_4way(Vector2(axis_dir.x, axis_dir.z))
 	if dir_2d.length_squared() <= 0.0001:

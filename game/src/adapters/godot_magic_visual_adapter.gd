@@ -493,20 +493,43 @@ func _resolve_ring_ground_y(pos_xz: Vector3, base_y: float) -> float:
 		return base_y
 
 	var max_step_height: float = maxf(0.1, ring_max_step_height)
-	var ray_q := PhysicsRayQueryParameters3D.create(
-		Vector3(pos_xz.x, base_y + max_step_height, pos_xz.z),
-		Vector3(pos_xz.x, base_y - 6.0, pos_xz.z)
-	)
-	var hit: Dictionary = space.intersect_ray(ray_q)
-	if hit.is_empty():
+	var exclude_rids: Array[RID] = []
+	for _attempt in range(8):
+		var ray_q := PhysicsRayQueryParameters3D.create(
+			Vector3(pos_xz.x, base_y + max_step_height, pos_xz.z),
+			Vector3(pos_xz.x, base_y - 6.0, pos_xz.z)
+		)
+		ray_q.exclude = exclude_rids
+		var hit: Dictionary = space.intersect_ray(ray_q)
+		if hit.is_empty():
+			return base_y
+		var collider: Object = hit.get("collider", null)
+		if collider is CharacterBody3D or _should_ignore_ring_snap_collider(collider):
+			if collider is CollisionObject3D:
+				exclude_rids.append((collider as CollisionObject3D).get_rid())
+				continue
+			return base_y
+		var hit_y: float = float((hit["position"] as Vector3).y)
+		if hit_y <= (base_y + max_step_height):
+			return hit_y
 		return base_y
-	var collider: Object = hit.get("collider", null)
-	if collider is CharacterBody3D:
-		return base_y
-	var hit_y: float = float((hit["position"] as Vector3).y)
-	if hit_y <= (base_y + max_step_height):
-		return hit_y
 	return base_y
+
+
+static func _should_ignore_ring_snap_collider(collider: Object) -> bool:
+	if collider == null or not (collider is Node):
+		return false
+	var curr: Node = collider as Node
+	for _depth in range(3):
+		if curr == null:
+			break
+		if curr.has_meta("allow_target_ring_snap_on_top") and not bool(curr.get_meta("allow_target_ring_snap_on_top", true)):
+			return true
+		var prop_val: Variant = curr.get("allow_target_ring_snap_on_top")
+		if prop_val is bool and not bool(prop_val):
+			return true
+		curr = curr.get_parent()
+	return false
 
 
 func on_empty_magicite_feedback(selected_name: String, world_pos: Vector3) -> void:
