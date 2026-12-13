@@ -106,9 +106,9 @@ func read_stage(scene: PackedScene, is_last: bool = false, stage_idx: int = 0) -
 				cloned_block.transform = StageMapRoot._get_relative_transform(loose_block as Node3D, root_instance as Node3D)
 				decor_node.add_child(cloned_block)
 
-	## Recolectar entidades instanciables (ej. GodotWyvernBoss) fuera de Decor para preservarlas en el stage
+	## Recolectar entidades instanciables (ej. GodotWyvernBoss, GodotFracturedWall, GodotTreasureChest) fuera de Decor para preservarlas en el stage
 	for candidate in root_instance.find_children("*", "", true, false):
-		if candidate is GodotWyvernBoss:
+		if candidate is GodotWyvernBoss or candidate is GodotFracturedWall or candidate is GodotTreasureChest:
 			if decor_node == null:
 				decor_node = Node3D.new()
 				decor_node.name = "LevelDecor"
