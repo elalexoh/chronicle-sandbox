@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/adapters/interaction/godot_treasure_chest.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/props/chest_ffcc.glb" id="2_chest_glb"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_chest"]
+size = Vector3(1.1, 0.9, 0.85)
+
+[node name="TreasureChestPotion" type="Node3D"]
+script = ExtResource("1_script")
+chest_id = "hidden_potion_chest"
+reward_title = "Poción"
+reward_category = "CONSUMABLE"
+reward_item_id = "item_potion"
+reward_amount = 1
+
+[node name="VisualPivot" type="Node3D" parent="."]
+
+[node name="ChestModel" parent="VisualPivot" instance=ExtResource("2_chest_glb")]
+
+[node name="PromptLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+billboard = 1
+no_depth_test = true
+texture_filter = 0
+pixel_size = 0.005
+font_size = 24
+outline_size = 6
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("BoxShape3D_chest")
