@@ -19,3 +19,9 @@
 ## Fase 3: Pruebas Unitarias, Auditoría y Documentación
 - [x] **T05**: Crear `game/tests/unit/test_fractured_wall_and_chest.gd` cubriendo todos los escenarios y casos borde de `spec.md`.
 - [x] **T06**: Ejecutar `.\test.cmd` verificando 100% de pruebas en verde y actualizar la Matriz Canónica $O(1)$ en `docs/contexto_proyecto.md`.
+
+## Fase 4: Refinamiento — Pared con Fracción Rompible y Texturas de Grieta Retro NDS
+- [x] **T07**: Generar texturas pixel-art RGBA transparentes (`filter_nearest`) para 2 estados de grieta en `game/assets/textures/dungeon/` (`fractured_wall_crack_stage1.png` y `fractured_wall_crack_stage2.png`).
+- [x] **T08**: Agregar `compute_wall_layout(total_size, breakable_width, breakable_offset_x)` en `FracturedWallCore`.
+- [x] **T09**: Refactorizar `GodotFracturedWall` y `fractured_wall.tscn` a 3 secciones (izq. fija + fracción rompible + der. fija) con overlays `QuadMesh` transparentes y cambio de textura al golpear.
+- [x] **T10**: Añadir pruebas unitarias de layout y estados de textura en `test_fractured_wall_and_chest.gd` y ejecutar `.\test.cmd`.

@@ -167,3 +167,27 @@ func _empty_hit_result() -> Dictionary:
 		"shake_intensity": 0.0,
 		"shake_duration": 0.0,
 	}
+
+
+static func compute_wall_layout(
+	total_size: Vector3,
+	breakable_width: float,
+	breakable_offset_x: float = 0.0
+) -> Dictionary:
+	var total_w: float = maxf(0.2, total_size.x)
+	var bw: float = clampf(breakable_width, 0.2, total_w)
+	var half_total: float = total_w * 0.5
+	var half_b: float = bw * 0.5
+	var max_offset: float = maxf(0.0, half_total - half_b)
+	var center_x: float = clampf(breakable_offset_x, -max_offset, max_offset)
+	var left_w: float = maxf(0.0, (center_x - half_b) - (-half_total))
+	var right_w: float = maxf(0.0, half_total - (center_x + half_b))
+	return {
+		"total_width": total_w,
+		"left_width": left_w,
+		"left_center_x": -half_total + (left_w * 0.5),
+		"breakable_width": bw,
+		"breakable_center_x": center_x,
+		"right_width": right_w,
+		"right_center_x": half_total - (right_w * 0.5),
+	}

@@ -2,34 +2,66 @@
 
 [ext_resource type="Script" path="res://src/adapters/interaction/godot_fractured_wall.gd" id="1_script"]
 
-[sub_resource type="BoxMesh" id="BoxMesh_wall"]
+[sub_resource type="BoxMesh" id="BoxMesh_fixed_side"]
 size = Vector3(2, 2.5, 0.7)
 
-[sub_resource type="BoxMesh" id="BoxMesh_crack"]
-size = Vector3(0.14, 1.8, 0.03)
+[sub_resource type="BoxShape3D" id="BoxShape3D_fixed_side"]
+size = Vector3(2, 2.5, 0.7)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_wall"]
+[sub_resource type="BoxMesh" id="BoxMesh_breakable"]
+size = Vector3(2, 2.5, 0.7)
+
+[sub_resource type="QuadMesh" id="QuadMesh_crack"]
+size = Vector2(2, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_breakable"]
 size = Vector3(2, 2.5, 0.7)
 
 [node name="FracturedWall" type="Node3D"]
 script = ExtResource("1_script")
 
+[node name="FixedLeftSection" type="Node3D" parent="."]
+
+[node name="LeftWallMesh" type="MeshInstance3D" parent="FixedLeftSection"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.25, 0)
+mesh = SubResource("BoxMesh_fixed_side")
+
+[node name="LeftStaticBody" type="StaticBody3D" parent="FixedLeftSection"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FixedLeftSection/LeftStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.25, 0)
+shape = SubResource("BoxShape3D_fixed_side")
+
+[node name="FixedRightSection" type="Node3D" parent="."]
+
+[node name="RightWallMesh" type="MeshInstance3D" parent="FixedRightSection"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.25, 0)
+mesh = SubResource("BoxMesh_fixed_side")
+
+[node name="RightStaticBody" type="StaticBody3D" parent="FixedRightSection"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FixedRightSection/RightStaticBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.25, 0)
+shape = SubResource("BoxShape3D_fixed_side")
+
 [node name="VisualPivot" type="Node3D" parent="."]
 
 [node name="WallMesh" type="MeshInstance3D" parent="VisualPivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
-mesh = SubResource("BoxMesh_wall")
+mesh = SubResource("BoxMesh_breakable")
 
 [node name="CrackOverlayFront" type="MeshInstance3D" parent="VisualPivot"]
-transform = Transform3D(0.961056, -0.276356, 0, 0.276356, 0.961056, 0, 0, 0, 1, 0, 1.25, 0.366)
-mesh = SubResource("BoxMesh_crack")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0.362)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_crack")
 
 [node name="CrackOverlayBack" type="MeshInstance3D" parent="VisualPivot"]
-transform = Transform3D(0.961056, -0.276356, 0, 0.276356, 0.961056, 0, 0, 0, 1, 0, 1.25, -0.366)
-mesh = SubResource("BoxMesh_crack")
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1.25, -0.362)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_crack")
 
 [node name="StaticBody3D" type="StaticBody3D" parent="."]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
-shape = SubResource("BoxShape3D_wall")
+shape = SubResource("BoxShape3D_breakable")

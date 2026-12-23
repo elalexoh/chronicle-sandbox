@@ -13,6 +13,9 @@
 [ext_resource type="Script" uid="uid://bxt6q83345j2p" path="res://src/adapters/stage_map/markers/carryable_marker.gd" id="11_803oe"]
 [ext_resource type="Script" uid="uid://ir0gxdyi5edy" path="res://src/adapters/interaction/godot_pushable_box.gd" id="12_4mimg"]
 [ext_resource type="Script" uid="uid://bmi1x6i88losf" path="res://src/adapters/stage_map/markers/crystal_pedestal_marker.gd" id="12_clge3"]
+[ext_resource type="Texture2D" uid="uid://c5ybk6s68e6fa" path="res://assets/textures/dungeon/fractured_wall_crack_stage1.png" id="12_ixoq2"]
+[ext_resource type="Texture2D" uid="uid://b1yf1e5l6w8b" path="res://assets/textures/dungeon/fractured_wall_crack_stage2.png" id="13_gi4fa"]
+[ext_resource type="PackedScene" path="res://src/scenes/props/fractured_wall.tscn" id="14_clge3"]
 
 [sub_resource type="Resource" id="Resource_byte_16_0"]
 script = ExtResource("7_dbyte")
@@ -1260,7 +1263,6 @@ objective_text = "Lleva la Llave de Cristal al Pedestal para abrir la puerta Nor
 floor_color = Color(0.28, 0.3, 0.34, 1)
 challenge_type = "SOLVE_PUZZLES"
 challenge_require_switch = false
-challenge_require_pedestal = true
 
 [node name="stage_floor_main" type="Node3D" parent="." unique_id=2141120454]
 script = ExtResource("2_floor")
@@ -1276,7 +1278,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 0)
 script = ExtResource("2_floor")
 size_xz = Vector2(16, 16)
 
-[node name="NorthGate" type="Node3D" parent="."]
+[node name="NorthGate" type="Node3D" parent="." unique_id=2127581352]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.9)
 script = ExtResource("3_gate")
 gap_width = 1.8
@@ -1293,7 +1295,7 @@ trigger_margin = 0.35
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3209486, 0, 3.6)
 script = ExtResource("4_spawn")
 
-[node name="PlayerSpawn_Return" type="Node3D" parent="."]
+[node name="PlayerSpawn_Return" type="Node3D" parent="." unique_id=539636584]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.6)
 script = ExtResource("4_spawn")
 spawn_kind = "RETURN"
@@ -1307,6 +1309,11 @@ script = ExtResource("5_cblocks")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -1, -5)
 script = ExtResource("6_cblock")
 mesh_vector_data = SubResource("Resource_mvd_floor")
+
+[node name="FracturedWall" parent="Decor/CyclopsBlocks/Room_1" unique_id=1858906277 instance=ExtResource("14_clge3")]
+transform = Transform3D(1, 0, 0, 0, 0.9999149, 0.0130473655, 0, -0.0130473655, 0.9999149, 4.3563623, 1, 4.943282)
+crack_texture_intact = ExtResource("12_ixoq2")
+crack_texture_cracked = ExtResource("13_gi4fa")
 
 [node name="Block_0" type="Node3D" parent="Decor/CyclopsBlocks/Room_1" unique_id=1344596873]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 1, 0)
@@ -1322,6 +1329,14 @@ mesh_vector_data = SubResource("Resource_dbkhe")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.00495, -0.99999976, -7.9945498)
 script = ExtResource("6_cblock")
 mesh_vector_data = SubResource("Resource_haodf")
+
+[node name="crystal_key_orb" type="Node3D" parent="Decor/CyclopsBlocks/Room2" unique_id=143779648]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.495569, 5.9938927, 8.28599)
+script = ExtResource("11_803oe")
+entity_id = "crystal_key_s3"
+display_name = "Llave de Cristal"
+kind = "CRYSTAL_KEY"
+use_blockout_only = true
 
 [node name="Block_2" type="Node3D" parent="Decor/CyclopsBlocks/Room2" unique_id=1905435003]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
@@ -1413,11 +1428,3 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5812058, 0.83440185, 0.4819
 script = ExtResource("12_4mimg")
 box_id = "box_weight_2"
 display_name = "Caja Placa"
-
-[node name="crystal_key_orb" type="Node3D" parent="." unique_id=143779648]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.500519, 4.993893, 0.2914405)
-script = ExtResource("11_803oe")
-entity_id = "crystal_key_s3"
-display_name = "Llave de Cristal"
-kind = "CRYSTAL_KEY"
-use_blockout_only = true

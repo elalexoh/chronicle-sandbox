@@ -45,6 +45,46 @@ func test_fractured_wall_normalizes_invalid_max_hits() -> void:
 	assert_eq(wall.get_remaining_hits(), 1)
 
 
+func test_fractured_wall_layout_sections_and_clamping() -> void:
+	var centered: Dictionary = FracturedWallCore.compute_wall_layout(Vector3(6.0, 2.5, 0.7), 2.0, 0.0)
+	assert_almost_eq(float(centered["left_width"]), 2.0, 0.001, "Tramo izquierdo debe medir 2.0")
+	assert_almost_eq(float(centered["left_center_x"]), -2.0, 0.001, "Centro izquierdo debe ser -2.0")
+	assert_almost_eq(float(centered["breakable_width"]), 2.0, 0.001, "Fracción rompible debe medir 2.0")
+	assert_almost_eq(float(centered["breakable_center_x"]), 0.0, 0.001, "Centro rompible debe ser 0.0")
+	assert_almost_eq(float(centered["right_width"]), 2.0, 0.001, "Tramo derecho debe medir 2.0")
+	assert_almost_eq(float(centered["right_center_x"]), 2.0, 0.001, "Centro derecho debe ser 2.0")
+
+	var offset_right: Dictionary = FracturedWallCore.compute_wall_layout(Vector3(6.0, 2.5, 0.7), 2.0, 1.0)
+	assert_almost_eq(float(offset_right["left_width"]), 3.0, 0.001, "Tramo izquierdo debe crecer a 3.0")
+	assert_almost_eq(float(offset_right["breakable_center_x"]), 1.0, 0.001, "Fracción rompible debe desplazarse a +1.0")
+	assert_almost_eq(float(offset_right["right_width"]), 1.0, 0.001, "Tramo derecho debe reducirse a 1.0")
+
+	# Clamping cuando el offset excede el borde derecho del muro
+	var clamped: Dictionary = FracturedWallCore.compute_wall_layout(Vector3(6.0, 2.5, 0.7), 2.0, 99.0)
+	assert_almost_eq(float(clamped["breakable_center_x"]), 2.0, 0.001, "Offset debe clampearse al borde interior")
+	assert_almost_eq(float(clamped["right_width"]), 0.0, 0.001, "Tramo derecho debe quedar en 0.0")
+	assert_almost_eq(float(clamped["left_width"]), 4.0, 0.001, "Tramo izquierdo debe medir 4.0")
+
+	# Si la fracción rompible >= ancho total, no hay tramos laterales
+	var full_breakable: Dictionary = FracturedWallCore.compute_wall_layout(Vector3(4.0, 2.5, 0.7), 8.0, 0.0)
+	assert_almost_eq(float(full_breakable["breakable_width"]), 4.0, 0.001)
+	assert_almost_eq(float(full_breakable["left_width"]), 0.0, 0.001)
+	assert_almost_eq(float(full_breakable["right_width"]), 0.0, 0.001)
+
+
+func test_fractured_wall_crack_textures_exist_and_switch() -> void:
+	assert_true(FileAccess.file_exists("res://assets/textures/dungeon/fractured_wall_crack_stage1.png"), "Debe existir textura de grieta stage1")
+	assert_true(FileAccess.file_exists("res://assets/textures/dungeon/fractured_wall_crack_stage2.png"), "Debe existir textura de grieta stage2")
+	var wall_scene := load("res://src/scenes/props/fractured_wall.tscn") as PackedScene
+	var wall := wall_scene.instantiate() as GodotFracturedWall
+	assert_not_null(wall, "Debe instanciar GodotFracturedWall")
+	assert_not_null(wall.get_node_or_null("FixedLeftSection"), "Debe tener tramo izquierdo fijo")
+	assert_not_null(wall.get_node_or_null("FixedRightSection"), "Debe tener tramo derecho fijo")
+	assert_not_null(wall.get_node_or_null("VisualPivot/CrackOverlayFront"), "Debe tener overlay de grieta frontal")
+	assert_not_null(wall.get_node_or_null("VisualPivot/CrackOverlayBack"), "Debe tener overlay de grieta trasero")
+	wall.free()
+
+
 func test_fractured_wall_spatial_melee_detection_and_rotation() -> void:
 	var wall := FracturedWallCore.new("wall_spatial", 2, Vector3(1.0, 1.25, 0.35))
 	var wall_pos := Vector3(5.0, 0.0, 5.0)
